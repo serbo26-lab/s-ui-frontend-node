@@ -516,7 +516,10 @@ export default {
     anytls: {
       idleInterval: "空闲会话检查间隔",
       idleTimeout: "空闲会话超时",
-      minIdle: "最小空闲会话数"
+      minIdle: "最小空闲会话数",
+      paddingDefault: "默认",
+      paddingRandom: "随机",
+      paddingCustom: "自定义"
     },
   },
   in: {
@@ -563,6 +566,7 @@ export default {
     idleTimeout: "空闲超时",
     pingTimeout: "Ping 超时",
     grpcServiceName: "gRPC 服务名称",
+    grpcServiceNameSlash: "包含 \"/\"：大多数客户端（Xray、sing-box）将无法连接。请仅使用字母、数字和 - _ .",
     grpcPws: "允许无流时保持连接",
   },
   mux: {

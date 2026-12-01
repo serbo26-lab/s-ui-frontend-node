@@ -516,7 +516,10 @@ export default {
     anytls: {
       idleInterval: "Khoảng kiểm tra phiên nhàn rỗi",
       idleTimeout: "Thời gian chờ phiên nhàn rỗi",
-      minIdle: "Số phiên nhàn rỗi tối thiểu"
+      minIdle: "Số phiên nhàn rỗi tối thiểu",
+      paddingDefault: "Mặc định",
+      paddingRandom: "Ngẫu nhiên",
+      paddingCustom: "Tùy chỉnh"
     },
   },
   in: {
@@ -563,6 +566,7 @@ export default {
     idleTimeout: "Thời gian Chờ Chờ đợi",
     pingTimeout: "Thời gian Chờ Ping",
     grpcServiceName: "Tên Dịch vụ",
+    grpcServiceNameSlash: "Chứa \"/\": hầu hết client (Xray, sing-box) sẽ không kết nối được. Chỉ dùng chữ, số và - _ .",
     grpcPws: "Cho phép mà không Có Luồng",
   },
   mux: {

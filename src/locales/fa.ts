@@ -517,6 +517,9 @@ export default {
       idleInterval: "فاصله بررسی جلسه غیرفعال",
       idleTimeout: "زمان پایان جلسه غیرفعال",
       minIdle: "حداقل جلسات غیرفعال",
+      paddingDefault: "پیش‌فرض",
+      paddingRandom: "تصادفی",
+      paddingCustom: "سفارشی",
     },
   },
   in: {
@@ -563,6 +566,7 @@ export default {
     idleTimeout: "مهلت بیکاری",
     pingTimeout: "مهلت پینگ",
     grpcServiceName: "نام سرویس",
+    grpcServiceNameSlash: "شامل «/» است: بیشتر کلاینت‌ها (Xray و sing-box) وصل نمی‌شوند. فقط از حروف، اعداد و - _ . استفاده کنید",
     grpcPws: "حفظ ارتباط بدون دیتا",
   },
   mux: {
