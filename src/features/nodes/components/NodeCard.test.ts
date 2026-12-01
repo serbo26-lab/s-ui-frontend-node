@@ -22,9 +22,10 @@ describe('node removal confirmation', () => {
     wrapper.unmount()
   })
 
-  it('keeps ordinary confirmed shutdown deletion unchanged', () => {
+  it('offers record-only removal without requiring it after confirmed shutdown', () => {
     const wrapper = mount(NodeCard, { props: { title: 'Example', subtitle: '', confirming: true }, global })
-    expect(wrapper.findComponent({ name: 'VCheckbox' }).exists()).toBe(false)
+    expect(wrapper.findComponent({ name: 'VCheckbox' }).exists()).toBe(true)
+    expect(wrapper.findComponent({ name: 'VCheckbox' }).props('modelValue')).toBe(false)
     expect(wrapper.findComponent({ name: 'VBtn' }).props('disabled')).toBe(false)
     wrapper.unmount()
   })
