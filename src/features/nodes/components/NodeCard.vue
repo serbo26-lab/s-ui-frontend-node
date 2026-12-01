@@ -76,7 +76,7 @@
             color="error"
             variant="outlined"
             :loading="busy"
-            :disabled="busy || requireStoppedConfirmation && !serverStoppedConfirmed"
+            :disabled="busy"
             @click="emit('confirm')"
           >
             {{ $t('yes') }}
@@ -105,7 +105,6 @@ defineProps<{
   busy?: boolean
   error?: string
   allowDnsConfirmation?: boolean
-  requireStoppedConfirmation?: boolean
 }>()
 const dnsConfirmed = defineModel<boolean>('dnsConfirmed', { default: false })
 const serverStoppedConfirmed = defineModel<boolean>('serverStoppedConfirmed', { default: false })

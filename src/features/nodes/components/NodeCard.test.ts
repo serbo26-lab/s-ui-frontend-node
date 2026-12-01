@@ -10,9 +10,9 @@ const global = {
 }
 
 describe('node removal confirmation', () => {
-  it('requires a separate confirmation when the agent cannot acknowledge shutdown', async () => {
-    const wrapper = mount(NodeCard, { props: { title: 'Example', subtitle: '', confirming: true, requireStoppedConfirmation: true }, global })
-    expect(wrapper.findComponent({ name: 'VBtn' }).props('disabled')).toBe(true)
+  it('keeps server cleanup as the default and offers explicit record-only removal', async () => {
+    const wrapper = mount(NodeCard, { props: { title: 'Example', subtitle: '', confirming: true }, global })
+    expect(wrapper.findComponent({ name: 'VBtn' }).props('disabled')).toBe(false)
     wrapper.findComponent({ name: 'VCheckbox' }).vm.$emit('update:modelValue', true)
     await wrapper.vm.$nextTick()
     expect(wrapper.emitted('update:serverStoppedConfirmed')).toEqual([[true]])

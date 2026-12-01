@@ -163,7 +163,6 @@
             :title="node.name"
             :confirming="deleteTarget === 'node-'+node.id"
             :allow-dns-confirmation="allowDnsConfirmation"
-            :require-stopped-confirmation="!node.disable_confirmed"
             :busy="busy"
             :error="error"
             :subtitle="store.resources.domains.find(d=>d.node_id===node.id)?.fqdn || node.linkaddress || '—'"
