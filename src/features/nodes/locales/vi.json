@@ -257,7 +257,8 @@
       "node_uninstall_failed": "Không thể gỡ tác nhân khỏi máy chủ. Khôi phục SSH rồi thử lại, hoặc xác nhận dọn dẹp máy chủ riêng.",
       "node_removal_pending": "Chưa hoàn tất xóa nút. Hãy thử xóa lại.",
       "node_host_operation_failed": "Không thể gỡ tác nhân khỏi máy chủ. Khôi phục SSH rồi thử lại, hoặc xác nhận dọn dẹp máy chủ riêng.",
-      "node_host_identity_mismatch": "Không thể gỡ tác nhân khỏi máy chủ. Khôi phục SSH rồi thử lại, hoặc xác nhận dọn dẹp máy chủ riêng."
+      "node_host_identity_mismatch": "Không thể gỡ tác nhân khỏi máy chủ. Khôi phục SSH rồi thử lại, hoặc xác nhận dọn dẹp máy chủ riêng.",
+      "node_unsafe_host_path": "Thư mục cài đặt phải thuộc root và không cho nhóm hay người dùng khác ghi. Kiểm tra /opt và /etc trước khi thử lại."
     },
     "states": {
       "ready": "Sẵn sàng",

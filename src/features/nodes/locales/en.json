@@ -257,7 +257,8 @@
       "node_uninstall_failed": "The agent could not be removed from the server. Restore SSH access and retry, or confirm that server cleanup is handled separately.",
       "node_removal_pending": "Node removal is pending. Retry removal.",
       "node_host_operation_failed": "The agent could not be removed from the server. Restore SSH access and retry, or confirm that server cleanup is handled separately.",
-      "node_host_identity_mismatch": "The agent could not be removed from the server. Restore SSH access and retry, or confirm that server cleanup is handled separately."
+      "node_host_identity_mismatch": "The agent could not be removed from the server. Restore SSH access and retry, or confirm that server cleanup is handled separately.",
+      "node_unsafe_host_path": "The installation directories must be owned by root and must not allow group or other users to write. Check /opt and /etc before retrying."
     },
     "states": {
       "ready": "Ready",

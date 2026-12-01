@@ -257,7 +257,8 @@
       "node_uninstall_failed": "無法從伺服器移除代理程式。請恢復 SSH 後重試，或確認另行清理伺服器。",
       "node_removal_pending": "節點刪除尚未完成，請重試。",
       "node_host_operation_failed": "無法從伺服器移除代理程式。請恢復 SSH 後重試，或確認另行清理伺服器。",
-      "node_host_identity_mismatch": "無法從伺服器移除代理程式。請恢復 SSH 後重試，或確認另行清理伺服器。"
+      "node_host_identity_mismatch": "無法從伺服器移除代理程式。請恢復 SSH 後重試，或確認另行清理伺服器。",
+      "node_unsafe_host_path": "安裝目錄必須屬於 root，且不可允許群組或其他使用者寫入。重試前請檢查 /opt 和 /etc。"
     },
     "states": {
       "ready": "就緒",

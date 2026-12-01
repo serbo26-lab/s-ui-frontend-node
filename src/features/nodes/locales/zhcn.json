@@ -257,7 +257,8 @@
       "node_uninstall_failed": "无法从服务器移除代理。请恢复 SSH 后重试，或确认单独清理服务器。",
       "node_removal_pending": "节点删除尚未完成，请重试。",
       "node_host_operation_failed": "无法从服务器移除代理。请恢复 SSH 后重试，或确认单独清理服务器。",
-      "node_host_identity_mismatch": "无法从服务器移除代理。请恢复 SSH 后重试，或确认单独清理服务器。"
+      "node_host_identity_mismatch": "无法从服务器移除代理。请恢复 SSH 后重试，或确认单独清理服务器。",
+      "node_unsafe_host_path": "安装目录必须归 root 所有，且不可允许组或其他用户写入。重试前请检查 /opt 和 /etc。"
     },
     "states": {
       "ready": "就绪",
