@@ -50,3 +50,16 @@ it('localizes node errors through the registered HTTP hook', () => {
   )
   expect(errorMessage?.('Unexpected response')).toBeUndefined()
 })
+
+it('queues the exact displayed agent target only after an administrator action', async () => {
+  const store = Nodes()
+  const offer = { node_id: 7, expected_generation: 3, target_digest: 'fixture-digest', version: 'fixture-version', available: true, access_required: false }
+  store.setBundle({ ...empty, agentupdates: [offer] })
+  expect(HttpUtils.post).not.toHaveBeenCalled()
+  vi.mocked(HttpUtils.post).mockResolvedValue({ success: true, msg: '', obj: {} })
+  vi.mocked(HttpUtils.get).mockResolvedValue({ success: true, msg: '', obj: { ...empty, agentupdates: [{ ...offer, state: 'queued' }] } })
+  expect(await store.updateAgent(offer, 'fixture-request-0001')).toBe(true)
+  expect(HttpUtils.post).toHaveBeenCalledWith('api/node-agent-update', { data: JSON.stringify({ node_id: 7, expected_generation: 3, target_digest: 'fixture-digest', request_key: 'fixture-request-0001' }) })
+  expect(store.agentupdates[0].state).toBe('queued')
+  expect(store.writes).toBe(0)
+})

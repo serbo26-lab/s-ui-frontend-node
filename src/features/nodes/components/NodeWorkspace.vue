@@ -462,6 +462,7 @@
                   </v-alert>
                   <NodeOperationStatus
                     :node="selected"
+                    :agent-update="agentUpdate"
                     :task="structureTask"
                     :access="access"
                     :domain="selectedDomain"
@@ -553,6 +554,15 @@
               @click="applyInbounds"
             >
               {{ $t('actions.apply') }}
+            </v-btn>
+            <v-btn
+              v-if="isLiveNode && detailTab === 'status' && agentUpdate?.available"
+              color="primary"
+              variant="tonal"
+              :disabled="busy || selectedInstalling || agentUpdatePending"
+              @click="updateAgent"
+            >
+              {{ $t('nodeUI.updateAgent') }}
             </v-btn>
             <v-btn
               v-if="isLiveNode && detailTab === 'status' && canRetry"
@@ -892,6 +902,13 @@ const dnsCleanupErrors = new Set([
   'dns_record_ownership_changed',
 ])
 const selected = computed(() => store.nodes.find((n) => n.id === selectedId.value))
+const agentUpdate = computed(() => store.agentupdates.find(a => a.node_id === selectedId.value))
+const agentUpdatePending = computed(() => ['queued', 'running', 'waiting'].includes(agentUpdate.value?.state ?? ''))
+async function updateAgent() {
+  const offer = agentUpdate.value
+  if (!offer?.available || agentUpdatePending.value) return
+  await perform(() => store.updateAgent(offer, crypto.randomUUID()))
+}
 const access = computed(() => store.nodeaccess.find((a) => a.node_id === selectedId.value))
 const selectedDomain = computed(() =>
   store.resources.domains.find((domain) => domain.node_id === selectedId.value),

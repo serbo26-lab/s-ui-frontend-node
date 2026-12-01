@@ -91,9 +91,11 @@
     "inlineTLS": "تنظیمات سفارشی",
     "agentUpdate": "بروزرسانی عامل",
     "agentUpdates": {
-      "waiting": "در انتظار گره",
-      "updating": "در حال بروزرسانی",
-      "failed": "ناموفق. تلاش مجدد به‌صورت خودکار انجام می‌شود."
+      "queued": "در صف",
+      "running": "در حال به‌روزرسانی",
+      "waiting": "در انتظار نود",
+      "rejected": "ناموفق",
+      "done": "تکمیل شد"
     },
     "nodeDomain": "دامنهٔ این گره",
     "fieldSource": "منبع {field}",
@@ -258,7 +260,12 @@
       "node_removal_pending": "حذف گره کامل نشده است. حذف را دوباره انجام دهید.",
       "node_host_operation_failed": "عامل از سرور حذف نشد. دسترسی SSH را بازیابی و دوباره تلاش کنید، یا پاکسازی جداگانهٔ سرور را تأیید کنید.",
       "node_host_identity_mismatch": "عامل از سرور حذف نشد. دسترسی SSH را بازیابی و دوباره تلاش کنید، یا پاکسازی جداگانهٔ سرور را تأیید کنید.",
-      "node_unsafe_host_path": "پوشه‌های نصب باید متعلق به root باشند و گروه یا سایر کاربران اجازهٔ نوشتن نداشته باشند. پیش از تلاش مجدد، /opt و /etc را بررسی کنید."
+      "node_unsafe_host_path": "پوشه‌های نصب باید متعلق به root باشند و گروه یا سایر کاربران اجازهٔ نوشتن نداشته باشند. پیش از تلاش مجدد، /opt و /etc را بررسی کنید.",
+      "node_host_access_required": "دسترسی سرور را برای نصب دستیار SSH محدود پیکربندی کنید.",
+      "agent_upgrade_bundle_unavailable": "بسته عامل برای این نسخه پنل در دسترس نیست.",
+      "agent_update_conflict": "هدف به‌روزرسانی تغییر کرده است. اطلاعات نود را تازه‌سازی و دوباره تلاش کنید.",
+      "agent_upgrade_waiting": "نود مشغول است یا در دسترس نیست.",
+      "agent_update_failed": "به‌روزرسانی ناموفق بود. نود عامل قبلی را نگه می‌دارد یا بازیابی می‌کند."
     },
     "states": {
       "ready": "آماده",
@@ -271,6 +278,8 @@
     "globalAPIKey": "کلید API سراسری",
     "cloudflareEmail": "@:email Cloudflare",
     "zoneID": "شناسهٔ ناحیه",
-    "apiToken": "@:tls.provider.apiToken"
+    "apiToken": "@:tls.provider.apiToken",
+    "updateAgent": "به‌روزرسانی عامل",
+    "availableAgent": "sing-box موجود"
   }
 }

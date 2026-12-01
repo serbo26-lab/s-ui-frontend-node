@@ -33,9 +33,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import type { CertificateBinding, DomainBinding, NodeRecord, NodesBundle, NodeWorkspace } from '../types/nodes'
+import type { CertificateBinding, DomainBinding, NodeRecord, NodesBundle, NodeWorkspace, NodeAgentUpdate } from '../types/nodes'
 
 const props = defineProps<{
+  agentUpdate?: NodeAgentUpdate
   node: NodeRecord
   task?: NodeWorkspace['tasks'][number]
   access?: NonNullable<NodesBundle['nodeaccess']>[number]
@@ -95,13 +96,12 @@ const rows = computed(() => {
     })
   }
   if (node.sing_box_version) items.push({ title: 'sing-box', state: node.sing_box_version, detail: undefined })
-  if (node.agent_upgrade_state && node.agent_upgrade_state !== 'ready') {
-    items.push({
-      title: t('nodeUI.agentUpdate'),
-      state: t('nodeUI.agentUpdates.' + node.agent_upgrade_state),
-      detail: undefined,
-    })
-  }
+  const update = props.agentUpdate
+  if (update?.version) items.push({ title: t('nodeUI.availableAgent'), state: update.version, detail: undefined })
+  if (update?.access_required) items.push({ title: t('nodeOnboarding.access'), state: t('nodeUI.errors.node_host_access_required'), detail: undefined })
+  else if (update?.state) items.push({ title: t('nodeUI.agentUpdate'), state: t('nodeUI.agentUpdates.' + update.state), detail: undefined })
+  if (update?.last_error) items.push({ title: t('nodeUI.agentUpdate'), state: t('nodeUI.errors.' + update.last_error), detail: undefined })
+
   return items
 })
 </script>

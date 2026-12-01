@@ -91,9 +91,11 @@
     "inlineTLS": "Cài đặt tùy chỉnh",
     "agentUpdate": "Cập nhật tác nhân",
     "agentUpdates": {
-      "waiting": "Đang chờ nút",
-      "updating": "Đang cập nhật",
-      "failed": "Thất bại. Sẽ tự động thử lại."
+      "queued": "Đang chờ",
+      "running": "Đang cập nhật",
+      "waiting": "Đang đợi nút",
+      "rejected": "Thất bại",
+      "done": "Hoàn tất"
     },
     "nodeDomain": "Miền của nút này",
     "fieldSource": "Nguồn {field}",
@@ -258,7 +260,12 @@
       "node_removal_pending": "Chưa hoàn tất xóa nút. Hãy thử xóa lại.",
       "node_host_operation_failed": "Không thể gỡ tác nhân khỏi máy chủ. Khôi phục SSH rồi thử lại, hoặc xác nhận dọn dẹp máy chủ riêng.",
       "node_host_identity_mismatch": "Không thể gỡ tác nhân khỏi máy chủ. Khôi phục SSH rồi thử lại, hoặc xác nhận dọn dẹp máy chủ riêng.",
-      "node_unsafe_host_path": "Thư mục cài đặt phải thuộc root và không cho nhóm hay người dùng khác ghi. Kiểm tra /opt và /etc trước khi thử lại."
+      "node_unsafe_host_path": "Thư mục cài đặt phải thuộc root và không cho nhóm hay người dùng khác ghi. Kiểm tra /opt và /etc trước khi thử lại.",
+      "node_host_access_required": "Cấu hình quyền truy cập máy chủ để cài trình hỗ trợ SSH giới hạn.",
+      "agent_upgrade_bundle_unavailable": "Gói tác nhân cho phiên bản bảng điều khiển này không có sẵn.",
+      "agent_update_conflict": "Đích cập nhật đã thay đổi. Làm mới dữ liệu nút và thử lại.",
+      "agent_upgrade_waiting": "Nút đang bận hoặc không khả dụng.",
+      "agent_update_failed": "Cập nhật thất bại. Nút giữ lại hoặc khôi phục tác nhân trước đó."
     },
     "states": {
       "ready": "Sẵn sàng",
@@ -271,6 +278,8 @@
     "globalAPIKey": "Khóa API toàn cục",
     "cloudflareEmail": "Cloudflare @:email",
     "zoneID": "ID vùng",
-    "apiToken": "@:tls.provider.apiToken"
+    "apiToken": "@:tls.provider.apiToken",
+    "updateAgent": "Cập nhật tác nhân",
+    "availableAgent": "sing-box có sẵn"
   }
 }

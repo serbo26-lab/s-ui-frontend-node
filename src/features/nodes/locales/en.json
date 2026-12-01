@@ -91,9 +91,11 @@
     "inlineTLS": "Custom settings",
     "agentUpdate": "Agent update",
     "agentUpdates": {
+      "queued": "Queued",
+      "running": "Updating",
       "waiting": "Waiting for node",
-      "updating": "Updating",
-      "failed": "Failed. Retrying automatically."
+      "rejected": "Failed",
+      "done": "Completed"
     },
     "nodeDomain": "Domain of this node",
     "fieldSource": "{field} source",
@@ -258,7 +260,12 @@
       "node_removal_pending": "Node removal is pending. Retry removal.",
       "node_host_operation_failed": "The agent could not be removed from the server. Restore SSH access and retry, or confirm that server cleanup is handled separately.",
       "node_host_identity_mismatch": "The agent could not be removed from the server. Restore SSH access and retry, or confirm that server cleanup is handled separately.",
-      "node_unsafe_host_path": "The installation directories must be owned by root and must not allow group or other users to write. Check /opt and /etc before retrying."
+      "node_unsafe_host_path": "The installation directories must be owned by root and must not allow group or other users to write. Check /opt and /etc before retrying.",
+      "node_host_access_required": "Configure Server access to install the restricted SSH helper.",
+      "agent_upgrade_bundle_unavailable": "The agent bundle for this panel version is unavailable.",
+      "agent_update_conflict": "The update target has changed. Refresh the node and try again.",
+      "agent_upgrade_waiting": "The node is busy or unavailable.",
+      "agent_update_failed": "The update failed. The previous agent is retained or restored by the node."
     },
     "states": {
       "ready": "Ready",
@@ -271,6 +278,8 @@
     "globalAPIKey": "Global API Key",
     "cloudflareEmail": "Cloudflare @:email",
     "zoneID": "Zone ID",
-    "apiToken": "@:tls.provider.apiToken"
+    "apiToken": "@:tls.provider.apiToken",
+    "updateAgent": "Update agent",
+    "availableAgent": "Available sing-box"
   }
 }

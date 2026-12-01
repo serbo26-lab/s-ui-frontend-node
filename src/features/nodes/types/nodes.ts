@@ -17,7 +17,6 @@ export interface NodeRecord {
   agent_extended_inbounds?: boolean
   agent_running?: boolean
   sing_box_version?: string
-  agent_upgrade_state?: 'ready' | 'waiting' | 'updating' | 'failed'
   agent_traffic_available?: boolean
   template_target_version?: number
   materialized_template_version?: number
@@ -76,6 +75,7 @@ export interface NodeInbound {
 }
 
 export interface NodesBundle {
+  agentupdates?: NodeAgentUpdate[]
   nodes: NodeRecord[]
   nodetemplates: NodeTemplate[]
   nodeinbounds: NodeInbound[]
@@ -109,7 +109,7 @@ export interface ResourceBundle {dnsprofiles:DNSProfile[];domains:DomainBinding[
 export interface NodeWorkspace {spec?:TemplateSpec;overrides:SpecOverride[];connections:{id:number;connection_key:string;display_name:string;type:string;enable:boolean;retired:boolean;options:Record<string,unknown>}[];tasks:{kind:string;state:string;last_error?:string}[]}
 
 export interface NodeInstallation {
-  node_id:number; ip:string; ssh_port:number; ssh_user:string; host_fingerprint:string
+  host_protocol?:number; node_id:number; ip:string; ssh_port:number; ssh_user:string; host_fingerprint:string
   domain:string; protocols:string[]; control_port:number; ready:boolean
 }
 export interface NodeJob {
@@ -119,3 +119,14 @@ export interface NodeJob {
 }
 export interface ProvisionDomain {mode:string;profile_id:number;zone_id:string;prefix:string;automatic_prefix:boolean;fqdn:string;certificate_mode:string;certificate_method:string;email:string;certificate:string;key:string;certificate_path:string;key_path:string}
 export interface NodeProvisionRequest { ssh_host_key?:string; model_version?:number;request_key?:string;expected_version?:number;domain?:ProvisionDomain;node_id?:number; name:string; ip:string; ssh_port:number; ssh_user:string; password:string; protocols:string[]; template_id:number; inbound_template_ids?:number[]; action:string; replace_host_key:boolean }
+
+export interface NodeAgentUpdate {
+ node_id:number
+ expected_generation:number
+ target_digest?:string
+ version?:string
+ available:boolean
+ access_required:boolean
+ state?:'queued'|'running'|'waiting'|'rejected'|'done'
+ last_error?:string
+}

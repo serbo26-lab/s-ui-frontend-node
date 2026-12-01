@@ -91,9 +91,11 @@
     "inlineTLS": "自定义设置",
     "agentUpdate": "代理更新",
     "agentUpdates": {
+      "queued": "排队中",
+      "running": "更新中",
       "waiting": "等待节点",
-      "updating": "正在更新",
-      "failed": "失败。将自动重试。"
+      "rejected": "失败",
+      "done": "已完成"
     },
     "nodeDomain": "此节点的域名",
     "fieldSource": "{field}来源",
@@ -258,7 +260,12 @@
       "node_removal_pending": "节点删除尚未完成，请重试。",
       "node_host_operation_failed": "无法从服务器移除代理。请恢复 SSH 后重试，或确认单独清理服务器。",
       "node_host_identity_mismatch": "无法从服务器移除代理。请恢复 SSH 后重试，或确认单独清理服务器。",
-      "node_unsafe_host_path": "安装目录必须归 root 所有，且不可允许组或其他用户写入。重试前请检查 /opt 和 /etc。"
+      "node_unsafe_host_path": "安装目录必须归 root 所有，且不可允许组或其他用户写入。重试前请检查 /opt 和 /etc。",
+      "node_host_access_required": "请配置服务器访问以安装受限 SSH 助手。",
+      "agent_upgrade_bundle_unavailable": "此面板版本的代理程序包不可用。",
+      "agent_update_conflict": "更新目标已更改。请刷新节点后重试。",
+      "agent_upgrade_waiting": "节点忙碌或不可用。",
+      "agent_update_failed": "更新失败。节点会保留或恢复先前的代理程序。"
     },
     "states": {
       "ready": "就绪",
@@ -271,6 +278,8 @@
     "globalAPIKey": "全局 API 密钥",
     "cloudflareEmail": "Cloudflare @:email",
     "zoneID": "区域 ID",
-    "apiToken": "@:tls.provider.apiToken"
+    "apiToken": "@:tls.provider.apiToken",
+    "updateAgent": "更新代理程序",
+    "availableAgent": "可用 sing-box"
   }
 }

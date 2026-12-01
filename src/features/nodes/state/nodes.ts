@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import HttpUtils from '@/plugins/httputil'
 import type {
   NodesBundle,
+  NodeAgentUpdate,
   NodeRecord,
   NodeTemplate,
   NodeInbound,
@@ -23,6 +24,7 @@ export function invalidateNodesRequests() {
 export default defineStore('Nodes', {
   state: () => ({
     nodes: [] as NodeRecord[],
+    agentupdates: [] as NodeAgentUpdate[],
     templates: [] as NodeTemplate[],
     tlsProfiles: [] as NodeTLSProfile[],
     inbounds: [] as NodeInbound[],
@@ -40,6 +42,31 @@ export default defineStore('Nodes', {
     resourcesFailed: false,
   }),
   actions: {
+    async updateAgent(offer: NodeAgentUpdate, requestKey: string): Promise<boolean> {
+      this.writeEpoch++
+      this.writes++
+      this.lastSaveError = ''
+      const session = requestSession
+      let success = false
+      try {
+        const result = await HttpUtils.post('api/node-agent-update', { data: JSON.stringify({
+          node_id: offer.node_id,
+          expected_generation: offer.expected_generation,
+          target_digest: offer.target_digest,
+          request_key: requestKey,
+        }) })
+        if (session !== requestSession) return false
+        success = result.success
+        if (!success) this.lastSaveError = result.msg
+      } catch {
+        if (session === requestSession) this.lastSaveError = i18n.global.t('nodes.saveFailed')
+      } finally {
+        if (session === requestSession) this.writes = Math.max(0, this.writes - 1)
+      }
+      if (session !== requestSession) return false
+      await this.refreshAfterProvision(session)
+      return success
+    },
     async provision(request: NodeProvisionRequest): Promise<NodeJob | undefined> {
       this.writeEpoch++
       this.writes++
@@ -73,6 +100,7 @@ export default defineStore('Nodes', {
       }
     },
     setBundle(bundle: NodesBundle) {
+      this.agentupdates = bundle.agentupdates ?? []
       this.nodes = bundle.nodes
       this.templates = bundle.nodetemplates
       this.tlsProfiles = bundle.tls_profiles ?? []
