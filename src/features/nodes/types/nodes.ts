@@ -118,4 +118,4 @@ export interface NodeJob {
   created:number; updated:number; events:{time:number;stage:string;state:string;error?:string}[]
 }
 export interface ProvisionDomain {mode:string;profile_id:number;zone_id:string;prefix:string;automatic_prefix:boolean;fqdn:string;certificate_mode:string;certificate_method:string;email:string;certificate:string;key:string;certificate_path:string;key_path:string}
-export interface NodeProvisionRequest { model_version?:number;request_key?:string;expected_version?:number;domain?:ProvisionDomain;node_id?:number; name:string; ip:string; ssh_port:number; ssh_user:string; password:string; protocols:string[]; template_id:number; inbound_template_ids?:number[]; action:string; replace_host_key:boolean }
+export interface NodeProvisionRequest { ssh_host_key?:string; model_version?:number;request_key?:string;expected_version?:number;domain?:ProvisionDomain;node_id?:number; name:string; ip:string; ssh_port:number; ssh_user:string; password:string; protocols:string[]; template_id:number; inbound_template_ids?:number[]; action:string; replace_host_key:boolean }

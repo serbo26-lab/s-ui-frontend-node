@@ -194,6 +194,12 @@
       </v-card-actions>
     </v-card>
   </v-dialog>
+  <NodeSSHHostKey
+    v-if="verificationTarget"
+    :target="verificationTarget"
+    @cancel="verificationTarget = undefined"
+    @confirm="confirmHostKey"
+  />
 </template>
 
 <script setup lang="ts">
@@ -211,6 +217,7 @@ import {
   type TemplateSpec,
 } from '@/features/nodes/types/nodes'
 import Http from '@/plugins/httputil'
+import NodeSSHHostKey from './NodeSSHHostKey.vue'
 import { inboundTemplateTitle } from '@/features/nodes/types/nodeSpec'
 const props = defineProps<{
   visible: boolean
@@ -261,6 +268,11 @@ const form = ref(empty()),
   loadError = ref('')
 let ticket = 0
 const selectedTemplates = ref<number[]>([])
+const verificationTarget = ref<{ ip: string; ssh_port: number }>()
+watch(() => [form.value.ip, form.value.ssh_port, form.value.ssh_user], () => {
+  form.value.ssh_host_key = undefined
+  verificationTarget.value = undefined
+})
 const templateItems = computed(() =>
   props.templates
     .filter((t) => t.kind === 'inbound' && t.scope !== 'private')
@@ -322,6 +334,7 @@ watch(
   () => props.visible,
   (visible) => {
     ticket++
+    verificationTarget.value = undefined
     templateLoading.value = false
     loadError.value = ''
     if (!visible) {
@@ -403,6 +416,12 @@ async function loadTemplates(ids: number[]) {
 }
 function submit() {
   if (!valid.value) return
+  const original = props.installation
+  const sameHost = original?.ip === form.value.ip.trim() && original.ssh_port === form.value.ssh_port && original.ssh_user === form.value.ssh_user.trim()
+  if ((!sameHost || form.value.replace_host_key || !original?.host_fingerprint) && !form.value.ssh_host_key) {
+    verificationTarget.value = { ip: form.value.ip.trim(), ssh_port: form.value.ssh_port }
+    return
+  }
   emit('save', {
     ...form.value,
     name: form.value.name.trim(),
@@ -414,5 +433,12 @@ function submit() {
       ? { domain: { ...domain.value, certificate_method: domain.value.certificate_mode } }
       : {}),
   })
+}
+function confirmHostKey(key: string) {
+  const target = verificationTarget.value
+  verificationTarget.value = undefined
+  if (!props.visible || !target || target.ip !== form.value.ip.trim() || target.ssh_port !== form.value.ssh_port) return
+  form.value.ssh_host_key = key
+  submit()
 }
 </script>

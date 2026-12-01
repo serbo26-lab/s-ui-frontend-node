@@ -68,7 +68,10 @@
       "certificate": "آماده‌سازی دامنه و گواهی",
       "ready": "@:nodeUI.states.ready"
     },
-    "fullBackup": "پشتیبان کامل همراه کلیدهای گره (ZIP)"
+    "fullBackup": "پشتیبان کامل همراه کلیدهای گره (ZIP)",
+    "confirmHostKey": "تأیید کلید میزبان SSH",
+    "hostFingerprint": "اثر انگشت کلید میزبان SSH",
+    "verifyFingerprint": "پیش از ادامه، اثر انگشت را در کنسول سرور بررسی کنید. رمز عبور هنوز ارسال نشده است."
   },
   "nodeUI": {
     "inboundTemplates": "الگوهای ورودی",
@@ -197,7 +200,6 @@
       "certificate_key_pair_invalid": "گواهی و کلید خصوصی مطابقت ندارند.",
       "certificate_chain_untrusted": "زنجیرهٔ گواهی مورد اعتماد نیست.",
       "certificate_expired_or_not_yet_valid": "گواهی منقضی شده یا هنوز معتبر نیست.",
-
       "dns_api_rejected": "Cloudflare درخواست را رد کرد. اطلاعات احراز هویت و مجوزهای ناحیه را بررسی کنید.",
       "invalid_node_ip": "آدرس IP معتبر سرور را وارد کنید.",
       "invalid_ssh_access": "کاربر و پورت SSH را بررسی کنید.",
@@ -249,7 +251,10 @@
       "invalid_node_backup_key": "کلید بازیابی گره نامعتبر است.",
       "invalid_node_backup_archive": "فایل پشتیبان نامعتبر یا بیش از حد بزرگ است.",
       "invalid_node_backup_manifest": "فهرست پشتیبان یا checksum پایگاه داده نامعتبر است.",
-      "incomplete_node_backup_exclusions": "پشتیبان کامل فقط می‌تواند آمار ترافیک و تاریخچهٔ تغییرات را مستثنی کند."
+      "incomplete_node_backup_exclusions": "پشتیبان کامل فقط می‌تواند آمار ترافیک و تاریخچهٔ تغییرات را مستثنی کند.",
+      "ssh_host_key_confirmation_required": "پیش از اتصال، کلید میزبان SSH را تأیید کنید.",
+      "invalid_ssh_host_key": "کلید میزبان SSH نامعتبر است.",
+      "ssh_host_key_unavailable": "دریافت کلید میزبان SSH ممکن نشد."
     },
     "states": {
       "ready": "آماده",

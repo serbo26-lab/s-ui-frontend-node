@@ -68,7 +68,10 @@
       "certificate": "正在准备域名和证书",
       "ready": "@:nodeUI.states.ready"
     },
-    "fullBackup": "包含节点密钥的完整备份（ZIP）"
+    "fullBackup": "包含节点密钥的完整备份（ZIP）",
+    "confirmHostKey": "确认 SSH 主机密钥",
+    "hostFingerprint": "SSH 主机密钥指纹",
+    "verifyFingerprint": "继续前请在服务器控制台核对指纹。密码尚未发送。"
   },
   "nodeUI": {
     "inboundTemplates": "入站模板",
@@ -197,7 +200,6 @@
       "certificate_key_pair_invalid": "证书与私钥不匹配。",
       "certificate_chain_untrusted": "证书链不受信任。",
       "certificate_expired_or_not_yet_valid": "证书已过期或尚未生效。",
-
       "dns_api_rejected": "Cloudflare 拒绝了请求。请检查凭据和区域权限。",
       "invalid_node_ip": "请输入有效的服务器 IP 地址。",
       "invalid_ssh_access": "请检查 SSH 用户和端口。",
@@ -249,7 +251,10 @@
       "invalid_node_backup_key": "节点恢复密钥无效。",
       "invalid_node_backup_archive": "备份文件无效或过大。",
       "invalid_node_backup_manifest": "备份清单或数据库校验和无效。",
-      "incomplete_node_backup_exclusions": "完整备份仅可排除流量统计和变更日志。"
+      "incomplete_node_backup_exclusions": "完整备份仅可排除流量统计和变更日志。",
+      "ssh_host_key_confirmation_required": "连接前请确认 SSH 主机密钥。",
+      "invalid_ssh_host_key": "SSH 主机密钥无效。",
+      "ssh_host_key_unavailable": "无法获取 SSH 主机密钥。"
     },
     "states": {
       "ready": "就绪",

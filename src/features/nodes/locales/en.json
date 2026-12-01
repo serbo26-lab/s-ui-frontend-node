@@ -68,7 +68,10 @@
       "certificate": "Preparing domain and certificate",
       "ready": "@:nodeUI.states.ready"
     },
-    "fullBackup": "Full backup with node keys (ZIP)"
+    "fullBackup": "Full backup with node keys (ZIP)",
+    "confirmHostKey": "Confirm SSH host key",
+    "hostFingerprint": "SSH host key fingerprint",
+    "verifyFingerprint": "Verify this fingerprint in the server console before continuing. The password has not been sent."
   },
   "nodeUI": {
     "inboundTemplates": "Inbound templates",
@@ -197,7 +200,6 @@
       "certificate_key_pair_invalid": "The certificate and private key do not match.",
       "certificate_chain_untrusted": "The certificate chain is not trusted.",
       "certificate_expired_or_not_yet_valid": "The certificate is expired or not valid yet.",
-
       "dns_api_rejected": "Cloudflare rejected the request. Check the credential and zone permissions.",
       "invalid_node_ip": "Enter a valid server IP address.",
       "invalid_ssh_access": "Check the SSH user and port.",
@@ -249,7 +251,10 @@
       "invalid_node_backup_key": "The node recovery key is invalid.",
       "invalid_node_backup_archive": "Invalid or oversized backup archive.",
       "invalid_node_backup_manifest": "The backup manifest or database checksum is invalid.",
-      "incomplete_node_backup_exclusions": "A full backup may exclude only traffic statistics and the change log."
+      "incomplete_node_backup_exclusions": "A full backup may exclude only traffic statistics and the change log.",
+      "ssh_host_key_confirmation_required": "Confirm the SSH host key before connecting.",
+      "invalid_ssh_host_key": "Invalid SSH host key.",
+      "ssh_host_key_unavailable": "Unable to obtain the SSH host key."
     },
     "states": {
       "ready": "Ready",

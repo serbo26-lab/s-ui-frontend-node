@@ -68,7 +68,10 @@
       "certificate": "正在準備網域及憑證",
       "ready": "@:nodeUI.states.ready"
     },
-    "fullBackup": "包含節點金鑰的完整備份（ZIP）"
+    "fullBackup": "包含節點金鑰的完整備份（ZIP）",
+    "confirmHostKey": "確認 SSH 主機金鑰",
+    "hostFingerprint": "SSH 主機金鑰指紋",
+    "verifyFingerprint": "繼續前請在伺服器主控台核對指紋。密碼尚未傳送。"
   },
   "nodeUI": {
     "inboundTemplates": "入站範本",
@@ -197,7 +200,6 @@
       "certificate_key_pair_invalid": "憑證與私密金鑰不符。",
       "certificate_chain_untrusted": "憑證鏈不受信任。",
       "certificate_expired_or_not_yet_valid": "憑證已過期或尚未生效。",
-
       "dns_api_rejected": "Cloudflare 拒絕了請求。請檢查憑證資料及區域權限。",
       "invalid_node_ip": "請輸入有效的伺服器 IP 位址。",
       "invalid_ssh_access": "請檢查 SSH 使用者及連接埠。",
@@ -249,7 +251,10 @@
       "invalid_node_backup_key": "節點恢復金鑰無效。",
       "invalid_node_backup_archive": "備份檔案無效或過大。",
       "invalid_node_backup_manifest": "備份清單或資料庫校驗和無效。",
-      "incomplete_node_backup_exclusions": "完整備份僅可排除流量統計及變更日誌。"
+      "incomplete_node_backup_exclusions": "完整備份僅可排除流量統計及變更日誌。",
+      "ssh_host_key_confirmation_required": "連線前請確認 SSH 主機金鑰。",
+      "invalid_ssh_host_key": "SSH 主機金鑰無效。",
+      "ssh_host_key_unavailable": "無法取得 SSH 主機金鑰。"
     },
     "states": {
       "ready": "就緒",

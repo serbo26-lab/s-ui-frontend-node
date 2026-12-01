@@ -68,7 +68,10 @@
       "certificate": "Подготовка домена и сертификата",
       "ready": "@:nodeUI.states.ready"
     },
-    "fullBackup": "Полная копия с ключами нод (ZIP)"
+    "fullBackup": "Полная копия с ключами нод (ZIP)",
+    "confirmHostKey": "Подтвердить ключ SSH-сервера",
+    "hostFingerprint": "Отпечаток ключа SSH-сервера",
+    "verifyFingerprint": "Перед продолжением сверьте отпечаток с консолью сервера. Пароль ещё не передавался."
   },
   "nodeUI": {
     "dnsAlreadyRemoved": "DNS-записи уже удалены",
@@ -197,7 +200,6 @@
       "certificate_key_pair_invalid": "Сертификат и приватный ключ не соответствуют друг другу.",
       "certificate_chain_untrusted": "Цепочка сертификата не является доверенной.",
       "certificate_expired_or_not_yet_valid": "Срок сертификата истёк или ещё не начался.",
-
       "dns_api_rejected": "Cloudflare отклонил запрос. Проверьте ключ и права зоны.",
       "invalid_node_ip": "Укажите корректный IP сервера.",
       "invalid_ssh_access": "Проверьте пользователя и порт SSH.",
@@ -249,7 +251,10 @@
       "invalid_node_backup_key": "Некорректный ключ восстановления нод.",
       "invalid_node_backup_archive": "Неверный или слишком большой архив.",
       "invalid_node_backup_manifest": "Неверный манифест или контрольная сумма базы.",
-      "incomplete_node_backup_exclusions": "Из полной копии можно исключить только статистику трафика и журнал изменений."
+      "incomplete_node_backup_exclusions": "Из полной копии можно исключить только статистику трафика и журнал изменений.",
+      "ssh_host_key_confirmation_required": "Подтвердите ключ SSH-сервера перед подключением.",
+      "invalid_ssh_host_key": "Некорректный ключ SSH-сервера.",
+      "ssh_host_key_unavailable": "Не удалось получить ключ SSH-сервера."
     },
     "states": {
       "ready": "Готово",

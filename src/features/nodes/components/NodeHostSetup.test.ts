@@ -3,10 +3,17 @@ import {flushPromises,mount} from '@vue/test-utils'
 import {i18n} from '@/locales'
 import Http from '@/plugins/httputil'
 import NodeHostSetup from '@/features/nodes/dialogs/NodeHostSetup.vue'
+import NodeSSHHostKey from '@/features/nodes/dialogs/NodeSSHHostKey.vue'
 import type {NodeProvisionRequest,NodeRecord} from '@/features/nodes/types/nodes'
 
 const stub={props:['modelValue','label','disabled','value','items'],template:'<div><slot /></div>'}
-const global={plugins:[i18n],renderStubDefaultSlot:true,stubs:Object.fromEntries(['VDialog','VCard','VCardTitle','VDivider','VCardText','VRow','VCol','VTextField','VTextarea','VSelect','VSwitch','VCheckbox','VAlert','VBtn','VCardActions','VSpacer'].map(name=>[name,{...stub,name}]))}
+const global={plugins:[i18n],renderStubDefaultSlot:true,stubs:{NodeSSHHostKey:{name:'NodeSSHHostKey',props:['target'],template:'<div />'},...Object.fromEntries(['VDialog','VCard','VCardTitle','VDivider','VCardText','VRow','VCol','VTextField','VTextarea','VSelect','VSwitch','VCheckbox','VAlert','VBtn','VCardActions','VSpacer'].map(name=>[name,{...stub,name}]))}}
+async function confirmKey(w:ReturnType<typeof mount>) {
+ await w.vm.$nextTick()
+ const dialog=w.findComponent(NodeSSHHostKey)
+ if(dialog.exists())dialog.vm.$emit('confirm','ssh-ed25519 test-only-host-key')
+ await w.vm.$nextTick()
+}
 const base={visible:true,templates:[],profiles:[],tlsProfiles:[],recover:false,busy:false,error:''}
 
 it('keeps one create request across a failed response and clears bootstrap secrets on close',async()=>{
@@ -14,7 +21,7 @@ it('keeps one create request across a failed response and clears bootstrap secre
  const inputs=w.findAllComponents({name:'VTextField'});expect(inputs).toHaveLength(5)
  inputs[0].vm.$emit('update:modelValue','Test node');inputs[1].vm.$emit('update:modelValue','192.0.2.10');inputs[4].vm.$emit('update:modelValue','fixture-password');await w.vm.$nextTick()
  const submit=()=>w.findAllComponents({name:'VBtn'}).at(-1)!.vm.$emit('click')
- submit();await w.setProps({error:'fixture network response failure'});submit()
+ submit();await confirmKey(w);await w.setProps({error:'fixture network response failure'});submit();await confirmKey(w)
  const requests=w.emitted('save')!.map(e=>e[0] as NodeProvisionRequest)
  expect(requests[0]).toMatchObject({model_version:2,name:'Test node',ip:'192.0.2.10',protocols:[],template_id:0})
  expect(requests[0].request_key).toBe(requests[1].request_key)
@@ -36,7 +43,7 @@ it('assigns a DNS profile automatically for TLS without asking for PEM or server
  expect(requestTemplate).toHaveBeenCalledWith('api/node-template-version',{id:3})
  requestTemplate.mockRestore()
  expect(w.findAllComponents({name:'VTextarea'})).toHaveLength(0)
- const button=w.findAllComponents({name:'VBtn'}).at(-1)!;expect(button.props('disabled')).toBe(false);button.vm.$emit('click')
+ const button=w.findAllComponents({name:'VBtn'}).at(-1)!;expect(button.props('disabled')).toBe(false);button.vm.$emit('click');await confirmKey(w)
  const request=w.emitted('save')![0][0] as NodeProvisionRequest
  expect(request.domain).toMatchObject({mode:'managed',profile_id:2,zone_id:profile.zones[0].id,automatic_prefix:true,certificate_mode:'auto'})
  w.unmount()
@@ -50,7 +57,22 @@ it('retains the opened settings version during polling and requires password for
  w.findAllComponents({name:'VCheckbox'})[0].vm.$emit('update:modelValue',true);await w.vm.$nextTick()
  expect(w.findAllComponents({name:'VBtn'}).at(-1)!.props('disabled')).toBe(true)
  w.findAllComponents({name:'VTextField'})[4].vm.$emit('update:modelValue','fixture-password');await w.vm.$nextTick()
- w.findAllComponents({name:'VBtn'}).at(-1)!.vm.$emit('click')
+ w.findAllComponents({name:'VBtn'}).at(-1)!.vm.$emit('click');await confirmKey(w)
  expect(w.emitted('save')![0][0]).toMatchObject({node_id:7,expected_version:9,action:'recover',replace_host_key:true,template_id:4})
+ w.unmount()
+})
+
+it('does not send credentials before confirmation and discards a confirmation for another address',async()=>{
+ const w=mount(NodeHostSetup,{props:base,global})
+ const inputs=w.findAllComponents({name:'VTextField'})
+ inputs[0].vm.$emit('update:modelValue','Test node');inputs[1].vm.$emit('update:modelValue','192.0.2.10');inputs[4].vm.$emit('update:modelValue','test-only-password')
+ await w.vm.$nextTick()
+ w.findAllComponents({name:'VBtn'}).at(-1)!.vm.$emit('click');await w.vm.$nextTick()
+ expect(w.emitted('save')).toBeUndefined()
+ const old=w.findComponent(NodeSSHHostKey)
+ expect(old.props('target')).toEqual({ip:'192.0.2.10',ssh_port:22})
+ inputs[1].vm.$emit('update:modelValue','192.0.2.11');await w.vm.$nextTick()
+ old.vm.$emit('confirm','ssh-ed25519 test-only-old-host-key')
+ expect(w.emitted('save')).toBeUndefined()
  w.unmount()
 })

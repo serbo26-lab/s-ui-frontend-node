@@ -68,7 +68,10 @@
       "certificate": "Đang chuẩn bị miền và chứng chỉ",
       "ready": "@:nodeUI.states.ready"
     },
-    "fullBackup": "Sao lưu đầy đủ kèm khóa nút (ZIP)"
+    "fullBackup": "Sao lưu đầy đủ kèm khóa nút (ZIP)",
+    "confirmHostKey": "Xác nhận khóa máy chủ SSH",
+    "hostFingerprint": "Dấu vân tay khóa máy chủ SSH",
+    "verifyFingerprint": "Kiểm tra dấu vân tay trong bảng điều khiển máy chủ trước khi tiếp tục. Mật khẩu chưa được gửi."
   },
   "nodeUI": {
     "inboundTemplates": "Mẫu Đầu Vào",
@@ -197,7 +200,6 @@
       "certificate_key_pair_invalid": "Chứng chỉ và khóa riêng không khớp.",
       "certificate_chain_untrusted": "Chuỗi chứng chỉ không đáng tin cậy.",
       "certificate_expired_or_not_yet_valid": "Chứng chỉ đã hết hạn hoặc chưa có hiệu lực.",
-
       "dns_api_rejected": "Cloudflare từ chối yêu cầu. Kiểm tra thông tin xác thực và quyền của vùng.",
       "invalid_node_ip": "Nhập địa chỉ IP máy chủ hợp lệ.",
       "invalid_ssh_access": "Kiểm tra người dùng và cổng SSH.",
@@ -249,7 +251,10 @@
       "invalid_node_backup_key": "Khóa khôi phục nút không hợp lệ.",
       "invalid_node_backup_archive": "Tệp sao lưu không hợp lệ hoặc quá lớn.",
       "invalid_node_backup_manifest": "Bản kê sao lưu hoặc checksum cơ sở dữ liệu không hợp lệ.",
-      "incomplete_node_backup_exclusions": "Sao lưu đầy đủ chỉ có thể loại trừ thống kê lưu lượng và nhật ký thay đổi."
+      "incomplete_node_backup_exclusions": "Sao lưu đầy đủ chỉ có thể loại trừ thống kê lưu lượng và nhật ký thay đổi.",
+      "ssh_host_key_confirmation_required": "Xác nhận khóa máy chủ SSH trước khi kết nối.",
+      "invalid_ssh_host_key": "Khóa máy chủ SSH không hợp lệ.",
+      "ssh_host_key_unavailable": "Không thể lấy khóa máy chủ SSH."
     },
     "states": {
       "ready": "Sẵn sàng",
