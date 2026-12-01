@@ -42,7 +42,6 @@
     "user": "کاربر SSH",
     "port": "پورت SSH",
     "password": "رمز SSH",
-    "optionalPassword": "رمز SSH (اختیاری)",
     "random": "ساخت زیردامنه",
     "prefix": "پیشوند زیردامنه",
     "fqdn": "دامنهٔ گره",
@@ -79,7 +78,7 @@
     "editInboundTemplate": "ویرایش الگوی ورودی",
     "dnsIP": "IP عمومی برای DNS",
     "dnsAlreadyRemoved": "رکوردهای DNS قبلاً حذف شده‌اند",
-    "serverAlreadyStopped": "سرور دوباره نصب شده یا عامل به‌صورت دستی متوقف شده است",
+    "serverAlreadyStopped": "فقط رکورد گره حذف شود؛ پاکسازی عامل، کلید SSH و قوانین فایروال باقی‌مانده در سرور را خودم انجام می‌دهم.",
     "sniRequired": "SNI را دستی وارد کنید یا دامنهٔ گره را انتخاب کنید.",
     "copyClash": "کپی آدرس CLASH",
     "openClash": "بازکردن سابسکریپشن CLASH",
@@ -254,7 +253,11 @@
       "incomplete_node_backup_exclusions": "پشتیبان کامل فقط می‌تواند آمار ترافیک و تاریخچهٔ تغییرات را مستثنی کند.",
       "ssh_host_key_confirmation_required": "پیش از اتصال، کلید میزبان SSH را تأیید کنید.",
       "invalid_ssh_host_key": "کلید میزبان SSH نامعتبر است.",
-      "ssh_host_key_unavailable": "دریافت کلید میزبان SSH ممکن نشد."
+      "ssh_host_key_unavailable": "دریافت کلید میزبان SSH ممکن نشد.",
+      "node_uninstall_failed": "عامل از سرور حذف نشد. دسترسی SSH را بازیابی و دوباره تلاش کنید، یا پاکسازی جداگانهٔ سرور را تأیید کنید.",
+      "node_removal_pending": "حذف گره کامل نشده است. حذف را دوباره انجام دهید.",
+      "node_host_operation_failed": "عامل از سرور حذف نشد. دسترسی SSH را بازیابی و دوباره تلاش کنید، یا پاکسازی جداگانهٔ سرور را تأیید کنید.",
+      "node_host_identity_mismatch": "عامل از سرور حذف نشد. دسترسی SSH را بازیابی و دوباره تلاش کنید، یا پاکسازی جداگانهٔ سرور را تأیید کنید."
     },
     "states": {
       "ready": "آماده",

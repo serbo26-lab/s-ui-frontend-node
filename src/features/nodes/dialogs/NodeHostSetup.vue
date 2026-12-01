@@ -64,7 +64,7 @@
             >
               <v-text-field
                 v-model="form.password"
-                :label="$t(node&&!form.replace_host_key?'nodeOnboarding.optionalPassword':'nodeOnboarding.password')"
+                :label="$t('nodeOnboarding.password')"
                 type="password"
                 autocomplete="new-password"
               />
@@ -308,8 +308,7 @@ const valid = computed(
     Number.isInteger(form.value.ssh_port) &&
     form.value.ssh_port >= 1 &&
     form.value.ssh_port <= 65535 &&
-    (!!props.node || !!form.value.password) &&
-    (!form.value.replace_host_key || !!form.value.password) &&
+    !!form.value.password &&
     !templateLoading.value &&
     !loadError.value &&
     (!needsDomain.value || domainReady()),

@@ -42,7 +42,6 @@
     "user": "SSH 用户",
     "port": "SSH 端口",
     "password": "SSH 密码",
-    "optionalPassword": "SSH 密码（可选）",
     "random": "生成子域名",
     "prefix": "子域名前缀",
     "fqdn": "节点域名",
@@ -79,7 +78,7 @@
     "editInboundTemplate": "编辑入站模板",
     "dnsIP": "DNS 公网 IP",
     "dnsAlreadyRemoved": "DNS 记录已删除",
-    "serverAlreadyStopped": "服务器已重装或代理已手动停止",
+    "serverAlreadyStopped": "仅删除节点记录；我将自行清理服务器上残留的代理、SSH 密钥和防火墙规则。",
     "sniRequired": "请手动输入 SNI 或选择节点域名。",
     "copyClash": "复制 Clash URL",
     "openClash": "打开 Clash 订阅",
@@ -254,7 +253,11 @@
       "incomplete_node_backup_exclusions": "完整备份仅可排除流量统计和变更日志。",
       "ssh_host_key_confirmation_required": "连接前请确认 SSH 主机密钥。",
       "invalid_ssh_host_key": "SSH 主机密钥无效。",
-      "ssh_host_key_unavailable": "无法获取 SSH 主机密钥。"
+      "ssh_host_key_unavailable": "无法获取 SSH 主机密钥。",
+      "node_uninstall_failed": "无法从服务器移除代理。请恢复 SSH 后重试，或确认单独清理服务器。",
+      "node_removal_pending": "节点删除尚未完成，请重试。",
+      "node_host_operation_failed": "无法从服务器移除代理。请恢复 SSH 后重试，或确认单独清理服务器。",
+      "node_host_identity_mismatch": "无法从服务器移除代理。请恢复 SSH 后重试，或确认单独清理服务器。"
     },
     "states": {
       "ready": "就绪",

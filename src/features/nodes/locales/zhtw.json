@@ -42,7 +42,6 @@
     "user": "SSH 使用者",
     "port": "SSH 連接埠",
     "password": "SSH 密碼",
-    "optionalPassword": "SSH 密碼（選填）",
     "random": "產生子網域",
     "prefix": "子網域前綴",
     "fqdn": "節點網域",
@@ -79,7 +78,7 @@
     "editInboundTemplate": "編輯入站範本",
     "dnsIP": "DNS 公開 IP",
     "dnsAlreadyRemoved": "DNS 記錄已刪除",
-    "serverAlreadyStopped": "伺服器已重新安裝或代理程式已手動停止",
+    "serverAlreadyStopped": "僅刪除節點記錄；我將自行清理伺服器上殘留的代理程式、SSH 金鑰和防火牆規則。",
     "sniRequired": "請手動輸入 SNI 或選擇節點網域。",
     "copyClash": "複製 Clash URL",
     "openClash": "開啟 Clash 訂閱",
@@ -254,7 +253,11 @@
       "incomplete_node_backup_exclusions": "完整備份僅可排除流量統計及變更日誌。",
       "ssh_host_key_confirmation_required": "連線前請確認 SSH 主機金鑰。",
       "invalid_ssh_host_key": "SSH 主機金鑰無效。",
-      "ssh_host_key_unavailable": "無法取得 SSH 主機金鑰。"
+      "ssh_host_key_unavailable": "無法取得 SSH 主機金鑰。",
+      "node_uninstall_failed": "無法從伺服器移除代理程式。請恢復 SSH 後重試，或確認另行清理伺服器。",
+      "node_removal_pending": "節點刪除尚未完成，請重試。",
+      "node_host_operation_failed": "無法從伺服器移除代理程式。請恢復 SSH 後重試，或確認另行清理伺服器。",
+      "node_host_identity_mismatch": "無法從伺服器移除代理程式。請恢復 SSH 後重試，或確認另行清理伺服器。"
     },
     "states": {
       "ready": "就緒",

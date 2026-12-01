@@ -42,7 +42,6 @@
     "user": "Người dùng SSH",
     "port": "Cổng SSH",
     "password": "Mật khẩu SSH",
-    "optionalPassword": "Mật khẩu SSH (tùy chọn)",
     "random": "Tạo tên miền phụ",
     "prefix": "Tiền tố tên miền phụ",
     "fqdn": "Miền của nút",
@@ -79,7 +78,7 @@
     "editInboundTemplate": "Sửa mẫu Đầu Vào",
     "dnsIP": "IP công khai cho DNS",
     "dnsAlreadyRemoved": "Bản ghi DNS đã được xóa",
-    "serverAlreadyStopped": "Máy chủ đã cài lại hoặc tác nhân đã được dừng thủ công",
+    "serverAlreadyStopped": "Chỉ xóa bản ghi nút; tôi sẽ tự dọn tác nhân, khóa SSH và quy tắc tường lửa còn lại trên máy chủ.",
     "sniRequired": "Nhập SNI thủ công hoặc chọn miền của nút.",
     "copyClash": "Sao chép URL Clash",
     "openClash": "Mở Clash đăng ký",
@@ -254,7 +253,11 @@
       "incomplete_node_backup_exclusions": "Sao lưu đầy đủ chỉ có thể loại trừ thống kê lưu lượng và nhật ký thay đổi.",
       "ssh_host_key_confirmation_required": "Xác nhận khóa máy chủ SSH trước khi kết nối.",
       "invalid_ssh_host_key": "Khóa máy chủ SSH không hợp lệ.",
-      "ssh_host_key_unavailable": "Không thể lấy khóa máy chủ SSH."
+      "ssh_host_key_unavailable": "Không thể lấy khóa máy chủ SSH.",
+      "node_uninstall_failed": "Không thể gỡ tác nhân khỏi máy chủ. Khôi phục SSH rồi thử lại, hoặc xác nhận dọn dẹp máy chủ riêng.",
+      "node_removal_pending": "Chưa hoàn tất xóa nút. Hãy thử xóa lại.",
+      "node_host_operation_failed": "Không thể gỡ tác nhân khỏi máy chủ. Khôi phục SSH rồi thử lại, hoặc xác nhận dọn dẹp máy chủ riêng.",
+      "node_host_identity_mismatch": "Không thể gỡ tác nhân khỏi máy chủ. Khôi phục SSH rồi thử lại, hoặc xác nhận dọn dẹp máy chủ riêng."
     },
     "states": {
       "ready": "Sẵn sàng",

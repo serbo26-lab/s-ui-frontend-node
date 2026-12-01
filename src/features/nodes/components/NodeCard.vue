@@ -48,7 +48,6 @@
         <v-card-text class="node-delete-body overflow-y-auto">
           {{ $t('confirm') }}
           <v-checkbox
-            v-if="requireStoppedConfirmation"
             v-model="serverStoppedConfirmed"
             :label="$t('nodeUI.serverAlreadyStopped')"
             :disabled="busy"

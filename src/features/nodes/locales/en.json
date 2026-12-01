@@ -42,7 +42,6 @@
     "user": "SSH user",
     "port": "SSH port",
     "password": "SSH password",
-    "optionalPassword": "SSH password (optional)",
     "random": "Generate a subdomain",
     "prefix": "Subdomain prefix",
     "fqdn": "Node domain",
@@ -79,7 +78,7 @@
     "editInboundTemplate": "Edit inbound template",
     "dnsIP": "Public IP for DNS",
     "dnsAlreadyRemoved": "DNS records already removed",
-    "serverAlreadyStopped": "The server was reinstalled or the agent was stopped manually",
+    "serverAlreadyStopped": "Remove the node record only; I will handle any remaining agent, SSH key and firewall rules on the server.",
     "sniRequired": "Enter a manual SNI or select the node domain.",
     "copyClash": "Copy Clash URL",
     "openClash": "Open Clash subscription",
@@ -254,7 +253,11 @@
       "incomplete_node_backup_exclusions": "A full backup may exclude only traffic statistics and the change log.",
       "ssh_host_key_confirmation_required": "Confirm the SSH host key before connecting.",
       "invalid_ssh_host_key": "Invalid SSH host key.",
-      "ssh_host_key_unavailable": "Unable to obtain the SSH host key."
+      "ssh_host_key_unavailable": "Unable to obtain the SSH host key.",
+      "node_uninstall_failed": "The agent could not be removed from the server. Restore SSH access and retry, or confirm that server cleanup is handled separately.",
+      "node_removal_pending": "Node removal is pending. Retry removal.",
+      "node_host_operation_failed": "The agent could not be removed from the server. Restore SSH access and retry, or confirm that server cleanup is handled separately.",
+      "node_host_identity_mismatch": "The agent could not be removed from the server. Restore SSH access and retry, or confirm that server cleanup is handled separately."
     },
     "states": {
       "ready": "Ready",
