@@ -51,6 +51,13 @@
     @close="resourceOpen=false"
     @profiles="resourceOpen=false;detailOpen=false;tab='dns'"
   />
+  <NodeAddresses
+    v-if="selected"
+    :visible="addressesOpen"
+    :node="selected"
+    @close="addressesOpen=false"
+    @saved="store.loadResources()"
+  />
   <NodeSpecEntry
     :visible="overrideOpen"
     :value="editingEntry"
@@ -433,6 +440,12 @@
                         </v-col>
                       </v-row>
                     </v-list-item>
+                    <v-list-item
+                      :title="$t('nodeUI.rotation.title')"
+                      append-icon="mdi-chevron-right"
+                      :disabled="busy||selectedInstalling"
+                      @click="addressesOpen=true"
+                    />
                     <template v-if="store.installations.some(i=>i.node_id===selectedId)">
                       <v-divider />
                       <v-list-item
@@ -768,6 +781,7 @@ import NodeCard from './NodeCard.vue'
 import NodeLiveTemplate from '@/features/nodes/dialogs/NodeLiveTemplate.vue'
 import NodeDNSProfile from '@/features/nodes/dialogs/NodeDNSProfile.vue'
 import NodeResources from '@/features/nodes/dialogs/NodeResources.vue'
+import NodeAddresses from '@/features/nodes/dialogs/NodeAddresses.vue'
 import NodeSpecEntry from '@/features/nodes/dialogs/NodeSpecEntry.vue'
 const store = Nodes(),
   { t, te } = useI18n(),
@@ -892,6 +906,7 @@ let confirmAction: () => Promise<void> = async () => {},
   workspaceTicket = 0,
   alive = true
 const dnsAlreadyRemoved = ref(false)
+const addressesOpen = ref(false)
 const serverAlreadyStopped = ref(false)
 const allowDnsConfirmation = ref(false)
 const dnsCleanupErrors = new Set([

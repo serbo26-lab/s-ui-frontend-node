@@ -265,7 +265,27 @@
       "agent_upgrade_bundle_unavailable": "The agent bundle for this panel version is unavailable.",
       "agent_update_conflict": "The update target has changed. Refresh the node and try again.",
       "agent_upgrade_waiting": "The node is busy or unavailable.",
-      "agent_update_failed": "The update failed. The previous agent is retained or restored by the node."
+      "agent_update_failed": "The update failed. The previous agent is retained or restored by the node.",
+      "node_address_agent_update_required": "Update the node agent manually to use the address pool.",
+      "node_address_managed_domain_required": "Configure a managed domain for this node first.",
+      "node_address_version_conflict": "Settings have changed. Refresh and retry.",
+      "node_address_change_pending": "Wait for the current address change to finish.",
+      "node_address_keep_published_ip": "Switch DNS before removing the published IP.",
+      "node_address_invalid_ipv4": "Enter a valid IPv4 address.",
+      "node_address_duplicate": "This IP is already in the list.",
+      "node_address_pool_size_invalid": "Keep between 1 and 128 addresses.",
+      "node_address_method_invalid": "Select sequential or random rotation.",
+      "node_address_interval_invalid": "Use an interval from 1 to 525600 minutes.",
+      "node_address_not_in_pool": "Add this IP to the address pool first.",
+      "node_address_request_invalid": "Invalid address change request.",
+      "node_address_request_conflict": "This request was already used for another address.",
+      "node_address_target_changed": "The domain or SSH target has changed. Save the address pool again.",
+      "node_address_dns_changed": "The DNS record has changed outside this address pool. Check the record before retrying.",
+      "node_address_pool_invalid": "The address pool is invalid. Save it again.",
+      "node_address_listener_conflict": "An inbound is bound to one pool IP. Use a wildcard listening address for multiple IPs.",
+      "node_address_inventory_unavailable": "Unable to retrieve node addresses. Retry.",
+      "node_address_inventory_invalid": "The node returned an invalid address inventory.",
+      "node_address_use_pool": "Change the published IP in IP addresses."
     },
     "states": {
       "ready": "Ready",
@@ -280,6 +300,28 @@
     "zoneID": "Zone ID",
     "apiToken": "@:tls.provider.apiToken",
     "updateAgent": "Update agent",
-    "availableAgent": "Available sing-box"
+    "availableAgent": "Available sing-box",
+    "rotation": {
+      "title": "IP addresses",
+      "management": "SSH address",
+      "published": "Published IP",
+      "automatic": "Automatic rotation",
+      "method": "Method",
+      "sequential": "Sequential",
+      "random": "Random",
+      "interval": "Interval (minutes)",
+      "next": "Next rotation",
+      "history": "History",
+      "time": "Date",
+      "refresh": "Refresh",
+      "publish": "Publish IP",
+      "up": "@:actions.moveUp",
+      "down": "@:actions.moveDown",
+      "states": {
+        "pending": "@:nodeUI.states.pending",
+        "done": "@:nodeUI.agentUpdates.done",
+        "cancelled": "Cancelled"
+      }
+    }
   }
 }

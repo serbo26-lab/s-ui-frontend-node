@@ -265,7 +265,27 @@
       "agent_upgrade_bundle_unavailable": "بسته عامل برای این نسخه پنل در دسترس نیست.",
       "agent_update_conflict": "هدف به‌روزرسانی تغییر کرده است. اطلاعات نود را تازه‌سازی و دوباره تلاش کنید.",
       "agent_upgrade_waiting": "نود مشغول است یا در دسترس نیست.",
-      "agent_update_failed": "به‌روزرسانی ناموفق بود. نود عامل قبلی را نگه می‌دارد یا بازیابی می‌کند."
+      "agent_update_failed": "به‌روزرسانی ناموفق بود. نود عامل قبلی را نگه می‌دارد یا بازیابی می‌کند.",
+      "node_address_agent_update_required": "برای استفاده از مجموعه آدرس‌ها، عامل نود را دستی به‌روزرسانی کنید.",
+      "node_address_managed_domain_required": "ابتدا دامنه مدیریت‌شده این نود را تنظیم کنید.",
+      "node_address_version_conflict": "تنظیمات تغییر کرده است. تازه‌سازی و دوباره تلاش کنید.",
+      "node_address_change_pending": "منتظر پایان تغییر آدرس فعلی بمانید.",
+      "node_address_keep_published_ip": "پیش از حذف IP منتشرشده، DNS را تغییر دهید.",
+      "node_address_invalid_ipv4": "یک آدرس IPv4 معتبر وارد کنید.",
+      "node_address_duplicate": "این IP از قبل در فهرست است.",
+      "node_address_pool_size_invalid": "بین ۱ تا ۱۲۸ آدرس نگه دارید.",
+      "node_address_method_invalid": "چرخش ترتیبی یا تصادفی را انتخاب کنید.",
+      "node_address_interval_invalid": "فاصله را بین ۱ تا ۵۲۵۶۰۰ دقیقه وارد کنید.",
+      "node_address_not_in_pool": "ابتدا این IP را به مجموعه آدرس‌ها اضافه کنید.",
+      "node_address_request_invalid": "درخواست تغییر آدرس نامعتبر است.",
+      "node_address_request_conflict": "این درخواست قبلاً برای آدرس دیگری استفاده شده است.",
+      "node_address_target_changed": "دامنه یا مقصد SSH تغییر کرده است. مجموعه آدرس‌ها را دوباره ذخیره کنید.",
+      "node_address_dns_changed": "رکورد DNS خارج از این مجموعه تغییر کرده است. پیش از تلاش مجدد آن را بررسی کنید.",
+      "node_address_pool_invalid": "مجموعه آدرس‌ها نامعتبر است. دوباره ذخیره کنید.",
+      "node_address_listener_conflict": "یک ورودی به یک IP مجموعه متصل است. برای چند IP روی همه آدرس‌ها گوش دهید.",
+      "node_address_inventory_unavailable": "دریافت آدرس‌های نود ممکن نیست. دوباره تلاش کنید.",
+      "node_address_inventory_invalid": "نود فهرست آدرس نامعتبری برگرداند.",
+      "node_address_use_pool": "IP منتشرشده را در آدرس‌های IP تغییر دهید."
     },
     "states": {
       "ready": "آماده",
@@ -280,6 +300,28 @@
     "zoneID": "شناسهٔ ناحیه",
     "apiToken": "@:tls.provider.apiToken",
     "updateAgent": "به‌روزرسانی عامل",
-    "availableAgent": "sing-box موجود"
+    "availableAgent": "sing-box موجود",
+    "rotation": {
+      "title": "آدرس‌های IP",
+      "management": "آدرس SSH",
+      "published": "IP منتشرشده",
+      "automatic": "چرخش خودکار",
+      "method": "روش",
+      "sequential": "ترتیبی",
+      "random": "تصادفی",
+      "interval": "فاصله (دقیقه)",
+      "next": "چرخش بعدی",
+      "history": "تاریخچه",
+      "time": "تاریخ",
+      "refresh": "تازه‌سازی",
+      "publish": "انتشار IP",
+      "up": "@:actions.moveUp",
+      "down": "@:actions.moveDown",
+      "states": {
+        "pending": "@:nodeUI.states.pending",
+        "done": "@:nodeUI.agentUpdates.done",
+        "cancelled": "لغوشده"
+      }
+    }
   }
 }

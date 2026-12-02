@@ -265,7 +265,27 @@
       "agent_upgrade_bundle_unavailable": "此面板版本的代理程式套件無法使用。",
       "agent_update_conflict": "更新目標已變更。請重新整理節點後再試。",
       "agent_upgrade_waiting": "節點忙碌或無法使用。",
-      "agent_update_failed": "更新失敗。節點會保留或還原先前的代理程式。"
+      "agent_update_failed": "更新失敗。節點會保留或還原先前的代理程式。",
+      "node_address_agent_update_required": "請手動更新節點代理以使用位址集區。",
+      "node_address_managed_domain_required": "請先為此節點設定受管網域。",
+      "node_address_version_conflict": "設定已變更，請重新整理後再試。",
+      "node_address_change_pending": "請等待目前的位址切換完成。",
+      "node_address_keep_published_ip": "刪除已發佈 IP 前請先切換 DNS。",
+      "node_address_invalid_ipv4": "請輸入有效的 IPv4 位址。",
+      "node_address_duplicate": "此 IP 已在清單中。",
+      "node_address_pool_size_invalid": "請保留 1 至 128 個位址。",
+      "node_address_method_invalid": "請選擇依序或隨機輪換。",
+      "node_address_interval_invalid": "間隔必須為 1 至 525600 分鐘。",
+      "node_address_not_in_pool": "請先將此 IP 新增至位址集區。",
+      "node_address_request_invalid": "位址切換要求無效。",
+      "node_address_request_conflict": "此要求已用於其他位址。",
+      "node_address_target_changed": "網域或 SSH 目標已變更，請重新儲存位址集區。",
+      "node_address_dns_changed": "DNS 記錄已在位址集區之外變更，請檢查後再試。",
+      "node_address_pool_invalid": "位址集區無效，請重新儲存。",
+      "node_address_listener_conflict": "輸入連線綁定了集區中的單一 IP。使用多個 IP 時請監聽所有位址。",
+      "node_address_inventory_unavailable": "無法取得節點位址，請再試一次。",
+      "node_address_inventory_invalid": "節點傳回的位址清單無效。",
+      "node_address_use_pool": "請在 IP 位址中變更已發佈 IP。"
     },
     "states": {
       "ready": "就緒",
@@ -280,6 +300,28 @@
     "zoneID": "區域 ID",
     "apiToken": "@:tls.provider.apiToken",
     "updateAgent": "更新代理程式",
-    "availableAgent": "可用 sing-box"
+    "availableAgent": "可用 sing-box",
+    "rotation": {
+      "title": "IP 位址",
+      "management": "SSH 位址",
+      "published": "已發佈 IP",
+      "automatic": "自動輪換",
+      "method": "方式",
+      "sequential": "依序",
+      "random": "隨機",
+      "interval": "間隔（分鐘）",
+      "next": "下次輪換",
+      "history": "歷史記錄",
+      "time": "日期",
+      "refresh": "重新整理",
+      "publish": "發佈 IP",
+      "up": "@:actions.moveUp",
+      "down": "@:actions.moveDown",
+      "states": {
+        "pending": "@:nodeUI.states.pending",
+        "done": "@:nodeUI.agentUpdates.done",
+        "cancelled": "已取消"
+      }
+    }
   }
 }
