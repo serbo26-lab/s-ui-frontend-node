@@ -83,10 +83,10 @@ const original = ref<string[]>([])
 const revision = ref(0)
 const saving = ref(false)
 const error = ref('')
-const sorted = (values: string[]) => [...values].sort()
+const sorted = (values: string[]) => [...values].sort((a, b) => a.localeCompare(b))
 const changed = computed(() => JSON.stringify(sorted(groups.value)) !== JSON.stringify(original.value))
 const availableGroups = computed(() => sorted([...new Set([
-  ...(data.get('groups') as string[]), ...store.nodes.flatMap(node => node.groups ?? []), ...groups.value,
+  ...data.clients.map(client => client.group).filter(Boolean), ...store.nodes.flatMap(node => node.groups ?? []), ...groups.value,
 ])]))
 function validGroups(value: unknown): true | string {
   return Array.isArray(value) && value.every(group => typeof group === 'string' && group.trim().length > 0) &&
