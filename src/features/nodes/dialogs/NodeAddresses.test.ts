@@ -33,7 +33,8 @@ function open() {
       stubs: {
         VDialog: true, VCard: true, VCardTitle: true, VCardText: true, VCardActions: true,
         VContainer: true, VDivider: true, VRow: true, VCol: true, VSpacer: true,
-        VAlert: true, VTable: true, VCheckbox: true,
+        VAlert: true, VTable: true,
+        VCheckbox: { name: 'VCheckbox', props: ['modelValue'], template: '<div/>' },
         VExpansionPanels: true, VExpansionPanel: true, VExpansionPanelTitle: true, VExpansionPanelText: true,
         VSwitch: { name: 'VSwitch', props: ['modelValue'], template: '<div/>' },
         VSelect: { name: 'VSelect', props: ['modelValue'], template: '<div/>' },
@@ -53,6 +54,8 @@ it('preserves the draft through node-object refreshes and address polling', asyn
     wrapper.getComponent({ name: 'VSelect' }).vm.$emit('update:modelValue', 'random')
     wrapper.getComponent({ name: 'VTextField' }).vm.$emit('update:modelValue', 15)
     wrapper.getComponent({ name: 'VCombobox' }).vm.$emit('update:modelValue', '192.0.2.3')
+    wrapper.findAllComponents({ name: 'VCheckbox' })[0]!.vm.$emit('update:modelValue', false)
+    await wrapper.find('button[aria-label="Move down"]').trigger('click')
     await wrapper.setProps({ node: { ...node, last_seen: 105 } })
     expect(Http.get).toHaveBeenCalledTimes(1)
     await vi.advanceTimersByTimeAsync(15000)
@@ -61,6 +64,7 @@ it('preserves the draft through node-object refreshes and address polling', asyn
     expect(wrapper.getComponent({ name: 'VSelect' }).props('modelValue')).toBe('random')
     expect(wrapper.getComponent({ name: 'VTextField' }).props('modelValue')).toBe(15)
     expect(wrapper.getComponent({ name: 'VCombobox' }).props('modelValue')).toBe('192.0.2.3')
+    expect(wrapper.findAllComponents({ name: 'VCheckbox' }).map(field => field.props('modelValue'))).toEqual([true, false])
     await wrapper.setProps({ visible: false })
     await wrapper.setProps({ visible: true })
     await flushPromises()
