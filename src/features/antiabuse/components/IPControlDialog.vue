@@ -217,8 +217,8 @@
       </v-card-text>
       <v-card-actions>
         <v-btn
-          variant="text"
           v-tooltip:top="$t('actions.update')"
+          variant="text"
           icon="mdi-refresh"
           :aria-label="$t('actions.update')"
           :disabled="loading || saving"
