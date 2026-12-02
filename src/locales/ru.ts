@@ -516,7 +516,10 @@ export default {
     anytls: {
       idleInterval: "Интервал проверки неактивных сессий",
       idleTimeout: "Тайм-аут неактивной сессии",
-      minIdle: "Минимум неактивных сессий"
+      minIdle: "Минимум неактивных сессий",
+      paddingDefault: "По умолчанию",
+      paddingRandom: "Случайная",
+      paddingCustom: "Своя"
     },
   },
   in: {
@@ -563,6 +566,7 @@ export default {
     idleTimeout: "Таймаут бездействия",
     pingTimeout: "Таймаут пинга",
     grpcServiceName: "Имя службы",
+    grpcServiceNameSlash: "Содержит «/»: большинство клиентов (Xray, sing-box) не подключатся. Используйте буквы, цифры, - _ .",
     grpcPws: "Разрешить без потока",
   },
   mux: {
