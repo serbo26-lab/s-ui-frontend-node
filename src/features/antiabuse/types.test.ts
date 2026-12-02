@@ -18,3 +18,11 @@ it('rejects values that cannot round-trip through the IP policy API', () => {
   for (const value of [-1, 1.5, NaN, Infinity, 0x100000000, '', null]) expect(validLimit(value)).toBe(false)
   for (const value of [0, 1, 0xFFFFFFFF]) expect(validLimit(value)).toBe(true)
 })
+
+it('falls back to the default limit while preserving explicit unlimited at every level', () => {
+  const defaults = { ...config, default_limit: 3, groups: [{ group: 'unlimited', limit: 0 }] }
+  expect(effectiveLimit(undefined, 'missing', defaults)).toBe(3)
+  expect(effectiveLimit(undefined, 'unlimited', defaults)).toBe(0)
+  expect(effectiveLimit({ limit: 0 }, 'missing', defaults)).toBe(0)
+  expect(effectiveLimit({ limit: 5 }, 'missing', defaults)).toBe(5)
+})

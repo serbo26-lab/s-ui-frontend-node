@@ -25,8 +25,13 @@
       "unavailable": "Không khả dụng",
       "checking": "Đang kiểm tra chuyển tiếp",
       "applied": "Đã áp dụng",
-      "pending": "Đang áp dụng"
+      "pending": "Đang áp dụng",
+      "enabled": "Đã bật"
     },
-    "trustedProxies": "Proxy HTTP đáng tin cậy (CIDR)"
+    "trustedProxies": "Proxy HTTP đáng tin cậy (CIDR)",
+    "defaultLimit": "Giới hạn IP mặc định",
+    "advanced": "Cài đặt nâng cao",
+    "defaultWindows": "Đặt lại khoảng thời gian kiểm tra",
+    "trustedProxiesHelp": "Dành cho kết nối HTTP qua proxy ngược đáng tin cậy. Để trống khi kết nối trực tiếp."
   }
 }

@@ -25,8 +25,13 @@
       "unavailable": "不可用",
       "checking": "正在检查切换",
       "applied": "已应用",
-      "pending": "正在应用"
+      "pending": "正在应用",
+      "enabled": "已启用"
     },
-    "trustedProxies": "受信任的 HTTP 代理 (CIDR)"
+    "trustedProxies": "受信任的 HTTP 代理 (CIDR)",
+    "defaultLimit": "默认 IP 限制",
+    "advanced": "高级设置",
+    "defaultWindows": "重置检查时间窗口",
+    "trustedProxiesHelp": "用于可信反向代理后的 HTTP 入站。直接连接时留空。"
   }
 }

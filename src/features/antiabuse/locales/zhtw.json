@@ -25,8 +25,13 @@
       "unavailable": "無法使用",
       "checking": "正在檢查切換",
       "applied": "已套用",
-      "pending": "正在套用"
+      "pending": "正在套用",
+      "enabled": "已啟用"
     },
-    "trustedProxies": "受信任的 HTTP 代理 (CIDR)"
+    "trustedProxies": "受信任的 HTTP 代理 (CIDR)",
+    "defaultLimit": "預設 IP 限制",
+    "advanced": "進階設定",
+    "defaultWindows": "重設檢查時間窗口",
+    "trustedProxiesHelp": "用於可信反向代理後的 HTTP 入站。直接連線時留空。"
   }
 }
