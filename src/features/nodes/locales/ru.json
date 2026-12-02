@@ -265,7 +265,27 @@
       "agent_upgrade_bundle_unavailable": "Пакет агентов для этой версии панели недоступен.",
       "agent_update_conflict": "Цель обновления изменилась. Обновите данные ноды и повторите.",
       "agent_upgrade_waiting": "Нода занята или недоступна.",
-      "agent_update_failed": "Обновление не выполнено. Нода сохраняет или восстанавливает предыдущий агент."
+      "agent_update_failed": "Обновление не выполнено. Нода сохраняет или восстанавливает предыдущий агент.",
+      "node_address_agent_update_required": "Для использования пула адресов обновите агент ноды вручную.",
+      "node_address_managed_domain_required": "Сначала настройте управляемый домен этой ноды.",
+      "node_address_version_conflict": "Настройки изменились. Обновите данные и повторите.",
+      "node_address_change_pending": "Дождитесь завершения текущего переключения адреса.",
+      "node_address_keep_published_ip": "Перед удалением опубликованного IP переключите DNS.",
+      "node_address_invalid_ipv4": "Укажите корректный IPv4-адрес.",
+      "node_address_duplicate": "Этот IP уже есть в списке.",
+      "node_address_pool_size_invalid": "В списке должно быть от 1 до 128 адресов.",
+      "node_address_method_invalid": "Выберите последовательную или случайную ротацию.",
+      "node_address_interval_invalid": "Укажите интервал от 1 до 525600 минут.",
+      "node_address_not_in_pool": "Сначала добавьте этот IP в пул адресов.",
+      "node_address_request_invalid": "Некорректный запрос переключения адреса.",
+      "node_address_request_conflict": "Этот запрос уже использован для другого адреса.",
+      "node_address_target_changed": "Домен или адрес SSH изменился. Сохраните пул адресов заново.",
+      "node_address_dns_changed": "Запись DNS изменена за пределами этого пула. Проверьте её перед повторной попыткой.",
+      "node_address_pool_invalid": "Некорректный пул адресов. Сохраните его заново.",
+      "node_address_listener_conflict": "Входящее подключение привязано к одному IP пула. Для нескольких IP используйте прослушивание всех адресов.",
+      "node_address_inventory_unavailable": "Не удалось получить адреса ноды. Повторите попытку.",
+      "node_address_inventory_invalid": "Нода вернула некорректный список адресов.",
+      "node_address_use_pool": "Измените опубликованный IP в разделе «IP-адреса»."
     },
     "states": {
       "ready": "Готово",
@@ -280,6 +300,29 @@
     "zoneID": "ID зоны",
     "apiToken": "@:tls.provider.apiToken",
     "updateAgent": "Обновить агент",
-    "availableAgent": "Доступный sing-box"
+    "availableAgent": "Доступный sing-box",
+    "rotation": {
+      "title": "IP-адреса",
+      "management": "Адрес SSH",
+      "published": "Опубликованный IP",
+      "automatic": "Автоматическая ротация",
+      "method": "@:rule.method",
+      "sequential": "По порядку",
+      "random": "@:bulk.random",
+      "interval": "Интервал (минуты)",
+      "next": "Следующее переключение",
+      "history": "История",
+      "time": "@:admin.date",
+      "refresh": "Обновить",
+      "publish": "Опубликовать IP",
+      "up": "@:actions.moveUp",
+      "down": "@:actions.moveDown",
+      "states": {
+        "pending": "@:nodeUI.states.pending",
+        "done": "@:nodeUI.agentUpdates.done",
+        "cancelled": "Отменено",
+        "cancelling": "@:nodeUI.states.pending"
+      }
+    }
   }
 }

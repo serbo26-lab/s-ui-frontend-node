@@ -265,7 +265,27 @@
       "agent_upgrade_bundle_unavailable": "Gói tác nhân cho phiên bản bảng điều khiển này không có sẵn.",
       "agent_update_conflict": "Đích cập nhật đã thay đổi. Làm mới dữ liệu nút và thử lại.",
       "agent_upgrade_waiting": "Nút đang bận hoặc không khả dụng.",
-      "agent_update_failed": "Cập nhật thất bại. Nút giữ lại hoặc khôi phục tác nhân trước đó."
+      "agent_update_failed": "Cập nhật thất bại. Nút giữ lại hoặc khôi phục tác nhân trước đó.",
+      "node_address_agent_update_required": "Cập nhật thủ công tác nhân nút để sử dụng nhóm địa chỉ.",
+      "node_address_managed_domain_required": "Trước tiên hãy cấu hình tên miền được quản lý cho nút này.",
+      "node_address_version_conflict": "Cài đặt đã thay đổi. Làm mới rồi thử lại.",
+      "node_address_change_pending": "Chờ quá trình đổi địa chỉ hiện tại hoàn tất.",
+      "node_address_keep_published_ip": "Chuyển DNS trước khi xóa IP đã công bố.",
+      "node_address_invalid_ipv4": "Nhập địa chỉ IPv4 hợp lệ.",
+      "node_address_duplicate": "IP này đã có trong danh sách.",
+      "node_address_pool_size_invalid": "Giữ từ 1 đến 128 địa chỉ.",
+      "node_address_method_invalid": "Chọn luân chuyển tuần tự hoặc ngẫu nhiên.",
+      "node_address_interval_invalid": "Nhập khoảng thời gian từ 1 đến 525600 phút.",
+      "node_address_not_in_pool": "Trước tiên hãy thêm IP này vào nhóm địa chỉ.",
+      "node_address_request_invalid": "Yêu cầu đổi địa chỉ không hợp lệ.",
+      "node_address_request_conflict": "Yêu cầu này đã được dùng cho địa chỉ khác.",
+      "node_address_target_changed": "Tên miền hoặc đích SSH đã thay đổi. Lưu lại nhóm địa chỉ.",
+      "node_address_dns_changed": "Bản ghi DNS đã thay đổi ngoài nhóm này. Kiểm tra trước khi thử lại.",
+      "node_address_pool_invalid": "Nhóm địa chỉ không hợp lệ. Hãy lưu lại.",
+      "node_address_listener_conflict": "Một kết nối đầu vào chỉ lắng nghe trên một IP trong nhóm. Dùng địa chỉ lắng nghe đại diện cho nhiều IP.",
+      "node_address_inventory_unavailable": "Không thể lấy địa chỉ nút. Hãy thử lại.",
+      "node_address_inventory_invalid": "Nút trả về danh sách địa chỉ không hợp lệ.",
+      "node_address_use_pool": "Đổi IP đã công bố trong Địa chỉ IP."
     },
     "states": {
       "ready": "Sẵn sàng",
@@ -280,6 +300,29 @@
     "zoneID": "ID vùng",
     "apiToken": "@:tls.provider.apiToken",
     "updateAgent": "Cập nhật tác nhân",
-    "availableAgent": "sing-box có sẵn"
+    "availableAgent": "sing-box có sẵn",
+    "rotation": {
+      "title": "Địa chỉ IP",
+      "management": "Địa chỉ SSH",
+      "published": "IP đã công bố",
+      "automatic": "Luân chuyển tự động",
+      "method": "@:rule.method",
+      "sequential": "Tuần tự",
+      "random": "@:bulk.random",
+      "interval": "Khoảng thời gian (phút)",
+      "next": "Lần chuyển tiếp theo",
+      "history": "Lịch sử",
+      "time": "@:admin.date",
+      "refresh": "Làm mới",
+      "publish": "Công bố IP",
+      "up": "@:actions.moveUp",
+      "down": "@:actions.moveDown",
+      "states": {
+        "pending": "@:nodeUI.states.pending",
+        "done": "@:nodeUI.agentUpdates.done",
+        "cancelled": "Đã hủy",
+        "cancelling": "@:nodeUI.states.pending"
+      }
+    }
   }
 }

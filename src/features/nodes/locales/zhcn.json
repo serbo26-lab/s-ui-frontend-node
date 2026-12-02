@@ -265,7 +265,27 @@
       "agent_upgrade_bundle_unavailable": "此面板版本的代理程序包不可用。",
       "agent_update_conflict": "更新目标已更改。请刷新节点后重试。",
       "agent_upgrade_waiting": "节点忙碌或不可用。",
-      "agent_update_failed": "更新失败。节点会保留或恢复先前的代理程序。"
+      "agent_update_failed": "更新失败。节点会保留或恢复先前的代理程序。",
+      "node_address_agent_update_required": "请手动更新节点代理以使用地址池。",
+      "node_address_managed_domain_required": "请先为此节点配置托管域名。",
+      "node_address_version_conflict": "设置已更改，请刷新后重试。",
+      "node_address_change_pending": "请等待当前地址切换完成。",
+      "node_address_keep_published_ip": "删除已发布 IP 前请先切换 DNS。",
+      "node_address_invalid_ipv4": "请输入有效的 IPv4 地址。",
+      "node_address_duplicate": "此 IP 已在列表中。",
+      "node_address_pool_size_invalid": "请保留 1 至 128 个地址。",
+      "node_address_method_invalid": "请选择顺序或随机轮换。",
+      "node_address_interval_invalid": "间隔必须为 1 至 525600 分钟。",
+      "node_address_not_in_pool": "请先将此 IP 添加到地址池。",
+      "node_address_request_invalid": "地址切换请求无效。",
+      "node_address_request_conflict": "此请求已用于其他地址。",
+      "node_address_target_changed": "域名或 SSH 目标已更改，请重新保存地址池。",
+      "node_address_dns_changed": "DNS 记录已在地址池之外更改，请检查后重试。",
+      "node_address_pool_invalid": "地址池无效，请重新保存。",
+      "node_address_listener_conflict": "入站连接绑定了池中的单个 IP。使用多个 IP 时请监听所有地址。",
+      "node_address_inventory_unavailable": "无法获取节点地址，请重试。",
+      "node_address_inventory_invalid": "节点返回的地址列表无效。",
+      "node_address_use_pool": "请在 IP 地址中更改已发布 IP。"
     },
     "states": {
       "ready": "就绪",
@@ -280,6 +300,29 @@
     "zoneID": "区域 ID",
     "apiToken": "@:tls.provider.apiToken",
     "updateAgent": "更新代理程序",
-    "availableAgent": "可用 sing-box"
+    "availableAgent": "可用 sing-box",
+    "rotation": {
+      "title": "IP 地址",
+      "management": "SSH 地址",
+      "published": "已发布 IP",
+      "automatic": "自动轮换",
+      "method": "@:rule.method",
+      "sequential": "顺序",
+      "random": "@:bulk.random",
+      "interval": "间隔（分钟）",
+      "next": "下次轮换",
+      "history": "历史记录",
+      "time": "@:admin.date",
+      "refresh": "刷新",
+      "publish": "发布 IP",
+      "up": "@:actions.moveUp",
+      "down": "@:actions.moveDown",
+      "states": {
+        "pending": "@:nodeUI.states.pending",
+        "done": "@:nodeUI.agentUpdates.done",
+        "cancelled": "已取消",
+        "cancelling": "@:nodeUI.states.pending"
+      }
+    }
   }
 }

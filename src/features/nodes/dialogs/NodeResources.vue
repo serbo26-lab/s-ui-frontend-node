@@ -79,6 +79,7 @@
             <v-text-field
               v-model="domain.ip"
               :label="$t('nodeUI.dnsIP')"
+              :readonly="poolManaged"
             />
             <v-select
               v-model="domain.certificate_mode"
@@ -249,6 +250,7 @@ const domain = ref({
   cert = ref({ mode: 'auto', email: '', dns_profile_id: 0, zone_id: '', certificate_path: '', key_path: '' })
 const currentDomain = computed(() => props.resources.domains.find((d) => d.node_id === props.node.id)),
   currentCert = computed(() => props.resources.certificates.find((c) => c.node_id === props.node.id))
+const poolManaged = computed(() => props.resources.addresspools?.some(pool => pool.node_id === props.node.id && pool.domain_generation === currentDomain.value?.generation) ?? false)
 const certModes = computed(() => [
   { title: t('nodeUI.automatic'), value: 'auto' },
   { title: t('nodeUI.provided'), value: 'provided' },
@@ -329,7 +331,7 @@ async function save() {
   try {
     const isDomain = tab.value === 'domain'
     const data = isDomain
-      ? { ...clone(domain.value), node_id: props.node.id, expected_version: domainVersion.value }
+      ? { ...clone(domain.value), ip: poolManaged.value ? '' : domain.value.ip, node_id: props.node.id, expected_version: domainVersion.value }
       : {
           ...clone(cert.value),
           node_id: props.node.id,

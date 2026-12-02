@@ -14,6 +14,7 @@ export interface NodeRecord {
   last_error?: string
   assignment_mode?: string
   agent_protocol?: number
+  agent_address_pool_version?: number
   agent_extended_inbounds?: boolean
   agent_running?: boolean
   sing_box_version?: string
@@ -105,7 +106,7 @@ export interface SpecOverride { connection_key:string; path:string; operation:'s
 export interface DNSProfile {id?:number;name:string;provider?:string;auth_type:'token'|'global_key';email?:string;zones:{id:string;name:string}[];version:number;secret_configured?:boolean}
 export interface DomainBinding {node_id:number;mode:'manual'|'managed';fqdn:string;profile_id?:number;zone_id?:string;prefix?:string;automatic_prefix:boolean;ip:string;generation:number;state:string;applied_fqdn?:string;last_error?:string;certificate_mode:string}
 export interface CertificateBinding {node_id:number;mode:string;ca:string;email?:string;dns_profile_id?:number;zone_id?:string;generation:number;state:string;last_error?:string;desired_revision:number;applied_revision:number;metadata?:{domain:string;not_after:number;sha256:string};certificate_path?:string;key_path?:string}
-export interface ResourceBundle {dnsprofiles:DNSProfile[];domains:DomainBinding[];certificates:CertificateBinding[];dnsrecords:{id:number;node_id:number;name:string;type:string;retired:boolean;challenge:boolean}[]}
+export interface ResourceBundle {dnsprofiles:DNSProfile[];domains:DomainBinding[];certificates:CertificateBinding[];dnsrecords:{id:number;node_id:number;name:string;type:string;retired:boolean;challenge:boolean}[];addresspools?:{node_id:number;domain_generation:number;published_ip:string}[]}
 export interface NodeWorkspace {spec?:TemplateSpec;overrides:SpecOverride[];connections:{id:number;connection_key:string;display_name:string;type:string;enable:boolean;retired:boolean;options:Record<string,unknown>}[];tasks:{kind:string;state:string;last_error?:string}[]}
 
 export interface NodeInstallation {
