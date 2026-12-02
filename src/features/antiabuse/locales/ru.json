@@ -18,7 +18,9 @@
     },
     "events": {
       "configuration_changed": "Настройки обновлены",
-      "admission_changed": "Допуск IP изменён"
+      "admission_changed": "Допуск IP изменён",
+      "client_limit_set": "Индивидуальный лимит IP задан",
+      "client_limit_reset": "Индивидуальный лимит IP сброшен"
     },
     "states": {
       "disabled": "Выключен",
