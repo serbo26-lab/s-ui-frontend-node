@@ -300,7 +300,11 @@
               </v-row>
               <v-row>
                 <v-col>
-                  <NodeSelect v-model="clientNodes" />
+                  <NodeSelect
+                    v-model="clientNodes"
+                    :group="client.group"
+                    @update:effective="client.nodes = $event"
+                  />
                 </v-col>
               </v-row>
             </v-window-item>
@@ -516,8 +520,8 @@ export default {
   },
   computed: {
     clientNodes: {
-      get(): number[] { return this.client.nodes ?? [] },
-      set(value: number[]) { this.client.nodes = [...value].sort((a, b) => a - b) },
+      get(): number[] { return this.client.direct_nodes ?? this.client.nodes ?? [] },
+      set(value: number[]) { this.client.direct_nodes = [...value].sort((a, b) => a - b) },
     },
     clientInbounds: {
       get() { return this.client.inbounds.length>0 ? [...this.client.inbounds].sort() : [] },
@@ -620,6 +624,8 @@ export default {
                         ...this.subLinks.filter(l => l.uri != '')]
       const payload = { ...this.client }
       delete payload.nodeinbounds
+      delete payload.group_nodes
+      if (payload.direct_nodes !== undefined) delete payload.nodes
       const success = await Data().save("clients", this.$props.id == 0 ? "new" : "edit", payload)
       if (success) this.closeModal()
       this.loading = false

@@ -31,7 +31,9 @@
       "disabled": "已停用",
       "applied": "已套用",
       "installing": "正在安裝"
-    }
+    },
+    "groups": "群組",
+    "groupConflict": "群組指派已變更。請重新載入後重試。"
   },
   "nodeOnboarding": {
     "access": "伺服器存取",

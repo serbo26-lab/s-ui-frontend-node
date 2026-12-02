@@ -16,6 +16,8 @@ export interface Client {
 	inbounds: number[]
   nodeinbounds?: number[]
   nodes?: number[]
+  direct_nodes?: number[]
+  group_nodes?: number[]
   links?: Link[]
 	volume: number
 	expiry: number
@@ -40,6 +42,7 @@ const defaultClient: Client = {
   config: {},
   inbounds: [],
   nodes: [],
+  direct_nodes: [],
   links: [],
   volume: 0,
   expiry: 0,
