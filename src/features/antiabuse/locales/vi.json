@@ -18,7 +18,9 @@
     },
     "events": {
       "configuration_changed": "Đã cập nhật cài đặt",
-      "admission_changed": "Đã thay đổi quyền kết nối IP"
+      "admission_changed": "Đã thay đổi quyền kết nối IP",
+      "client_limit_set": "Đã đặt giới hạn IP riêng",
+      "client_limit_reset": "Đã đặt lại giới hạn IP riêng"
     },
     "states": {
       "disabled": "Đã tắt",

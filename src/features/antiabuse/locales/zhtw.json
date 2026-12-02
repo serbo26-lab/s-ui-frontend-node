@@ -18,7 +18,9 @@
     },
     "events": {
       "configuration_changed": "設定已更新",
-      "admission_changed": "IP 連線規則已變更"
+      "admission_changed": "IP 連線規則已變更",
+      "client_limit_set": "已設定個別 IP 限制",
+      "client_limit_reset": "已重設個別 IP 限制"
     },
     "states": {
       "disabled": "已停用",

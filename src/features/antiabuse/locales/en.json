@@ -18,7 +18,9 @@
     },
     "events": {
       "configuration_changed": "Settings updated",
-      "admission_changed": "IP admission changed"
+      "admission_changed": "IP admission changed",
+      "client_limit_set": "Individual IP limit set",
+      "client_limit_reset": "Individual IP limit reset"
     },
     "states": {
       "disabled": "Disabled",

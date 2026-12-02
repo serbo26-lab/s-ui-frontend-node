@@ -18,7 +18,9 @@
     },
     "events": {
       "configuration_changed": "تنظیمات به‌روز شد",
-      "admission_changed": "پذیرش IP تغییر کرد"
+      "admission_changed": "پذیرش IP تغییر کرد",
+      "client_limit_set": "محدودیت IP کاربر تنظیم شد",
+      "client_limit_reset": "محدودیت IP کاربر بازنشانی شد"
     },
     "states": {
       "disabled": "غیرفعال",

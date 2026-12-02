@@ -32,7 +32,7 @@ export interface IPEvent {
   at: number
   client_id?: number
   client_created_at?: number
-  code: 'configuration_changed' | 'admission_changed'
+  code: 'configuration_changed' | 'admission_changed' | 'client_limit_set' | 'client_limit_reset'
   denied: number
 }
 
