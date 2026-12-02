@@ -320,7 +320,8 @@
       "states": {
         "pending": "@:nodeUI.states.pending",
         "done": "@:nodeUI.agentUpdates.done",
-        "cancelled": "Đã hủy"
+        "cancelled": "Đã hủy",
+        "cancelling": "@:nodeUI.states.pending"
       }
     }
   }

@@ -48,9 +48,12 @@
               <v-col
                 cols="12"
                 sm="4"
-                >{{ $t('nodeUI.rotation.management') }}</v-col
               >
-              <v-col class="text-break">{{ view.management_ip || '—' }}</v-col>
+                {{ $t('nodeUI.rotation.management') }}
+              </v-col>
+              <v-col class="text-break">
+                {{ view.management_ip || '—' }}
+              </v-col>
             </v-row>
             <v-row
               class="my-2"
@@ -59,11 +62,14 @@
               <v-col
                 cols="12"
                 sm="4"
-                >{{ $t('nodeUI.rotation.published') }}</v-col
               >
-              <v-col class="text-break">{{
-                view.pool?.published_ip || '—'
-              }}</v-col>
+                {{ $t('nodeUI.rotation.published') }}
+              </v-col>
+              <v-col class="text-break">
+                {{
+                  view.pool?.published_ip || '—'
+                }}
+              </v-col>
             </v-row>
             <v-row
               v-if="pending"
@@ -73,9 +79,12 @@
               <v-col
                 cols="12"
                 sm="4"
-                >{{ $t('nodeUI.states.pending') }}</v-col
               >
-              <v-col class="text-break">{{ pending.target_ip }}</v-col>
+                {{ $t('nodeUI.states.pending') }}
+              </v-col>
+              <v-col class="text-break">
+                {{ pending.target_ip }}
+              </v-col>
             </v-row>
             <v-row
               class="mt-3"
@@ -118,9 +127,15 @@
             >
               <thead>
                 <tr>
-                  <th scope="col">{{ $t('in.addr') }}</th>
-                  <th scope="col">{{ $t('nodeUI.rotation.automatic') }}</th>
-                  <th scope="col">{{ $t('actions.action') }}</th>
+                  <th scope="col">
+                    {{ $t('in.addr') }}
+                  </th>
+                  <th scope="col">
+                    {{ $t('nodeUI.rotation.automatic') }}
+                  </th>
+                  <th scope="col">
+                    {{ $t('actions.action') }}
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -128,7 +143,9 @@
                   v-for="(member, index) in members"
                   :key="member.ip"
                 >
-                  <td class="text-no-wrap">{{ member.ip }}</td>
+                  <td class="text-no-wrap">
+                    {{ member.ip }}
+                  </td>
                   <td>
                     <v-checkbox
                       v-model="member.rotate"
@@ -161,9 +178,9 @@
                       variant="text"
                       :disabled="
                         !editable ||
-                        dirty ||
-                        !view.pool ||
-                        member.ip === view.pool.published_ip
+                          dirty ||
+                          !view.pool ||
+                          member.ip === view.pool.published_ip
                       "
                       :aria-label="$t('nodeUI.rotation.publish')"
                       @click="publish(member.ip)"
@@ -187,27 +204,33 @@
               <v-col
                 cols="12"
                 sm="4"
-                ><v-switch
+              >
+                <v-switch
                   v-model="automatic"
                   color="primary"
-                  :disabled="!editable"
+                  :disabled="!view.supported || !view.managed_domain || busy || (!!view.pool?.pending_id && !automatic)"
                   :label="$t('nodeUI.rotation.automatic')"
                   hide-details
-              /></v-col>
+                  @update:model-value="toggleAutomatic"
+                />
+              </v-col>
               <v-col
                 cols="12"
                 sm="4"
-                ><v-select
+              >
+                <v-select
                   v-model="method"
                   :items="methods"
                   :disabled="!editable || !automatic"
                   :label="$t('nodeUI.rotation.method')"
                   hide-details
-              /></v-col>
+                />
+              </v-col>
               <v-col
                 cols="12"
                 sm="4"
-                ><v-text-field
+              >
+                <v-text-field
                   v-model.number="minutes"
                   type="number"
                   min="1"
@@ -215,7 +238,8 @@
                   :disabled="!editable || !automatic"
                   :label="$t('nodeUI.rotation.interval')"
                   hide-details
-              /></v-col>
+                />
+              </v-col>
             </v-row>
             <v-row
               v-if="view.pool?.automatic && view.pool.next_switch_at"
@@ -225,8 +249,9 @@
               <v-col
                 cols="12"
                 sm="4"
-                >{{ $t('nodeUI.rotation.next') }}</v-col
               >
+                {{ $t('nodeUI.rotation.next') }}
+              </v-col>
               <v-col>{{ formatTime(view.pool.next_switch_at) }}</v-col>
             </v-row>
             <v-expansion-panels
@@ -235,16 +260,24 @@
               class="mt-3"
             >
               <v-expansion-panel>
-                <v-expansion-panel-title>{{
-                  $t('nodeUI.rotation.history')
-                }}</v-expansion-panel-title>
+                <v-expansion-panel-title>
+                  {{
+                    $t('nodeUI.rotation.history')
+                  }}
+                </v-expansion-panel-title>
                 <v-expansion-panel-text>
                   <v-table density="compact">
                     <thead>
                       <tr>
-                        <th scope="col">{{ $t('nodeUI.rotation.time') }}</th>
-                        <th scope="col">{{ $t('in.addr') }}</th>
-                        <th scope="col">{{ $t('nodes.status') }}</th>
+                        <th scope="col">
+                          {{ $t('nodeUI.rotation.time') }}
+                        </th>
+                        <th scope="col">
+                          {{ $t('in.addr') }}
+                        </th>
+                        <th scope="col">
+                          {{ $t('nodes.status') }}
+                        </th>
                       </tr>
                     </thead>
                     <tbody>
@@ -273,15 +306,17 @@
           variant="outlined"
           :disabled="busy"
           @click="emit('close')"
-          >{{ $t('actions.close') }}</v-btn
         >
+          {{ $t('actions.close') }}
+        </v-btn>
         <v-btn
           color="primary"
           variant="tonal"
           :disabled="!editable || !dirty || !valid"
           @click="save"
-          >{{ $t('actions.save') }}</v-btn
         >
+          {{ $t('actions.save') }}
+        </v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -445,6 +480,13 @@ async function save() {
     method: method.value,
     interval_seconds: minutes.value * 60,
   })
+}
+async function toggleAutomatic(value: boolean | null) {
+  if (value !== false || !view.value?.pool?.pending_id) return
+  await mutate('api/node-addresses', {
+    action: 'pause', node_id: props.node.id, expected_version: view.value.pool.version,
+  })
+  automatic.value = view.value?.pool?.automatic ?? false
 }
 async function publish(ip: string) {
   if (!editable.value || dirty.value || !view.value?.pool) return

@@ -320,7 +320,8 @@
       "states": {
         "pending": "@:nodeUI.states.pending",
         "done": "@:nodeUI.agentUpdates.done",
-        "cancelled": "لغوشده"
+        "cancelled": "لغوشده",
+        "cancelling": "@:nodeUI.states.pending"
       }
     }
   }
