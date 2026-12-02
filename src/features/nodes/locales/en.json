@@ -31,7 +31,9 @@
       "disabled": "Disabled",
       "applied": "Applied",
       "installing": "Installing"
-    }
+    },
+    "groups": "Groups",
+    "groupConflict": "Group assignments changed. Reload and retry."
   },
   "nodeOnboarding": {
     "access": "Server access",

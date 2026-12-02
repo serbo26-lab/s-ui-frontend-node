@@ -128,6 +128,7 @@ import Data from '@/store/modules/data';
 import { Client } from '@/types/clients';
 import type { PropType } from 'vue'
 import NodeSelect from '@/features/nodes/components/NodeSelect.vue'
+import { directNodeIDs, setDirectNodeIDs } from '@/features/nodes/types/clientAssignments'
 
 // An inbound the clients can be attached to, as the parent lists them.
 interface InboundTag {
@@ -232,10 +233,10 @@ export default {
           })
           break
         case 'add_nodes':
-          targetClients.forEach((c:Client)=>{c.nodes=[...new Set([...(c.nodes??[]),...this.editData.inboundTags])].sort((a,b)=>a-b)})
+          targetClients.forEach((c: Client) => setDirectNodeIDs(c, [...directNodeIDs(c), ...this.editData.inboundTags]))
           break
         case 'remove_nodes':
-          targetClients.forEach((c:Client)=>{c.nodes=(c.nodes??[]).filter(id=>!this.editData.inboundTags.includes(id))})
+          targetClients.forEach((c: Client) => setDirectNodeIDs(c, directNodeIDs(c).filter(id => !this.editData.inboundTags.includes(id))))
           break
         case 'delete_bulk': {
           const success = await Data().save("clients", "delbulk", targetClients.map((c: Client) => c.id))
@@ -244,7 +245,11 @@ export default {
           return
         }
       }
-      targetClients.forEach((client) => { delete client.nodeinbounds })
+      targetClients.forEach((client) => {
+        delete client.nodeinbounds
+        delete client.group_nodes
+        if (client.direct_nodes !== undefined) delete client.nodes
+      })
       const success = await Data().save("clients", 'editbulk', targetClients)
       if (success) this.closeModal()
       this.loading = false

@@ -31,7 +31,9 @@
       "disabled": "Đã vô hiệu hóa",
       "applied": "Đã áp dụng",
       "installing": "Đang cài đặt"
-    }
+    },
+    "groups": "Nhóm",
+    "groupConflict": "Chỉ định nhóm đã thay đổi. Tải lại và thử lại."
   },
   "nodeOnboarding": {
     "access": "Truy cập máy chủ",

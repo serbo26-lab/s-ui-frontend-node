@@ -129,16 +129,20 @@ export default defineStore('Nodes', {
       }
     },
     async save(object: 'nodes' | 'nodetemplates', action: string, data: unknown) {
+      return this.saveBundle('api/save', { object, action, data: JSON.stringify(data) })
+    },
+    async saveGroups(nodeId: number, revision: number, groups: string[]) {
+      return this.saveBundle('api/node-groups', { data: JSON.stringify({
+        node_id: nodeId, expected_revision: revision, groups,
+      }) })
+    },
+    async saveBundle(endpoint: string, payload: Record<string, unknown>) {
       this.lastSaveError = ''
       this.writeEpoch++
       this.writes++
       const session = requestSession
       try {
-        const msg = await HttpUtils.post<NodesBundle>('api/save', {
-          object,
-          action,
-          data: JSON.stringify(data),
-        })
+        const msg = await HttpUtils.post<NodesBundle>(endpoint, payload)
         if (session !== requestSession) return false
         if (msg.success) {
           this.setBundle(msg.obj)

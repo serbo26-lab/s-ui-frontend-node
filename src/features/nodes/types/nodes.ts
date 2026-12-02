@@ -1,6 +1,9 @@
 import type { Inbound } from '@/types/inbounds'
 
 export interface NodeRecord {
+	groups?: string[]
+	group_revision?: number
+	usage?: { clients: number; groups: number }
   id?: number
   name: string
   enable: boolean

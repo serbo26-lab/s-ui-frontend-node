@@ -203,6 +203,14 @@
               <v-col>{{ $t('nodes.templates') }}</v-col>
               <v-col>{{ node.inbound_template_ids?.length ?? 0 }}</v-col>
             </v-row>
+            <v-row>
+              <v-col>{{ $t('pages.clients') }}</v-col>
+              <v-col>{{ node.usage?.clients ?? '—' }}</v-col>
+            </v-row>
+            <v-row>
+              <v-col>{{ $t('nodes.groups') }}</v-col>
+              <v-col>{{ node.usage?.groups ?? '—' }}</v-col>
+            </v-row>
             <template #actions>
               <v-btn
                 icon="mdi-file-edit"
@@ -263,6 +271,7 @@
       <v-dialog
         v-if="selected"
         v-model="detailOpen"
+        :persistent="busy"
         width="800"
         scrollable
         transition="dialog-bottom-transition"
@@ -283,6 +292,9 @@
           >
             <v-tab value="inbounds">
               {{ $t('pages.inbounds') }}
+            </v-tab>
+            <v-tab value="clients">
+              {{ $t('pages.clients') }}
             </v-tab>
             <v-tab value="server">
               {{ $t('dns.server') }}
@@ -418,6 +430,13 @@
                       </template>
                     </v-list-item>
                   </v-list>
+                </v-window-item>
+                <v-window-item value="clients">
+                  <NodeClients
+                    ref="assignmentEditor"
+                    :node="selected"
+                    :visible="detailOpen"
+                  />
                 </v-window-item>
                 <v-window-item value="server">
                   <v-list
@@ -555,6 +574,7 @@
             <v-btn
               color="primary"
               variant="outlined"
+              :disabled="busy"
               @click="detailOpen=false"
             >
               {{ $t('actions.close') }}
@@ -565,6 +585,16 @@
               variant="tonal"
               :disabled="busy || selectedInstalling || !selectionChanged"
               @click="applyInbounds"
+            >
+              {{ $t('actions.apply') }}
+            </v-btn>
+            <v-btn
+              v-if="isLiveNode && detailTab === 'clients'"
+              color="primary"
+              variant="tonal"
+              :loading="busy"
+              :disabled="busy || !assignmentEditor?.changed"
+              @click="applyGroups"
             >
               {{ $t('actions.apply') }}
             </v-btn>
@@ -778,6 +808,7 @@ import NodeHostSetup from '@/features/nodes/dialogs/NodeHostSetup.vue'
 import NodeCertificateState from './NodeCertificateState.vue'
 import NodeOperationStatus from './NodeOperationStatus.vue'
 import NodeCard from './NodeCard.vue'
+import NodeClients from './NodeClients.vue'
 import NodeLiveTemplate from '@/features/nodes/dialogs/NodeLiveTemplate.vue'
 import NodeDNSProfile from '@/features/nodes/dialogs/NodeDNSProfile.vue'
 import NodeResources from '@/features/nodes/dialogs/NodeResources.vue'
@@ -794,6 +825,12 @@ const store = Nodes(),
   workspace = ref<Workspace>(),
   workspaceFailed = ref(false)
 const data = Data()
+const assignmentEditor = ref<InstanceType<typeof NodeClients>>()
+async function applyGroups() {
+  busy.value = true
+  try { await assignmentEditor.value?.save() }
+  finally { busy.value = false; await refresh() }
+}
 const trafficNode = ref<NodeRecord>()
 const hostOpen = ref(false),
   hostRecover = ref(false),
