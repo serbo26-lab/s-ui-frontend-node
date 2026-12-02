@@ -1,76 +1,56 @@
-# S-UI-Frontend
-** A frontend for S-UI **
+# s-ui-frontend-node
 
-[![License](https://img.shields.io/badge/license-GPL%20V3-blue.svg?longCache=true)](https://www.gnu.org/licenses/gpl-3.0.en.html)
+[English](README.md) | [Русский](README.ru.md)
 
-> **Disclaimer:** This project is only for personal learning and communication, please do not use it for illegal purposes, please do not use it in a production environment
+The frontend for [s-ui-node](https://github.com/serbo26-lab/s-ui-node), an
+independent fork of S-UI with remote nodes and optional IP control. It extends
+the original S-UI interface and uses the matching fork backend.
 
-## [Screenshots](./screenshots.md)
+## Differences from S-UI Frontend
 
-## Project setup
+- **Nodes:** node cards, SSH setup and fingerprint confirmation, server recovery,
+  explicit agent updates, removal and operation status.
+- **Inbound templates and TLS:** reusable node inbounds, per-node settings,
+  TLS/REALITY, DNS profiles, domains and certificate status.
+- **Clients:** separate node assignments, node links and QR codes, node traffic
+  charts, combined traffic quotas and Last online.
+- **IP control:** global settings, group limits, individual client overrides,
+  active IP counts and activity history. Works with local inbounds and nodes;
+  disabled by default.
+- **Separate modules:** Nodes and IP control components, state and translations
+  are kept in their own feature directories.
 
-```
-# yarn
-yarn
+## Installation
 
-# npm
-npm install
+## Updating
 
-# pnpm
-pnpm install
+## Languages
 
-# bun
-bun install
-```
+The panel and both added modules support:
 
-### Compiles and hot-reloads for development
+- English
+- فارسی (Farsi)
+- Tiếng Việt (Vietnamese)
+- 简体中文 (Simplified Chinese)
+- 繁體中文 (Traditional Chinese)
+- Русский (Russian)
 
-```
-# yarn
-yarn dev
+## Related repositories and documentation
 
-# npm
-npm run dev
+- [Backend](https://github.com/serbo26-lab/s-ui-node)
+- [Nodes documentation](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/nodes.md)
+- [IP control documentation](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/ip-control.md)
 
-# pnpm
-pnpm dev
+## Planned
 
-# bun
-pnpm run dev
-```
+- Support choosing Xray as an optional proxy core alongside sing-box.
 
-### Compiles and minifies for production
+## Original projects and license
 
-```
-# yarn
-yarn build
+S-UI and its frontend were created by [alireza0](https://github.com/alireza0),
+with contributions from the community:
 
-# npm
-npm run build
+- [Original S-UI Frontend](https://github.com/alireza0/s-ui-frontend)
+- [Original S-UI](https://github.com/alireza0/s-ui)
 
-# pnpm
-pnpm build
-
-# bun
-pnpm run build
-```
-
-### Lints and fixes files
-
-```
-# yarn
-yarn lint
-
-# npm
-npm run lint
-
-# pnpm
-pnpm lint
-
-# bun
-pnpm run lint
-```
-
-### Customize configuration
-
-See [Configuration Reference](https://vitejs.dev/config/).
+This fork is developed independently. Licensed under [GNU GPL v3](LICENSE).
