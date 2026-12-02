@@ -106,6 +106,7 @@
                 class="px-0"
               >
                 <v-btn
+                  v-tooltip="$t('actions.add')"
                   icon="mdi-plus"
                   variant="text"
                   :disabled="!editable || !canAdd"
@@ -113,6 +114,7 @@
                   @click="add"
                 />
                 <v-btn
+                  v-tooltip="$t('nodeUI.rotation.refresh')"
                   icon="mdi-refresh"
                   variant="text"
                   :disabled="busy || !view.supported"
@@ -157,6 +159,7 @@
                   </td>
                   <td class="text-end text-no-wrap">
                     <v-btn
+                      v-tooltip="$t('nodeUI.rotation.up')"
                       icon="mdi-arrow-up"
                       size="small"
                       variant="text"
@@ -165,6 +168,7 @@
                       @click="move(index, -1)"
                     />
                     <v-btn
+                      v-tooltip="$t('nodeUI.rotation.down')"
                       icon="mdi-arrow-down"
                       size="small"
                       variant="text"
@@ -173,6 +177,7 @@
                       @click="move(index, 1)"
                     />
                     <v-btn
+                      v-tooltip="$t('nodeUI.rotation.publish')"
                       icon="mdi-swap-horizontal"
                       size="small"
                       variant="text"
@@ -186,6 +191,7 @@
                       @click="publish(member.ip)"
                     />
                     <v-btn
+                      v-tooltip="$t('actions.del')"
                       icon="mdi-delete"
                       size="small"
                       variant="text"
@@ -498,12 +504,13 @@ async function publish(ip: string) {
   })
 }
 watch(
-  () => [props.visible, props.node.id],
+  [() => props.visible, () => props.node.id],
   () => {
     ticket++
     if (timer) clearInterval(timer)
     if (!props.visible) return
     view.value = undefined
+    candidate.value = null
     baseline.value = snapshot()
     error.value = ''
     busy.value = false
