@@ -25,8 +25,13 @@
       "unavailable": "Недоступно",
       "checking": "Проверка перехода",
       "applied": "Применено",
-      "pending": "Применение"
+      "pending": "Применение",
+      "enabled": "Включено"
     },
-    "trustedProxies": "Доверенные HTTP-прокси (CIDR)"
+    "trustedProxies": "Доверенные HTTP-прокси (CIDR)",
+    "defaultLimit": "Лимит IP по умолчанию",
+    "advanced": "Дополнительные настройки",
+    "defaultWindows": "Сбросить окна проверки",
+    "trustedProxiesHelp": "Для HTTP-входящих за доверенным обратным прокси. При прямом подключении оставьте пустым."
   }
 }

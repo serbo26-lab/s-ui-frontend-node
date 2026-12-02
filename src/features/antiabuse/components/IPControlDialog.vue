@@ -50,39 +50,14 @@
                 sm="6"
               >
                 <v-text-field
-                  v-model.number="form.activity_seconds"
+                  v-model.number="form.default_limit"
                   type="number"
-                  min="16"
+                  min="0"
+                  max="4294967295"
                   step="1"
-                  :label="$t('ipControl.activityWindow')"
-                  :rules="[activityRule]"
-                  hide-details="auto"
-                />
-              </v-col>
-              <v-col
-                cols="12"
-                sm="6"
-              >
-                <v-text-field
-                  v-model.number="form.transition_seconds"
-                  type="number"
-                  :min="Math.max(30, form.activity_seconds)"
-                  step="1"
-                  :label="$t('ipControl.transitionWindow')"
-                  :rules="[transitionRule]"
-                  hide-details="auto"
-                />
-              </v-col>
-            </v-row>
-            <v-row>
-              <v-col cols="12">
-                <v-combobox
-                  v-model="form.trusted_proxies"
-                  multiple
-                  chips
-                  closable-chips
-                  :label="$t('ipControl.trustedProxies')"
-                  :rules="[proxiesRule]"
+                  :label="$t('ipControl.defaultLimit')"
+                  :suffix="form.default_limit === 0 ? $t('unlimited') : undefined"
+                  :rules="[limitRule]"
                   hide-details="auto"
                 />
               </v-col>
@@ -104,7 +79,7 @@
                 cols="12"
                 sm="6"
               >
-                <v-select
+                <v-combobox
                   v-model="rule.group"
                   :items="groupOptions(index)"
                   :label="$t('client.group')"
@@ -133,6 +108,7 @@
                 sm="1"
               >
                 <v-btn
+                  v-tooltip:top="$t('actions.del')"
                   variant="text"
                   icon="mdi-delete"
                   size="small"
@@ -144,11 +120,73 @@
             <v-btn
               class="my-4"
               variant="tonal"
-              :disabled="!unusedGroups.length"
-              @click="form.groups.push({ group: unusedGroups[0], limit: 0 })"
+              @click="addGroup"
             >
               {{ $t('actions.add') }}
             </v-btn>
+            <v-expansion-panels class="mb-4">
+              <v-expansion-panel :title="$t('ipControl.advanced')">
+                <v-expansion-panel-text>
+                  <v-row>
+                    <v-col
+                      cols="12"
+                      sm="6"
+                    >
+                      <v-text-field
+                        v-model.number="form.activity_seconds"
+                        type="number"
+                        min="16"
+                        step="1"
+                        :label="$t('ipControl.activityWindow')"
+                        :rules="[activityRule]"
+                        hide-details="auto"
+                      />
+                    </v-col>
+                    <v-col
+                      cols="12"
+                      sm="6"
+                    >
+                      <v-text-field
+                        v-model.number="form.transition_seconds"
+                        type="number"
+                        :min="Math.max(30, form.activity_seconds)"
+                        step="1"
+                        :label="$t('ipControl.transitionWindow')"
+                        :rules="[transitionRule]"
+                        hide-details="auto"
+                      />
+                    </v-col>
+                  </v-row>
+                  <v-row>
+                    <v-col cols="12">
+                      <v-combobox
+                        v-model="form.trusted_proxies"
+                        multiple
+                        chips
+                        closable-chips
+                        :label="$t('ipControl.trustedProxies')"
+                        :rules="[proxiesRule]"
+                        hide-details="auto"
+                      >
+                        <template #append-inner>
+                          <v-icon
+                            v-tooltip:top="$t('ipControl.trustedProxiesHelp')"
+                            icon="mdi-information-outline"
+                            :aria-label="$t('ipControl.trustedProxiesHelp')"
+                          />
+                        </template>
+                      </v-combobox>
+                    </v-col>
+                  </v-row>
+                  <v-btn
+                    variant="tonal"
+                    @click="resetWindows"
+                  >
+                    {{ $t('ipControl.defaultWindows') }}
+                  </v-btn>
+                </v-expansion-panel-text>
+              </v-expansion-panel>
+            </v-expansion-panels>
             <v-expansion-panels v-model="journal">
               <v-expansion-panel :title="$t('ipControl.journal')">
                 <v-expansion-panel-text>
@@ -180,6 +218,7 @@
       <v-card-actions>
         <v-btn
           variant="text"
+          v-tooltip:top="$t('actions.update')"
           icon="mdi-refresh"
           :aria-label="$t('actions.update')"
           :disabled="loading || saving"
@@ -219,7 +258,7 @@ import type { IPConfiguration, IPEvent } from '../types'
 const props = defineProps<{ visible: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 const store = useIPControl()
-const form = ref<IPConfiguration | null>(null)
+const form = ref<(IPConfiguration & { default_limit: number }) | null>(null)
 const editor = ref<{ validate: () => Promise<{ valid: boolean }> }>()
 const loading = ref(false)
 const saving = ref(false)
@@ -230,6 +269,12 @@ const eventsLoading = ref(false)
 let generation = 0
 
 const unusedGroups = computed(() => store.groups.filter(group => !form.value?.groups.some(rule => rule.group === group)))
+function addGroup() {
+  form.value?.groups.push({ group: unusedGroups.value[0] ?? '', limit: form.value.default_limit })
+}
+function resetWindows() {
+  if (form.value) { form.value.activity_seconds = 60; form.value.transition_seconds = 120 }
+}
 function groupOptions(index: number) {
   return store.groups.filter(group => !form.value?.groups.some((rule, position) => position !== index && rule.group === group))
 }
@@ -237,7 +282,7 @@ const invalid = () => i18n.global.t('error.invalidData')
 const activityRule = (value: unknown) => validLimit(value) && Number(value) > 15 || invalid()
 const transitionRule = (value: unknown) => validLimit(value) && Number(value) >= Math.max(30, form.value?.activity_seconds ?? 60) || invalid()
 const limitRule = (value: unknown) => validLimit(value) || invalid()
-const requiredGroup = (value: unknown) => typeof value === 'string' && value.length > 0 || invalid()
+const requiredGroup = (value: unknown) => typeof value === 'string' && value.trim().length > 0 && form.value?.groups.filter(rule => rule.group === value).length === 1 || invalid()
 const proxiesRule = (value: unknown) => Array.isArray(value) && value.length <= 128 &&
   value.every(item => typeof item === 'string' && /^[0-9a-fA-F.:]+\/\d{1,3}$/.test(item)) || invalid()
 const eventHeaders = computed(() => [
@@ -258,7 +303,7 @@ async function load() {
   if (current !== generation) return
   const config = store.config
   form.value = success && config ? { ...config, groups: config.groups.map(rule => ({ ...rule })),
-    trusted_proxies: [...config.trusted_proxies] } : null
+    trusted_proxies: [...config.trusted_proxies], default_limit: config.default_limit ?? 0 } : null
   failed.value = !success
   loading.value = false
 }
@@ -272,7 +317,7 @@ async function save() {
 watch(() => props.visible, visible => {
   if (visible) { journal.value = undefined; void load() }
   else { generation++; form.value = null; loading.value = false }
-})
+}, { immediate: true })
 watch(journal, async value => {
   if (value == null) return
   eventsLoading.value = true

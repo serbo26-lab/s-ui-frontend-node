@@ -23,11 +23,28 @@ it('loads group inheritance for a new visible client without a traffic counter',
   const wrapper = mount(ClientIPLimit, { props: { group: 'group', visible: true }, global })
   await flushPromises()
   expect(load).toHaveBeenCalledOnce()
-  expect(wrapper.find('input').attributes('placeholder')).toContain('4')
+  expect(wrapper.find('input').element.value).toBe('4')
+  expect(wrapper.emitted('update:modelValue')).toBeUndefined()
   await wrapper.find('input').setValue('0')
   expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([{ limit: 0 }])
   await wrapper.find('input').setValue('')
   expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([{ limit: null }])
+  wrapper.unmount()
+})
+
+it('updates the displayed inherited limit when the group changes without creating an override', async () => {
+  const store = useIPControl()
+  store.config = { revision: 1, enabled: true, default_limit: 3, activity_seconds: 60, transition_seconds: 120,
+    trusted_proxies: [], groups: [{ group: 'group', limit: 4 }] }
+  vi.spyOn(store, 'loadSettings').mockResolvedValue(true)
+  const wrapper = mount(ClientIPLimit, { props: { group: '', visible: true }, global })
+  await flushPromises()
+  expect(wrapper.find('input').element.value).toBe('3')
+  await wrapper.setProps({ group: 'group' })
+  expect(wrapper.find('input').element.value).toBe('4')
+  expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+  await wrapper.setProps({ modelValue: { limit: 0 } })
+  expect(wrapper.find('input').element.value).toBe('0')
   wrapper.unmount()
 })
 

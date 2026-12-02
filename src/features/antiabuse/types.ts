@@ -3,6 +3,7 @@ export interface GroupIPRule { group: string; limit: number }
 export interface IPConfiguration {
   revision: number
   enabled: boolean
+  default_limit?: number
   activity_seconds: number
   transition_seconds: number
   trusted_proxies: string[]
@@ -40,5 +41,5 @@ export function validLimit(value: unknown): boolean {
 }
 
 export function effectiveLimit(policy: ClientIPPolicy | undefined, group: string, config: IPConfiguration | null): number {
-  return policy?.limit ?? config?.groups.find(rule => rule.group === group)?.limit ?? 0
+  return policy?.limit ?? config?.groups.find(rule => rule.group === group)?.limit ?? config?.default_limit ?? 0
 }

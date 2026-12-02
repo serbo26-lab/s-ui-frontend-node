@@ -25,8 +25,13 @@
       "unavailable": "Unavailable",
       "checking": "Checking transition",
       "applied": "Applied",
-      "pending": "Applying"
+      "pending": "Applying",
+      "enabled": "Enabled"
     },
-    "trustedProxies": "Trusted HTTP proxies (CIDR)"
+    "trustedProxies": "Trusted HTTP proxies (CIDR)",
+    "defaultLimit": "Default IP limit",
+    "advanced": "Advanced settings",
+    "defaultWindows": "Reset verification windows",
+    "trustedProxiesHelp": "For HTTP inbounds behind a trusted reverse proxy. Leave empty for direct connections."
   }
 }

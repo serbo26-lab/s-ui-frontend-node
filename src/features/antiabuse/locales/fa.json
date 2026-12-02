@@ -25,8 +25,13 @@
       "unavailable": "در دسترس نیست",
       "checking": "بررسی انتقال",
       "applied": "اعمال شد",
-      "pending": "در حال اعمال"
+      "pending": "در حال اعمال",
+      "enabled": "فعال"
     },
-    "trustedProxies": "پراکسی‌های HTTP مورد اعتماد (CIDR)"
+    "trustedProxies": "پراکسی‌های HTTP مورد اعتماد (CIDR)",
+    "defaultLimit": "محدودیت پیش‌فرض IP",
+    "advanced": "تنظیمات پیشرفته",
+    "defaultWindows": "بازنشانی بازه‌های بررسی",
+    "trustedProxiesHelp": "برای ورودی‌های HTTP پشت پراکسی معکوس مورد اعتماد. برای اتصال مستقیم خالی بگذارید."
   }
 }
