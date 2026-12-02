@@ -157,7 +157,12 @@
             </v-col>
           </v-row>
           <v-row>
-            <v-col><NodeSelect v-model="bulkData.nodes" /></v-col>
+            <v-col>
+              <NodeSelect
+                v-model="bulkData.nodes"
+                :group="bulkData.group"
+              />
+            </v-col>
           </v-row>
         </v-container>
       </v-card-text>
@@ -282,6 +287,7 @@ export default {
           config: randomConfigs(name),
           inbounds: this.bulkData.clientInbounds.length > 0 ? this.bulkData.clientInbounds.sort() : [],
           nodes: [...this.bulkData.nodes].sort((a, b) => a - b),
+          direct_nodes: [...this.bulkData.nodes].sort((a, b) => a - b),
           links: [],
           volume: this.bulkData.Volume*(1024 ** 3),
           expiry: (this.bulkData.delayStart && !this.bulkData.autoReset) ? 0 : this.bulkData.expiry,
