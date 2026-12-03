@@ -10,10 +10,14 @@ export function nodeWebsiteMode(protocol: string, options: Record<string, unknow
     return obfs?.type ? '' : 'hysteria2'
   }
   if (!['vless', 'vmess', 'trojan'].includes(protocol)) return ''
-  if (transport?.type && ['ws', 'httpupgrade', 'http', 'grpc'].includes(transport.type)) {
-    return proxyTLSSupported(tls) ? transport.type : ''
+  return transportWebsiteMode(protocol, transport?.type, tls)
+}
+
+function transportWebsiteMode(protocol: string, transport: string | undefined, tls: Record<string, unknown>): string {
+  if (transport && ['ws', 'httpupgrade', 'http', 'grpc'].includes(transport)) {
+    return proxyTLSSupported(tls) ? transport : ''
   }
-  return protocol === 'trojan' && !transport?.type ? 'trojan' : ''
+  return protocol === 'trojan' && !transport ? 'trojan' : ''
 }
 
 function proxyTLSSupported(tls: Record<string, unknown>): boolean {
@@ -23,5 +27,8 @@ function proxyTLSSupported(tls: Record<string, unknown>): boolean {
     const value = tls[key]
     return Array.isArray(value) ? value.length > 0 : !!value
   })) return false
-  return ['min_version', 'max_version'].every(key => !tls[key] || ['1.2', '1.3'].includes(String(tls[key])))
+  return ['min_version', 'max_version'].every(key => {
+    const value = tls[key]
+    return value == null || value === '' || value === '1.2' || value === '1.3'
+  })
 }

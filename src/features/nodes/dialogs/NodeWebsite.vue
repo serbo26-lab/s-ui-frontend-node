@@ -47,10 +47,10 @@
           >
             <thead>
               <tr>
-                <th>{{ $t('objects.tag') }}</th>
-                <th>{{ $t('type') }}</th>
-                <th>{{ $t('in.port') }}</th>
-                <th>{{ $t('nodeUI.website') }}</th>
+                <th scope="col">{{ $t('objects.tag') }}</th>
+                <th scope="col">{{ $t('type') }}</th>
+                <th scope="col">{{ $t('in.port') }}</th>
+                <th scope="col">{{ $t('nodeUI.website') }}</th>
               </tr>
             </thead>
             <tbody>
