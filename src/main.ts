@@ -33,9 +33,13 @@ const notivue = createNotivue({
   enqueue: false,
   avoidDuplicates: true,
   notifications: {
-    global: {
-      duration: 3000
-    }
+    // Notivue merges global options after per-type options.
+    success: { duration: 3000 },
+    error: { duration: 3000 },
+    warning: { duration: 3000 },
+    info: { duration: 3000 },
+    'promise-resolve': { duration: 3000 },
+    'promise-reject': { duration: 3000 }
   },
 })
 

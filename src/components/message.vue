@@ -6,26 +6,66 @@
         :theme="theme"
         :dir="direction"
         :icons="outlinedIcons"
-        :hide-close="true"
-        @click="item.clear"
+        :hide-close="!isModern"
+        :close-aria-label="isModern ? $t('actions.close') : undefined"
+        @click="!isModern && item.clear()"
       />
     </NotivueSwipe>
   </Notivue>
 </template>
 
 <script lang="ts" setup>
-import { Notivue, Notification, NotivueSwipe, outlinedIcons, pastelTheme, darkTheme } from 'notivue'
-import { computed } from 'vue'
+import { Notivue, Notification, NotivueSwipe, outlinedIcons, pastelTheme, darkTheme, useNotivue } from 'notivue'
+import { computed, watch, onMounted } from 'vue'
 import { useTheme } from 'vuetify'
 import vuetify from '@/plugins/vuetify'
 
 const Theme = useTheme()
+const isModern = computed(() => Theme.global.name.value === 'modern')
+const notificationConfig = useNotivue()
+const classicErrorDuration = notificationConfig.notifications.value.error.duration
+const classicRejectDuration = notificationConfig.notifications.value['promise-reject'].duration
+// Long diagnostics must remain readable until explicitly dismissed.
+function applyNotificationDuration(modern: boolean) {
+  notificationConfig.notifications.value = {
+    ...notificationConfig.notifications.value,
+    error: {
+      ...notificationConfig.notifications.value.error,
+      duration: modern ? Infinity : classicErrorDuration,
+    },
+    'promise-reject': {
+      ...notificationConfig.notifications.value['promise-reject'],
+      duration: modern ? Infinity : classicRejectDuration,
+    },
+  }
+}
+onMounted(() => applyNotificationDuration(isModern.value))
+watch(isModern, applyNotificationDuration, { flush: 'post' })
 
 const theme = computed(() =>{
   let currenTheme = Theme.global.name.value == "light" ? pastelTheme : darkTheme
   currenTheme = {
     ...currenTheme,
     '--nv-width': 'auto',
+  }
+  if (isModern.value) {
+    return {
+      ...currenTheme,
+      '--nv-width': 'min(560px, calc(100vw - 40px))',
+      '--nv-radius': '10px',
+      '--nv-border-width': '1px',
+      '--nv-global-bg': '#191c22',
+      '--nv-global-fg': '#e1e2e8',
+      '--nv-global-border': '#363b46',
+      '--nv-error-bg': '#261d25',
+      '--nv-error-fg': '#f4d7da',
+      '--nv-error-accent': '#ef8c94',
+      '--nv-error-border': '#62404a',
+      '--nv-success-bg': '#192722',
+      '--nv-success-fg': '#d7eae2',
+      '--nv-success-accent': '#63c9a0',
+      '--nv-success-border': '#36564a',
+    }
   }
   return currenTheme
 })

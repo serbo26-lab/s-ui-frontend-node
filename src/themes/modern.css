@@ -788,3 +788,77 @@ html[data-sui-modern] .v-menu > .v-overlay__content > .v-card {
     white-space: normal;
   }
 }
+
+
+/* Notifications and diagnostic text, including teleported and nested dialogs. */
+html[data-sui-modern] .Notivue__notification {
+  max-inline-size: min(560px, calc(100vw - 40px));
+  align-items: flex-start;
+}
+
+html[data-sui-modern] .Notivue__content {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+html[data-sui-modern] .Notivue__content-title,
+html[data-sui-modern] .Notivue__content-message {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+html[data-sui-modern] .Notivue__content-message {
+  max-block-size: min(250px, 42dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+}
+
+html[data-sui-modern] .Notivue__close {
+  flex-shrink: 0;
+  min-inline-size: 32px;
+  min-block-size: 32px;
+}
+
+html[data-sui-modern] .v-alert__content,
+html[data-sui-modern] .v-alert__title,
+html[data-sui-modern] .v-dialog .v-card-text p,
+html[data-sui-modern] .v-dialog .v-card-text .text-error,
+html[data-sui-modern] .v-dialog .v-card-text .v-list-item__content,
+html[data-sui-modern] .v-dialog .v-expansion-panel-title,
+html[data-sui-modern] .v-dialog .v-expansion-panel-text__wrapper {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+html[data-sui-modern] .v-dialog .v-card-text .v-row > .v-col {
+  min-inline-size: 0;
+}
+
+html[data-sui-modern] .v-dialog .v-tabs {
+  flex-shrink: 0;
+  max-inline-size: 100%;
+}
+
+html[data-sui-modern] .node-delete-dialog {
+  max-inline-size: 100%;
+  border: 1px solid var(--modern-line);
+  background: var(--modern-panel);
+}
+
+html[data-sui-modern] .node-delete-dialog .v-card-actions {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+@media (max-width: 600px) {
+  html[data-sui-modern] .v-dialog .v-expansion-panel-title {
+    padding-inline: 12px;
+  }
+
+  html[data-sui-modern] .v-dialog .v-expansion-panel-text__wrapper {
+    padding-inline: 12px;
+  }
+}
