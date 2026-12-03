@@ -23,3 +23,9 @@ it.each(['ws', 'httpupgrade', 'http', 'grpc'])('keeps native REALITY fallback wi
 it('does not offer REALITY fallback on a QUIC transport', () => {
   expect(nodeWebsiteMode('vless', { tls: { enabled: true, reality: { enabled: true } }, transport: { type: 'quic' } })).toBe('')
 })
+
+it.each(['GET', 'HEAD'])('preserves a native root HTTP listener using %s', method => {
+  const options = { tls: { enabled: true }, transport: { type: 'http', path: '/', method } }
+  expect(nodeWebsiteMode('vless', options)).toBe('')
+  expect(nodeWebsiteMode('vless', { ...options, transport: { ...options.transport, path: '/connect' } })).toBe('http')
+})
