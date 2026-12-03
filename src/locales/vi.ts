@@ -47,6 +47,8 @@ export default {
     manualHint: "Bản cài này không thể cập nhật từ bảng điều khiển. Chạy lệnh sau trên máy chủ:",
   },
   modern: {
+    loginIntro: "Đăng nhập để quản lý bảng điều khiển.",
+    signIn: "Đăng nhập",
     overview: "Tổng quan",
     infrastructure: "Hạ tầng",
     configuration: "Cấu hình",

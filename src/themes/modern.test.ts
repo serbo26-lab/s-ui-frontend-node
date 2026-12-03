@@ -16,6 +16,21 @@ describe('Modern theme', () => {
     }
   })
 
+  it('provides Modern login copy in each supported locale', () => {
+    for (const language of languages) {
+      const locale = language.value as typeof i18n.global.locale.value
+      for (const key of ['modern.loginIntro', 'modern.signIn']) {
+        const value = i18n.global.t(key, {}, { locale })
+        expect(value).not.toBe(key)
+        expect(value.trim().length).toBeGreaterThan(0)
+        expect(value).not.toContain('??')
+        if (locale !== 'en') {
+          expect(value).not.toBe(i18n.global.t(key, {}, { locale: 'en' }))
+        }
+      }
+    }
+  })
+
   it('switches the same component between all themes without remounting', async () => {
     const vuetify = createVuetify({ theme: { defaultTheme: 'light', themes: { modern: modernTheme } } })
     const wrapper = mount(defineComponent({

@@ -47,6 +47,8 @@ export default {
     manualHint: "Эту установку нельзя обновить из панели. Выполните на сервере:",
   },
   modern: {
+    loginIntro: "Войдите для управления панелью.",
+    signIn: "Войти",
     overview: "Обзор",
     infrastructure: "Инфраструктура",
     configuration: "Конфигурация",

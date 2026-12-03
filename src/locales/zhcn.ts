@@ -47,6 +47,8 @@ export default {
     manualHint: "此安装方式无法在面板中更新。请在服务器上运行：",
   },
   modern: {
+    loginIntro: "登录以管理面板。",
+    signIn: "登录",
     overview: "概览",
     infrastructure: "基础设施",
     configuration: "配置",

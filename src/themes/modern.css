@@ -169,14 +169,97 @@ html[data-sui-modern] .v-main {
   border-radius: 8px;
 }
 
-:where(html[data-sui-modern]) .modern-login {
+html[data-sui-modern] .modern-login {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
   min-height: 100dvh;
+  height: auto !important;
   margin-top: 0 !important;
-  padding: 20px;
+  padding: 24px;
 }
 
-:where(html[data-sui-modern]) .modern-login .v-card {
-  padding: 12px;
+html[data-sui-modern] .modern-login__row {
+  width: 100%;
+  margin: 0;
+}
+
+html[data-sui-modern] .modern-login__column {
+  width: 100%;
+  flex: 0 1 440px;
+  max-width: 440px;
+  padding: 0;
+}
+
+html[data-sui-modern] .modern-login .v-card {
+  width: 100%;
+  padding: 28px;
+  background: #191c22;
+}
+
+html[data-sui-modern] .modern-login__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -.02em;
+}
+
+html[data-sui-modern] .modern-login__intro {
+  color: var(--modern-muted);
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0 0 24px;
+}
+
+html[data-sui-modern] .modern-login .v-card-text {
+  padding: 0;
+}
+
+html[data-sui-modern] .modern-login .v-field {
+  min-height: 48px;
+}
+
+html[data-sui-modern] .modern-login .v-btn[type="submit"] {
+  min-height: 44px;
+  font-size: 14px;
+}
+
+html[data-sui-modern] .modern-login__controls {
+  margin-top: 24px !important;
+  border-top: 1px solid var(--modern-line);
+  padding-top: 20px;
+}
+
+html[data-sui-modern] .modern-login__theme {
+  min-height: 44px;
+  min-width: 0;
+  gap: 8px;
+  padding-inline: 12px;
+  font-size: 12px;
+}
+
+html[data-sui-modern] .modern-login__theme > .v-btn__content {
+  gap: 8px;
+}
+
+@media (max-width: 600px) {
+  html[data-sui-modern] .modern-login {
+    padding: 16px;
+  }
+
+  html[data-sui-modern] .modern-login .v-card {
+    padding: 20px;
+  }
+
+  html[data-sui-modern] .modern-login__theme {
+    padding-inline: 9px;
+  }
 }
 
 :where(html[data-sui-modern]) .modern-dashboard {
@@ -623,8 +706,11 @@ html[data-sui-modern] [data-node-state="disabled"] {
 }
 
 html[data-sui-modern] .modern-login .v-card-title {
-  font-size: 22px;
-  padding: 18px 16px 12px;
+  font-size: 26px;
+  line-height: 1.25;
+  font-weight: 650;
+  letter-spacing: -.025em;
+  padding: 0 0 8px;
 }
 
 @media (max-width: 959px) {

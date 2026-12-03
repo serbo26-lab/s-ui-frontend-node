@@ -47,6 +47,8 @@ export default {
     manualHint: "This installation cannot be updated from the panel. Run this on the server:",
   },
   modern: {
+    loginIntro: "Sign in to manage your panel.",
+    signIn: "Sign in",
     overview: "Overview",
     infrastructure: "Infrastructure",
     configuration: "Configuration",

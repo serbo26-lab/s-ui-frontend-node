@@ -7,16 +7,35 @@
     <v-row
       justify="center"
       align="center"
+      :class="{ 'modern-login__row': isModern }"
     >
       <v-col
         cols="12"
         sm="8"
         md="4"
+        :class="{ 'modern-login__column': isModern }"
       >
         <v-card>
+          <div
+            v-if="isModern"
+            class="modern-login__brand"
+          >
+            <v-avatar
+              image="@/assets/logo.svg"
+              size="40"
+              aria-hidden="true"
+            />
+            <span>S-UI</span>
+          </div>
           <v-card-title class="headline">
             {{ $t('login.title') }}
           </v-card-title>
+          <p
+            v-if="isModern"
+            class="modern-login__intro"
+          >
+            {{ $t('modern.loginIntro') }}
+          </p>
           <v-card-text>
             <v-form
               ref="form"
@@ -42,13 +61,15 @@
                 block
                 class="mt-2"
               >
-                {{ $t('actions.submit') }}
+                {{ $t(isModern ? 'modern.signIn' : 'actions.submit') }}
               </v-btn>
             </v-form>
             <v-select
               v-model="$i18n.locale"
               density="compact"
               class="mt-2"
+              :class="{ 'modern-login__controls': isModern }"
+              :aria-label="isModern ? $t('a11y.language') : undefined"
               hide-details
               variant="solo"
               :items="languages"
@@ -59,10 +80,13 @@
                   <template #activator="{ props }">
                     <v-btn
                       :aria-label="$t('a11y.theme')"
-                      icon
+                      :icon="!isModern"
+                      :variant="isModern ? 'outlined' : undefined"
+                      :class="{ 'modern-login__theme': isModern }"
                       v-bind="props"
                     >
                       <v-icon>mdi-theme-light-dark</v-icon>
+                      <span v-if="isModern">{{ $t('theme.modern') }}</span>
                     </v-btn>
                   </template>
                   <v-list>

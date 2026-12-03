@@ -47,6 +47,8 @@ export default {
     manualHint: "این نصب از داخل پنل قابل به‌روزرسانی نیست. این دستور را روی سرور اجرا کنید:",
   },
   modern: {
+    loginIntro: "برای مدیریت پنل وارد شوید.",
+    signIn: "ورود",
     overview: "نمای کلی",
     infrastructure: "زیرساخت",
     configuration: "پیکربندی",
