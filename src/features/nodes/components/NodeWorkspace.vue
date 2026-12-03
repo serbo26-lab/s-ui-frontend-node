@@ -69,6 +69,7 @@
     v-if="selected"
     :visible="websiteOpen"
     :node="selected"
+    :inbounds="store.inbounds.filter(i => i.node_id === selectedId && i.enable && !i.retired)"
     :domain="store.resources.domains.find(d => d.node_id === selectedId)?.fqdn || ''"
     @close="websiteOpen=false"
   />
@@ -80,6 +81,7 @@
     :node-address="selected?.linkaddress"
     :node-domain="store.resources.domains.find(d => d.node_id === selectedId && d.state === 'ready')?.applied_fqdn"
     :node-ip="store.installations.find(i => i.node_id === selectedId)?.ip"
+    :node-website="selected?.website"
     :detour-targets="detourTargets"
     :busy="busy"
     :error="error"

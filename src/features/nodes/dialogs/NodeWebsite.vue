@@ -40,6 +40,33 @@
               />
             </v-col>
           </v-row>
+          <v-table
+            v-if="targetInbounds.length"
+            density="compact"
+            class="mt-3"
+          >
+            <thead>
+              <tr>
+                <th>{{ $t('objects.tag') }}</th>
+                <th>{{ $t('type') }}</th>
+                <th>{{ $t('in.port') }}</th>
+                <th>{{ $t('nodeUI.website') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="inbound in targetInbounds"
+                :key="inbound.id"
+              >
+                <td>{{ inbound.display_name || inbound.tag }}</td>
+                <td>{{ inbound.type }}</td>
+                <td>{{ inbound.options.listen_port }}</td>
+                <td>
+                  <v-icon :icon="enabled && nodeWebsiteMode(inbound.type, inbound.options) ? 'mdi-check' : 'mdi-minus'" />
+                </td>
+              </tr>
+            </tbody>
+          </v-table>
           <v-alert
             v-if="error"
             type="error"
@@ -79,10 +106,12 @@
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Nodes from '@/features/nodes/state/nodes'
-import type { NodeRecord } from '@/features/nodes/types/nodes'
+import type { NodeInbound, NodeRecord } from '@/features/nodes/types/nodes'
 import { nodeErrorCode } from '@/features/nodes/types/nodeErrors'
+import { nodeWebsiteMode } from '@/features/nodes/types/nodeWebsite'
+import { clone } from '@/features/nodes/types/nodeJSON'
 
-const props = defineProps<{ visible: boolean; node: NodeRecord; domain: string }>()
+const props = defineProps<{ visible: boolean; node: NodeRecord; domain: string; inbounds?: NodeInbound[] }>()
 const emit = defineEmits<{ close: [] }>()
 const { t, te } = useI18n()
 const store = Nodes()
@@ -91,10 +120,12 @@ const enabled = ref(false)
 const target = ref<NodeRecord>()
 const error = ref('')
 const targetDomain = ref('')
+const targetInbounds = ref<NodeInbound[]>([])
 watch(() => props.visible, visible => {
   if (!visible) return
   target.value = { ...props.node }
   targetDomain.value = props.domain
+  targetInbounds.value = clone(props.inbounds ?? [])
   enabled.value = !!props.node.website
   error.value = ''
 }, { immediate: true })

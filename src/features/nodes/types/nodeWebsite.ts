@@ -1,0 +1,27 @@
+export function nodeWebsiteMode(protocol: string, options: Record<string, unknown>): string {
+  const tls = options.tls as Record<string, unknown> | undefined
+  const reality = tls?.reality as { enabled?: boolean } | undefined
+  const transport = options.transport as { type?: string } | undefined
+  if (protocol === 'shadowtls' && !transport?.type) return 'shadowtls'
+  if (!tls?.enabled) return ''
+  if (reality?.enabled) return protocol === 'vless' && !transport?.type ? 'reality' : ''
+  if (protocol === 'hysteria2') {
+    const obfs = options.obfs as { type?: string } | undefined
+    return obfs?.type ? '' : 'hysteria2'
+  }
+  if (!['vless', 'vmess', 'trojan'].includes(protocol)) return ''
+  if (transport?.type && ['ws', 'httpupgrade', 'http', 'grpc'].includes(transport.type)) {
+    return proxyTLSSupported(tls) ? transport.type : ''
+  }
+  return protocol === 'trojan' && !transport?.type ? 'trojan' : ''
+}
+
+function proxyTLSSupported(tls: Record<string, unknown>): boolean {
+  if ((tls.ech as { enabled?: boolean } | undefined)?.enabled) return false
+  const keys = ['client_certificate', 'client_certificate_path', 'client_certificate_public_key_sha256', 'client_authentication', 'cipher_suites', 'curve_preferences']
+  if (keys.some(key => {
+    const value = tls[key]
+    return Array.isArray(value) ? value.length > 0 : !!value
+  })) return false
+  return ['min_version', 'max_version'].every(key => !tls[key] || ['1.2', '1.3'].includes(String(tls[key])))
+}

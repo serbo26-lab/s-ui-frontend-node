@@ -72,7 +72,10 @@ export default defineStore('Nodes', {
       const session = requestSession
       let success = false
       try {
-        const result = await HttpUtils.post(endpoint, { data: JSON.stringify(payload) }, timeout ? { timeout } : undefined)
+        const data = { data: JSON.stringify(payload) }
+        const result = timeout
+          ? await HttpUtils.post(endpoint, data, { timeout })
+          : await HttpUtils.post(endpoint, data)
         if (session !== requestSession) return false
         success = result.success
         if (!success) this.lastSaveError = result.msg
