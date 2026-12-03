@@ -4,7 +4,7 @@ export function nodeWebsiteMode(protocol: string, options: Record<string, unknow
   const transport = options.transport as { type?: string } | undefined
   if (protocol === 'shadowtls' && !transport?.type) return 'shadowtls'
   if (!tls?.enabled) return ''
-  if (reality?.enabled) return protocol === 'vless' && !transport?.type ? 'reality' : ''
+  if (reality?.enabled) return protocol === 'vless' && transport?.type !== 'quic' ? 'reality' : ''
   if (protocol === 'hysteria2') {
     const obfs = options.obfs as { type?: string } | undefined
     return obfs?.type ? '' : 'hysteria2'

@@ -15,3 +15,11 @@ it('keeps native TLS controls for policies which nginx does not implement', () =
   expect(nodeWebsiteMode('vless', { ...options, tls: { enabled: true } })).toBe('ws')
   expect(nodeWebsiteMode('vless', { tls: { enabled: true, reality: { enabled: true } } })).toBe('reality')
 })
+
+it.each(['ws', 'httpupgrade', 'http', 'grpc'])('keeps native REALITY fallback with %s transport', type => {
+  expect(nodeWebsiteMode('vless', { tls: { enabled: true, reality: { enabled: true } }, transport: { type } })).toBe('reality')
+})
+
+it('does not offer REALITY fallback on a QUIC transport', () => {
+  expect(nodeWebsiteMode('vless', { tls: { enabled: true, reality: { enabled: true } }, transport: { type: 'quic' } })).toBe('')
+})
