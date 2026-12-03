@@ -10,7 +10,7 @@ html[data-sui-modern] {
   font-size: 14px;
 }
 
-:where(html[data-sui-modern]) .v-main {
+html[data-sui-modern] .v-main {
   margin: 0;
 }
 
@@ -153,7 +153,7 @@ html[data-sui-modern] {
   box-shadow: 0 16px 48px #0006 !important;
 }
 
-:where(html[data-sui-modern]) .v-dialog .v-card-actions {
+:where(html[data-sui-modern]) .v-dialog > .v-overlay__content > .v-card > .v-card-actions {
   border-top: 1px solid var(--modern-line);
   padding: 12px 16px;
   flex-wrap: wrap;
@@ -271,5 +271,77 @@ html[data-sui-modern] .modern-gauge-tile .gauge__cover {
 
   :where(html[data-sui-modern]) .modern-dashboard-toolbar {
     justify-content: flex-start !important;
+  }
+}
+
+/* Shared page geometry; do not alter the layout of Classic. */
+html[data-sui-modern] .v-main > .v-row {
+  margin-inline: 16px;
+}
+
+html[data-sui-modern] .modern-page-toolbar {
+  justify-content: flex-start !important;
+  margin-block: 12px;
+}
+
+html[data-sui-modern] .modern-clients-table {
+  border: 1px solid var(--modern-line);
+  box-shadow: none !important;
+}
+
+html[data-sui-modern] .modern-clients-table .v-table__wrapper > table {
+  min-width: 1100px;
+}
+
+html[data-sui-modern] .modern-clients-table.v-data-table--mobile .v-table__wrapper > table {
+  min-width: 0;
+}
+
+html[data-sui-modern] .modern-clients-table td:has(.mdi-pencil) {
+  min-width: 104px;
+  white-space: nowrap;
+}
+
+html[data-sui-modern] .modern-clients-table .v-table__wrapper > table > tbody > tr > td {
+  padding-inline: 12px;
+}
+
+html[data-sui-modern] .modern-dashboard-tiles .v-card {
+  background: rgb(var(--v-theme-surface));
+}
+
+html[data-sui-modern] .modern-dashboard-tiles .modern-info-tile .v-card-text {
+  text-align: start;
+}
+
+html[data-sui-modern] .v-tabs .v-tab--selected {
+  color: rgb(var(--v-theme-primary));
+}
+
+html[data-sui-modern] .v-dialog .v-card-text {
+  padding: 16px;
+}
+
+html[data-sui-modern] .v-field--variant-solo-filled {
+  background: rgb(var(--v-theme-background));
+}
+
+html[data-sui-modern] .v-field--focused {
+  border-color: rgb(var(--v-theme-primary));
+}
+
+@media (max-width: 959px) {
+  html[data-sui-modern] .v-main > .v-row {
+    margin-inline: 8px;
+  }
+
+  html[data-sui-modern] .modern-clients-table .v-table__wrapper > table {
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-sui-modern] .modern-gauge-tile .gauge__fill {
+    transition: none;
   }
 }

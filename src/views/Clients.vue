@@ -76,6 +76,7 @@
     </v-card>
   </v-dialog>
   <v-row
+    class="modern-page-toolbar"
     justify="center"
     align="center"
   >
@@ -241,7 +242,7 @@
         :mobile="smAndDown"
         mobile-breakpoint="sm"
         width="100%"
-        class="elevation-3 rounded"
+        class="elevation-3 rounded modern-clients-table"
         @update:items-per-page="setItemPerPage($event)"
       >
         <template #item.enable="{ item }">

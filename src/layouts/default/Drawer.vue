@@ -1,6 +1,6 @@
 <template>
   <v-navigation-drawer
-    v-model="showDrawer"
+    :model-value="showDrawer"
     :temporary="isMobile"
     :expand-on-hover="!isMobile && !isModern"
     :rail="!isMobile && (!isModern || !displayDrawer)"

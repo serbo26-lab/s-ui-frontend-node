@@ -206,8 +206,8 @@ export default {
         ...this.data,
         datasets: this.data.datasets.map((dataset, index) => ({
           ...dataset,
-          borderColor: index === 0 ? modernChart.primary : modernChart.secondary,
-          backgroundColor: index === 0 ? modernChart.primaryFill : modernChart.secondaryFill,
+          borderColor: this.data.datasets.length > 1 && index === 0 ? modernChart.secondary : modernChart.primary,
+          backgroundColor: this.data.datasets.length > 1 && index === 0 ? modernChart.secondaryFill : modernChart.primaryFill,
         })),
       }
     },

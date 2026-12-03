@@ -1,7 +1,14 @@
 <template>
   <v-app-bar :elevation="isModern ? 0 : 5">
+    <v-btn
+      v-if="isModern"
+      :aria-label="$t('a11y.menu')"
+      icon="mdi-menu"
+      variant="text"
+      @click="$emit('toggleDrawer')"
+    />
     <v-icon
-      v-if="isMobile || isModern"
+      v-else-if="isMobile"
       :aria-label="$t('a11y.menu')"
       icon="mdi-menu"
       @click="$emit('toggleDrawer')"
