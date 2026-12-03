@@ -291,7 +291,27 @@
       "node_address_use_pool": "Đổi IP đã công bố trong Địa chỉ IP.",
       "node_reboot_conflict": "Cấu hình nút đã thay đổi. Mở lại hộp thoại xác nhận và thử lại.",
       "node_reboot_failed": "Không thể xác nhận yêu cầu khởi động lại. Kiểm tra trạng thái nút trước khi thử lại.",
-      "node_host_maintenance_failed": "Không thể cấu hình swap hoặc giới hạn nhật ký. Kiểm tra dung lượng đĩa trống, hệ thống tệp và quyền trên máy chủ."
+      "node_host_maintenance_failed": "Không thể cấu hình swap hoặc giới hạn nhật ký. Kiểm tra dung lượng đĩa trống, hệ thống tệp và quyền trên máy chủ.",
+      "node_website_agent_update_required": "Cập nhật tác nhân của nút trước khi bật trang web.",
+      "node_website_domain_required": "Trước tiên, hãy cấu hình tên miền và chứng chỉ của nút này.",
+      "node_website_install_failed": "Không thể cài đặt nginx. Kiểm tra quyền truy cập SSH và trình quản lý gói.",
+      "node_website_apply_failed": "Không thể áp dụng trang web. Kiểm tra trạng thái nút và các cổng đang được sử dụng.",
+      "node_website_transport_path_required": "Đặt một đường dẫn truyền tải riêng cho kết nối proxy.",
+      "node_website_domain_invalid": "@:nodeUI.errors.node_website_domain_required",
+      "node_website_certificate_required": "@:nodeUI.errors.node_website_domain_required",
+      "node_website_certificate_unavailable": "@:nodeUI.errors.node_website_domain_required",
+      "node_website_certificate_invalid": "@:nodeUI.errors.node_website_domain_required",
+      "node_website_state_required": "@:nodeUI.errors.node_website_domain_required",
+      "node_website_nginx_missing": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_nginx_config_invalid": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_nginx_start_failed": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_nginx_reload_failed": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_nginx_not_ready": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_nginx_stop_failed": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_port_conflict": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_inbound_invalid": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_listener_invalid": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_listener_conflict": "@:nodeUI.errors.node_website_apply_failed"
     },
     "states": {
       "ready": "Sẵn sàng",
@@ -333,6 +353,7 @@
     "reboot": "Khởi động lại máy chủ",
     "rebootConfirm": "Khởi động lại máy chủ của {name}? Tất cả kết nối trên VPS này sẽ bị gián đoạn.",
     "rebootRequested": "Đã yêu cầu khởi động lại.",
-    "rebootFailed": "Không thể xác nhận yêu cầu khởi động lại. Kiểm tra trạng thái nút trước khi thử lại."
+    "rebootFailed": "Không thể xác nhận yêu cầu khởi động lại. Kiểm tra trạng thái nút trước khi thử lại.",
+    "website": "Trang web"
   }
 }

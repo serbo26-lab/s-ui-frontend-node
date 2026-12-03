@@ -57,14 +57,22 @@ export default defineStore('Nodes', {
         request_key: requestKey,
       })
     },
-    async hostOperation(endpoint: string, payload: Record<string, unknown>): Promise<boolean> {
+    async saveWebsite(node: NodeRecord, enabled: boolean): Promise<boolean> {
+      return this.hostOperation('api/node-website', {
+        node_id: node.id,
+        expected_version: node.settings_version,
+        expected_generation: node.management_generation,
+        enabled,
+      }, 300000)
+    },
+    async hostOperation(endpoint: string, payload: Record<string, unknown>, timeout?: number): Promise<boolean> {
       this.writeEpoch++
       this.writes++
       this.lastSaveError = ''
       const session = requestSession
       let success = false
       try {
-        const result = await HttpUtils.post(endpoint, { data: JSON.stringify(payload) })
+        const result = await HttpUtils.post(endpoint, { data: JSON.stringify(payload) }, timeout ? { timeout } : undefined)
         if (session !== requestSession) return false
         success = result.success
         if (!success) this.lastSaveError = result.msg

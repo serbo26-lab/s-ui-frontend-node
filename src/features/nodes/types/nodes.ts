@@ -7,6 +7,9 @@ export interface NodeRecord {
   id?: number
   name: string
   enable: boolean
+	website?: boolean
+	agent_website_version?: number
+	management_generation?: number
   address: string
   linkaddress: string
   template_id: number

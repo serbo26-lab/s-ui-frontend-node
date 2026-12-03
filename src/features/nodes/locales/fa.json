@@ -291,7 +291,27 @@
       "node_address_use_pool": "IP منتشرشده را در آدرس‌های IP تغییر دهید.",
       "node_reboot_conflict": "تنظیمات نود تغییر کرده است. پنجره تأیید را دوباره باز کنید و تلاش کنید.",
       "node_reboot_failed": "درخواست راه‌اندازی مجدد تأیید نشد. پیش از تلاش دوباره وضعیت نود را بررسی کنید.",
-      "node_host_maintenance_failed": "پیکربندی swap یا محدودیت گزارش‌ها انجام نشد. فضای آزاد دیسک، پشتیبانی فایل‌سیستم و مجوزهای سرور را بررسی کنید."
+      "node_host_maintenance_failed": "پیکربندی swap یا محدودیت گزارش‌ها انجام نشد. فضای آزاد دیسک، پشتیبانی فایل‌سیستم و مجوزهای سرور را بررسی کنید.",
+      "node_website_agent_update_required": "پیش از فعال‌سازی وب‌سایت، عامل نود را به‌روزرسانی کنید.",
+      "node_website_domain_required": "ابتدا دامنه و گواهی این نود را تنظیم کنید.",
+      "node_website_install_failed": "نصب nginx انجام نشد. دسترسی SSH و مدیر بسته‌ها را بررسی کنید.",
+      "node_website_apply_failed": "تنظیمات وب‌سایت اعمال نشد. وضعیت نود و درگاه‌های اشغال‌شده را بررسی کنید.",
+      "node_website_transport_path_required": "برای اتصال پراکسی یک مسیر انتقال جداگانه تعیین کنید.",
+      "node_website_domain_invalid": "@:nodeUI.errors.node_website_domain_required",
+      "node_website_certificate_required": "@:nodeUI.errors.node_website_domain_required",
+      "node_website_certificate_unavailable": "@:nodeUI.errors.node_website_domain_required",
+      "node_website_certificate_invalid": "@:nodeUI.errors.node_website_domain_required",
+      "node_website_state_required": "@:nodeUI.errors.node_website_domain_required",
+      "node_website_nginx_missing": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_nginx_config_invalid": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_nginx_start_failed": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_nginx_reload_failed": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_nginx_not_ready": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_nginx_stop_failed": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_port_conflict": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_inbound_invalid": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_listener_invalid": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_listener_conflict": "@:nodeUI.errors.node_website_apply_failed"
     },
     "states": {
       "ready": "آماده",
@@ -333,6 +353,7 @@
     "reboot": "راه‌اندازی مجدد سرور",
     "rebootConfirm": "سرور میزبان {name} راه‌اندازی مجدد شود؟ تمام اتصال‌های این VPS قطع می‌شوند.",
     "rebootRequested": "درخواست راه‌اندازی مجدد ارسال شد.",
-    "rebootFailed": "درخواست راه‌اندازی مجدد تأیید نشد. پیش از تلاش دوباره وضعیت نود را بررسی کنید."
+    "rebootFailed": "درخواست راه‌اندازی مجدد تأیید نشد. پیش از تلاش دوباره وضعیت نود را بررسی کنید.",
+    "website": "وب‌سایت"
   }
 }

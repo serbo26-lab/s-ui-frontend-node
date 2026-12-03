@@ -291,7 +291,27 @@
       "node_address_use_pool": "請在 IP 位址中變更已發佈 IP。",
       "node_reboot_conflict": "節點設定已變更。請重新開啟確認視窗後重試。",
       "node_reboot_failed": "無法確認重新啟動要求。重試前請檢查節點狀態。",
-      "node_host_maintenance_failed": "無法設定交換空間或日誌限制。請檢查可用磁碟空間、檔案系統支援和伺服器權限。"
+      "node_host_maintenance_failed": "無法設定交換空間或日誌限制。請檢查可用磁碟空間、檔案系統支援和伺服器權限。",
+      "node_website_agent_update_required": "啟用網站前，請先更新節點代理程式。",
+      "node_website_domain_required": "請先設定此節點的網域名稱和憑證。",
+      "node_website_install_failed": "無法安裝 nginx。請檢查 SSH 存取權限和套件管理員。",
+      "node_website_apply_failed": "無法套用網站設定。請檢查節點狀態和連接埠使用情況。",
+      "node_website_transport_path_required": "請為代理連線設定獨立的傳輸路徑。",
+      "node_website_domain_invalid": "@:nodeUI.errors.node_website_domain_required",
+      "node_website_certificate_required": "@:nodeUI.errors.node_website_domain_required",
+      "node_website_certificate_unavailable": "@:nodeUI.errors.node_website_domain_required",
+      "node_website_certificate_invalid": "@:nodeUI.errors.node_website_domain_required",
+      "node_website_state_required": "@:nodeUI.errors.node_website_domain_required",
+      "node_website_nginx_missing": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_nginx_config_invalid": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_nginx_start_failed": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_nginx_reload_failed": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_nginx_not_ready": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_nginx_stop_failed": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_port_conflict": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_inbound_invalid": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_listener_invalid": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_listener_conflict": "@:nodeUI.errors.node_website_apply_failed"
     },
     "states": {
       "ready": "就緒",
@@ -333,6 +353,7 @@
     "reboot": "重新啟動伺服器",
     "rebootConfirm": "重新啟動代管 {name} 的伺服器？此 VPS 上的所有連線都將中斷。",
     "rebootRequested": "已要求重新啟動。",
-    "rebootFailed": "無法確認重新啟動要求。重試前請檢查節點狀態。"
+    "rebootFailed": "無法確認重新啟動要求。重試前請檢查節點狀態。",
+    "website": "網站"
   }
 }

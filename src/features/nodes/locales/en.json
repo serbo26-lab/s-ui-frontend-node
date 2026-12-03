@@ -291,7 +291,27 @@
       "node_address_use_pool": "Change the published IP in IP addresses.",
       "node_reboot_conflict": "The node has changed. Reopen the confirmation and try again.",
       "node_reboot_failed": "Could not confirm the reboot request. Check the node status before retrying.",
-      "node_host_maintenance_failed": "Could not configure swap or log limits. Check free disk space, filesystem support and host permissions."
+      "node_host_maintenance_failed": "Could not configure swap or log limits. Check free disk space, filesystem support and host permissions.",
+      "node_website_agent_update_required": "Update the node agent before enabling the website.",
+      "node_website_domain_required": "Configure the domain and certificate of this node first.",
+      "node_website_install_failed": "Could not install nginx. Check SSH access and the package manager.",
+      "node_website_apply_failed": "Could not apply the website. Check the node status and occupied ports.",
+      "node_website_transport_path_required": "Set a separate transport path for the proxy connection.",
+      "node_website_domain_invalid": "@:nodeUI.errors.node_website_domain_required",
+      "node_website_certificate_required": "@:nodeUI.errors.node_website_domain_required",
+      "node_website_certificate_unavailable": "@:nodeUI.errors.node_website_domain_required",
+      "node_website_certificate_invalid": "@:nodeUI.errors.node_website_domain_required",
+      "node_website_state_required": "@:nodeUI.errors.node_website_domain_required",
+      "node_website_nginx_missing": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_nginx_config_invalid": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_nginx_start_failed": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_nginx_reload_failed": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_nginx_not_ready": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_nginx_stop_failed": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_port_conflict": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_inbound_invalid": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_listener_invalid": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_listener_conflict": "@:nodeUI.errors.node_website_apply_failed"
     },
     "states": {
       "ready": "Ready",
@@ -333,6 +353,7 @@
     "reboot": "Reboot server",
     "rebootConfirm": "Reboot the server hosting {name}? All connections on this VPS will be interrupted.",
     "rebootRequested": "Reboot requested.",
-    "rebootFailed": "Could not confirm the reboot request. Check the node status before retrying."
+    "rebootFailed": "Could not confirm the reboot request. Check the node status before retrying.",
+    "website": "Website"
   }
 }

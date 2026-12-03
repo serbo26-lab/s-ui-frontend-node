@@ -65,6 +65,13 @@
     :offer="agentUpdate"
     @close="rebootOpen=false"
   />
+  <NodeWebsite
+    v-if="selected"
+    :visible="websiteOpen"
+    :node="selected"
+    :domain="store.resources.domains.find(d => d.node_id === selectedId)?.fqdn || ''"
+    @close="websiteOpen=false"
+  />
   <NodeSpecEntry
     :visible="overrideOpen"
     :value="editingEntry"
@@ -472,6 +479,12 @@
                       :disabled="busy||selectedInstalling"
                       @click="addressesOpen=true"
                     />
+                    <v-list-item
+                      :title="$t('nodeUI.website')"
+                      append-icon="mdi-chevron-right"
+                      :disabled="busy||selectedInstalling"
+                      @click="websiteOpen=true"
+                    />
                     <template v-if="store.installations.some(i=>i.node_id===selectedId)">
                       <v-divider />
                       <v-list-item
@@ -807,6 +820,7 @@ import Stats from '@/layouts/modals/Stats.vue'
 import Http from '@/plugins/httputil'
 import { nodeErrorCode } from '@/features/nodes/types/nodeErrors'
 import NodeReboot from '@/features/nodes/dialogs/NodeReboot.vue'
+import NodeWebsite from '@/features/nodes/dialogs/NodeWebsite.vue'
 import type {
   NodeTemplate,
   DNSProfile,
@@ -959,6 +973,7 @@ let confirmAction: () => Promise<void> = async () => {},
 const dnsAlreadyRemoved = ref(false)
 const addressesOpen = ref(false)
 const rebootOpen = ref(false)
+const websiteOpen = ref(false)
 const serverAlreadyStopped = ref(false)
 const allowDnsConfirmation = ref(false)
 const dnsCleanupErrors = new Set([

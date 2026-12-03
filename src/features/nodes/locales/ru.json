@@ -291,7 +291,27 @@
       "node_address_use_pool": "Измените опубликованный IP в разделе «IP-адреса».",
       "node_reboot_conflict": "Параметры ноды изменились. Откройте подтверждение заново и повторите попытку.",
       "node_reboot_failed": "Не удалось подтвердить запрос перезагрузки. Проверьте статус ноды перед повторной попыткой.",
-      "node_host_maintenance_failed": "Не удалось настроить swap или ограничения журналов. Проверьте свободное место, поддержку файловой системы и права на сервере."
+      "node_host_maintenance_failed": "Не удалось настроить swap или ограничения журналов. Проверьте свободное место, поддержку файловой системы и права на сервере.",
+      "node_website_agent_update_required": "Обновите агент ноды перед включением сайта.",
+      "node_website_domain_required": "Сначала настройте домен и сертификат этой ноды.",
+      "node_website_install_failed": "Не удалось установить nginx. Проверьте доступ SSH и менеджер пакетов.",
+      "node_website_apply_failed": "Не удалось применить настройки сайта. Проверьте статус ноды и занятые порты.",
+      "node_website_transport_path_required": "Задайте отдельный путь транспорта для прокси-подключения.",
+      "node_website_domain_invalid": "@:nodeUI.errors.node_website_domain_required",
+      "node_website_certificate_required": "@:nodeUI.errors.node_website_domain_required",
+      "node_website_certificate_unavailable": "@:nodeUI.errors.node_website_domain_required",
+      "node_website_certificate_invalid": "@:nodeUI.errors.node_website_domain_required",
+      "node_website_state_required": "@:nodeUI.errors.node_website_domain_required",
+      "node_website_nginx_missing": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_nginx_config_invalid": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_nginx_start_failed": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_nginx_reload_failed": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_nginx_not_ready": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_nginx_stop_failed": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_port_conflict": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_inbound_invalid": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_listener_invalid": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_listener_conflict": "@:nodeUI.errors.node_website_apply_failed"
     },
     "states": {
       "ready": "Готово",
@@ -333,6 +353,7 @@
     "reboot": "Перезагрузить сервер",
     "rebootConfirm": "Перезагрузить сервер ноды «{name}»? Все подключения на этом VPS будут прерваны.",
     "rebootRequested": "Перезагрузка запрошена.",
-    "rebootFailed": "Не удалось подтвердить запрос перезагрузки. Проверьте статус ноды перед повторной попыткой."
+    "rebootFailed": "Не удалось подтвердить запрос перезагрузки. Проверьте статус ноды перед повторной попыткой.",
+    "website": "Сайт"
   }
 }
