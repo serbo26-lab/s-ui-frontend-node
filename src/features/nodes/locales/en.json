@@ -296,7 +296,7 @@
       "node_website_domain_required": "Configure the domain and certificate of this node first.",
       "node_website_install_failed": "Could not install nginx. Check SSH access and the package manager.",
       "node_website_apply_failed": "Could not apply the website. Check the node status and occupied ports.",
-      "node_website_transport_path_required": "Set a separate transport path for the proxy connection.",
+      "node_website_transport_path_invalid": "Set a valid transport path.",
       "node_website_domain_invalid": "@:nodeUI.errors.node_website_domain_required",
       "node_website_certificate_required": "@:nodeUI.errors.node_website_domain_required",
       "node_website_certificate_unavailable": "@:nodeUI.errors.node_website_domain_required",

@@ -296,7 +296,7 @@
       "node_website_domain_required": "请先配置此节点的域名和证书。",
       "node_website_install_failed": "无法安装 nginx。请检查 SSH 访问权限和软件包管理器。",
       "node_website_apply_failed": "无法应用网站配置。请检查节点状态和端口占用情况。",
-      "node_website_transport_path_required": "请为代理连接设置独立的传输路径。",
+      "node_website_transport_path_invalid": "请设置有效的传输路径。",
       "node_website_domain_invalid": "@:nodeUI.errors.node_website_domain_required",
       "node_website_certificate_required": "@:nodeUI.errors.node_website_domain_required",
       "node_website_certificate_unavailable": "@:nodeUI.errors.node_website_domain_required",

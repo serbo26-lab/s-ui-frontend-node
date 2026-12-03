@@ -296,7 +296,7 @@
       "node_website_domain_required": "ابتدا دامنه و گواهی این نود را تنظیم کنید.",
       "node_website_install_failed": "نصب nginx انجام نشد. دسترسی SSH و مدیر بسته‌ها را بررسی کنید.",
       "node_website_apply_failed": "تنظیمات وب‌سایت اعمال نشد. وضعیت نود و درگاه‌های اشغال‌شده را بررسی کنید.",
-      "node_website_transport_path_required": "برای اتصال پراکسی یک مسیر انتقال جداگانه تعیین کنید.",
+      "node_website_transport_path_invalid": "یک مسیر انتقال معتبر وارد کنید.",
       "node_website_domain_invalid": "@:nodeUI.errors.node_website_domain_required",
       "node_website_certificate_required": "@:nodeUI.errors.node_website_domain_required",
       "node_website_certificate_unavailable": "@:nodeUI.errors.node_website_domain_required",

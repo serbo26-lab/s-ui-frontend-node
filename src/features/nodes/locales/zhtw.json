@@ -296,7 +296,7 @@
       "node_website_domain_required": "請先設定此節點的網域名稱和憑證。",
       "node_website_install_failed": "無法安裝 nginx。請檢查 SSH 存取權限和套件管理員。",
       "node_website_apply_failed": "無法套用網站設定。請檢查節點狀態和連接埠使用情況。",
-      "node_website_transport_path_required": "請為代理連線設定獨立的傳輸路徑。",
+      "node_website_transport_path_invalid": "請設定有效的傳輸路徑。",
       "node_website_domain_invalid": "@:nodeUI.errors.node_website_domain_required",
       "node_website_certificate_required": "@:nodeUI.errors.node_website_domain_required",
       "node_website_certificate_unavailable": "@:nodeUI.errors.node_website_domain_required",

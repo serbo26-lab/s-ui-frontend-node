@@ -296,7 +296,7 @@
       "node_website_domain_required": "Trước tiên, hãy cấu hình tên miền và chứng chỉ của nút này.",
       "node_website_install_failed": "Không thể cài đặt nginx. Kiểm tra quyền truy cập SSH và trình quản lý gói.",
       "node_website_apply_failed": "Không thể áp dụng trang web. Kiểm tra trạng thái nút và các cổng đang được sử dụng.",
-      "node_website_transport_path_required": "Đặt một đường dẫn truyền tải riêng cho kết nối proxy.",
+      "node_website_transport_path_invalid": "Nhập đường dẫn truyền tải hợp lệ.",
       "node_website_domain_invalid": "@:nodeUI.errors.node_website_domain_required",
       "node_website_certificate_required": "@:nodeUI.errors.node_website_domain_required",
       "node_website_certificate_unavailable": "@:nodeUI.errors.node_website_domain_required",
