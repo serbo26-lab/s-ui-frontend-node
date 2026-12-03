@@ -67,7 +67,8 @@
       "register": "تأیید هویت عامل",
       "verify": "اعمال پیکربندی و دسترسی",
       "certificate": "آماده‌سازی دامنه و گواهی",
-      "ready": "@:nodeUI.states.ready"
+      "ready": "@:nodeUI.states.ready",
+      "maintenance": "پیکربندی swap و محدودیت گزارش‌ها"
     },
     "fullBackup": "پشتیبان کامل همراه کلیدهای گره (ZIP)",
     "confirmHostKey": "تأیید کلید میزبان SSH",
@@ -225,7 +226,7 @@
       "unsupported_architecture": "عامل به amd64 یا arm64 نیاز دارد.",
       "node_systemd_unavailable": "مدیر سیستم systemd باید در حال اجرا باشد.",
       "node_systemd_too_old": "عامل به systemd نسخهٔ 247 یا جدیدتر نیاز دارد.",
-      "node_dependencies_failed": "نصب Python 3 ممکن نشد. مخازن بسته و کارهای فعال مدیر بسته را بررسی کنید.",
+      "node_dependencies_failed": "نصب وابستگی‌های نود انجام نشد. مخازن بسته و فرایندهای فعال مدیر بسته را بررسی کنید.",
       "node_dependencies_timeout": "مهلت نصب وابستگی‌ها تمام شد.",
       "node_python_bootstrap_unavailable": "Python نسخهٔ 3.7 یا جدیدتر را روی این سیستم نصب و دوباره تلاش کنید.",
       "node_python_version_unsupported": "نسخهٔ python3 نصب‌شده باید 3.7 یا جدیدتر باشد.",
@@ -287,7 +288,10 @@
       "node_address_listener_conflict": "یک ورودی به یک IP مجموعه متصل است. برای چند IP روی همه آدرس‌ها گوش دهید.",
       "node_address_inventory_unavailable": "دریافت آدرس‌های نود ممکن نیست. دوباره تلاش کنید.",
       "node_address_inventory_invalid": "نود فهرست آدرس نامعتبری برگرداند.",
-      "node_address_use_pool": "IP منتشرشده را در آدرس‌های IP تغییر دهید."
+      "node_address_use_pool": "IP منتشرشده را در آدرس‌های IP تغییر دهید.",
+      "node_reboot_conflict": "تنظیمات نود تغییر کرده است. پنجره تأیید را دوباره باز کنید و تلاش کنید.",
+      "node_reboot_failed": "درخواست راه‌اندازی مجدد تأیید نشد. پیش از تلاش دوباره وضعیت نود را بررسی کنید.",
+      "node_host_maintenance_failed": "پیکربندی swap یا محدودیت گزارش‌ها انجام نشد. فضای آزاد دیسک، پشتیبانی فایل‌سیستم و مجوزهای سرور را بررسی کنید."
     },
     "states": {
       "ready": "آماده",
@@ -325,6 +329,10 @@
         "cancelled": "لغوشده",
         "cancelling": "@:nodeUI.states.pending"
       }
-    }
+    },
+    "reboot": "راه‌اندازی مجدد سرور",
+    "rebootConfirm": "سرور میزبان {name} راه‌اندازی مجدد شود؟ تمام اتصال‌های این VPS قطع می‌شوند.",
+    "rebootRequested": "درخواست راه‌اندازی مجدد ارسال شد.",
+    "rebootFailed": "درخواست راه‌اندازی مجدد تأیید نشد. پیش از تلاش دوباره وضعیت نود را بررسی کنید."
   }
 }

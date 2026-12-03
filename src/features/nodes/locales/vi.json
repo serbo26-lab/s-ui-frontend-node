@@ -67,7 +67,8 @@
       "register": "Đang xác nhận danh tính tác nhân",
       "verify": "Đang áp dụng cấu hình và truy cập",
       "certificate": "Đang chuẩn bị miền và chứng chỉ",
-      "ready": "@:nodeUI.states.ready"
+      "ready": "@:nodeUI.states.ready",
+      "maintenance": "Cấu hình swap và giới hạn nhật ký"
     },
     "fullBackup": "Sao lưu đầy đủ kèm khóa nút (ZIP)",
     "confirmHostKey": "Xác nhận khóa máy chủ SSH",
@@ -225,7 +226,7 @@
       "unsupported_architecture": "Tác nhân yêu cầu amd64 hoặc arm64.",
       "node_systemd_unavailable": "Cần trình quản lý hệ thống systemd đang chạy.",
       "node_systemd_too_old": "Tác nhân yêu cầu systemd 247 trở lên.",
-      "node_dependencies_failed": "Không thể cài Python 3. Kiểm tra kho gói và tác vụ quản lý gói đang chạy.",
+      "node_dependencies_failed": "Không thể cài đặt các gói phụ thuộc của nút. Kiểm tra kho gói và các tiến trình quản lý gói đang chạy.",
       "node_dependencies_timeout": "Cài phụ thuộc quá thời gian.",
       "node_python_bootstrap_unavailable": "Cài Python 3.7 trở lên trên hệ thống này rồi thử lại.",
       "node_python_version_unsupported": "python3 đã cài phải từ phiên bản 3.7 trở lên.",
@@ -287,7 +288,10 @@
       "node_address_listener_conflict": "Một kết nối đầu vào chỉ lắng nghe trên một IP trong nhóm. Dùng địa chỉ lắng nghe đại diện cho nhiều IP.",
       "node_address_inventory_unavailable": "Không thể lấy địa chỉ nút. Hãy thử lại.",
       "node_address_inventory_invalid": "Nút trả về danh sách địa chỉ không hợp lệ.",
-      "node_address_use_pool": "Đổi IP đã công bố trong Địa chỉ IP."
+      "node_address_use_pool": "Đổi IP đã công bố trong Địa chỉ IP.",
+      "node_reboot_conflict": "Cấu hình nút đã thay đổi. Mở lại hộp thoại xác nhận và thử lại.",
+      "node_reboot_failed": "Không thể xác nhận yêu cầu khởi động lại. Kiểm tra trạng thái nút trước khi thử lại.",
+      "node_host_maintenance_failed": "Không thể cấu hình swap hoặc giới hạn nhật ký. Kiểm tra dung lượng đĩa trống, hệ thống tệp và quyền trên máy chủ."
     },
     "states": {
       "ready": "Sẵn sàng",
@@ -325,6 +329,10 @@
         "cancelled": "Đã hủy",
         "cancelling": "@:nodeUI.states.pending"
       }
-    }
+    },
+    "reboot": "Khởi động lại máy chủ",
+    "rebootConfirm": "Khởi động lại máy chủ của {name}? Tất cả kết nối trên VPS này sẽ bị gián đoạn.",
+    "rebootRequested": "Đã yêu cầu khởi động lại.",
+    "rebootFailed": "Không thể xác nhận yêu cầu khởi động lại. Kiểm tra trạng thái nút trước khi thử lại."
   }
 }

@@ -58,6 +58,13 @@
     @close="addressesOpen=false"
     @saved="store.loadResources()"
   />
+  <NodeReboot
+    v-if="selected"
+    :visible="rebootOpen"
+    :name="selected.name"
+    :offer="agentUpdate"
+    @close="rebootOpen=false"
+  />
   <NodeSpecEntry
     :visible="overrideOpen"
     :value="editingEntry"
@@ -479,6 +486,12 @@
                         :disabled="busy||selectedInstalling"
                         @click="openHost(selected,true)"
                       />
+                      <v-list-item
+                        :title="$t('nodeUI.reboot')"
+                        append-icon="mdi-restart"
+                        :disabled="busy||selectedInstalling||agentUpdatePending||!agentUpdate"
+                        @click="rebootOpen=true"
+                      />
                     </template>
                   </v-list>
                 </v-window-item>
@@ -793,6 +806,7 @@ import Data from '@/store/modules/data'
 import Stats from '@/layouts/modals/Stats.vue'
 import Http from '@/plugins/httputil'
 import { nodeErrorCode } from '@/features/nodes/types/nodeErrors'
+import NodeReboot from '@/features/nodes/dialogs/NodeReboot.vue'
 import type {
   NodeTemplate,
   DNSProfile,
@@ -944,6 +958,7 @@ let confirmAction: () => Promise<void> = async () => {},
   alive = true
 const dnsAlreadyRemoved = ref(false)
 const addressesOpen = ref(false)
+const rebootOpen = ref(false)
 const serverAlreadyStopped = ref(false)
 const allowDnsConfirmation = ref(false)
 const dnsCleanupErrors = new Set([

@@ -67,7 +67,8 @@
       "register": "正在確認代理程式身分",
       "verify": "正在套用設定及存取權",
       "certificate": "正在準備網域及憑證",
-      "ready": "@:nodeUI.states.ready"
+      "ready": "@:nodeUI.states.ready",
+      "maintenance": "設定交換空間和日誌限制"
     },
     "fullBackup": "包含節點金鑰的完整備份（ZIP）",
     "confirmHostKey": "確認 SSH 主機金鑰",
@@ -225,7 +226,7 @@
       "unsupported_architecture": "代理程式需要 amd64 或 arm64。",
       "node_systemd_unavailable": "需要執行中的 systemd 系統管理員。",
       "node_systemd_too_old": "代理程式需要 systemd 247 或更新版本。",
-      "node_dependencies_failed": "無法安裝 Python 3。請檢查套件來源及執行中的套件管理作業。",
+      "node_dependencies_failed": "無法安裝節點相依套件。請檢查軟體來源和正在執行的套件管理程序。",
       "node_dependencies_timeout": "相依套件安裝逾時。",
       "node_python_bootstrap_unavailable": "請在此系統中安裝 Python 3.7 或更新版本後重試。",
       "node_python_version_unsupported": "已安裝的 python3 必須為 3.7 或更新版本。",
@@ -287,7 +288,10 @@
       "node_address_listener_conflict": "輸入連線綁定了集區中的單一 IP。使用多個 IP 時請監聽所有位址。",
       "node_address_inventory_unavailable": "無法取得節點位址，請再試一次。",
       "node_address_inventory_invalid": "節點傳回的位址清單無效。",
-      "node_address_use_pool": "請在 IP 位址中變更已發佈 IP。"
+      "node_address_use_pool": "請在 IP 位址中變更已發佈 IP。",
+      "node_reboot_conflict": "節點設定已變更。請重新開啟確認視窗後重試。",
+      "node_reboot_failed": "無法確認重新啟動要求。重試前請檢查節點狀態。",
+      "node_host_maintenance_failed": "無法設定交換空間或日誌限制。請檢查可用磁碟空間、檔案系統支援和伺服器權限。"
     },
     "states": {
       "ready": "就緒",
@@ -325,6 +329,10 @@
         "cancelled": "已取消",
         "cancelling": "@:nodeUI.states.pending"
       }
-    }
+    },
+    "reboot": "重新啟動伺服器",
+    "rebootConfirm": "重新啟動代管 {name} 的伺服器？此 VPS 上的所有連線都將中斷。",
+    "rebootRequested": "已要求重新啟動。",
+    "rebootFailed": "無法確認重新啟動要求。重試前請檢查節點狀態。"
   }
 }

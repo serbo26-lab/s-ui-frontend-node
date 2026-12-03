@@ -43,18 +43,28 @@ export default defineStore('Nodes', {
   }),
   actions: {
     async updateAgent(offer: NodeAgentUpdate, requestKey: string): Promise<boolean> {
+      return this.hostOperation('api/node-agent-update', {
+        node_id: offer.node_id,
+        expected_generation: offer.expected_generation,
+        target_digest: offer.target_digest,
+        request_key: requestKey,
+      })
+    },
+    async rebootNode(offer: NodeAgentUpdate, requestKey: string): Promise<boolean> {
+      return this.hostOperation('api/node-reboot', {
+        node_id: offer.node_id,
+        expected_generation: offer.expected_generation,
+        request_key: requestKey,
+      })
+    },
+    async hostOperation(endpoint: string, payload: Record<string, unknown>): Promise<boolean> {
       this.writeEpoch++
       this.writes++
       this.lastSaveError = ''
       const session = requestSession
       let success = false
       try {
-        const result = await HttpUtils.post('api/node-agent-update', { data: JSON.stringify({
-          node_id: offer.node_id,
-          expected_generation: offer.expected_generation,
-          target_digest: offer.target_digest,
-          request_key: requestKey,
-        }) })
+        const result = await HttpUtils.post(endpoint, { data: JSON.stringify(payload) })
         if (session !== requestSession) return false
         success = result.success
         if (!success) this.lastSaveError = result.msg
