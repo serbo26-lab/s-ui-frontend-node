@@ -35,13 +35,21 @@
             icon="mdi-download"
             @click="download(l,i)"
           /><br>
-          <QrcodeVue
-            :value="l"
-            :size="size"
-            :margin="1"
-            style="border-radius: .5rem; cursor: copy;"
+          <component
+            :is="$vuetify.theme.name === 'modern' ? 'button' : 'span'"
+            class="qr-copy-action"
+            :class="{ 'modern-keyboard-action': $vuetify.theme.name === 'modern' }"
+            :type="$vuetify.theme.name === 'modern' ? 'button' : undefined"
+            :aria-label="$vuetify.theme.name === 'modern' ? $t('copyToClipboard') : undefined"
             @click="copyToClipboard(l)"
-          />
+          >
+            <QrcodeVue
+              :value="l"
+              :size="size"
+              :margin="1"
+              style="border-radius: .5rem; cursor: copy;"
+            />
+          </component>
         </v-col>
       </v-row>
     </v-card>

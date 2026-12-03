@@ -7,6 +7,7 @@
           color="primary"
           density="compact"
           variant="elevated"
+          :aria-label="$vuetify.theme.name === 'modern' ? $t('actions.add') : undefined"
           @click="add_header"
         >
           <v-icon icon="mdi-plus" />

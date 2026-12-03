@@ -52,6 +52,7 @@
               color="primary"
               density="compact"
               variant="elevated"
+              :aria-label="$vuetify.theme.name === 'modern' ? $t('actions.add') : undefined"
               @click="data.verify_client_url?.push({url: ''})"
             >
               <v-icon icon="mdi-plus" />
@@ -103,6 +104,7 @@
               color="primary"
               density="compact"
               variant="elevated"
+              :aria-label="$vuetify.theme.name === 'modern' ? $t('actions.add') : undefined"
               @click="data.mesh_with?.push({tls: {}})"
             >
               <v-icon icon="mdi-plus" />

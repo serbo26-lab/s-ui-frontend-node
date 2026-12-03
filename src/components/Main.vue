@@ -319,6 +319,7 @@
                       density="compact"
                       color="transparent"
                       style="cursor: pointer;"
+                      :aria-label="$vuetify.theme.name === 'modern' ? $t('actions.restartSb') : undefined"
                       @click="restartSingbox()"
                     >
                       <v-tooltip

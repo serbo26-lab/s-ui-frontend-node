@@ -46,6 +46,7 @@
         color="primary"
         density="compact"
         variant="elevated"
+        :aria-label="$vuetify.theme.name === 'modern' ? $t('actions.add') : undefined"
         @click="add_torrc_option"
       >
         <v-icon icon="mdi-plus" />

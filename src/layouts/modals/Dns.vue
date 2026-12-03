@@ -107,6 +107,7 @@
                 color="primary"
                 density="compact"
                 variant="elevated"
+                :aria-label="$vuetify.theme.name === 'modern' ? $t('actions.add') : undefined"
                 @click="addHostsPredefined"
               >
                 <v-icon icon="mdi-plus" />

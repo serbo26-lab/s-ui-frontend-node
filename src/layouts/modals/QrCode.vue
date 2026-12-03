@@ -53,37 +53,61 @@
             <v-row>
               <v-col style="text-align: center;">
                 <v-chip>{{ $t('setting.sub') }}</v-chip><br>
-                <QrcodeVue
-                  :value="clientSub"
-                  :size="size"
-                  :margin="1"
-                  style="border-radius: 1rem; cursor: copy;"
+                <component
+                  :is="$vuetify.theme.name === 'modern' ? 'button' : 'span'"
+                  class="qr-copy-action"
+                  :class="{ 'modern-keyboard-action': $vuetify.theme.name === 'modern' }"
+                  :type="$vuetify.theme.name === 'modern' ? 'button' : undefined"
+                  :aria-label="$vuetify.theme.name === 'modern' ? $t('copyToClipboard') : undefined"
                   @click="copyToClipboard(clientSub)"
-                />
+                >
+                  <QrcodeVue
+                    :value="clientSub"
+                    :size="size"
+                    :margin="1"
+                    style="border-radius: 1rem; cursor: copy;"
+                  />
+                </component>
               </v-col>
             </v-row>
             <v-row>
               <v-col style="text-align: center;">
                 <v-chip>{{ $t('setting.jsonSub') }}</v-chip><br>
-                <QrcodeVue
-                  :value="clientSub + '?format=json'"
-                  :size="size"
-                  :margin="1"
-                  style="border-radius: 1rem; cursor: copy;"
+                <component
+                  :is="$vuetify.theme.name === 'modern' ? 'button' : 'span'"
+                  class="qr-copy-action"
+                  :class="{ 'modern-keyboard-action': $vuetify.theme.name === 'modern' }"
+                  :type="$vuetify.theme.name === 'modern' ? 'button' : undefined"
+                  :aria-label="$vuetify.theme.name === 'modern' ? $t('copyToClipboard') : undefined"
                   @click="copyToClipboard(clientSub + '?format=json')"
-                />
+                >
+                  <QrcodeVue
+                    :value="clientSub + '?format=json'"
+                    :size="size"
+                    :margin="1"
+                    style="border-radius: 1rem; cursor: copy;"
+                  />
+                </component>
               </v-col>
             </v-row>
             <v-row>
               <v-col style="text-align: center;">
                 <v-chip>{{ $t('setting.clashSub') }}</v-chip><br>
-                <QrcodeVue
-                  :value="clientSub + '?format=clash'"
-                  :size="size"
-                  :margin="1"
-                  style="border-radius: 1rem; cursor: copy;"
+                <component
+                  :is="$vuetify.theme.name === 'modern' ? 'button' : 'span'"
+                  class="qr-copy-action"
+                  :class="{ 'modern-keyboard-action': $vuetify.theme.name === 'modern' }"
+                  :type="$vuetify.theme.name === 'modern' ? 'button' : undefined"
+                  :aria-label="$vuetify.theme.name === 'modern' ? $t('copyToClipboard') : undefined"
                   @click="copyToClipboard(clientSub + '?format=clash')"
-                />
+                >
+                  <QrcodeVue
+                    :value="clientSub + '?format=clash'"
+                    :size="size"
+                    :margin="1"
+                    style="border-radius: 1rem; cursor: copy;"
+                  />
+                </component>
                 <div class="d-flex justify-center flex-wrap ga-2">
                   <v-btn
                     variant="text"
@@ -137,13 +161,21 @@
               >
                 <v-col style="text-align: center;">
                   <v-chip>{{ l.remark?? $t('client.' + l.type) }}</v-chip><br>
-                  <QrcodeVue
-                    :value="l.uri"
-                    :size="size"
-                    :margin="1"
-                    style="border-radius: .5rem; cursor: copy;"
+                  <component
+                    :is="$vuetify.theme.name === 'modern' ? 'button' : 'span'"
+                    class="qr-copy-action"
+                    :class="{ 'modern-keyboard-action': $vuetify.theme.name === 'modern' }"
+                    :type="$vuetify.theme.name === 'modern' ? 'button' : undefined"
+                    :aria-label="$vuetify.theme.name === 'modern' ? $t('copyToClipboard') : undefined"
                     @click="copyToClipboard(l.uri)"
-                  />
+                  >
+                    <QrcodeVue
+                      :value="l.uri"
+                      :size="size"
+                      :margin="1"
+                      style="border-radius: .5rem; cursor: copy;"
+                    />
+                  </component>
                 </v-col>
               </v-row>
             </NodeClientLinks>
