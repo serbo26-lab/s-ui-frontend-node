@@ -2,8 +2,9 @@
   <v-navigation-drawer
     v-model="showDrawer"
     :temporary="isMobile"
-    :expand-on-hover="!isMobile"
-    :rail="!isMobile"
+    :expand-on-hover="!isMobile && !isModern"
+    :rail="!isMobile && (!isModern || !displayDrawer)"
+    :width="isModern ? 232 : undefined"
     :permanent="!isMobile"
     @click="isMobile ? $emit('toggleDrawer') : null"
   >
@@ -54,12 +55,15 @@ import { computed } from 'vue'
 import router from '@/router'
 import { logout } from '@/plugins/httputil'
 import { nodeNavigation } from '@/features/nodes/navigation'
+import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
+
+const { isModern } = useThemeSwitcher()
 
 const props = defineProps<{ isMobile: boolean, displayDrawer: boolean }>()
 defineEmits<{ toggleDrawer: [] }>()
 
 const showDrawer = computed((): boolean => {
-  return props.displayDrawer
+  return isModern.value && !props.isMobile ? true : props.displayDrawer
 })
 
 const menu = [

@@ -12,10 +12,14 @@
   <UsageStats v-model:visible="usageStatsModal.visible" />
   <v-container
     class="fill-height"
+    :class="{ 'modern-dashboard': isModern }"
     :loading="loading"
   >
     <v-responsive :class="reloadItems.length>0 ? 'fill-height text-center' : 'align-center'">
-      <v-row class="d-flex align-center justify-center">
+      <v-row
+        v-if="!isModern"
+        class="d-flex align-center justify-center"
+      >
         <v-col cols="auto">
           <v-img
             src="@/assets/logo.svg"
@@ -23,7 +27,7 @@
           />
         </v-col>
       </v-row>
-      <v-row class="d-flex align-center justify-center">
+      <v-row class="d-flex align-center justify-center modern-dashboard-toolbar">
         <v-col cols="auto">
           <v-dialog
             v-model="menu"
@@ -122,19 +126,20 @@
           </v-btn>
         </v-col>
       </v-row>
-      <v-row>
+      <v-row class="modern-dashboard-tiles">
         <v-col
           v-for="i in reloadItems"
           :key="i"
           cols="12"
           sm="6"
-          md="3"
+          :md="isModern && i.startsWith('i-') ? 6 : isModern && i.startsWith('h') ? 4 : 3"
         >
           <v-card
             class="rounded-lg"
             variant="outlined"
-            height="210px"
-            elevation="5"
+            :height="isModern && i.startsWith('g-') ? '144px' : isModern && i.startsWith('i-') ? undefined : '210px'"
+            :elevation="isModern ? 0 : 5"
+            :class="{ 'modern-gauge-tile': isModern && i.startsWith('g-'), 'modern-info-tile': isModern && i.startsWith('i-') }"
           >
             <v-card-title>
               {{ menuItems.flatMap(cat => cat.value).find(m => m.value == i)?.title }}
@@ -453,6 +458,9 @@ import { i18n, locale } from '@/locales'
 import LogVue from '@/layouts/modals/Logs.vue'
 import Backup from '@/layouts/modals/Backup.vue'
 import UsageStats from '@/layouts/modals/UsageStats.vue'
+import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
+
+const { isModern } = useThemeSwitcher()
 
 const loading = ref(false)
 const menu = ref(false)

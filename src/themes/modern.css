@@ -1,0 +1,275 @@
+/* Every override is gated by the active Modern theme, including teleports. */
+html[data-sui-modern] {
+  color-scheme: dark;
+  background: #101216;
+  --modern-line: #2a2e36;
+  --modern-muted: #a8acb9;
+}
+
+:where(html[data-sui-modern]) .v-application {
+  font-size: 14px;
+}
+
+:where(html[data-sui-modern]) .v-main {
+  margin: 0;
+}
+
+:where(html[data-sui-modern]) .v-main > .v-container {
+  max-width: 1560px;
+  padding: 20px 24px;
+}
+
+:where(html[data-sui-modern]) .v-navigation-drawer {
+  background: #15171c;
+  border-inline-end: 1px solid var(--modern-line);
+}
+
+:where(html[data-sui-modern]) .v-navigation-drawer .v-list-item {
+  margin-inline: 8px;
+  border-radius: 6px;
+}
+
+:where(html[data-sui-modern]) .v-navigation-drawer .v-list-item--active {
+  color: rgb(var(--v-theme-primary));
+  background: rgba(166, 160, 250, 0.10);
+}
+
+:where(html[data-sui-modern]) .v-app-bar {
+  background: #15171c;
+  border-bottom: 1px solid var(--modern-line);
+}
+
+:where(html[data-sui-modern]) .v-app-bar-title {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+:where(html[data-sui-modern]) .v-app-bar .v-toolbar__content {
+  padding-inline: 12px;
+}
+
+:where(html[data-sui-modern]) .v-card {
+  border-radius: 10px !important;
+  border: 1px solid var(--modern-line);
+  box-shadow: none !important;
+}
+
+:where(html[data-sui-modern]) .v-card-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+:where(html[data-sui-modern]) .v-card-subtitle {
+  color: var(--modern-muted);
+  border-bottom-color: var(--modern-line);
+  text-align: start;
+  opacity: 1;
+}
+
+:where(html[data-sui-modern]) .v-card-text {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+:where(html[data-sui-modern]) .v-btn:not(.v-btn--icon) {
+  border-radius: 6px !important;
+  text-transform: none;
+  box-shadow: none !important;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+:where(html[data-sui-modern]) .v-btn:focus-visible,
+:where(html[data-sui-modern]) .v-list-item:focus-visible,
+:where(html[data-sui-modern]) .v-icon--clickable:focus-visible {
+  outline: 2px solid rgb(var(--v-theme-primary));
+  outline-offset: 2px;
+}
+
+:where(html[data-sui-modern]) .v-field {
+  border-radius: 7px;
+  border: 1px solid #363b46;
+  font-size: 13px;
+  box-shadow: none;
+}
+
+:where(html[data-sui-modern]) .v-field--variant-solo-filled {
+  background: #101216;
+}
+
+:where(html[data-sui-modern]) .v-field--focused {
+  border-color: rgb(var(--v-theme-primary));
+}
+
+:where(html[data-sui-modern]) .v-field--error {
+  border-color: rgb(var(--v-theme-error));
+}
+
+:where(html[data-sui-modern]) .v-label,
+:where(html[data-sui-modern]) .v-field__input {
+  font-size: 13px;
+}
+
+:where(html[data-sui-modern]) .v-chip {
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+:where(html[data-sui-modern]) .v-table {
+  font-size: 13px;
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+:where(html[data-sui-modern]) .v-table > .v-table__wrapper > table > thead > tr > th {
+  color: var(--modern-muted);
+  font-weight: 500;
+  background: #15171c;
+}
+
+:where(html[data-sui-modern]) .v-table > .v-table__wrapper > table > tbody > tr > td {
+  border-bottom-color: var(--modern-line);
+}
+
+:where(html[data-sui-modern]) .v-table--density-default {
+  --v-table-row-height: 46px;
+}
+
+:where(html[data-sui-modern]) .v-expansion-panel {
+  border: 1px solid var(--modern-line);
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+:where(html[data-sui-modern]) .v-expansion-panel__shadow {
+  box-shadow: none;
+}
+
+:where(html[data-sui-modern]) .v-dialog > .v-overlay__content > .v-card {
+  border-radius: 12px !important;
+  box-shadow: 0 16px 48px #0006 !important;
+}
+
+:where(html[data-sui-modern]) .v-dialog .v-card-actions {
+  border-top: 1px solid var(--modern-line);
+  padding: 12px 16px;
+  flex-wrap: wrap;
+}
+
+:where(html[data-sui-modern]) .v-menu > .v-overlay__content > .v-list {
+  border: 1px solid #363b46;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px #0005;
+}
+
+:where(html[data-sui-modern]) .v-alert {
+  border-radius: 8px;
+}
+
+:where(html[data-sui-modern]) .modern-login {
+  min-height: 100dvh;
+  margin-top: 0 !important;
+  padding: 20px;
+}
+
+:where(html[data-sui-modern]) .modern-login .v-card {
+  padding: 12px;
+}
+
+:where(html[data-sui-modern]) .modern-dashboard {
+  align-items: flex-start;
+}
+
+:where(html[data-sui-modern]) .modern-dashboard-toolbar {
+  justify-content: flex-end !important;
+  margin-bottom: 12px;
+}
+
+:where(html[data-sui-modern]) .modern-dashboard-toolbar > .v-col {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+:where(html[data-sui-modern]) .modern-dashboard-toolbar .v-btn {
+  margin-inline-start: 0 !important;
+}
+
+:where(html[data-sui-modern]) .modern-dashboard-tiles .v-card-title {
+  text-align: start;
+  color: var(--modern-muted);
+}
+
+:where(html[data-sui-modern]) .modern-info-tile {
+  min-height: 210px;
+}
+
+html[data-sui-modern] .modern-gauge-tile .gauge__outer {
+  max-width: none;
+}
+
+html[data-sui-modern] .modern-gauge-tile .gauge__inner {
+  height: 74px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+html[data-sui-modern] .modern-gauge-tile .gauge__inner::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 8px;
+  height: 5px;
+  border-radius: 4px;
+  background: #2a2e36;
+}
+
+html[data-sui-modern] .modern-gauge-tile .gauge__fill {
+  inset: auto;
+  inset-inline-start: 0;
+  bottom: 8px;
+  width: var(--gauge-percent);
+  height: 5px;
+  transform: none !important;
+  border-radius: 4px;
+  z-index: 1;
+  transition: width 0.2s ease-out;
+}
+
+html[data-sui-modern] .modern-gauge-tile .gauge__cover {
+  position: static;
+  width: 100%;
+  height: auto;
+  transform: none;
+  padding: 0;
+  justify-content: flex-start;
+  background: transparent;
+  border-radius: 0;
+  font-size: 26px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 600px) {
+  :where(html[data-sui-modern]) .v-main > .v-container {
+    padding: 12px;
+  }
+
+  :where(html[data-sui-modern]) .v-app-bar .v-toolbar__content {
+    padding-inline: 4px;
+  }
+
+  :where(html[data-sui-modern]) .v-app-bar-title {
+    font-size: 14px;
+  }
+
+  :where(html[data-sui-modern]) .modern-dashboard-toolbar {
+    justify-content: flex-start !important;
+  }
+}

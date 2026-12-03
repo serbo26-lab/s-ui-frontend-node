@@ -47,6 +47,7 @@ export default {
     manualHint: "This installation cannot be updated from the panel. Run this on the server:",
   },
   theme: {
+    modern: "Modern",
     light: "Light",
     dark: "Dark",
     system: "System",

@@ -47,6 +47,7 @@ export default {
     manualHint: "این نصب از داخل پنل قابل به‌روزرسانی نیست. این دستور را روی سرور اجرا کنید:",
   },
   theme: {
+    modern: "Modern",
     light: "روشن",
     dark: "تیره",
     system: "سیستم",

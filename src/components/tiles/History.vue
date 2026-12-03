@@ -2,7 +2,7 @@
   <LineChart
     v-if="loaded"
     :key="theme.global.name"
-    :data="data"
+    :data="displayData"
     :options="<any>options"
   />
 </template>
@@ -21,6 +21,7 @@ import {
   Filler,
 } from 'chart.js'
 import { HumanReadable } from '@/plugins/utils'
+import { modernChart } from '@/themes/modern'
 ChartJS.register(
   CategoryScale,
   LinearScale,
@@ -199,11 +200,23 @@ export default {
     }
   },
   computed: {
+    displayData(): LineChartData {
+      if (this.theme.name !== 'modern' || !this.data.datasets) return this.data
+      return {
+        ...this.data,
+        datasets: this.data.datasets.map((dataset, index) => ({
+          ...dataset,
+          borderColor: index === 0 ? modernChart.primary : modernChart.secondary,
+          backgroundColor: index === 0 ? modernChart.primaryFill : modernChart.secondaryFill,
+        })),
+      }
+    },
     chartColors() {
       // Vuetify types a theme colour as a string or one of its object forms;
       // the palette this app defines holds CSS colour strings throughout.
       const onSurface = <string>this.theme.current.colors['on-surface']
       const dark = this.theme.current.dark
+      if (this.theme.name === 'modern') return { text: onSurface, gridY: modernChart.grid, gridX: modernChart.grid }
       return {
         text: onSurface,
         gridY: dark ? '#333333' : '#88888850',

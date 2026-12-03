@@ -159,7 +159,7 @@
             <LineChart
               v-if="loaded"
               :key="theme.global.name"
-              :data="usage"
+              :data="displayUsage"
               :options="<any>options"
             />
           </template>
@@ -173,6 +173,7 @@
 import { i18n } from '@/locales'
 import HttpUtils from '@/plugins/httputil'
 import { HumanReadable } from '@/plugins/utils'
+import { modernChart } from '@/themes/modern'
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -296,12 +297,23 @@ export default {
     }
   },
   computed: {
+    displayUsage(): ChartData<'line'> {
+      if (this.theme.name !== 'modern' || !this.usage.datasets) return this.usage
+      return {
+        ...this.usage,
+        datasets: this.usage.datasets.map((dataset, index) => ({
+          ...dataset,
+          borderColor: index === 0 ? modernChart.secondary : modernChart.primary,
+          backgroundColor: index === 0 ? modernChart.secondaryFill : modernChart.primaryFill,
+        })),
+      }
+    },
     options() {
       const onSurface = this.theme.current.colors['on-surface']
       const dark = this.theme.current.dark
       const text = onSurface
-      const gridY = dark ? '#333333' : '#88888850'
-      const gridX = dark ? '#333333' : '#88888850'
+      const gridY = this.theme.name === 'modern' ? modernChart.grid : dark ? '#333333' : '#88888850'
+      const gridX = gridY
       return {
         ...this.baseOptions,
         plugins: {

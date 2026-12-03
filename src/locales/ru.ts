@@ -47,6 +47,7 @@ export default {
     manualHint: "Эту установку нельзя обновить из панели. Выполните на сервере:",
   },
   theme: {
+    modern: "Modern",
     light: "Светлый", 
     dark: "Темный",
     system: "Система",

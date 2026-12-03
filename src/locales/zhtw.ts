@@ -47,6 +47,7 @@ export default {
     manualHint: "此安裝方式無法在面板中更新。請在伺服器上執行：",
   },
   theme: {
+    modern: "Modern",
     light: "淺色",
     dark: "深色",
     system: "跟隨系統",

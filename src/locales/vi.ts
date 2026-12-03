@@ -47,6 +47,7 @@ export default {
     manualHint: "Bản cài này không thể cập nhật từ bảng điều khiển. Chạy lệnh sau trên máy chủ:",
   },
   theme: {
+    modern: "Modern",
     light: "Nhật",
     dark: "Xanh",
     system: "Phòng bán",

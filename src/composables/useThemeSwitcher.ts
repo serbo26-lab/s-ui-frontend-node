@@ -1,9 +1,11 @@
 import { useTheme } from 'vuetify'
+import { computed } from 'vue'
 
 export const themes = [
   { value: 'light', icon: 'mdi-white-balance-sunny' },
   { value: 'dark', icon: 'mdi-moon-waning-crescent' },
   { value: 'system', icon: 'mdi-laptop' },
+  { value: 'modern', icon: 'mdi-view-dashboard-outline' },
 ]
 
 export function useThemeSwitcher() {
@@ -14,9 +16,10 @@ export function useThemeSwitcher() {
     localStorage.setItem('theme', th)
   }
 
+  const isModern = computed(() => theme.name.value === 'modern')
   const isActiveTheme = (th: string) => {
-    return (localStorage.getItem('theme') ?? 'system') === th
+    return (theme.isSystem.value ? 'system' : theme.name.value) === th
   }
 
-  return { themes, changeTheme, isActiveTheme }
+  return { themes, changeTheme, isActiveTheme, isModern }
 }

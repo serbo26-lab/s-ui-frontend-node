@@ -2,6 +2,7 @@
   <v-container
     class="fill-height"
     style="margin-top: 100px;"
+    :class="{ 'modern-login': isModern }"
   >
     <v-row
       justify="center"
@@ -96,7 +97,7 @@ import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
 
 
 const locale = useLocale()
-const { themes, changeTheme, isActiveTheme } = useThemeSwitcher()
+const { themes, changeTheme, isActiveTheme, isModern } = useThemeSwitcher()
 
 const username = ref('')
 const usernameRules = [

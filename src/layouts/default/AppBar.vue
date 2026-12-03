@@ -1,7 +1,7 @@
 <template>
-  <v-app-bar :elevation="5">
+  <v-app-bar :elevation="isModern ? 0 : 5">
     <v-icon
-      v-if="isMobile"
+      v-if="isMobile || isModern"
       :aria-label="$t('a11y.menu')"
       icon="mdi-menu"
       @click="$emit('toggleDrawer')"
@@ -12,7 +12,8 @@
     />
     <v-app-bar-title
       :text="$t(<string>route.name)"
-      class="align-center text-center "
+      class="align-center"
+      :class="isModern ? 'text-start' : 'text-center'"
     />
     <!-- A stopped core is invisible from the panel otherwise, and the flag
          survives a reboot, so it has to be said on every page. -->
@@ -116,7 +117,7 @@ defineEmits<{ toggleDrawer: [] }>()
 const route = useRoute()
 const { locale: i18nLocale } = useI18n()
 const vuetifyLocale = useLocale()
-const { themes, changeTheme, isActiveTheme } = useThemeSwitcher()
+const { themes, changeTheme, isActiveTheme, isModern } = useThemeSwitcher()
 
 const changeLocale = (l: string) => {
   i18nLocale.value = l
