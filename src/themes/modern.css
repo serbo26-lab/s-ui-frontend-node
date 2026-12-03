@@ -687,3 +687,104 @@ html[data-sui-modern] .modern-clients-table .v-data-table__tr--mobile .v-data-ta
   white-space: normal;
   height: auto;
 }
+
+
+/* Complex forms: keep the common fields and scroll the body, not the actions. */
+html[data-sui-modern] .v-dialog > .v-overlay__content > .v-card > .v-card-title,
+html[data-sui-modern] .v-dialog > .v-overlay__content > .v-card > .v-card-actions {
+  flex-shrink: 0;
+}
+
+html[data-sui-modern] .v-dialog > .v-overlay__content > .v-card > .v-card-text {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #363b46 transparent;
+}
+
+html[data-sui-modern] .v-dialog .v-card-text .v-card > .v-card-item:has(.v-card-subtitle):not(:has(.v-card-title)) {
+  padding: 10px 12px 8px;
+  border-bottom: 1px solid var(--modern-line);
+}
+
+html[data-sui-modern] .v-dialog .v-card-text .v-card > .v-card-item .v-card-subtitle {
+  padding: 0;
+  border-bottom: 0;
+  text-align: start;
+  color: rgb(var(--v-theme-on-surface));
+  font-weight: 600;
+  min-height: 0;
+}
+
+html[data-sui-modern] .v-dialog .v-card-text .v-card > .v-row > .v-col {
+  min-width: 0;
+}
+
+html[data-sui-modern] .v-dialog .v-card-text .v-switch.v-input {
+  --v-input-control-height: 44px;
+  padding-inline-start: 4px;
+}
+
+html[data-sui-modern] .v-dialog .v-card-text .v-switch .v-selection-control {
+  min-height: 44px;
+}
+
+html[data-sui-modern] .v-dialog .v-card-text .v-switch .v-label,
+html[data-sui-modern] .v-menu .v-switch .v-label {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+html[data-sui-modern] .v-dialog .v-card-text .v-btn-toggle {
+  max-width: 100%;
+  border-radius: 7px !important;
+}
+
+html[data-sui-modern] .v-dialog .v-card-text .v-btn-toggle > .v-btn {
+  border-radius: 0 !important;
+}
+
+html[data-sui-modern] .v-menu > .v-overlay__content > .v-card {
+  max-width: calc(100vw - 20px);
+}
+
+@media (max-width: 600px) {
+  html[data-sui-modern] .v-dialog > .v-overlay__content > .v-card > .v-card-text {
+    padding-inline: 12px !important;
+  }
+
+  html[data-sui-modern] .v-dialog .v-card-text .v-container {
+    padding-inline: 0;
+  }
+
+  html[data-sui-modern] .v-dialog .v-card-text .v-card > .v-row {
+    margin-inline: 4px;
+  }
+
+  html[data-sui-modern] .v-dialog .v-card-text .v-card > .v-card-item:has(.v-card-subtitle):not(:has(.v-card-title)) {
+    padding-inline: 10px;
+  }
+}
+
+
+/* Let segmented certificate and mode controls wrap instead of clipping. */
+@media (max-width: 600px) {
+  html[data-sui-modern] .v-dialog .v-card-text .v-row > .v-col:has(> .v-btn-toggle) {
+    flex: 1 0 auto;
+    max-width: 100%;
+  }
+
+  html[data-sui-modern] .v-dialog .v-card-text .v-btn-toggle {
+    flex-wrap: wrap;
+    height: auto;
+  }
+
+  html[data-sui-modern] .v-dialog .v-card-text .v-btn-toggle > .v-btn {
+    flex: 1 1 auto;
+    max-width: 100%;
+    min-height: 36px;
+    height: auto;
+    white-space: normal;
+  }
+}
