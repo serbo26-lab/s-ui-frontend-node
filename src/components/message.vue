@@ -17,16 +17,22 @@
 <script lang="ts" setup>
 import { Notivue, Notification, NotivueSwipe, outlinedIcons, pastelTheme, darkTheme, useNotivue } from 'notivue'
 import { computed, watch, onMounted } from 'vue'
-import { useTheme } from 'vuetify'
+import { useTheme, useDisplay } from 'vuetify'
 import vuetify from '@/plugins/vuetify'
 
 const Theme = useTheme()
 const isModern = computed(() => Theme.global.name.value === 'modern')
 const notificationConfig = useNotivue()
+const { width } = useDisplay()
+const classicLimit = notificationConfig.limit.value
+const classicEnqueue = notificationConfig.enqueue.value
+const modernLimit = computed(() => width.value < 600 ? 1 : 2)
 const classicErrorDuration = notificationConfig.notifications.value.error.duration
 const classicRejectDuration = notificationConfig.notifications.value['promise-reject'].duration
 // Long diagnostics must remain readable until explicitly dismissed.
-function applyNotificationDuration(modern: boolean) {
+function applyNotificationConfig(modern: boolean) {
+  notificationConfig.limit.value = modern ? modernLimit.value : classicLimit
+  notificationConfig.enqueue.value = modern ? true : classicEnqueue
   notificationConfig.notifications.value = {
     ...notificationConfig.notifications.value,
     error: {
@@ -39,8 +45,8 @@ function applyNotificationDuration(modern: boolean) {
     },
   }
 }
-onMounted(() => applyNotificationDuration(isModern.value))
-watch(isModern, applyNotificationDuration, { flush: 'post' })
+onMounted(() => applyNotificationConfig(isModern.value))
+watch([isModern, modernLimit], ([modern]) => applyNotificationConfig(modern), { flush: 'post' })
 
 const theme = computed(() =>{
   let currenTheme = Theme.global.name.value == "light" ? pastelTheme : darkTheme

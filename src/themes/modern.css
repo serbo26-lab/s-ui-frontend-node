@@ -809,7 +809,7 @@ html[data-sui-modern] .Notivue__content-message {
 }
 
 html[data-sui-modern] .Notivue__content-message {
-  max-block-size: min(250px, 42dvh);
+  max-block-size: min(250px, max(48px, calc(50dvh - 100px)));
   overflow-y: auto;
   overscroll-behavior: contain;
   touch-action: pan-y;
