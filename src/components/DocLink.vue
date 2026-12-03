@@ -1,6 +1,7 @@
 <template>
   <a
     :href="url"
+    :aria-label="isModern ? $t('docs') : undefined"
     target="_blank"
     rel="noopener noreferrer"
     class="text-decoration-none"
@@ -20,6 +21,7 @@
 
 <script lang="ts" setup>
 import { computed } from 'vue'
+import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
 import {
   inboundDoc, outboundDoc, endpointDoc, serviceDoc,
   TLS_DOC, DNS_SERVER_DOC, DNS_RULE_DOC, ROUTE_RULE_DOC, RULESET_DOC,
@@ -30,6 +32,8 @@ const props = defineProps<{
   section?: 'inbound' | 'outbound' | 'endpoint' | 'service' | 'tls' | 'dnsServer' | 'dnsRule' | 'rule' | 'ruleset'
   type?: string
 }>()
+
+const { isModern } = useThemeSwitcher()
 
 const url = computed(() => {
   if (props.href) return props.href

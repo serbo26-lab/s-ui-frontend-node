@@ -7,11 +7,54 @@ import Headers from '@/components/Headers.vue'
 import { createVuetify } from 'vuetify'
 import { themes, useThemeSwitcher } from '@/composables/useThemeSwitcher'
 import { modernTheme } from './modern'
+import { activateModernIcon } from './modernKeyboard'
 import { i18n, languages } from '@/locales'
 
-afterEach(() => localStorage.removeItem('theme'))
+afterEach(() => {
+  localStorage.removeItem('theme')
+  document.documentElement.removeAttribute('data-sui-modern')
+})
 
 describe('Modern theme', () => {
+  it('activates only existing enabled icon buttons in Modern', () => {
+    const icon = document.createElement('i')
+    icon.className = 'v-icon--clickable'
+    icon.setAttribute('role', 'button')
+    icon.tabIndex = 0
+    const parent = document.createElement('div')
+    parent.append(icon)
+    let clicks = 0
+    icon.addEventListener('click', () => clicks++)
+    parent.addEventListener('keydown', activateModernIcon)
+    const press = (key: string, extra: KeyboardEventInit = {}) => {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...extra })
+      icon.dispatchEvent(event)
+      return event
+    }
+    press('Enter')
+    expect(clicks).toBe(0)
+    document.documentElement.setAttribute('data-sui-modern', '')
+    expect(press('Enter').defaultPrevented).toBe(true)
+    expect(press(' ').defaultPrevented).toBe(true)
+    press('Enter', { repeat: true })
+    press('Enter', { ctrlKey: true })
+    press('Tab')
+    icon.classList.add('v-icon--disabled')
+    press('Enter')
+    icon.classList.remove('v-icon--disabled')
+    icon.setAttribute('aria-disabled', 'true')
+    press('Enter')
+    icon.removeAttribute('aria-disabled')
+    icon.tabIndex = -1
+    press('Enter')
+    expect(clicks).toBe(2)
+    icon.tabIndex = 0
+    document.documentElement.removeAttribute('data-sui-modern')
+    press('Enter')
+    expect(clicks).toBe(2)
+    parent.removeEventListener('keydown', activateModernIcon)
+  })
+
   it('keeps the original theme choices and adds Modern', () => {
     expect(themes.map(theme => theme.value)).toEqual(['light', 'dark', 'system', 'modern'])
     for (const language of languages) {

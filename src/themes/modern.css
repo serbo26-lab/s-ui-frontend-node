@@ -1061,3 +1061,13 @@ html[data-sui-modern] .v-selection-control:has(input:focus-visible) {
     gap: 4px;
   }
 }
+
+
+/* Preserve native keyboard operation and show focus on shared link controls. */
+html[data-sui-modern] a[href]:focus-visible,
+html[data-sui-modern] .v-chip--link:focus-visible,
+html[data-sui-modern] [role="button"]:focus-visible {
+  outline: 2px solid rgb(var(--v-theme-primary));
+  outline-offset: 2px;
+  border-radius: 4px;
+}
