@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { i18n } from '@/locales'
 import Nodes from '@/features/nodes/state/nodes'
@@ -7,6 +7,7 @@ import NodeReboot from './NodeReboot.vue'
 
 vi.mock('notivue', () => ({ push: { success: vi.fn() } }))
 beforeEach(() => { setActivePinia(createPinia()); vi.clearAllMocks() })
+afterEach(() => { vi.restoreAllMocks() })
 
 const offer = { node_id: 7, expected_generation: 3, available: false, access_required: false }
 function open() {
@@ -22,6 +23,7 @@ function open() {
 }
 
 it('sends only an explicit confirmation for the displayed target', async () => {
+  vi.spyOn(crypto, 'randomUUID').mockImplementation(() => { throw new Error('Unavailable outside a secure context') })
   const store = Nodes()
   const reboot = vi.spyOn(store, 'rebootNode').mockResolvedValue(true)
   const wrapper = open()

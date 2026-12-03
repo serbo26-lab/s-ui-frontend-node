@@ -49,6 +49,7 @@
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { push } from 'notivue'
+import RandomUtil from '@/plugins/randomUtil'
 import Nodes from '@/features/nodes/state/nodes'
 import type { NodeAgentUpdate } from '@/features/nodes/types/nodes'
 import { nodeErrorCode } from '@/features/nodes/types/nodeErrors'
@@ -64,7 +65,7 @@ const targetName = ref('')
 let requestKey = ''
 watch(() => props.visible, visible => {
   if (visible) {
-    requestKey = crypto.randomUUID()
+    requestKey = RandomUtil.randomUUID()
     error.value = ''
     target.value = props.offer ? { ...props.offer } : undefined
     targetName.value = props.name
