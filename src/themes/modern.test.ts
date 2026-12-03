@@ -1,6 +1,9 @@
+/* eslint-disable vue/one-component-per-file -- independent inline test harnesses */
 import { afterEach, describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
-import { defineComponent, h, nextTick } from 'vue'
+import { defineComponent, h, nextTick, reactive, ref } from 'vue'
+import { VCard, VCardText, VCardSubtitle, VChip, VIcon, VRow, VCol, VTextField } from 'vuetify/components'
+import Headers from '@/components/Headers.vue'
 import { createVuetify } from 'vuetify'
 import { themes, useThemeSwitcher } from '@/composables/useThemeSwitcher'
 import { modernTheme } from './modern'
@@ -29,6 +32,53 @@ describe('Modern theme', () => {
         }
       }
     }
+  })
+
+  it('preserves shared form state and newly added rows through theme changes', async () => {
+    const data = reactive<{ headers: Record<string, string> }>({ headers: { Host: 'example.test' } })
+    const extra = ref(false)
+    const label = ref('Shared field')
+    const value = ref('original')
+    const vuetify = createVuetify({
+      components: { VCard, VCardText, VCardSubtitle, VChip, VIcon, VRow, VCol, VTextField },
+      theme: { defaultTheme: 'light', themes: { modern: modernTheme } },
+    })
+    const wrapper = mount(defineComponent({
+      setup() {
+        const { changeTheme } = useThemeSwitcher()
+        return () => h('div', [
+          h(Headers, { data }),
+          extra.value ? h(VTextField, {
+            label: label.value,
+            modelValue: value.value,
+            'onUpdate:modelValue': (v: string) => { value.value = v },
+          }) : null,
+          ...themes.map(theme => h('button', {
+            'data-theme': theme.value,
+            onClick: () => changeTheme(theme.value),
+          }, theme.value)),
+        ])
+      },
+    }), { global: { plugins: [vuetify, i18n] } })
+    const shared = wrapper.getComponent(Headers).vm
+    for (const name of ['light', 'modern', 'dark', 'system', 'modern']) {
+      await wrapper.get('button[data-theme="' + name + '"]').trigger('click')
+      expect(wrapper.getComponent(Headers).vm).toBe(shared)
+      data.headers['X-Fixture-' + name] = name
+      extra.value = true
+      label.value = 'Updated shared field ' + name
+      await nextTick()
+      expect(wrapper.findAll('input').map(input => input.element.value)).toContain(name)
+      const input = wrapper.findAll('input').at(-1)!
+      await input.setValue('edited-' + name)
+      expect(value.value).toBe('edited-' + name)
+      expect(wrapper.text()).toContain(label.value)
+      extra.value = false
+      await nextTick()
+      expect(wrapper.text()).not.toContain(label.value)
+    }
+    expect(data.headers.Host).toBe('example.test')
+    wrapper.unmount()
   })
 
   it('switches the same component between all themes without remounting', async () => {

@@ -45,8 +45,9 @@
     @save="savePresetRulesets"
     @close="presetRulesetsModal.visible = false"
   />
-  <v-row>
+  <v-row class="modern-page-toolbar">
     <v-col
+      class="modern-toolbar-actions"
       cols="12"
       justify="center"
       align="center"
@@ -128,9 +129,9 @@
       </v-btn>
     </v-col>
   </v-row>
-  <v-row>
+  <v-row class="modern-object-grid">
     <v-col
-      class="v-card-subtitle"
+      class="v-card-subtitle modern-section-heading"
       cols="12"
     >
       {{ $t('basic.routing.title') }}
@@ -232,7 +233,7 @@
   </v-row>
   <v-row>
     <v-col
-      class="v-card-subtitle"
+      class="v-card-subtitle modern-section-heading"
       cols="12"
     >
       {{ $t('rule.ruleset') }}
@@ -318,9 +319,9 @@
       </v-card>
     </v-col>
   </v-row>
-  <v-row>
+  <v-row class="modern-object-grid">
     <v-col
-      class="v-card-subtitle"
+      class="v-card-subtitle modern-section-heading"
       cols="12"
     >
       {{ $t('pages.rules') }}

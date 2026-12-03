@@ -21,8 +21,9 @@
     @close="closeDnsRuleModal"
     @save="saveDnsRuleModal"
   />
-  <v-row>
+  <v-row class="modern-page-toolbar">
     <v-col
+      class="modern-toolbar-actions"
       cols="12"
       justify="center"
       align="center"
@@ -52,9 +53,9 @@
       </v-btn>
     </v-col>
   </v-row>
-  <v-row>
+  <v-row class="modern-object-grid">
     <v-col
-      class="v-card-subtitle"
+      class="v-card-subtitle modern-section-heading"
       cols="12"
     >
       {{ $t('pages.basics') }}
@@ -140,7 +141,7 @@
   </v-row>
   <v-row>
     <v-col
-      class="v-card-subtitle"
+      class="v-card-subtitle modern-section-heading"
       cols="12"
     >
       {{ $t('dns.title') }}
@@ -245,9 +246,9 @@
       </v-card>
     </v-col>
   </v-row>
-  <v-row>
+  <v-row class="modern-object-grid">
     <v-col
-      class="v-card-subtitle"
+      class="v-card-subtitle modern-section-heading"
       cols="12"
     >
       {{ $t('dns.rule.title') }}

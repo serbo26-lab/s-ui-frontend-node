@@ -2,6 +2,7 @@
   <v-card :loading="loading">
     <v-tabs
       v-model="tab"
+      class="modern-page-tabs"
       color="primary"
       align-tabs="center"
       show-arrows
@@ -21,6 +22,7 @@
     </v-tabs>
     <v-card-text>
       <v-row
+        class="modern-page-toolbar"
         align="center"
         justify="center"
         style="margin-bottom: 10px;"

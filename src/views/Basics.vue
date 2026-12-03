@@ -1,6 +1,10 @@
 <template>
-  <v-row style="margin-bottom: 10px;">
+  <v-row
+    class="modern-page-toolbar"
+    style="margin-bottom: 10px;"
+  >
     <v-col
+      class="modern-toolbar-actions"
       cols="12"
       justify="center"
       align="center"
@@ -251,7 +255,7 @@
       </v-expansion-panel-title>
       <v-expansion-panel-text>
         <v-row>
-          <v-col class="v-card-subtitle">
+          <v-col class="v-card-subtitle modern-section-heading">
             Cache File <DocLink :href="CACHE_FILE_DOC" />
           </v-col>
         </v-row>
@@ -311,7 +315,7 @@
           </v-col>
         </v-row>
         <v-row>
-          <v-col class="v-card-subtitle">
+          <v-col class="v-card-subtitle modern-section-heading">
             Clash API <DocLink :href="CLASH_API_DOC" />
           </v-col>
         </v-row>
@@ -435,7 +439,7 @@
           </v-col>
         </v-row>
         <v-row>
-          <v-col class="v-card-subtitle">
+          <v-col class="v-card-subtitle modern-section-heading">
             V2Ray API <DocLink :href="V2RAY_API_DOC" />
           </v-col>
         </v-row>
@@ -526,7 +530,7 @@
           </v-col>
         </v-row>
         <v-row>
-          <v-col class="v-card-subtitle">
+          <v-col class="v-card-subtitle modern-section-heading">
             Debug
           </v-col>
         </v-row>
