@@ -21,6 +21,7 @@ import Message from '@/components/message.vue'
 import { inject, onBeforeUnmount, onMounted, ref, Ref, watchEffect } from 'vue'
 import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
 import '@/themes/modern.css'
+import '@/themes/modern-visual.css'
 import { activateModernIcon } from '@/themes/modernKeyboard'
 
 const loading:Ref = inject('loading')?? ref(false)

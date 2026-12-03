@@ -1,0 +1,286 @@
+/* Approved Modern Visual v3: typography, shared controls and page rhythm.
+ * Keep all component overrides scoped to the Modern theme.
+ * Inter 4.001 is bundled locally; see assets/Inter-OFL.txt.
+ */
+@font-face {
+  font-family: InterModern;
+  src: url('../assets/InterVariable.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: block;
+}
+
+html[data-sui-modern] body,
+html[data-sui-modern] .v-application,
+html[data-sui-modern] :is(.v-card-title,.v-card-subtitle,.v-card-text,.v-app-bar-title,.v-list-item-title,.v-list-item-subtitle,.v-btn__content,.v-label,.v-field__input,.v-field input,.v-field textarea,.v-table,.v-tab,.v-chip,.v-select__selection,.v-switch .v-label,.modern-login__brand,.modern-login__intro,.modern-nav-section,.gauge__cover,.text-h1,.text-h2,.text-h3,.text-h4,.text-h5,.text-h6,.text-body-1,.text-body-2,.text-caption,.text-subtitle-1,.text-subtitle-2) {
+ font-family:InterModern,Vazirmatn,sans-serif !important;font-optical-sizing:auto;
+}
+html[data-sui-modern] .v-app-bar-title{font-size:21px;font-weight:650;letter-spacing:-.035em;}
+html[data-sui-modern] .v-card-title{font-size:15px;font-weight:600;letter-spacing:-.015em;}
+html[data-sui-modern] .v-card-text{font-size:13px;line-height:1.55;}
+html[data-sui-modern] .v-list-item-title{font-size:13px;font-weight:500;letter-spacing:-.01em;}
+html[data-sui-modern] .modern-nav-section{font-weight:650;letter-spacing:.055em;}
+html[data-sui-modern] .v-card-subtitle{letter-spacing:0;}
+html[data-sui-modern] .v-table{font-size:13px;font-variant-numeric:tabular-nums;}
+html[data-sui-modern] .v-table th{font-weight:550;letter-spacing:-.01em;}
+html[data-sui-modern] .v-btn:not(.v-btn--icon){font-weight:550;}
+html[data-sui-modern] .gauge__cover{font-size:28px;font-weight:650;letter-spacing:-.04em;font-variant-numeric:tabular-nums;}
+
+
+/* Modern visual review v2. Scoped exclusively to Modern. */
+html[data-sui-modern] {
+  --modern-control-height: 36px;
+  --modern-control-radius: 7px;
+  --modern-control-border: #363b46;
+  --modern-secondary-bg: #22252d;
+  --modern-card-pad: 16px;
+}
+/* A card grid must never set the width of a form container. */
+html[data-sui-modern] .modern-object-grid > .v-col:has(> .v-row):not(.modern-section-heading) {
+  flex: 0 0 100%; max-width: 100%; display: block; min-inline-size: 0;
+}
+html[data-sui-modern] .modern-object-grid > .v-col:has(> .v-row):not(.modern-section-heading) > .v-row {
+  display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr));
+  gap: 12px; margin: 0; align-items: start;
+}
+html[data-sui-modern] .modern-object-grid > .v-col:has(> .v-row):not(.modern-section-heading) > .v-row > .v-col {
+  width: auto; max-width: none; min-inline-size: 0; padding: 0;
+}
+html[data-sui-modern] .modern-object-grid > .v-col:has(> .v-row):not(.modern-section-heading) > .v-row > .v-col:has(.v-selection-control):not(:has(.v-field)) {
+  min-height: 48px; align-self: center;
+}
+html[data-sui-modern] .modern-object-grid > .v-col:has(> .v-row):not(.modern-section-heading) .v-selection-control .v-label {
+  white-space: normal; overflow-wrap: normal; word-break: normal; line-height: 1.4;
+}
+/* Use available content width, not viewport width, to size object cards. */
+html[data-sui-modern] .modern-object-grid:has(> .v-col > .v-card),
+html[data-sui-modern] .v-main > .v-row:has(> .modern-section-heading):has(> .v-col > .v-card) {
+  display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,290px),1fr));
+  gap: 12px; align-items: stretch;
+}
+html[data-sui-modern] .modern-object-grid:has(> .v-col > .v-card) > .v-col,
+html[data-sui-modern] .v-main > .v-row:has(> .modern-section-heading):has(> .v-col > .v-card) > .v-col {
+  flex: none; max-width: none; width: auto; min-inline-size: 0; padding: 0; display: flex;
+}
+html[data-sui-modern] .modern-object-grid:has(> .v-col > .v-card) > .modern-section-heading,
+html[data-sui-modern] .v-main > .v-row:has(> .modern-section-heading):has(> .v-col > .v-card) > .modern-section-heading {
+  grid-column: 1 / -1; display: block; padding-block: 14px 9px;
+}
+html[data-sui-modern] .modern-object-grid:has(> .v-col > .v-card) > .v-col > .v-card,
+html[data-sui-modern] .v-main > .v-row:has(> .modern-section-heading):has(> .v-col > .v-card) > .v-col > .v-card {
+  width: 100%; min-width: 0 !important;
+}
+/* Buttons: shared height, consistent semantic hierarchy. Preserve icon/segmented controls. */
+html[data-sui-modern] .v-btn:not(.v-tab):not(.v-btn--icon):not(.v-btn-toggle > .v-btn) {
+  min-height: var(--modern-control-height); height: auto; padding: 8px 13px;
+  border-radius: var(--modern-control-radius) !important; font-size: 13px;
+  font-weight: 500; line-height: 1.35; letter-spacing: 0;
+  max-width: 100%; white-space: normal; text-transform: none;
+  box-shadow: none !important;
+}
+html[data-sui-modern] .v-btn:not(.v-tab):not(.v-btn--icon) > .v-btn__content {
+  gap: 6px; white-space: normal; min-width: 0; max-width: 100%;
+  overflow-wrap: break-word; text-align: center;
+}
+html[data-sui-modern] .v-btn:not(.v-tab):not(.v-btn--icon) > .v-btn__content > .v-icon {
+  margin-inline: 0; flex-shrink: 0; font-size: 17px;
+}
+html[data-sui-modern] .v-btn:not(.v-tab):not(.v-btn--icon):is(.v-btn--variant-tonal,.v-btn--variant-elevated,.v-btn--variant-flat):not([class*="bg-"]):not(.text-primary):not(.text-error):not(.text-warning):not(.text-success):not(.text-info) {
+  background: var(--modern-secondary-bg); border: 1px solid var(--modern-control-border); color: rgb(var(--v-theme-on-surface));
+}
+html[data-sui-modern] .v-btn:not(.v-tab):not(.v-btn--icon).v-btn--variant-tonal .v-btn__underlay { opacity: 0; }
+html[data-sui-modern] .v-btn:not(.v-tab):not(.v-btn--icon).v-btn--variant-outlined {
+  background: transparent; border-width: 1px;
+}
+html[data-sui-modern] .v-btn:not(.v-tab):not(.v-btn--icon).bg-primary {border:1px solid rgb(var(--v-theme-primary));}
+html[data-sui-modern] .v-btn:not(.v-tab):not(.v-btn--icon).bg-error {border:1px solid rgb(var(--v-theme-error));}
+html[data-sui-modern] .v-btn:not(.v-tab):not(.v-btn--icon).v-btn--disabled {opacity:.45;}
+html[data-sui-modern] .modern-page-toolbar .v-btn--icon,
+html[data-sui-modern] .modern-dashboard-toolbar .v-btn--icon,
+html[data-sui-modern] .v-card-actions .v-btn--icon {
+  width:36px;height:36px;min-width:36px;border-radius:7px!important;
+  background:transparent;box-shadow:none!important;
+}
+html[data-sui-modern] .v-card-actions .v-btn--icon .v-icon {font-size:20px;}
+html[data-sui-modern] .modern-page-toolbar,
+html[data-sui-modern] .modern-dashboard-toolbar {gap:8px;align-items:center;}
+html[data-sui-modern] .modern-page-toolbar > .v-col {padding: 0 4px;}
+html[data-sui-modern] .modern-dashboard-toolbar .v-btn {margin-inline:0!important;}
+html[data-sui-modern] .modern-node-workspace > .v-row:nth-child(2) > .v-col {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-start; gap:8px;
+}
+/* Tabs: shared pill surface with visible active and focus states. */
+html[data-sui-modern] .v-tabs {
+  background:var(--modern-panel);border:1px solid var(--modern-line);
+  border-radius:9px;min-width:0;max-width:100%;
+  --v-tabs-height:44px;
+}
+html[data-sui-modern] .v-tabs .v-slide-group__content {gap:4px;padding:4px;}
+html[data-sui-modern] .v-tabs .v-tab {
+  min-width:0; min-height:36px; height:auto; padding-inline:13px;
+  border-radius:6px!important; font-size:13px;font-weight:500;
+  letter-spacing:0; color:var(--modern-muted);text-transform:none;white-space:nowrap;
+}
+html[data-sui-modern] .v-tabs .v-tab.v-tab--selected {
+  background:#2e2c43; color:#b8b2ff!important; font-weight:600;
+}
+html[data-sui-modern] .v-tabs .v-tab:not(.v-tab--selected):hover {background:#242730;color:rgb(var(--v-theme-on-surface));}
+html[data-sui-modern] .v-tabs .v-tab .v-tab__slider {display:none;}
+html[data-sui-modern] .v-tabs .v-slide-group__prev,
+html[data-sui-modern] .v-tabs .v-slide-group__next {min-width:28px;}
+/* Object card headers, body and action footer. Dialog layout remains separately governed. */
+html[data-sui-modern] :is(.modern-object-grid,.modern-node-workspace,.v-main > .v-row:has(> .modern-section-heading)) > .v-col > .v-card,
+html[data-sui-modern] .modern-node-card {
+  background:var(--modern-panel);border:1px solid var(--modern-line);
+  border-radius:10px!important;box-shadow:none!important;
+}
+html[data-sui-modern] :is(.modern-object-grid,.v-main > .v-row:has(> .modern-section-heading)) > .v-col > .v-card > .v-card-item {
+  padding:14px var(--modern-card-pad) 10px;
+}
+html[data-sui-modern] :is(.modern-object-grid,.v-main > .v-row:has(> .modern-section-heading)) > .v-col > .v-card > .v-card-subtitle {
+  margin:0!important;padding:0 var(--modern-card-pad) 12px;
+  color:var(--modern-muted);font-size:12px;font-weight:400;
+  border-bottom:1px solid var(--modern-line);
+}
+html[data-sui-modern] :is(.modern-object-grid,.v-main > .v-row:has(> .modern-section-heading)) > .v-col > .v-card > .v-card-text {
+  padding:12px var(--modern-card-pad);line-height:1.55;flex-grow:1;
+}
+html[data-sui-modern] :is(.modern-object-grid,.v-main > .v-row:has(> .modern-section-heading)) > .v-col > .v-card > .v-card-text > .v-row {
+  margin-inline:0;gap:8px;align-items:start;
+}
+html[data-sui-modern] :is(.modern-object-grid,.v-main > .v-row:has(> .modern-section-heading)) > .v-col > .v-card > .v-card-text > .v-row > .v-col {
+  padding:5px 0;min-width:0;overflow-wrap:anywhere;
+}
+html[data-sui-modern] :is(.modern-object-grid,.v-main > .v-row:has(> .modern-section-heading)) > .v-col > .v-card > .v-card-text > .v-row > .v-col:first-child:not(:only-child) {color:var(--modern-muted);}
+html[data-sui-modern] :is(.modern-object-grid,.modern-node-workspace,.v-main > .v-row:has(> .modern-section-heading)) .v-card > .v-card-actions,
+html[data-sui-modern] .modern-node-card > .v-card-actions {
+  padding:6px 10px!important;min-height:48px;gap:4px;flex-wrap:wrap;
+  border-top:1px solid var(--modern-line);margin-top:auto;
+}
+html[data-sui-modern] :is(.modern-object-grid,.modern-node-workspace,.v-main > .v-row:has(> .modern-section-heading)) .v-card > .v-divider:has(+ .v-card-actions) {display:none;}
+/* Avoid vertical character wrapping in selection controls throughout the panel. */
+html[data-sui-modern] .v-selection-control .v-label {white-space:normal;word-break:normal;overflow-wrap:break-word;line-height:1.4;}
+html[data-sui-modern] .v-selection-control__wrapper {flex-shrink:0;}
+html[data-sui-modern] .v-card-title {font-weight:600;letter-spacing:-.02em;}
+html[data-sui-modern] .v-btn:not(.v-tab):not(.v-btn--icon){font-weight:550;}
+html[data-sui-modern] .v-tabs .v-tab{font-weight:500;}
+html[data-sui-modern] .v-tabs .v-tab--selected{font-weight:600;}
+html[data-sui-modern] .modern-node-card > .v-card-subtitle {font-family:ui-monospace,Consolas,monospace!important;}
+@media(max-width:600px){
+ html[data-sui-modern] .v-btn:not(.v-tab):not(.v-btn--icon):not(.v-btn-toggle > .v-btn){min-height:38px;padding-inline:10px;}
+ html[data-sui-modern] .v-tabs .v-tab{padding-inline:10px;}
+ html[data-sui-modern] .modern-object-grid:has(> .v-col > .v-card),
+ html[data-sui-modern] .v-main > .v-row:has(> .modern-section-heading):has(> .v-col > .v-card){gap:10px;}
+}
+
+/* Dangerous object actions keep a distinct, consistent semantic color. */
+html[data-sui-modern] .v-card-actions .v-btn--icon:has(.mdi-file-remove),
+html[data-sui-modern] .v-card-actions .v-btn--icon:has(.mdi-delete),
+html[data-sui-modern] .v-card-actions .v-btn--icon:has(.mdi-delete-outline),
+html[data-sui-modern] .v-card-actions .v-btn--icon:has(.mdi-trash-can-outline) {
+ color:rgb(var(--v-theme-error))!important;
+}
+html[data-sui-modern] .v-card-actions .v-btn--icon:hover {background:#292c35;}
+
+
+/* Modern v3: one page frame and action rhythm; never style Classic. */
+html[data-sui-modern] {
+ --modern-page-inset:16px;
+ --modern-page-top:16px;
+ --modern-page-gap:12px;
+ --modern-action-gap:8px;
+ --modern-action-height:40px;
+ --modern-page-tabs-height:48px;
+}
+@media(max-width:959px){
+ html[data-sui-modern]{--modern-page-inset:12px;--modern-page-top:12px;}
+}
+html[data-sui-modern] .v-main > .v-row {
+ margin-inline:var(--modern-page-inset);
+}
+html[data-sui-modern] .v-main > .modern-page-toolbar {
+ margin-block:var(--modern-page-top) var(--modern-page-gap)!important;
+}
+html[data-sui-modern] :is(.modern-page-toolbar,.modern-dashboard-toolbar) {
+ display:flex;flex-wrap:wrap;justify-content:flex-start!important;
+ align-items:center;gap:var(--modern-action-gap);min-height:var(--modern-action-height);
+}
+html[data-sui-modern] :is(.modern-page-toolbar,.modern-dashboard-toolbar) > .v-col {
+ padding:0!important;min-width:0;max-width:100%;
+}
+html[data-sui-modern] :is(.modern-page-toolbar,.modern-dashboard-toolbar) > .v-col:has(> .v-btn) {
+ display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:var(--modern-action-gap);
+}
+html[data-sui-modern] :is(.modern-page-toolbar,.modern-dashboard-toolbar) > .v-col .v-btn {
+ margin-inline:0!important;
+}
+html[data-sui-modern] :is(.modern-page-toolbar,.modern-dashboard-toolbar) .v-btn:not(.v-tab):not(.v-btn--icon),
+html[data-sui-modern] .modern-node-workspace > .v-row:nth-child(2) .v-btn:not(.v-tab):not(.v-btn--icon) {
+ min-height:var(--modern-action-height);
+}
+html[data-sui-modern] :is(.modern-page-toolbar,.modern-dashboard-toolbar) .v-btn--icon,
+html[data-sui-modern] .modern-node-workspace > .v-row:nth-child(2) .v-btn--icon {
+ width:var(--modern-action-height);height:var(--modern-action-height);min-width:var(--modern-action-height);
+ border-radius:var(--modern-control-radius)!important;
+ background:var(--modern-secondary-bg);border:1px solid var(--modern-control-border);
+}
+html[data-sui-modern] .v-main > .modern-dashboard {
+ max-width:none;width:100%;padding:var(--modern-page-top) var(--modern-page-inset);
+}
+html[data-sui-modern] .modern-dashboard-toolbar {
+ margin:0 0 var(--modern-page-gap)!important;
+}
+html[data-sui-modern] .modern-dashboard-toolbar > .v-col {width:100%;flex:0 0 100%;}
+html[data-sui-modern] .modern-dashboard-tiles {margin:0;}
+html[data-sui-modern] .v-main > .modern-node-workspace {
+ padding:var(--modern-page-top) var(--modern-page-inset) 0;
+}
+html[data-sui-modern] .modern-node-workspace > .v-row {
+ margin-inline:0;margin-block:0 var(--modern-page-gap);
+}
+html[data-sui-modern] .modern-node-workspace > .v-row:nth-child(2) > .v-col {
+ display:flex;flex-wrap:wrap;justify-content:flex-start!important;align-items:center;
+ gap:var(--modern-action-gap);padding:0;min-height:var(--modern-action-height);
+}
+html[data-sui-modern] .modern-node-workspace > .v-row:nth-child(2) .v-btn {margin-inline:0!important;}
+html[data-sui-modern] .v-main > .v-card:has(> .modern-page-tabs) {
+ margin:var(--modern-page-top) var(--modern-page-inset) 0;
+ border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;
+ overflow:visible;
+}
+html[data-sui-modern] .v-main > .v-card:has(> .modern-page-tabs) > .modern-page-tabs {
+ margin:0;
+}
+html[data-sui-modern] .v-main > .v-card:has(> .modern-page-tabs) > .v-card-text {
+ padding:0;
+}
+html[data-sui-modern] .v-main > .v-card:has(> .modern-page-tabs) > .v-card-text > .modern-page-toolbar {
+ margin:var(--modern-page-gap) 0!important;
+}
+html[data-sui-modern] .v-main > .v-card:has(> .modern-page-tabs) .v-window-item > .v-row {
+ margin-inline:0;
+}
+html[data-sui-modern] :is(.modern-node-workspace > .v-row:first-of-type,.v-main > .v-card:has(> .modern-page-tabs)) .v-tabs {
+ --v-tabs-height:var(--modern-page-tabs-height);height:var(--modern-page-tabs-height);
+}
+html[data-sui-modern] :is(.modern-page-tabs,.modern-node-workspace > .v-row:first-of-type .v-tabs) .v-slide-group__content {
+ justify-content:flex-start!important;align-items:center;
+}
+html[data-sui-modern] :is(.modern-page-tabs,.modern-node-workspace > .v-row:first-of-type .v-tabs) .v-tab {
+ min-height:38px;
+}
+html[data-sui-modern] .v-main > .v-expansion-panels {
+ margin-inline:var(--modern-page-inset);
+ width:calc(100% - var(--modern-page-inset)*2);
+}
+
+html[data-sui-modern] :is(.modern-page-toolbar,.modern-dashboard-toolbar,.modern-node-workspace > .v-row:nth-child(2)) .v-btn:not(.v-tab):not(.v-btn--icon) {
+ min-height:var(--modern-action-height)!important;height:auto!important;
+}
+html[data-sui-modern] :is(.modern-page-tabs,.modern-node-workspace > .v-row:first-of-type .v-tabs) .v-slide-group__content > .v-tab {
+ margin-inline:0!important;
+}
+
+html[data-sui-modern] :is(.modern-page-tabs,.modern-node-workspace > .v-row:first-of-type .v-tabs) .v-slide-group__prev--disabled {
+ display:none;
+}

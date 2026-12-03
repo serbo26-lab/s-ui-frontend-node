@@ -173,7 +173,7 @@
 import { i18n } from '@/locales'
 import HttpUtils from '@/plugins/httputil'
 import { HumanReadable } from '@/plugins/utils'
-import { modernChart } from '@/themes/modern'
+import { modernChart, modernFontFamily } from '@/themes/modern'
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -314,21 +314,24 @@ export default {
       const text = onSurface
       const gridY = this.theme.name === 'modern' ? modernChart.grid : dark ? '#333333' : '#88888850'
       const gridX = gridY
+      const modern = this.theme.name === 'modern'
+      const font = modern ? { font: { family: modernFontFamily } } : {}
       return {
         ...this.baseOptions,
+        ...font,
         plugins: {
           ...this.baseOptions.plugins,
-          legend: { labels: { color: text, ...(this.theme.name === 'modern' ? { boxWidth: 9, boxHeight: 9, usePointStyle: true } : {}) } },
+          legend: { labels: { color: text, ...(this.theme.name === 'modern' ? { boxWidth: 9, boxHeight: 9, usePointStyle: true, ...font } : {}) } },
         },
         scales: {
           y: {
             ...this.baseOptions.scales.y,
             grid: { color: gridY },
-            ticks: { ...this.baseOptions.scales.y.ticks, color: text },
+            ticks: { ...this.baseOptions.scales.y.ticks, color: text, ...font },
           },
           x: {
             grid: { color: gridX },
-            ticks: { color: text },
+            ticks: { color: text, ...font },
           },
         },
       }

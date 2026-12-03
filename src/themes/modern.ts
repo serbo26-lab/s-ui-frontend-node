@@ -30,6 +30,8 @@ export const modernTheme = {
   },
 }
 
+export const modernFontFamily = 'InterModern, Vazirmatn, sans-serif'
+
 export const modernChart = {
   grid: '#2a2e36',
   primary: '#a6a0fa',
