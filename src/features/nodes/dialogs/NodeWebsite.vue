@@ -7,20 +7,45 @@
     transition="dialog-bottom-transition"
     @update:model-value="!$event && emit('close')"
   >
-    <v-card class="rounded-lg" :loading="busy">
+    <v-card
+      class="rounded-lg"
+      :loading="busy"
+    >
       <v-card-title>{{ $t('nodeUI.website') }}</v-card-title>
       <v-divider />
       <v-card-text class="py-0 px-4">
         <v-container>
           <v-row>
-            <v-col cols="12" sm="4">
-              <v-switch v-model="enabled" color="primary" :label="$t('enable')" :disabled="busy" hide-details />
+            <v-col
+              cols="12"
+              sm="4"
+            >
+              <v-switch
+                v-model="enabled"
+                color="primary"
+                :label="$t('enable')"
+                :disabled="busy"
+                hide-details
+              />
             </v-col>
-            <v-col cols="12" sm="8">
-              <v-text-field :model-value="targetDomain" :label="$t('setting.domain')" readonly hide-details />
+            <v-col
+              cols="12"
+              sm="8"
+            >
+              <v-text-field
+                :model-value="targetDomain"
+                :label="$t('setting.domain')"
+                readonly
+                hide-details
+              />
             </v-col>
           </v-row>
-          <v-alert v-if="error" type="error" variant="tonal" class="mt-3">
+          <v-alert
+            v-if="error"
+            type="error"
+            variant="tonal"
+            class="mt-3"
+          >
             {{ error }}
           </v-alert>
         </v-container>
@@ -28,10 +53,21 @@
       <v-divider />
       <v-card-actions>
         <v-spacer />
-        <v-btn color="primary" variant="outlined" :disabled="busy" @click="emit('close')">
+        <v-btn
+          color="primary"
+          variant="outlined"
+          :disabled="busy"
+          @click="emit('close')"
+        >
           {{ $t('actions.close') }}
         </v-btn>
-        <v-btn color="primary" variant="tonal" :disabled="busy || enabled === !!target?.website" :loading="busy" @click="save">
+        <v-btn
+          color="primary"
+          variant="tonal"
+          :disabled="busy || enabled === !!target?.website"
+          :loading="busy"
+          @click="save"
+        >
           {{ $t('actions.save') }}
         </v-btn>
       </v-card-actions>
