@@ -46,6 +46,15 @@ export default {
     dockerHint: "此面板运行在 Docker 中，无法替换自身镜像。请在宿主机上拉取新镜像并重建容器：",
     manualHint: "此安装方式无法在面板中更新。请在服务器上运行：",
   },
+  modern: {
+    overview: "概览",
+    infrastructure: "基础设施",
+    configuration: "配置",
+    administration: "管理",
+    waitingMeasurements: "等待测量数据",
+    write: "写入",
+    read: "读取",
+  },
   theme: {
     modern: "Modern",
     light: "浅色",

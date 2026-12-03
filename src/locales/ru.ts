@@ -46,6 +46,15 @@ export default {
     dockerHint: "Панель работает в Docker и не может заменить собственный образ. Скачайте новый образ и пересоздайте контейнер на хосте:",
     manualHint: "Эту установку нельзя обновить из панели. Выполните на сервере:",
   },
+  modern: {
+    overview: "Обзор",
+    infrastructure: "Инфраструктура",
+    configuration: "Конфигурация",
+    administration: "Администрирование",
+    waitingMeasurements: "Ожидание измерений",
+    write: "Запись",
+    read: "Чтение",
+  },
   theme: {
     modern: "Modern",
     light: "Светлый", 

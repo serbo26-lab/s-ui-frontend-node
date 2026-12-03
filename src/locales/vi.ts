@@ -46,6 +46,15 @@ export default {
     dockerHint: "Bảng điều khiển chạy trong Docker và không thể tự thay image. Hãy kéo image mới và tạo lại container từ máy chủ:",
     manualHint: "Bản cài này không thể cập nhật từ bảng điều khiển. Chạy lệnh sau trên máy chủ:",
   },
+  modern: {
+    overview: "Tổng quan",
+    infrastructure: "Hạ tầng",
+    configuration: "Cấu hình",
+    administration: "Quản trị",
+    waitingMeasurements: "Đang chờ số liệu",
+    write: "Ghi",
+    read: "Đọc",
+  },
   theme: {
     modern: "Modern",
     light: "Nhật",

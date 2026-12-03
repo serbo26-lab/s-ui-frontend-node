@@ -128,11 +128,12 @@
       </v-row>
       <v-row class="modern-dashboard-tiles">
         <v-col
-          v-for="i in reloadItems"
+          v-for="i in displayedTiles"
           :key="i"
           cols="12"
           sm="6"
-          :md="isModern && i.startsWith('i-') ? 6 : isModern && i.startsWith('h') ? 4 : 3"
+          :md="isModern ? modernTileColumns(i) : 3"
+          :class="{ 'modern-chart-column': isModern && i.startsWith('h') }"
         >
           <v-card
             class="rounded-lg"
@@ -552,6 +553,20 @@ const reloadItems = computed({
     else localStorage.removeItem("reloadItems")
   }
 })
+
+// Preserve the saved selection; only arrange its presentation in Modern.
+const displayedTiles = computed(() => isModern.value
+  ? [...reloadItems.value].sort((a, b) => tileGroup(a) - tileGroup(b))
+  : reloadItems.value)
+const tileGroup = (key: string) => key.startsWith('g-') ? 0 : key.startsWith('h') ? 1 : 2
+const modernTileColumns = (key: string) => {
+  const group = tileGroup(key)
+  const items = displayedTiles.value.filter(item => tileGroup(item) === group)
+  const perRow = group === 0 ? 4 : group === 1 ? 3 : 2
+  const last = items.length % perRow
+  const index = items.indexOf(key)
+  return last && index >= items.length - last ? 12 / last : 12 / perRow
+}
 
 const reloadData = async () => {
   const request = [...new Set(reloadItems.value.map(r => r.split('-')[1]))]

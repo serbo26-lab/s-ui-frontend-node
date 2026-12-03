@@ -46,6 +46,15 @@ export default {
     dockerHint: "این پنل روی داکر اجرا می‌شود و نمی‌تواند ایمیج خود را عوض کند. از روی هاست ایمیج جدید را بگیرید و کانتینر را دوباره بسازید:",
     manualHint: "این نصب از داخل پنل قابل به‌روزرسانی نیست. این دستور را روی سرور اجرا کنید:",
   },
+  modern: {
+    overview: "نمای کلی",
+    infrastructure: "زیرساخت",
+    configuration: "پیکربندی",
+    administration: "مدیریت",
+    waitingMeasurements: "در انتظار اندازه‌گیری",
+    write: "نوشتن",
+    read: "خواندن",
+  },
   theme: {
     modern: "Modern",
     light: "روشن",

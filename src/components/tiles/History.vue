@@ -5,6 +5,13 @@
     :data="displayData"
     :options="<any>options"
   />
+  <div
+    v-else-if="theme.name === 'modern'"
+    class="modern-chart-waiting"
+    role="status"
+  >
+    {{ $t('modern.waitingMeasurements') }}
+  </div>
 </template>
 
 <script lang="ts">
@@ -19,16 +26,21 @@ import {
   LineElement,
   Title,
   Filler,
+  Legend,
+  Tooltip,
 } from 'chart.js'
 import { HumanReadable } from '@/plugins/utils'
 import { modernChart } from '@/themes/modern'
+import { i18n } from '@/locales'
 ChartJS.register(
   CategoryScale,
   LinearScale,
   PointElement,
   LineElement,
   Title,
-  Filler
+  Filler,
+  Legend,
+  Tooltip
 )
 ChartJS.defaults.font.family = 'Vazirmatn'
 
@@ -92,8 +104,8 @@ interface LineChartOptions {
     line: { tension: number, borderWidth: number }
   }
   plugins: {
-    tooltip: { enabled: boolean }
-    legend: { display: boolean }
+    tooltip: { enabled: boolean, callbacks?: { label: (context: { dataset: { label?: string }, parsed: { y: number } }) => string } }
+    legend: { display: boolean, position?: string, labels?: { color: string, boxWidth: number, boxHeight: number, font: { size: number } } }
   }
   scales: { y: AxisOptions, x?: AxisOptions }
 }
@@ -206,6 +218,11 @@ export default {
         ...this.data,
         datasets: this.data.datasets.map((dataset, index) => ({
           ...dataset,
+          label: this.data.datasets.length === 1
+            ? i18n.global.t(this.type === 'h-cpu' ? 'main.chart.cpu' : 'main.chart.mem')
+            : i18n.global.t(this.type === 'h-dio'
+              ? (index === 0 ? 'modern.write' : 'modern.read')
+              : (index === 0 ? 'stats.upload' : 'stats.download')),
           borderColor: this.data.datasets.length > 1 && index === 0 ? modernChart.secondary : modernChart.primary,
           backgroundColor: this.data.datasets.length > 1 && index === 0 ? modernChart.secondaryFill : modernChart.primaryFill,
         })),
@@ -228,14 +245,35 @@ export default {
       // Build a new options object instead of mutating component state from a computed
       const applyTheme = (o:LineChartOptions, callback?: TickCallback): LineChartOptions => ({
         ...o,
+        ...(this.theme.name === 'modern' ? {
+          elements: { ...o.elements, line: { ...o.elements.line, borderWidth: 2 } },
+          plugins: {
+            ...o.plugins,
+            legend: {
+              display: this.data.datasets?.length > 1,
+              position: 'bottom',
+              labels: { color: text, boxWidth: 8, boxHeight: 8, font: { size: 10 } },
+            },
+            tooltip: {
+              enabled: true,
+              callbacks: {
+                label: (context: { dataset: { label?: string }, parsed: { y: number } }) =>
+                  (context.dataset.label ?? '') + ': ' + (this.type === 'h-cpu' || this.type === 'h-mem'
+                    ? context.parsed.y.toFixed(1) + '%'
+                    : this.type === 'hp-net' ? HumanReadable.packetFormat(context.parsed.y, 0) + '/s'
+                      : HumanReadable.sizeFormat(context.parsed.y, 0) + '/s'),
+              },
+            },
+          },
+        } : {}),
         scales: {
           ...o.scales,
           y: {
             ...o.scales.y,
             grid: { ...o.scales.y.grid, color: gridY },
-            ticks: { ...o.scales.y.ticks, color: text, ...(callback ? { callback } : {}) },
+            ticks: { ...o.scales.y.ticks, color: text, ...(this.theme.name === 'modern' ? { count: 5 } : {}), ...(callback ? { callback } : {}) },
           },
-          x: { grid: { color: gridX }, ticks: { color: text } },
+          x: { grid: { color: this.theme.name === 'modern' ? 'transparent' : gridX }, ticks: { color: text } },
         },
       })
       switch (this.$props.type){

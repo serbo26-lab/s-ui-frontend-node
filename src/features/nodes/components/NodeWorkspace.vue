@@ -72,12 +72,12 @@
     @close="overrideOpen=false"
     @save="saveOverride"
   />
-  <div>
+  <div class="modern-node-workspace">
     <v-row>
       <v-col cols="12">
         <v-tabs
           v-model="tab"
-          align-tabs="center"
+          :align-tabs="isModern ? 'start' : 'center'"
         >
           <v-tab value="nodes">
             {{ $t('nodes.title') }}
@@ -161,8 +161,8 @@
           :key="node.id"
           cols="12"
           sm="4"
-          md="3"
-          lg="2"
+          :md="isModern ? 4 : 3"
+          :lg="isModern ? 4 : 2"
         >
           <NodeCard
             v-model:dns-confirmed="dnsAlreadyRemoved"
@@ -190,27 +190,33 @@
                 @update:model-value="value=>toggleNode(node,!!value)"
               />
             </template>
-            <v-row>
-              <v-col>{{ $t('nodes.status') }}</v-col>
-              <v-col
-                :class="{ 'text-error': cardState(node)==='error' }"
-                :title="$t('nodes.state.'+cardState(node))"
-              >
-                {{ $t('nodes.state.'+cardState(node)) }}
-              </v-col>
-            </v-row>
-            <v-row>
-              <v-col>{{ $t('nodes.templates') }}</v-col>
-              <v-col>{{ node.inbound_template_ids?.length ?? 0 }}</v-col>
-            </v-row>
-            <v-row>
-              <v-col>{{ $t('pages.clients') }}</v-col>
-              <v-col>{{ node.usage?.clients ?? '—' }}</v-col>
-            </v-row>
-            <v-row>
-              <v-col>{{ $t('nodes.groups') }}</v-col>
-              <v-col>{{ node.usage?.groups ?? '—' }}</v-col>
-            </v-row>
+            <div
+              :class="{ 'modern-node-metrics': isModern }"
+              :style="isModern ? undefined : { display: 'contents' }"
+            >
+              <v-row class="modern-node-status">
+                <v-col>{{ $t('nodes.status') }}</v-col>
+                <v-col
+                  :class="{ 'text-error': cardState(node)==='error' }"
+                  :data-node-state="cardState(node)"
+                  :title="$t('nodes.state.'+cardState(node))"
+                >
+                  {{ $t('nodes.state.'+cardState(node)) }}
+                </v-col>
+              </v-row>
+              <v-row class="modern-node-stat">
+                <v-col>{{ $t('nodes.templates') }}</v-col>
+                <v-col>{{ node.inbound_template_ids?.length ?? 0 }}</v-col>
+              </v-row>
+              <v-row class="modern-node-stat">
+                <v-col>{{ $t('pages.clients') }}</v-col>
+                <v-col>{{ node.usage?.clients ?? '—' }}</v-col>
+              </v-row>
+              <v-row class="modern-node-stat">
+                <v-col>{{ $t('nodes.groups') }}</v-col>
+                <v-col>{{ node.usage?.groups ?? '—' }}</v-col>
+              </v-row>
+            </div>
             <template #actions>
               <v-btn
                 icon="mdi-file-edit"
@@ -627,8 +633,8 @@
           :key="item.id"
           cols="12"
           sm="4"
-          md="3"
-          lg="2"
+          :md="isModern ? 4 : 3"
+          :lg="isModern ? 4 : 2"
         >
           <NodeCard
             :title="item.name"
@@ -704,8 +710,8 @@
           :key="p.id"
           cols="12"
           sm="4"
-          md="3"
-          lg="2"
+          :md="isModern ? 4 : 3"
+          :lg="isModern ? 4 : 2"
         >
           <NodeCard
             :title="p.name"
@@ -786,6 +792,9 @@
 </template>
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
+
+const { isModern } = useThemeSwitcher()
 import { isManagedNode } from '@/features/nodes/types/nodes'
 import { useI18n } from 'vue-i18n'
 import Nodes from '@/features/nodes/state/nodes'

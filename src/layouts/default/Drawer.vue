@@ -27,18 +27,27 @@
       density="compact"
       nav
     >
-      <v-list-item
-        v-for="item in menu"
+      <template
+        v-for="(item, index) in menu"
         :key="item.title"
-        link
-        :to="item.path"
-        :active="router.currentRoute.value.path == item.path"
       >
-        <template #prepend>
-          <v-icon :icon="item.icon" />
-        </template>
-        <v-list-item-title>{{ $t(item.title) }}</v-list-item-title>
-      </v-list-item>
+        <v-list-subheader
+          v-if="isModern && (isMobile || displayDrawer) && sectionStarts[index]"
+          class="modern-nav-section"
+        >
+          {{ $t(sectionStarts[index]) }}
+        </v-list-subheader>
+        <v-list-item
+          link
+          :to="item.path"
+          :active="router.currentRoute.value.path == item.path"
+        >
+          <template #prepend>
+            <v-icon :icon="isModern ? (modernIcons[item.path] ?? item.icon) : item.icon" />
+          </template>
+          <v-list-item-title>{{ $t(item.title) }}</v-list-item-title>
+        </v-list-item>
+      </template>
     </v-list>
     <template #append>
       <v-list-item
@@ -81,6 +90,30 @@ const menu = [
   { title: 'pages.admins', icon: 'mdi-account-tie',  path: '/admins' },
   { title: 'pages.settings', icon: 'mdi-cog',  path: '/settings' },
 ]
+
+// Section boundaries use the existing navigation list, not a second menu.
+const sectionStarts = Object.fromEntries(menu.map((item, index) => [index, ({
+  '/': 'modern.overview',
+  '/inbounds': 'modern.infrastructure',
+  '/tls': 'modern.configuration',
+  '/admins': 'modern.administration',
+} as Record<string, string>)[item.path]]).filter(([, label]) => label)) as Record<number, string>
+
+const modernIcons: Record<string, string> = {
+  '/': 'mdi-home-outline',
+  '/inbounds': 'mdi-arrow-down-box',
+  '/nodes': 'mdi-server-network-outline',
+  '/clients': 'mdi-account-multiple-outline',
+  '/outbounds': 'mdi-arrow-up-box',
+  '/endpoints': 'mdi-lan-connect',
+  '/services': 'mdi-server',
+  '/tls': 'mdi-shield-lock-outline',
+  '/basics': 'mdi-tune-variant',
+  '/rules': 'mdi-routes',
+  '/dns': 'mdi-dns-outline',
+  '/admins': 'mdi-account-cog-outline',
+  '/settings': 'mdi-cog-outline',
+}
 
 const Logout = async () => {
   logout()

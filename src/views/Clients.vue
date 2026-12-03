@@ -232,7 +232,7 @@
   <v-row>
     <v-col cols="12">
       <v-data-table
-        :headers="headers"
+        :headers="displayHeaders"
         :items="filterSettings.enabled ? filterSettings.filteredClients : clients"
         :hide-default-footer="filterSettings.enabled ? filterSettings.filteredClients.length<=10 : clients.length<=10"
         :items-per-page="itemPerPage"
@@ -438,6 +438,7 @@
   </v-row>
 </template>
 <script lang="ts" setup>
+import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
 import IPControlDialog from '@/features/antiabuse/components/IPControlDialog.vue'
 import Data from '@/store/modules/data'
 import ClientModal from '@/layouts/modals/Client.vue'
@@ -510,6 +511,8 @@ const filterItems = [
   { title: i18n.global.t('online'), value: 'online' },
 ]
 
+const { isModern } = useThemeSwitcher()
+
 const headers = [
   { title: i18n.global.t('client.name'), key: 'name' },
   { title: i18n.global.t('enable'), key: 'enable' },
@@ -527,6 +530,11 @@ const headers = [
   { title: i18n.global.t('date.lastOnline'), key: 'onlineAt' },
   { key: 'data-table-group', width: 0 },
 ]
+
+const displayHeaders = computed(() => isModern.value ? headers.map(header => ({
+  ...header,
+  ...(header.key === 'name' ? { minWidth: 150 } : header.key === 'actions' ? { minWidth: 124 } : header.key === 'volume' ? { minWidth: 148 } : {}),
+})) : headers)
 
 const itemPerPage = ref(localStorage.getItem('items-per-page') || '10')
 

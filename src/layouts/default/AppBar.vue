@@ -1,5 +1,8 @@
 <template>
-  <v-app-bar :elevation="isModern ? 0 : 5">
+  <v-app-bar
+    :elevation="isModern ? 0 : 5"
+    :class="{ 'modern-header': isModern }"
+  >
     <v-btn
       v-if="isModern"
       :aria-label="$t('a11y.menu')"

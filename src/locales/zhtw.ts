@@ -46,6 +46,15 @@ export default {
     dockerHint: "此面板執行於 Docker 中，無法替換自身映像。請在主機上拉取新映像並重建容器：",
     manualHint: "此安裝方式無法在面板中更新。請在伺服器上執行：",
   },
+  modern: {
+    overview: "概覽",
+    infrastructure: "基礎設施",
+    configuration: "設定",
+    administration: "管理",
+    waitingMeasurements: "等待測量資料",
+    write: "寫入",
+    read: "讀取",
+  },
   theme: {
     modern: "Modern",
     light: "淺色",

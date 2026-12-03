@@ -318,7 +318,7 @@ export default {
         ...this.baseOptions,
         plugins: {
           ...this.baseOptions.plugins,
-          legend: { labels: { color: text } },
+          legend: { labels: { color: text, ...(this.theme.name === 'modern' ? { boxWidth: 9, boxHeight: 9, usePointStyle: true } : {}) } },
         },
         scales: {
           y: {
