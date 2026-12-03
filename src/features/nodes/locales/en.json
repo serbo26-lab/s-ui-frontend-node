@@ -67,7 +67,8 @@
       "register": "Confirming agent identity",
       "verify": "Applying configuration and access",
       "certificate": "Preparing domain and certificate",
-      "ready": "@:nodeUI.states.ready"
+      "ready": "@:nodeUI.states.ready",
+      "maintenance": "Configuring swap and log limits"
     },
     "fullBackup": "Full backup with node keys (ZIP)",
     "confirmHostKey": "Confirm SSH host key",
@@ -225,7 +226,7 @@
       "unsupported_architecture": "The agent requires amd64 or arm64.",
       "node_systemd_unavailable": "A running systemd system manager is required.",
       "node_systemd_too_old": "The agent requires systemd 247 or later.",
-      "node_dependencies_failed": "Unable to install Python 3. Check the package repositories and active package-manager jobs.",
+      "node_dependencies_failed": "Unable to install node dependencies. Check package repositories and active package-manager jobs.",
       "node_dependencies_timeout": "The dependency installation timed out.",
       "node_python_bootstrap_unavailable": "Install Python 3.7 or later on this image, then retry.",
       "node_python_version_unsupported": "The installed python3 must be version 3.7 or later.",
@@ -287,7 +288,10 @@
       "node_address_listener_conflict": "An inbound is bound to one pool IP. Use a wildcard listening address for multiple IPs.",
       "node_address_inventory_unavailable": "Unable to retrieve node addresses. Retry.",
       "node_address_inventory_invalid": "The node returned an invalid address inventory.",
-      "node_address_use_pool": "Change the published IP in IP addresses."
+      "node_address_use_pool": "Change the published IP in IP addresses.",
+      "node_reboot_conflict": "The node has changed. Reopen the confirmation and try again.",
+      "node_reboot_failed": "Could not confirm the reboot request. Check the node status before retrying.",
+      "node_host_maintenance_failed": "Could not configure swap or log limits. Check free disk space, filesystem support and host permissions."
     },
     "states": {
       "ready": "Ready",
@@ -325,6 +329,10 @@
         "cancelled": "Cancelled",
         "cancelling": "@:nodeUI.states.pending"
       }
-    }
+    },
+    "reboot": "Reboot server",
+    "rebootConfirm": "Reboot the server hosting {name}? All connections on this VPS will be interrupted.",
+    "rebootRequested": "Reboot requested.",
+    "rebootFailed": "Could not confirm the reboot request. Check the node status before retrying."
   }
 }

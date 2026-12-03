@@ -67,7 +67,8 @@
       "register": "正在确认代理身份",
       "verify": "正在应用配置和访问权限",
       "certificate": "正在准备域名和证书",
-      "ready": "@:nodeUI.states.ready"
+      "ready": "@:nodeUI.states.ready",
+      "maintenance": "配置交换空间和日志限制"
     },
     "fullBackup": "包含节点密钥的完整备份（ZIP）",
     "confirmHostKey": "确认 SSH 主机密钥",
@@ -225,7 +226,7 @@
       "unsupported_architecture": "代理需要 amd64 或 arm64。",
       "node_systemd_unavailable": "需要运行中的 systemd 系统管理器。",
       "node_systemd_too_old": "代理需要 systemd 247 或更高版本。",
-      "node_dependencies_failed": "无法安装 Python 3。请检查软件源和正在运行的包管理任务。",
+      "node_dependencies_failed": "无法安装节点依赖项。请检查软件源和正在运行的软件包管理进程。",
       "node_dependencies_timeout": "依赖安装超时。",
       "node_python_bootstrap_unavailable": "请在此系统中安装 Python 3.7 或更高版本后重试。",
       "node_python_version_unsupported": "已安装的 python3 必须为 3.7 或更高版本。",
@@ -287,7 +288,10 @@
       "node_address_listener_conflict": "入站连接绑定了池中的单个 IP。使用多个 IP 时请监听所有地址。",
       "node_address_inventory_unavailable": "无法获取节点地址，请重试。",
       "node_address_inventory_invalid": "节点返回的地址列表无效。",
-      "node_address_use_pool": "请在 IP 地址中更改已发布 IP。"
+      "node_address_use_pool": "请在 IP 地址中更改已发布 IP。",
+      "node_reboot_conflict": "节点配置已更改。请重新打开确认窗口后重试。",
+      "node_reboot_failed": "无法确认重启请求。重试前请检查节点状态。",
+      "node_host_maintenance_failed": "无法配置交换空间或日志限制。请检查可用磁盘空间、文件系统支持和服务器权限。"
     },
     "states": {
       "ready": "就绪",
@@ -325,6 +329,10 @@
         "cancelled": "已取消",
         "cancelling": "@:nodeUI.states.pending"
       }
-    }
+    },
+    "reboot": "重启服务器",
+    "rebootConfirm": "重启托管 {name} 的服务器？此 VPS 上的所有连接都将中断。",
+    "rebootRequested": "已请求重启。",
+    "rebootFailed": "无法确认重启请求。重试前请检查节点状态。"
   }
 }
