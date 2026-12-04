@@ -1,6 +1,15 @@
 import { expect, it } from 'vitest'
 import { nodeWebsiteMode } from './nodeWebsite'
 
+it('offers native ShadowTLS website fallback only for versions 2 and 3', () => {
+  for (const version of [undefined, 0, 1, 4]) {
+    expect(nodeWebsiteMode('shadowtls', { version })).toBe('')
+  }
+  for (const version of [2, 3]) {
+    expect(nodeWebsiteMode('shadowtls', { version, detour: 'inner-vless' })).toBe('shadowtls')
+  }
+})
+
 it('does not present unsupported raw protocols or obfuscated UDP as websites', () => {
   for (const protocol of ['tuic', 'hysteria', 'anytls', 'shadowsocks', 'snell', 'vmess']) {
     expect(nodeWebsiteMode(protocol, { tls: { enabled: true } })).toBe('')

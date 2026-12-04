@@ -2,7 +2,7 @@ export function nodeWebsiteMode(protocol: string, options: Record<string, unknow
   const tls = options.tls as Record<string, unknown> | undefined
   const reality = tls?.reality as { enabled?: boolean } | undefined
   const transport = options.transport as { type?: string; path?: string; method?: string } | undefined
-  if (protocol === 'shadowtls' && !transport?.type) return 'shadowtls'
+  if (protocol === 'shadowtls' && !transport?.type && (options.version === 2 || options.version === 3)) return 'shadowtls'
   if (!tls?.enabled) return ''
   if (reality?.enabled) return protocol === 'vless' && transport?.type !== 'quic' ? 'reality' : ''
   if (protocol === 'hysteria2') {
