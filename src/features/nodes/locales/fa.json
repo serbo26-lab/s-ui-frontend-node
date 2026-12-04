@@ -156,6 +156,14 @@
     "inherit": "استفاده از مقادیر الگو",
     "operationFailed": "عملیات ناموفق بود",
     "errors": {
+      "node_configuration_version_conflict": "پیکربندی تغییر کرده است. پیش‌نویس شما حفظ شده است.",
+      "node_configuration_identity_conflict": "شناسه‌های ورودی تغییر کرده‌اند. پیش‌نویس شما حفظ شده است.",
+      "node_configuration_managed_field": "این فیلد توسط پنل مدیریت می‌شود.",
+      "node_configuration_access_managed": "کاربران و اطلاعات ورود را در بخش کاربران مدیریت کنید.",
+      "node_configuration_too_large": "حجم پیکربندی بیش از حد مجاز است.",
+      "node_runtime_configuration_upgrade_required": "برای مشاهدهٔ پیکربندی اعمال‌شده، عامل نود را به‌روزرسانی کنید.",
+      "node_runtime_configuration_unavailable": "@:nodeUI.configuration.liveFailed",
+      "invalid_runtime_configuration": "@:nodeUI.configuration.liveFailed",
       "structural_update_failed": "عامل نتوانست تنظیمات را اعمال کند. وضعیت گره را بررسی و دوباره تلاش کنید.",
       "node_firewall_failed": "بروزرسانی قوانین دیوارهٔ آتش گره ممکن نشد. دسترسی SSH و پیکربندی دیوارهٔ آتش را بررسی کنید.",
       "node_domain_not_ready": "در انتظار دامنهٔ گره. پس از آماده‌شدن DNS تنظیمات اعمال می‌شوند.",
@@ -311,7 +319,23 @@
       "node_website_port_conflict": "@:nodeUI.errors.node_website_apply_failed",
       "node_website_inbound_invalid": "@:nodeUI.errors.node_website_apply_failed",
       "node_website_listener_invalid": "@:nodeUI.errors.node_website_apply_failed",
-      "node_website_listener_conflict": "@:nodeUI.errors.node_website_apply_failed"
+      "node_website_listener_conflict": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_shared_invalid": "پیکربندی درگاه مشترک وب‌سایت نامعتبر است.",
+      "node_website_shared_unsupported": "این اتصال نمی‌تواند از درگاه مشترک وب‌سایت استفاده کند.",
+      "node_website_route_conflict": "مسیرهای انتقال وب‌سایت هم‌پوشانی دارند.",
+      "node_website_managed_configuration": "@:nodeUI.errors.node_configuration_managed_field"
+    },
+    "configuration": {
+      "title": "@:objects.config",
+      "saved": "@:nodeUI.intentSaved",
+      "actual": "پیکربندی اعمال‌شده",
+      "unsaved": "تغییرات ذخیره‌نشده",
+      "conflict": "پیکربندی تغییر کرده است. پیش‌نویس شما حفظ شده است.",
+      "discard": "لغو تغییرات و بارگیری دوباره",
+      "loadFailed": "بارگیری پیکربندی ممکن نشد.",
+      "liveFailed": "خواندن پیکربندی اعمال‌شده ممکن نشد.",
+      "invalidJSON": "یک شیء JSON معتبر وارد کنید.",
+      "unresolved": "در انتظار فیلدهای مدیریت‌شده"
     },
     "states": {
       "ready": "آماده",
@@ -354,6 +378,12 @@
     "rebootConfirm": "سرور میزبان {name} راه‌اندازی مجدد شود؟ تمام اتصال‌های این VPS قطع می‌شوند.",
     "rebootRequested": "درخواست راه‌اندازی مجدد ارسال شد.",
     "rebootFailed": "درخواست راه‌اندازی مجدد تأیید نشد. پیش از تلاش دوباره وضعیت نود را بررسی کنید.",
+    "websitePlan": {
+      "shared": "درگاه مشترک",
+      "separate": "درگاه جداگانه",
+      "unsupported": "پشتیبانی نمی‌شود",
+      "loadFailed": "خواندن درگاه‌های اعمال‌شدهٔ وب‌سایت ممکن نیست."
+    },
     "website": "وب‌سایت"
   }
 }

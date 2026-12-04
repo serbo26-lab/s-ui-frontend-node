@@ -156,6 +156,14 @@
     "inherit": "使用模板值",
     "operationFailed": "操作失败",
     "errors": {
+      "node_configuration_version_conflict": "配置已更改。你的草稿已保留。",
+      "node_configuration_identity_conflict": "入站标识已更改。你的草稿已保留。",
+      "node_configuration_managed_field": "此字段由面板管理。",
+      "node_configuration_access_managed": "请在客户端页面管理用户和凭据。",
+      "node_configuration_too_large": "配置过大。",
+      "node_runtime_configuration_upgrade_required": "请更新节点代理以查看已应用的配置。",
+      "node_runtime_configuration_unavailable": "@:nodeUI.configuration.liveFailed",
+      "invalid_runtime_configuration": "@:nodeUI.configuration.liveFailed",
       "structural_update_failed": "代理无法应用设置。请检查节点状态后重试。",
       "node_firewall_failed": "无法更新节点防火墙规则。请检查 SSH 访问和防火墙配置。",
       "node_domain_not_ready": "等待节点域名。DNS 就绪后将应用设置。",
@@ -311,7 +319,23 @@
       "node_website_port_conflict": "@:nodeUI.errors.node_website_apply_failed",
       "node_website_inbound_invalid": "@:nodeUI.errors.node_website_apply_failed",
       "node_website_listener_invalid": "@:nodeUI.errors.node_website_apply_failed",
-      "node_website_listener_conflict": "@:nodeUI.errors.node_website_apply_failed"
+      "node_website_listener_conflict": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_shared_invalid": "网站共用端口配置无效。",
+      "node_website_shared_unsupported": "此连接无法使用网站共用端口。",
+      "node_website_route_conflict": "网站传输路径重叠。",
+      "node_website_managed_configuration": "@:nodeUI.errors.node_configuration_managed_field"
+    },
+    "configuration": {
+      "title": "@:objects.config",
+      "saved": "@:nodeUI.intentSaved",
+      "actual": "已应用配置",
+      "unsaved": "未保存的更改",
+      "conflict": "配置已更改。你的草稿已保留。",
+      "discard": "放弃更改并重新加载",
+      "loadFailed": "无法加载配置。",
+      "liveFailed": "无法读取已应用的配置。",
+      "invalidJSON": "请输入有效的 JSON 对象。",
+      "unresolved": "等待受管字段"
     },
     "states": {
       "ready": "就绪",
@@ -354,6 +378,12 @@
     "rebootConfirm": "重启托管 {name} 的服务器？此 VPS 上的所有连接都将中断。",
     "rebootRequested": "已请求重启。",
     "rebootFailed": "无法确认重启请求。重试前请检查节点状态。",
+    "websitePlan": {
+      "shared": "共用端口",
+      "separate": "独立端口",
+      "unsupported": "不支持",
+      "loadFailed": "无法读取已应用的网站端口。"
+    },
     "website": "网站"
   }
 }
