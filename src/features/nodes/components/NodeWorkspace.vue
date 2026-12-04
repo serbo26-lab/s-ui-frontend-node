@@ -581,7 +581,8 @@
                           </v-col>
                           <v-col>{{ $t('nodeOnboarding.stages.'+latestJob.stage) }}</v-col>
                         </v-row>
-                      </v-expansion-panel-title><v-expansion-panel-text class="pt-3">
+                      </v-expansion-panel-title>
+                      <v-expansion-panel-text class="pt-3">
                         <v-divider class="mb-3" />
                         <v-progress-linear
                           v-if="selectedInstalling"

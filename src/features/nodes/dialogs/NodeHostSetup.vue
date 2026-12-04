@@ -83,7 +83,8 @@
                 hide-details
               />
             </v-card-text>
-          </v-card><template v-if="!node">
+          </v-card>
+          <template v-if="!node">
             <v-select
               v-model="selectedTemplates"
               :items="templateItems"

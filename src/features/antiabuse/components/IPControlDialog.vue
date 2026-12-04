@@ -68,7 +68,8 @@
                   </v-col>
                 </v-row>
               </v-card-text>
-            </v-card><v-card
+            </v-card>
+            <v-card
               :subtitle="$t('ipControl.groups')"
               elevation="0"
               class="border mb-4"
@@ -129,7 +130,8 @@
                   {{ $t('actions.add') }}
                 </v-btn>
               </v-card-text>
-            </v-card><v-expansion-panels class="mb-4">
+            </v-card>
+            <v-expansion-panels class="mb-4">
               <v-expansion-panel
                 class="border rounded-lg"
                 elevation="0"

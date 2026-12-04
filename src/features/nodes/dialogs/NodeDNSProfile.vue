@@ -75,7 +75,8 @@
                 @update:model-value="syncZones"
               />
             </v-card-text>
-          </v-card><v-expansion-panels>
+          </v-card>
+          <v-expansion-panels>
             <v-expansion-panel
               class="border rounded-lg"
               elevation="0"

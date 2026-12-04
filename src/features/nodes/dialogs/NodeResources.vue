@@ -212,7 +212,8 @@
             {{ $t('nodeUI.intentSaved') }}
           </v-alert>
         </v-container>
-      </v-card-text><v-divider />
+      </v-card-text>
+      <v-divider />
       <v-card-actions>
         <v-spacer /><v-btn
           color="primary"
