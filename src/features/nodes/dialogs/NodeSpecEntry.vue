@@ -1,7 +1,7 @@
 <template>
   <TlsModal
     :id="1"
-    :model-value="tlsOpen"
+    v-model="tlsOpen"
     :visible="tlsOpen"
     :data="JSON.stringify(tlsData)"
     :providers="[]"

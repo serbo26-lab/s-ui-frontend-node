@@ -28,7 +28,8 @@ it('disables the current node as a REALITY target at the assigned listener port'
       stubs: {
         TlsModal: {
           name: 'TlsModal',
-          props: ['visible', 'validateRealityTarget'],
+          props: ['visible', 'modelValue', 'validateRealityTarget'],
+          emits: ['update:modelValue'],
           template: '<div v-if="visible"><slot name="handshake-source" :port="443"/></div>',
         },
         Transport: true, Listen: true, Multiplex: true,
@@ -52,5 +53,12 @@ it('disables the current node as a REALITY target at the assigned listener port'
   const validate = wrapper.getComponent({ name: 'TlsModal' }).props('validateRealityTarget')
   expect(validate('node.example', 443)).toBe(i18n.global.t('nodeUI.errors.node_reality_handshake_loop'))
   expect(validate('node.example', 8443)).toBe('')
+  const modal = wrapper.getComponent({ name: 'TlsModal' })
+  expect(modal.props('visible')).toBe(true)
+  modal.vm.$emit('update:modelValue', false)
+  await wrapper.vm.$nextTick()
+  expect(modal.props('visible')).toBe(false)
+  await wrapper.findAll('button').find(button => button.text() === i18n.global.t('nodeUI.tlsSettings'))!.trigger('click')
+  expect(modal.props('visible')).toBe(true)
   wrapper.unmount()
 })
