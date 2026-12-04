@@ -14,6 +14,7 @@ describe('history palette changes', () => {
     const wrapper = mount(History, { props: { type: 'h-net', tilesData: reading(100, 100) }, global: { plugins: [vuetify], stubs: { LineChart: chart } } })
     await wrapper.setProps({ tilesData: reading(200, 300) })
     await wrapper.setProps({ tilesData: reading(600, 500) })
+    await wrapper.setProps({ tilesData: reading(1000, 700) })
     const expected = [[100], [200]]
     const datasets = () => wrapper.findComponent(chart).props('data').datasets as { data: number[], borderColor: string }[]
     expect(datasets().map(series => series.data)).toEqual(expected)
