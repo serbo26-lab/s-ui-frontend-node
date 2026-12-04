@@ -360,7 +360,7 @@ onUnmounted(() => {
 }
 
 .line-numbers {
-  width: 40px;
+  flex: 0 0 40px;
   background: v-bind('theme.colors["surface"]');
   text-align: right;
   padding: 12px 8px 12px 4px;
@@ -376,6 +376,11 @@ onUnmounted(() => {
   line-height: 1.5;
   height: 1.5em;
   font-family: monospace;
+}
+
+:deep(.v-textarea) {
+  flex: 1;
+  min-width: 0;
 }
 
 :deep(.v-textarea .v-field__input) {
