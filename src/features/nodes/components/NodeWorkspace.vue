@@ -114,9 +114,9 @@
         </v-tabs>
       </v-col>
     </v-row>
-    <PresentationGroup
-      :enabled="isNodes"
+    <div
       class="nodes-node-content"
+      :style="isNodes ? undefined : { display: 'contents' }"
     >
       <v-row class="nodes-node-actions">
         <v-col
@@ -865,13 +865,12 @@
           </v-col>
         </v-row>
       </template>
-    </PresentationGroup>
+    </div>
   </div>
 </template>
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
-import PresentationGroup from '@/themes/nodes/components/PresentationGroup'
 
 const { isNodes } = useThemeSwitcher()
 import { isManagedNode } from '@/features/nodes/types/nodes'
