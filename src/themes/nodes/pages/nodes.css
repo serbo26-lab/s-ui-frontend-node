@@ -25,12 +25,6 @@ html[data-sui-nodes] .nodes-node-workspace>.nodes-node-tabs {
 html[data-sui-nodes] .nodes-node-workspace>.nodes-node-tabs>.v-col {
   padding: 0!important;
 }
-html[data-sui-nodes] .nodes-node-field .nodes-node-card {
-  background: transparent!important;
-  border: 0!important;
-  border-radius: 0!important;
-  min-width: 0!important;
-}
 html[data-sui-nodes] .nodes-node-field .nodes-node-card>.v-card-item {
   padding: 17px 18px 4px;
 }
