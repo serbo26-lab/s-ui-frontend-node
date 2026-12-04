@@ -27,17 +27,22 @@ jobs:
           cache-dependency-path: package-lock.json
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
+
+      - name: Toolchain versions
+        run: |
+          node --version
+          npm --version
 
       # The tree is clean, so a new warning is a regression and fails the build.
       - name: Lint
         run: npm run lint -- --max-warnings=0
 
       - name: Type check
-        run: npx vue-tsc --noEmit
+        run: npm run typecheck
 
       - name: Test
         run: npm test
 
       - name: Build
-        run: npx vite build
+        run: npm run build
