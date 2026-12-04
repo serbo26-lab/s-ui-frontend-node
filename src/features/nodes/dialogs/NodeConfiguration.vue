@@ -285,7 +285,7 @@ async function save() {
   let config: unknown
   try {
     config = JSON.parse(draft.value)
-    if (!config || Array.isArray(config) || typeof config !== 'object') throw new Error()
+    if (!config || Array.isArray(config) || typeof config !== 'object') throw new Error('Node configuration must be a JSON object')
   } catch {
     saveError.value = t('nodeUI.configuration.invalidJSON')
     return
