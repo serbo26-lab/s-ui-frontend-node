@@ -35,7 +35,7 @@
           aria-live="polite"
         >
           <v-col>
-            {{ $t('nodeUI.configuration.saved') }} · {{ $t(applied ? 'nodes.state.applied' : 'nodes.state.pending') }}
+            {{ $t('nodeUI.configuration.saved') }}: {{ $t(applied ? 'nodes.state.applied' : 'nodes.state.pending') }}
           </v-col>
           <v-col class="text-end">
             {{ dirty ? $t('nodeUI.configuration.unsaved') : $t('nodeUI.version') + ' ' + latest.settings_version }}
