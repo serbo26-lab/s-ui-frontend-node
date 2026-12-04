@@ -1,5 +1,6 @@
 /* Nodes component geometry is shared by pages and teleported forms. */
 html[data-sui-nodes] {
+  --nodes-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Vazirmatn, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
   --nodes-bg: rgb(var(--v-theme-background));
   --nodes-surface: rgb(var(--v-theme-surface));
   --nodes-raised: rgb(var(--v-theme-surface-bright));

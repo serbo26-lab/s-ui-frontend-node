@@ -9,8 +9,3 @@ export const nodesTheme = {
     'disabled-opacity': 0.45,
   },
 }
-
-export const nodesChart = {
-  secondary: '#72c6aa',
-  secondaryFill: 'rgba(114, 198, 170, 0.12)',
-}
