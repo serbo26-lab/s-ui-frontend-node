@@ -27,7 +27,7 @@ describe('Nodes palette', () => {
     for (const key of ['error','info','success','warning'] as const) {
       expect(contrast(colors[key], palette.background)).toBeGreaterThanOrEqual(4.5)
       expect(contrast(colors[key], palette.surface)).toBeGreaterThanOrEqual(4.5)
-      expect(contrast(colors[key], colors['on-' + key])).toBeGreaterThanOrEqual(4.5)
+      expect(contrast(colors[key], colors[`on-${key}`])).toBeGreaterThanOrEqual(4.5)
     }
   })
 })
