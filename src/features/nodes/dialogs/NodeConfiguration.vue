@@ -89,7 +89,10 @@
           class="code-editor"
           @scroll.capture="syncScroll"
         >
-          <div class="line-numbers" aria-hidden="true">
+          <div
+            class="line-numbers"
+            aria-hidden="true"
+          >
             <span
               v-for="n in draft.split('\n').length"
               :key="n"
@@ -113,7 +116,10 @@
           class="code-editor"
           @scroll.capture="syncScroll"
         >
-          <div class="line-numbers" aria-hidden="true">
+          <div
+            class="line-numbers"
+            aria-hidden="true"
+          >
             <span
               v-for="n in actualJSON.split('\n').length"
               :key="n"
