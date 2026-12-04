@@ -10,7 +10,6 @@ html[data-sui-nodes] {
   --nodes-on-accent: rgb(var(--v-theme-on-primary));
   --nodes-active: color-mix(in srgb, var(--nodes-accent) 18%, var(--nodes-surface));
   --nodes-hover: color-mix(in srgb, var(--nodes-text) 7%, var(--nodes-surface));
-  --nodes-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Vazirmatn, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
   --nodes-space-1: 4px;
   --nodes-space-2: 8px;
   --nodes-space-3: 12px;

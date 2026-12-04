@@ -128,10 +128,10 @@ html[data-sui-nodes] .nodes-destination>.v-col>.v-card {
   border-top: 3px solid var(--nodes-accent);
   border-radius: 8px!important;
 }
-html[data-sui-nodes] .nodes-destination .v-card-text>.v-row:first-child {
+html[data-sui-nodes] .nodes-destination .v-card-text>.nodes-outbound-address {
   grid-column: 1/-1;
 }
-html[data-sui-nodes] .nodes-destination .v-card-text>.v-row:first-child>.v-col:last-child {
+html[data-sui-nodes] .nodes-destination .v-card-text>.nodes-outbound-address>.v-col:last-child {
   font-family: ui-monospace,Consolas,monospace;
   font-size: 17px!important;
   color: var(--nodes-text);

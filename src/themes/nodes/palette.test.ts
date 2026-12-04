@@ -21,4 +21,13 @@ describe('Nodes palette', () => {
     expect(paletteHasLowContrast(defaultPalette)).toBe(false)
     expect(paletteHasLowContrast({ ...defaultPalette, text: defaultPalette.background })).toBe(true)
   })
+  it('keeps status text readable on a light custom palette', () => {
+    const palette = { ...defaultPalette, background: '#f1f3f5', surface: '#ffffff' }
+    const colors = paletteColors(palette)
+    for (const key of ['error','info','success','warning'] as const) {
+      expect(contrast(colors[key], palette.background)).toBeGreaterThanOrEqual(4.5)
+      expect(contrast(colors[key], palette.surface)).toBeGreaterThanOrEqual(4.5)
+      expect(contrast(colors[key], colors['on-' + key])).toBeGreaterThanOrEqual(4.5)
+    }
+  })
 })

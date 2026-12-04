@@ -63,8 +63,7 @@ html[data-sui-nodes] .nodes-nav-label {
   letter-spacing: .075em;
   text-transform: uppercase;
   color: var(--nodes-quiet);
-  margin: 0 0 7px 5px;
-  margin-bottom: 5px;
+  margin: 0 0 5px 5px;
 }
 html[data-sui-nodes] .nodes-nav-links {
   display: grid;

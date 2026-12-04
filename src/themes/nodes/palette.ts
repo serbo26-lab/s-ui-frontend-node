@@ -62,9 +62,31 @@ export function mix(a: string, b: string, amount: number): string {
   return '#' + x.map((v, i) => Math.round(v * (1 - amount) + y[i] * amount).toString(16).padStart(2, '0')).join('')
 }
 
+function foreground(background: string): string {
+  return contrast(background, '#000000') >= contrast(background, '#ffffff') ? '#000000' : '#ffffff'
+}
+
+function statusColors(palette: NodesPalette) {
+  const variants = {
+    error: ['#f08c90', '#9c2437'],
+    info: ['#a9c5ff', '#245b9c'],
+    success: ['#72c6aa', '#176747'],
+    warning: ['#e0b770', '#81500c'],
+  } as const
+  type Status = keyof typeof variants
+  const colors = {} as Record<Status | `on-${Status}`, string>
+  for (const key of Object.keys(variants) as Status[]) {
+    const candidates = variants[key]
+    const readability = (color: string) => Math.min(contrast(color, palette.background), contrast(color, palette.surface))
+    const color = candidates.reduce<string>((best, candidate) => readability(candidate) > readability(best) ? candidate : best, candidates[0])
+    colors[key] = color
+    colors[`on-${key}`] = foreground(color)
+  }
+  return colors
+}
+
 export function paletteColors(value: NodesPalette) {
   const p = normalizePalette(value)
-  const onAccent = contrast(p.accent, '#000000') >= contrast(p.accent, '#ffffff') ? '#000000' : '#ffffff'
   return {
     background: p.background,
     surface: p.surface,
@@ -75,15 +97,12 @@ export function paletteColors(value: NodesPalette) {
     'on-background': p.text,
     'on-surface': p.text,
     primary: p.accent,
-    'on-primary': onAccent,
+    'on-primary': foreground(p.accent),
     secondary: p.muted,
-    'on-secondary': contrast(p.muted, '#000000') >= contrast(p.muted, '#ffffff') ? '#000000' : '#ffffff',
+    'on-secondary': foreground(p.muted),
     'nodes-muted': p.muted,
     'nodes-border': p.border,
-    error: '#f08c90', 'on-error': '#241317',
-    info: '#a9c5ff', 'on-info': '#182133',
-    success: '#72c6aa', 'on-success': '#10241e',
-    warning: '#e0b770', 'on-warning': '#2a2010',
+    ...statusColors(p),
   }
 }
 

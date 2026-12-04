@@ -83,7 +83,10 @@
           </v-row>
         </v-card-subtitle>
         <v-card-text>
-          <v-row v-if="!isNodes || showsEndpoint(item)">
+          <v-row
+            v-if="!isNodes || showsEndpoint(item)"
+            class="nodes-outbound-address"
+          >
             <v-col>{{ $t('in.addr') }}</v-col>
             <v-col>
               {{ item.server?? '-' }}
