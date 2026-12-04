@@ -6,7 +6,7 @@
   >
     <span
       class="panel-brand__symbol"
-      :style="{ '--panel-logo': `url(\"${logo}\")` }"
+      :style="{ '--panel-logo': logoMask }"
       aria-hidden="true"
     >
       <img
@@ -27,6 +27,7 @@
 import logo from '@/assets/logo.svg'
 import { projectName } from '@/config/project'
 
+const logoMask = `url("${logo}")`
 defineProps<{ markOnly?: boolean }>()
 </script>
 
