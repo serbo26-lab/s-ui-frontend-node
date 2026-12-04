@@ -18,13 +18,22 @@ describe('Nodes rule summaries', () => {
     expect(keys('bypass', 'route')).toEqual([])
     expect(keys('sniff', 'route', { sniffer: ['tls'], timeout: '1s' })).toEqual(['sniffer', 'timeout'])
     expect(keys('resolve', 'route', { strategy: 'ipv4_only' })).toEqual(['server', 'strategy'])
-    expect(keys('predefined', 'dns', { rcode: 'NXDOMAIN', answer: ['stale'] })).toEqual(['rcode'])
+    expect(keys('predefined', 'dns', { rcode: 'NXDOMAIN', ns: ['example.test. 60 IN SOA ns.example.test. hostmaster.example.test. 1 60 60 60 60'] })).toEqual(['rcode', 'ns'])
     expect(keys('predefined', 'dns', { rcode: 'NOERROR', answer: ['example.test'] })).toEqual(['rcode', 'answer'])
   })
   it('shows reject defaults without altering the input', () => {
     const input = Object.freeze({ action: 'reject', server: 'stale' })
     expect(ruleFacts(input, 'dns').map(f => f.value)).toEqual(['default', false])
     expect(input.server).toBe('stale')
+  })
+  it.each([undefined, null, 0, 'NOERROR'])('preserves predefined answers for successful code %s', rcode => {
+    const answer = Object.freeze(['example.test. 60 IN A 192.0.2.1'])
+    const input = Object.freeze({ action: 'predefined', rcode, answer })
+    expect(ruleFacts(input, 'dns').map(f => [f.key, f.value])).toEqual([
+      ['rcode', rcode ?? 'NOERROR'], ['answer', answer],
+    ])
+    expect(input.rcode).toBe(rcode)
+    expect(ruleConditionKeys(input, 'dns')).toEqual([])
   })
   it('handles implicit route and unrecognized actions', () => {
     expect(ruleFacts({ server: 'dns' }, 'dns').map(f => f.value)).toEqual(['dns'])

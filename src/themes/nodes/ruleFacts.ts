@@ -42,8 +42,8 @@ export function ruleFacts(rule: object, kind: RuleKind): Fact[] {
   const actions = actionFields[kind]
   const fields = Object.hasOwn(actions, action) ? actions[action] : []
   return fields.flatMap(([key, label]) => {
-    if (action === 'predefined' && key !== 'rcode' && data.rcode !== 'NOERROR') return []
     let value = data[key]
+    if (action === 'predefined' && key === 'rcode') value = value ?? 'NOERROR'
     if (action === 'reject') {
       if (key === 'method') value = value || 'default'
       if (key === 'no_drop') value = value === true
