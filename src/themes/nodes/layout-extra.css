@@ -80,6 +80,7 @@ html[data-sui-nodes] .nodes-login__brand {
   margin-bottom: 24px;
   font-size: 19px;
   font-weight: 700;
+  padding: 0;
 }
 html[data-sui-nodes] .nodes-login__intro {
   color: var(--nodes-quiet);

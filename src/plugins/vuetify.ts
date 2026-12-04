@@ -14,6 +14,7 @@ import { fa, en, vi, zhHans, zhHant, ru } from 'vuetify/locale'
 // Composables
 import { createVuetify } from 'vuetify'
 import { nodesTheme } from '@/themes/nodes/theme'
+import { preferredTheme } from '@/composables/themePreference'
 
 // https://vuetifyjs.com/en/introduction/why-vuetify/#feature-guides
 export default createVuetify({
@@ -33,7 +34,7 @@ export default createVuetify({
     },
   },
   theme: {
-    defaultTheme: localStorage.getItem('theme') ?? 'system',
+    defaultTheme: preferredTheme(),
     themes: {
       nodes: nodesTheme,
       light: {

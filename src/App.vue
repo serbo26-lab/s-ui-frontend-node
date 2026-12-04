@@ -21,6 +21,7 @@ import Message from '@/components/message.vue'
 import { inject, ref, Ref, watchEffect, onBeforeUnmount } from 'vue'
 import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
 import '@/themes/nodes/index.css'
+import { projectName } from '@/config/project'
 
 const loading:Ref = inject('loading')?? ref(false)
 const { isNodes } = useThemeSwitcher()
@@ -28,7 +29,7 @@ watchEffect(() => document.documentElement.toggleAttribute('data-sui-nodes', isN
 onBeforeUnmount(() => { delete document.documentElement.dataset.suiNodes })
 
 // Change page title
-document.title = "S-UI " + document.location.hostname
+document.title = projectName + ' ' + document.location.hostname
 </script>
 
 <style>

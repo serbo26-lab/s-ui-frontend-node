@@ -21,10 +21,7 @@
         class="d-flex align-center justify-center"
       >
         <v-col cols="auto">
-          <v-img
-            src="@/assets/logo.svg"
-            :width="reloadItems.length>0 ? 100 : 200"
-          />
+          <PanelBrand class="dashboard-brand" />
         </v-col>
       </v-row>
       <v-row class="d-flex align-center justify-center nodes-dashboard-toolbar">
@@ -513,6 +510,7 @@
 
 <script lang="ts" setup>
 import PresentationGroup from '@/themes/nodes/components/PresentationGroup'
+import PanelBrand from '@/components/PanelBrand.vue'
 import HttpUtils from '@/plugins/httputil'
 import { HumanReadable } from '@/plugins/utils'
 import Data from '@/store/modules/data'

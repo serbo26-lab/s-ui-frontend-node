@@ -19,9 +19,14 @@
   >
     <v-list-item
       height="63"
-      prepend-avatar="@/assets/logo.svg"
-      title="S-UI"
+      :title="projectName"
     >
+      <template #prepend>
+        <PanelBrand
+          class="drawer-brand"
+          mark-only
+        />
+      </template>
       <template
         v-if="isMobile"
         #append
@@ -75,6 +80,8 @@ import { logout } from '@/plugins/httputil'
 import { menu, nodesSectionStarts, nodesMobileIcons } from './navigation'
 import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
 import NodesNavigation from '@/themes/nodes/components/Navigation.vue'
+import PanelBrand from '@/components/PanelBrand.vue'
+import { projectName } from '@/config/project'
 
 const { isNodes } = useThemeSwitcher()
 
@@ -87,3 +94,9 @@ const Logout = async () => {
   logout()
 }
 </script>
+
+<style scoped>
+.drawer-brand {
+  font-size: 15px;
+}
+</style>

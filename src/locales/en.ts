@@ -20,7 +20,6 @@ export default {
   network: "Network",
   copyToClipboard: "Copy to clipboard",
   docs: "Documentation",
-  donate: "Support this project ❤️",
   noData: "No data!",
   invalidLogin: "Invalid Login!",
   online: "Online",
@@ -38,7 +37,7 @@ export default {
   update: {
     available: "New version v{version}",
     hint: "Installed: v{current}",
-    title: "Update S-UI",
+    title: "Update S-UI Nodes",
     notes: "Release notes",
     now: "Update now",
     confirm: "Download and install the new version, then restart the panel? Clients are disconnected for a few seconds.",

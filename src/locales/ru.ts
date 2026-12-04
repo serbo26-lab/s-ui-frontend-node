@@ -20,7 +20,6 @@ export default {
   network: "Сеть",
   copyToClipboard: "Копировать в буфер обмена",
   docs: "Документация",
-  donate: "Поддержать проект ❤️",
   noData: "Нет данных!",
   invalidLogin: "Неверный логин!",
   online: "В сети",
@@ -38,7 +37,7 @@ export default {
   update: {
     available: "Новая версия v{version}",
     hint: "Установлена: v{current}",
-    title: "Обновление S-UI",
+    title: "Обновление S-UI Nodes",
     notes: "Описание релиза",
     now: "Обновить",
     confirm: "Скачать и установить новую версию и перезапустить панель? Клиенты будут отключены на несколько секунд.",

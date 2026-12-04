@@ -20,7 +20,6 @@ export default {
   network: "網路",
   copyToClipboard: "複製到剪貼簿",
   docs: "說明文件",
-  donate: "支持這個專案 ❤️",
   noData: "沒有資料！",
   invalidLogin: "登入失敗！",
   online: "線上",
@@ -38,7 +37,7 @@ export default {
   update: {
     available: "新版本 v{version}",
     hint: "目前版本：v{current}",
-    title: "更新 S-UI",
+    title: "更新 S-UI Nodes",
     notes: "發布說明",
     now: "立即更新",
     confirm: "下載並安裝新版本，然後重新啟動面板？用戶端將中斷連線數秒。",

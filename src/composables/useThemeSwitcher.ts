@@ -1,5 +1,6 @@
 import { useTheme } from 'vuetify'
 import { computed } from 'vue'
+import { preferredTheme } from './themePreference'
 
 export const themes = [
   { value: 'light', icon: 'mdi-white-balance-sunny' },
@@ -17,7 +18,7 @@ export function useThemeSwitcher() {
   }
 
   const isActiveTheme = (th: string) => {
-    return (localStorage.getItem('theme') ?? 'system') === th
+    return preferredTheme() === th
   }
 
   const isNodes = computed(() => theme.name.value === 'nodes')

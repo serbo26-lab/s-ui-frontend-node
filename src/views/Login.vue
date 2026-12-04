@@ -17,15 +17,10 @@
       >
         <v-card>
           <div
-            v-if="isNodes"
-            class="nodes-login__brand"
+            class="panel-login-brand"
+            :class="{ 'nodes-login__brand': isNodes }"
           >
-            <v-avatar
-              image="@/assets/logo.svg"
-              size="40"
-              aria-hidden="true"
-            />
-            <span>S-UI</span>
+            <PanelBrand />
           </div>
           <v-card-title class="headline">
             {{ $t('login.title') }}
@@ -109,7 +104,7 @@
     </v-row>
   </v-container>
 </template>
-  
+
 <script lang="ts" setup>
 import { ref } from "vue"
 import { useLocale } from 'vuetify'
@@ -118,6 +113,7 @@ import { useRouter } from 'vue-router'
 import HttpUtil from '@/plugins/httputil'
 import { setAuthenticated } from '@/plugins/auth'
 import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
+import PanelBrand from '@/components/PanelBrand.vue'
 
 
 const locale = useLocale()
@@ -161,4 +157,4 @@ const changeLocale = (l: string | null) => {
   localStorage.setItem('locale', locale.current.value)
 }
 </script>
-  
+

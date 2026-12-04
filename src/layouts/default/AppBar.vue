@@ -28,13 +28,10 @@
       class="align-center"
       :class="isNodes ? 'text-start' : 'text-center'"
     >
-      <span
+      <PanelBrand
         v-if="isNodes"
         class="nodes-brand"
-      ><v-icon
-        icon="mdi-lan"
-        size="20"
-      /><strong>S-UI</strong><span> / sing-box</span></span>
+      />
     </v-app-bar-title>
     <NodesDock
       v-if="showInlineDock"
@@ -70,22 +67,6 @@
     >
       <span>{{ $t('update.available', { version: update.latest }) }}</span>
     </v-chip>
-    <v-btn
-      v-tooltip="$t('donate')"
-      :aria-label="$t('donate')"
-      icon
-      variant="text"
-      href="https://donate.alireza0.dev"
-      target="_blank"
-      rel="noopener"
-      class="donate-btn"
-    >
-      <v-icon
-        icon="mdi-heart"
-        color="red"
-        size="1.5em"
-      />
-    </v-btn>
     <v-menu>
       <template #activator="{ props }">
         <v-btn
@@ -143,6 +124,7 @@ import NodesPalette from '@/themes/nodes/components/PaletteEditor.vue'
 import NodesDock from '@/themes/nodes/components/Dock.vue'
 import { menu } from './navigation'
 import { computed } from 'vue'
+import PanelBrand from '@/components/PanelBrand.vue'
 import Data from '@/store/modules/data'
 
 const barProps = defineProps<{ isMobile: boolean, displayDrawer: boolean, inlineDock: boolean }>()

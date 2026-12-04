@@ -16,14 +16,22 @@ html[data-sui-nodes] .nodes-brand {
   line-height: 24px;
   color: var(--nodes-quiet);
 }
-html[data-sui-nodes] .nodes-brand strong {
-  color: var(--nodes-text);
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: .02em;
+html[data-sui-nodes] .panel-brand__symbol {
+  background: var(--nodes-accent);
+  mask: var(--panel-logo) center / contain no-repeat;
 }
-html[data-sui-nodes] .nodes-brand .v-icon {
+html[data-sui-nodes] .panel-brand__symbol img {
+  opacity: 0;
+}
+html[data-sui-nodes] .panel-brand__name {
+  color: var(--nodes-text);
+  font-size: 16px;
+  font-weight: 400;
+}
+html[data-sui-nodes] .panel-brand__name strong {
   color: var(--nodes-accent);
+  font-size: inherit;
+  font-weight: 600;
 }
 html[data-sui-nodes] .nodes-header .v-btn--icon {
   width: 34px;
@@ -193,9 +201,6 @@ html[data-sui-nodes] .v-main>.v-expansion-panels>.v-expansion-panel {
 @media(max-width:400px) {
   html[data-sui-nodes] {
     --nodes-gutter: 12px;
-  }
-  html[data-sui-nodes] .nodes-brand>span {
-    display: none;
   }
   html[data-sui-nodes] .nodes-header .v-toolbar__content {
     gap: 2px;

@@ -20,7 +20,6 @@ export default {
   network: "网络",
   copyToClipboard: "复制到剪贴板",
   docs: "文档",
-  donate: "支持这个项目 ❤️",
   noData: "无数据！",
   invalidLogin: "登录无效！",
   online: "在线",
@@ -38,7 +37,7 @@ export default {
   update: {
     available: "新版本 v{version}",
     hint: "当前版本：v{current}",
-    title: "更新 S-UI",
+    title: "更新 S-UI Nodes",
     notes: "发布说明",
     now: "立即更新",
     confirm: "下载并安装新版本，然后重启面板？客户端将断开几秒钟。",

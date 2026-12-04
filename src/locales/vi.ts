@@ -20,7 +20,6 @@ export default {
   network: "Mạng",
   copyToClipboard: "Sao chép vào clipboard",
   docs: "Tài liệu",
-  donate: "Ủng hộ dự án ❤️",
   noData: "Không có dữ liệu!",
   invalidLogin: "Đăng nhập không hợp lệ!",
   online: "Trực tuyến",
@@ -38,7 +37,7 @@ export default {
   update: {
     available: "Phiên bản mới v{version}",
     hint: "Đã cài: v{current}",
-    title: "Cập nhật S-UI",
+    title: "Cập nhật S-UI Nodes",
     notes: "Ghi chú phát hành",
     now: "Cập nhật ngay",
     confirm: "Tải và cài phiên bản mới rồi khởi động lại bảng điều khiển? Người dùng sẽ bị ngắt kết nối vài giây.",

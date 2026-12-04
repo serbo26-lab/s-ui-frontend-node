@@ -1,7 +1,7 @@
 {
-  "name": "S-UI",
-  "short_name": "S-UI",
-  "description": "S-UI control panel",
+  "name": "S-UI Nodes",
+  "short_name": "S-UI Nodes",
+  "description": "S-UI Nodes control panel",
   "start_url": "../",
   "scope": "../",
   "display": "standalone",

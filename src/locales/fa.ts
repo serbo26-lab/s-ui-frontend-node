@@ -20,7 +20,6 @@ export default {
   network: "شبکه",
   copyToClipboard: "کپی در حافظه",
   docs: "مستندات",
-  donate: "از این پروژه حمایت کنید ❤️",
   noData: "بدون داده!",
   invalidLogin: "ورود نامعتبر!",
   online: "آنلاین",
@@ -38,7 +37,7 @@ export default {
   update: {
     available: "نسخه جدید v{version}",
     hint: "نسخه نصب‌شده: v{current}",
-    title: "به‌روزرسانی S-UI",
+    title: "به‌روزرسانی S-UI Nodes",
     notes: "یادداشت‌های انتشار",
     now: "به‌روزرسانی",
     confirm: "نسخه جدید دانلود و نصب شود و پنل ریستارت شود؟ اتصال کاربران چند ثانیه قطع می‌شود.",

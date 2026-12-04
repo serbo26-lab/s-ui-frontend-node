@@ -2,6 +2,9 @@
 
 NODES is an optional frontend theme. Light, Dark and System keep the shared
 S-UI layout. Selecting a theme does not change backend settings or API payloads.
+Fresh browser profiles use NODES by default. A saved Light, Dark, System or
+NODES preference takes priority; installing or updating the panel does not
+overwrite that choice.
 
 ## Integration boundaries
 
@@ -17,6 +20,10 @@ S-UI layout. Selecting a theme does not change backend settings or API payloads.
   `PolicyWorkspace` preserves its configuration/library/rules order there.
 - `src/layouts/default/navigation.ts` supplies the same routes to the drawer,
   full NODES navigation and compact dock.
+- `src/components/PanelBrand.vue` reuses the original S/box SVG with the Nodes
+  wordmark. Classic retains its original symbol colors; NODES colors the mark
+  and wordmark with the selected palette. The shared drawer, login, dashboard
+  and NODES header use this component.
 
 ## Palette and summaries
 
