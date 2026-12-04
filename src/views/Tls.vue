@@ -17,8 +17,9 @@
     @close="closeProviderModal"
     @save="saveProviderModal"
   />
-  <v-row>
+  <v-row class="nodes-page-toolbar">
     <v-col
+      class="nodes-toolbar-actions"
       cols="12"
       justify="center"
       align="center"
@@ -31,7 +32,7 @@
       </v-btn>
     </v-col>
   </v-row>
-  <v-row>
+  <v-row class="nodes-object-grid nodes-objects nodes-certificate">
     <v-col
       v-for="(item, index) in <any[]>tlsConfigs"
       :key="item.id"
@@ -169,12 +170,13 @@
   <v-divider class="mt-4" />
   <v-row>
     <v-col
-      class="v-card-subtitle"
+      class="v-card-subtitle nodes-section-heading"
       cols="12"
     >
       {{ $t('tls.provider.title') }}
     </v-col>
     <v-col
+      class="nodes-toolbar-actions"
       cols="12"
       justify="center"
       align="center"
@@ -188,7 +190,7 @@
       </v-btn>
     </v-col>
   </v-row>
-  <v-row>
+  <v-row class="nodes-object-grid nodes-objects nodes-certificate">
     <v-col
       v-for="(item, index) in <any[]>providers"
       :key="item.tag"

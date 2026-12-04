@@ -1,3 +1,5 @@
+import { nodesMessages } from "@/themes/nodes/messages"
+
 export default {
   success: "Thành công",
   failed: "Thất bại",
@@ -46,7 +48,9 @@ export default {
     dockerHint: "Bảng điều khiển chạy trong Docker và không thể tự thay image. Hãy kéo image mới và tạo lại container từ máy chủ:",
     manualHint: "Bản cài này không thể cập nhật từ bảng điều khiển. Chạy lệnh sau trên máy chủ:",
   },
+  nodesTheme: nodesMessages("vi"),
   theme: {
+    nodes: "NODES",
     light: "Nhật",
     dark: "Xanh",
     system: "Phòng bán",

@@ -1,0 +1,80 @@
+/* Compact desktop navigation, using the same routes as the full shelf. */
+html[data-sui-nodes] .nodes-dock {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:nowrap;
+  gap:4px;
+  padding:4px 8px;
+  border:1px solid var(--f-line);
+  border-radius:12px;
+  background:var(--f-surface);
+  width:max-content;
+  max-width:100%;
+  flex-shrink:0;
+}
+html[data-sui-nodes] .nodes-dock-item {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:32px;
+  height:32px;
+  flex:0 0 32px;
+  border-radius:7px;
+  position:relative;
+  color:var(--f-quiet);
+  text-decoration:none;
+  transition:background .15s ease,color .15s ease;
+}
+html[data-sui-nodes] .nodes-dock-item .v-icon {
+  transition:transform .15s ease;
+}
+html[data-sui-nodes] .nodes-dock-item:hover,
+html[data-sui-nodes] .nodes-dock-item:focus-visible {
+  color:var(--f-text);
+  background:var(--f-hover);
+}
+html[data-sui-nodes] .nodes-dock-item:hover .v-icon,
+html[data-sui-nodes] .nodes-dock-item:focus-visible .v-icon {
+  transform:scale(1.13) translateY(-1px);
+}
+html[data-sui-nodes] .nodes-dock-item:focus-visible {
+  outline:2px solid var(--f-accent);
+  outline-offset:1px;
+}
+html[data-sui-nodes] .nodes-dock-item--active {
+  background:var(--f-active);
+  color:var(--f-accent);
+}
+html[data-sui-nodes] .nodes-dock-item--active::after {
+  content:'';
+  position:absolute;
+  bottom:2px;
+  width:4px;
+  height:4px;
+  border-radius:50%;
+  background:var(--f-accent);
+}
+html[data-sui-nodes] .nodes-dock-divider {
+  height:22px;
+  width:1px;
+  background:var(--f-line);
+  flex-shrink:0;
+}
+html[data-sui-nodes] .nodes-header--dock .v-toolbar__content {position:relative;}
+html[data-sui-nodes] .nodes-dock-inline {
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+}
+html[data-sui-nodes] .nodes-shelf--compact>.v-toolbar__content {
+  align-items:center;
+  justify-content:center;
+}
+@media (prefers-reduced-motion:reduce) {
+  html[data-sui-nodes] .nodes-dock-item,
+  html[data-sui-nodes] .nodes-dock-item .v-icon {transition:none;}
+  html[data-sui-nodes] .nodes-dock-item:hover .v-icon,
+  html[data-sui-nodes] .nodes-dock-item:focus-visible .v-icon {transform:none;}
+}

@@ -1,0 +1,86 @@
+
+/* A nested card owns its spacing. Rows never use the negative outer gutters
+   of Vuetify when they are inside a bordered form or dialog. */
+html[data-sui-nodes] .v-dialog > .v-overlay__content {max-block-size:calc(100dvh - 2 * var(--f-space-4));}
+html[data-sui-nodes] .v-dialog > .v-overlay__content > .v-card {
+  background:var(--f-surface);border-radius:var(--f-dialog-radius)!important;
+  box-shadow:0 12px 40px #0005!important;min-block-size:0;
+}
+html[data-sui-nodes] .v-dialog > .v-overlay__content > .v-card > .v-card-title {
+  padding:var(--f-space-4) var(--f-space-5)!important;font-size:20px;line-height:28px;flex-shrink:0;
+}
+html[data-sui-nodes] .v-dialog > .v-overlay__content > .v-card > .v-card-text {
+  padding:var(--f-space-4) var(--f-space-5)!important;min-height:0;
+  overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:thin;
+}
+html[data-sui-nodes] .v-dialog > .v-overlay__content > .v-card > .v-card-actions {
+  padding:var(--f-space-3) var(--f-space-5)!important;gap:var(--f-space-2);
+  flex-shrink:0;border-top:1px solid var(--f-line);
+}
+html[data-sui-nodes] .v-dialog .v-card-text .v-container {padding:0!important;min-width:0;}
+html[data-sui-nodes] .v-dialog .v-card-text .v-row {margin:0!important;}
+html[data-sui-nodes] .v-dialog .v-card-text .v-row > .v-col {padding:var(--f-space-1)!important;min-width:0;}
+html[data-sui-nodes] .v-dialog .v-card-text .v-row + .v-row {margin-top:var(--f-space-1)!important;}
+html[data-sui-nodes] .v-dialog .v-card-text .v-card:not(.node-delete-dialog) {
+  margin-block:var(--f-space-2);min-width:0;max-width:100%;
+}
+html[data-sui-nodes] .v-dialog .v-card-text .v-card > .v-row {margin-inline:var(--f-space-3)!important;}
+html[data-sui-nodes] .v-dialog .v-card-text .v-card > .v-card-item + .v-row {margin-top:var(--f-space-2)!important;}
+html[data-sui-nodes] .v-dialog .v-card-text .v-card > .v-row:last-child {margin-bottom:var(--f-space-3)!important;}
+html[data-sui-nodes] .v-dialog .v-card-text .v-card > .v-card-item {padding:var(--f-space-3) var(--f-space-4)!important;}
+html[data-sui-nodes] .v-dialog .v-card-text .v-card > .v-card-item:has(.v-card-subtitle):not(:has(.v-card-title)) {border-bottom:1px solid var(--f-line);}
+html[data-sui-nodes] .v-dialog .v-card-text .v-card > .v-card-item .v-card-subtitle {
+  padding:0!important;border-bottom:0!important;text-align:start;min-height:0;font-weight:600;color:var(--f-text);
+}
+html[data-sui-nodes] .v-dialog .v-card-text .v-card > .v-card-subtitle,
+html[data-sui-nodes] .v-dialog .v-card-text .v-card-text > .v-card-subtitle {
+  margin:0 0 var(--f-space-3)!important;padding:var(--f-space-2) var(--f-space-3)!important;
+  min-height:32px;display:flex;align-items:center;gap:var(--f-space-2);flex-wrap:wrap;
+  border-bottom:1px solid var(--f-line);font-weight:600;color:var(--f-text);
+}
+html[data-sui-nodes] .v-dialog .v-card-text .v-card > .v-card-text {padding:var(--f-space-3) var(--f-space-4)!important;}
+html[data-sui-nodes] .v-dialog .v-card-text .v-card > .v-card-actions {padding:var(--f-space-3) var(--f-space-4)!important;}
+html[data-sui-nodes] .v-dialog .v-card-text .v-divider {margin-block:var(--f-space-3);}
+html[data-sui-nodes] .v-dialog .v-card-text .v-tabs {margin-block:var(--f-space-3);flex-shrink:0;max-width:100%;}
+html[data-sui-nodes] .v-dialog .v-card-text .v-window {margin-top:var(--f-space-4)!important;}
+html[data-sui-nodes] .v-dialog .v-card-text .v-btn-toggle {max-width:100%;flex-wrap:wrap;height:auto;border-radius:var(--f-control-radius)!important;}
+html[data-sui-nodes] .v-dialog .v-card-text .v-btn-toggle > .v-btn {min-height:36px;height:auto;white-space:normal;}
+html[data-sui-nodes] .v-dialog .v-card-text .v-switch .v-selection-control {min-height:40px;}
+html[data-sui-nodes] .v-dialog .v-expansion-panel-title {padding:var(--f-space-3) var(--f-space-4);}
+html[data-sui-nodes] .v-dialog .v-expansion-panel-text__wrapper {padding:var(--f-space-3) var(--f-space-4);}
+html[data-sui-nodes] .nodes-palette-editor {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--f-space-4);}
+html[data-sui-nodes] .nodes-palette-field {min-width:0;display:grid;gap:var(--f-space-2);}
+html[data-sui-nodes] .nodes-palette-field label {font-size:13px;font-weight:600;}
+html[data-sui-nodes] .nodes-palette-controls {display:flex;gap:var(--f-space-2);align-items:center;}
+html[data-sui-nodes] .nodes-palette-controls input[type=color] {width:44px;height:44px;flex-shrink:0;padding:4px;border:1px solid var(--f-line);border-radius:6px;background:var(--f-bg);}
+html[data-sui-nodes] .nodes-palette-editor .v-alert {grid-column:1/-1;}
+@media (max-width:600px) {
+  html[data-sui-nodes] .v-dialog > .v-overlay__content {margin:8px;max-inline-size:calc(100vw - 16px);max-block-size:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));}
+  html[data-sui-nodes] .v-dialog > .v-overlay__content > .v-card > :is(.v-card-title,.v-card-text,.v-card-actions) {padding:var(--f-space-4)!important;}
+  html[data-sui-nodes] .v-dialog .v-card-text .v-card > .v-row {margin-inline:var(--f-space-2)!important;}
+  html[data-sui-nodes] .v-dialog .v-card-text .v-card > .v-card-text {padding:var(--f-space-3)!important;}
+  html[data-sui-nodes] .v-dialog .v-card-actions .v-btn {min-height:44px;}
+  html[data-sui-nodes] .nodes-palette-editor {grid-template-columns:1fr;}
+  html[data-sui-nodes] .v-field__input,html[data-sui-nodes] .v-field input,html[data-sui-nodes] .v-field textarea {font-size:16px;}
+}
+@media (prefers-reduced-motion:reduce) {
+  html[data-sui-nodes] .v-application * {scroll-behavior:auto!important;}
+}
+
+/* Card bodies with direct rows have no Vuetify card-text padding. */
+html[data-sui-nodes] .v-dialog .v-card-text .v-card > .v-row:last-of-type {margin-bottom:var(--f-space-2)!important;}
+html[data-sui-nodes] .v-dialog .v-card-text .v-card > .v-row:empty {display:none;}
+html[data-sui-nodes] .v-dialog .v-card-text .v-card > .v-card-item + .v-card-text {padding-top:var(--f-space-4)!important;}
+html[data-sui-nodes] .v-dialog .v-card-text .v-card > .v-card-subtitle + .v-row {margin-top:var(--f-space-2)!important;}
+html[data-sui-nodes] .v-dialog .v-card-text .v-card .v-card-subtitle .v-chip {flex-shrink:0;}
+@media (max-width:600px) {
+  html[data-sui-nodes] .nodes-header .v-toolbar__content {gap:2px;padding-inline:4px;}
+  html[data-sui-nodes] .nodes-header .nodes-status-chip {flex-shrink:0;margin-inline-end:0!important;padding:4px 6px;min-height:36px;}
+  html[data-sui-nodes] .nodes-header .nodes-status-chip .v-chip__prepend {margin:0;}
+  html[data-sui-nodes] .nodes-header .nodes-status-chip .v-chip__content > span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+  html[data-sui-nodes] .nodes-header .v-app-bar-title {margin-inline:0;min-width:0;}
+  html[data-sui-nodes] .nodes-header .nodes-brand {gap:4px;}
+  html[data-sui-nodes] .nodes-header .v-btn--icon {width:36px;min-width:36px;height:44px;}
+  html[data-sui-nodes] .client-roster tbody>tr.v-data-table__tr>td[data-field="actions"]>.v-icon {min-width:36px;width:36px;height:36px;flex-basis:36px;margin:0!important;}
+  html[data-sui-nodes] .nodes-objects .v-card-actions .v-btn--icon,html[data-sui-nodes] .nodes-node-card .v-card-actions .v-btn--icon {min-width:40px!important;width:40px!important;height:40px!important;}
+}

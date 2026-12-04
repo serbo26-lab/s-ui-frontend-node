@@ -18,9 +18,14 @@
 
 <script lang="ts" setup>
 import Message from '@/components/message.vue'
-import { inject, ref, Ref } from 'vue'
+import { inject, ref, Ref, watchEffect, onBeforeUnmount } from 'vue'
+import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
+import '@/themes/nodes/index.css'
 
 const loading:Ref = inject('loading')?? ref(false)
+const { isNodes } = useThemeSwitcher()
+watchEffect(() => document.documentElement.toggleAttribute('data-sui-nodes', isNodes.value))
+onBeforeUnmount(() => { delete document.documentElement.dataset.suiNodes })
 
 // Change page title
 document.title = "S-UI " + document.location.hostname

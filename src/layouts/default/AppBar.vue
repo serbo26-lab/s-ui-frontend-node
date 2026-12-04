@@ -1,7 +1,20 @@
 <template>
-  <v-app-bar :elevation="5">
+  <v-app-bar
+    :elevation="isNodes ? 0 : 5"
+    :order="isNodes ? 0 : undefined"
+    :height="isNodes ? 50 : undefined"
+    :class="{ 'nodes-header': isNodes, 'nodes-header--dock': showInlineDock }"
+  >
+    <v-btn
+      v-if="isNodes"
+      :aria-label="$t('a11y.menu')"
+      :aria-expanded="displayDrawer"
+      icon="mdi-menu"
+      variant="text"
+      @click="$emit('toggleDrawer')"
+    />
     <v-icon
-      v-if="isMobile"
+      v-else-if="isMobile"
       :aria-label="$t('a11y.menu')"
       icon="mdi-menu"
       @click="$emit('toggleDrawer')"
@@ -11,8 +24,22 @@
       style="width: 24px"
     />
     <v-app-bar-title
-      :text="$t(<string>route.name)"
-      class="align-center text-center "
+      :text="isNodes ? undefined : $t(<string>route.name)"
+      class="align-center"
+      :class="isNodes ? 'text-start' : 'text-center'"
+    >
+      <span
+        v-if="isNodes"
+        class="nodes-brand"
+      ><v-icon
+        icon="mdi-lan"
+        size="20"
+      /><strong>S-UI</strong><span> / sing-box</span></span>
+    </v-app-bar-title>
+    <NodesDock
+      v-if="showInlineDock"
+      :items="menu"
+      class="nodes-dock-inline"
     />
     <!-- A stopped core is invisible from the panel otherwise, and the flag
          survives a reboot, so it has to be said on every page. -->
@@ -24,8 +51,10 @@
       density="comfortable"
       prepend-icon="mdi-wrench"
       class="mr-2"
+      :class="{ 'nodes-status-chip': isNodes }"
+      :aria-label="$t('setting.maintenance')"
     >
-      {{ $t('setting.maintenance') }}
+      <span>{{ $t('setting.maintenance') }}</span>
     </v-chip>
     <v-chip
       v-if="update"
@@ -35,9 +64,11 @@
       density="comfortable"
       prepend-icon="mdi-update"
       class="mr-2"
+      :class="{ 'nodes-status-chip': isNodes }"
+      :aria-label="$t('update.available', { version: update.latest })"
       @click="Data().updateVisible = true"
     >
-      {{ $t('update.available', { version: update.latest }) }}
+      <span>{{ $t('update.available', { version: update.latest }) }}</span>
     </v-chip>
     <v-btn
       v-tooltip="$t('donate')"
@@ -76,6 +107,7 @@
         </v-list-item>
       </v-list>
     </v-menu>
+    <NodesPalette v-if="isNodes" />
     <v-menu>
       <template #activator="{ props }">
         <v-btn
@@ -107,16 +139,21 @@ import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { languages } from '@/locales'
 import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
+import NodesPalette from '@/themes/nodes/components/PaletteEditor.vue'
+import NodesDock from '@/themes/nodes/components/Dock.vue'
+import { menu } from './navigation'
 import { computed } from 'vue'
 import Data from '@/store/modules/data'
 
-defineProps<{ isMobile: boolean }>()
+const barProps = defineProps<{ isMobile: boolean, displayDrawer: boolean, inlineDock: boolean }>()
 defineEmits<{ toggleDrawer: [] }>()
 
 const route = useRoute()
 const { locale: i18nLocale } = useI18n()
 const vuetifyLocale = useLocale()
-const { themes, changeTheme, isActiveTheme } = useThemeSwitcher()
+const { themes, changeTheme, isActiveTheme, isNodes } = useThemeSwitcher()
+
+const showInlineDock = computed(() => isNodes.value && !barProps.isMobile && !barProps.displayDrawer && barProps.inlineDock)
 
 const changeLocale = (l: string) => {
   i18nLocale.value = l

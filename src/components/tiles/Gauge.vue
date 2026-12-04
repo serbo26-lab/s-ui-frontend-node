@@ -80,7 +80,10 @@ const gaugeColor = computed(() => {
 </script>
 
 <template>
-  <div class="gauge__outer">
+  <div
+    class="gauge__outer"
+    :style="{ '--gauge-percent': Math.min(100, Math.max(0, data.percent || 0)) + '%' }"
+  >
     <div class="gauge__inner">
       <div
         class="gauge__fill" 

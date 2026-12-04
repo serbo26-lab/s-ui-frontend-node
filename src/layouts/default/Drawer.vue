@@ -1,9 +1,19 @@
 <template>
+  <template v-if="isNodes && !isMobile">
+    <NodesNavigation
+      v-if="displayDrawer || !inlineDock"
+      :compact="!displayDrawer"
+      :items="menu"
+      @logout="Logout"
+    />
+  </template>
   <v-navigation-drawer
+    v-else
     v-model="showDrawer"
     :temporary="isMobile"
-    :expand-on-hover="!isMobile"
-    :rail="!isMobile"
+    :expand-on-hover="!isMobile && !isNodes"
+    :rail="!isMobile && (!isNodes || !displayDrawer)"
+    :width="isNodes ? 232 : undefined"
     :permanent="!isMobile"
     @click="isMobile ? $emit('toggleDrawer') : null"
   >
@@ -26,18 +36,27 @@
       density="compact"
       nav
     >
-      <v-list-item
-        v-for="item in menu"
+      <template
+        v-for="(item, index) in menu"
         :key="item.title"
-        link
-        :to="item.path"
-        :active="router.currentRoute.value.path == item.path"
       >
-        <template #prepend>
-          <v-icon :icon="item.icon" />
-        </template>
-        <v-list-item-title>{{ $t(item.title) }}</v-list-item-title>
-      </v-list-item>
+        <v-list-subheader
+          v-if="isNodes && (isMobile || displayDrawer) && sectionStarts[index]"
+          class="nodes-nav-section"
+        >
+          {{ $t(sectionStarts[index]) }}
+        </v-list-subheader>
+        <v-list-item
+          link
+          :to="item.path"
+          :active="router.currentRoute.value.path == item.path"
+        >
+          <template #prepend>
+            <v-icon :icon="isNodes ? (nodesIcons[item.path] ?? item.icon) : item.icon" />
+          </template>
+          <v-list-item-title>{{ $t(item.title) }}</v-list-item-title>
+        </v-list-item>
+      </template>
     </v-list>
     <template #append>
       <v-list-item
@@ -53,30 +72,44 @@
 import { computed } from 'vue'
 import router from '@/router'
 import { logout } from '@/plugins/httputil'
-import { nodeNavigation } from '@/features/nodes/navigation'
+import { menu } from './navigation'
+import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
+import NodesNavigation from '@/themes/nodes/components/Navigation.vue'
 
-const props = defineProps<{ isMobile: boolean, displayDrawer: boolean }>()
+const { isNodes } = useThemeSwitcher()
+
+const props = defineProps<{ isMobile: boolean, displayDrawer: boolean, inlineDock: boolean }>()
 defineEmits<{ toggleDrawer: [] }>()
 
 const showDrawer = computed((): boolean => {
-  return props.displayDrawer
+  return isNodes.value && !props.isMobile ? true : props.displayDrawer
 })
 
-const menu = [
-  { title: 'pages.home', icon: 'mdi-home',  path: '/' },
-  { title: 'pages.inbounds', icon: 'mdi-cloud-download',  path: '/inbounds' },
-  nodeNavigation,
-  { title: 'pages.clients', icon: 'mdi-account-multiple',  path: '/clients' },
-  { title: 'pages.outbounds', icon: 'mdi-cloud-upload',  path: '/outbounds' },
-  { title: 'pages.endpoints', icon: 'mdi-cloud-tags',  path: '/endpoints' },
-  { title: 'pages.services', icon: 'mdi-server',  path: '/services' },
-  { title: 'pages.tls', icon: 'mdi-certificate',  path: '/tls' },
-  { title: 'pages.basics', icon: 'mdi-application-cog',  path: '/basics' },
-  { title: 'pages.rules', icon: 'mdi-routes',  path: '/rules' },
-  { title: 'pages.dns', icon: 'mdi-dns',  path: '/dns' },
-  { title: 'pages.admins', icon: 'mdi-account-tie',  path: '/admins' },
-  { title: 'pages.settings', icon: 'mdi-cog',  path: '/settings' },
-]
+
+
+// Section boundaries use the existing navigation list, not a second menu.
+const sectionStarts = Object.fromEntries(menu.map((item, index) => [index, ({
+  '/': 'nodesTheme.overview',
+  '/inbounds': 'nodesTheme.infrastructure',
+  '/tls': 'nodesTheme.configuration',
+  '/admins': 'nodesTheme.administration',
+} as Record<string, string>)[item.path]]).filter(([, label]) => label)) as Record<number, string>
+
+const nodesIcons: Record<string, string> = {
+  '/': 'mdi-home-outline',
+  '/inbounds': 'mdi-arrow-down-box',
+  '/nodes': 'mdi-server-network-outline',
+  '/clients': 'mdi-account-multiple-outline',
+  '/outbounds': 'mdi-arrow-up-box',
+  '/endpoints': 'mdi-lan-connect',
+  '/services': 'mdi-server',
+  '/tls': 'mdi-shield-lock-outline',
+  '/basics': 'mdi-tune-variant',
+  '/rules': 'mdi-routes',
+  '/dns': 'mdi-dns-outline',
+  '/admins': 'mdi-account-cog-outline',
+  '/settings': 'mdi-cog-outline',
+}
 
 const Logout = async () => {
   logout()

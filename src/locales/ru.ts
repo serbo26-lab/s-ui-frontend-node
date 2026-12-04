@@ -1,3 +1,5 @@
+import { nodesMessages } from "@/themes/nodes/messages"
+
 export default {
   success: "успех",
   failed: "ошибка",
@@ -46,7 +48,9 @@ export default {
     dockerHint: "Панель работает в Docker и не может заменить собственный образ. Скачайте новый образ и пересоздайте контейнер на хосте:",
     manualHint: "Эту установку нельзя обновить из панели. Выполните на сервере:",
   },
+  nodesTheme: nodesMessages("ru"),
   theme: {
+    nodes: "NODES",
     light: "Светлый", 
     dark: "Темный",
     system: "Система",

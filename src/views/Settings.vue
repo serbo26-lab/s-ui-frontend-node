@@ -1,9 +1,14 @@
 <template>
-  <v-card :loading="loading">
+  <v-card
+    :loading="loading"
+    :class="{ 'nodes-settings': $vuetify.theme.name === 'nodes' }"
+  >
     <v-tabs
       v-model="tab"
+      class="nodes-page-tabs"
       color="primary"
-      align-tabs="center"
+      :direction="$vuetify.theme.name === 'nodes' && $vuetify.display.mdAndUp ? 'vertical' : 'horizontal'"
+      :align-tabs="$vuetify.theme.name === 'nodes' ? 'start' : 'center'"
       show-arrows
     >
       <v-tab value="t1">
@@ -21,6 +26,7 @@
     </v-tabs>
     <v-card-text>
       <v-row
+        class="nodes-page-toolbar"
         align="center"
         justify="center"
         style="margin-bottom: 10px;"

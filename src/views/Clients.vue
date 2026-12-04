@@ -76,6 +76,8 @@
     </v-card>
   </v-dialog>
   <v-row
+    class="nodes-page-toolbar"
+    :class="{ 'client-roster-toolbar': isNodes }"
     justify="center"
     align="center"
   >
@@ -84,7 +86,10 @@
         color="primary"
         @click="showModal(0)"
       >
-        {{ $t('actions.add') }}
+        <v-icon
+          v-if="isNodes"
+          icon="mdi-plus"
+        />{{ $t('actions.add') }}
       </v-btn>
     </v-col>
     <v-col cols="auto">
@@ -99,12 +104,13 @@
             v-bind="props"
             hide-details
             variant="text"
-            icon
+            :icon="!isNodes"
           >
             <v-icon
               icon="mdi-tools"
               color="primary"
             />
+            <span v-if="isNodes">{{ $t('a11y.tools') }}</span>
           </v-btn>
         </template>
         <v-list
@@ -153,12 +159,13 @@
             v-bind="props"
             hide-details
             variant="text"
-            icon
+            :icon="!isNodes"
           >
             <v-icon
               :icon="filterSettings.enabled ? 'mdi-filter-check-outline' : 'mdi-filter-menu-outline'"
               :color="filterSettings.enabled ? 'primary' : ''"
             />
+            <span v-if="isNodes">{{ $t('a11y.filter') }}</span>
           </v-btn>
         </template>
         <v-card>
@@ -167,7 +174,7 @@
               <v-col>
                 <v-select
                   v-model="filterSettings.state"
-                  variant="underlined"
+                  :variant="isNodes ? 'solo-filled' : 'underlined'"
                   density="compact"
                   :label="$t('type')"
                   :items="filterItems"
@@ -178,7 +185,7 @@
               <v-col>
                 <v-select
                   v-model="filterSettings.group"
-                  variant="underlined"
+                  :variant="isNodes ? 'solo-filled' : 'underlined'"
                   density="compact"
                   :label="$t('client.group')"
                   :items="[ {title: $t('all'), value: '-'}, ...groups.map(g => ({ title: g.length>0 ? g : $t('none'), value: g}))]"
@@ -189,7 +196,7 @@
               <v-col>
                 <v-text-field
                   v-model="filterSettings.text"
-                  variant="underlined"
+                  :variant="isNodes ? 'solo-filled' : 'underlined'"
                   density="compact"
                   :label="$t('client.name')"
                 />
@@ -222,28 +229,82 @@
       <v-btn
         :aria-label="$t('ipControl.title')"
         variant="text"
-        icon="mdi-shield-account-outline"
+        :icon="isNodes ? undefined : 'mdi-shield-account-outline'"
         color="primary"
         @click="ipControlVisible = true"
-      />
+      >
+        <template
+          v-if="isNodes"
+          #default
+        >
+          <v-icon icon="mdi-shield-account-outline" /><span>{{ $t('ipControl.title') }}</span>
+        </template>
+      </v-btn>
     </v-col>
   </v-row>
-  <v-row>
+  <v-row :class="{ 'client-roster-wrap': isNodes }">
     <v-col cols="12">
       <v-data-table
-        :headers="headers"
+        :headers="displayHeaders"
         :items="filterSettings.enabled ? filterSettings.filteredClients : clients"
         :hide-default-footer="filterSettings.enabled ? filterSettings.filteredClients.length<=10 : clients.length<=10"
         :items-per-page="itemPerPage"
         hide-no-data
-        fixed-header
+        :fixed-header="!isNodes"
         item-value="name"
-        :mobile="smAndDown"
-        mobile-breakpoint="sm"
+        :mobile="isNodes ? false : smAndDown"
+        :cell-props="isNodes ? ({ column }) => ({ 'data-field': column.key, 'data-label': column.title, 'aria-label': column.title }) : undefined"
+        :mobile-breakpoint="isNodes ? 0 : 'sm'"
         width="100%"
-        class="elevation-3 rounded"
+        class="elevation-3 rounded nodes-clients-table"
+        :class="{ 'client-roster': isNodes }"
         @update:items-per-page="setItemPerPage($event)"
       >
+        <template
+          v-if="isNodes"
+          #headers="{ columns, sortBy, toggleSort, isSorted, getSortIcon }"
+        >
+          <tr>
+            <th
+              scope="colgroup"
+              :colspan="columns.length"
+            >
+              <div class="client-roster-sort">
+                <span class="client-roster-sort-label">{{ filterSettings.enabled ? filterSettings.filteredClients.length : clients.length }} · {{ $t('pages.clients') }}</span>
+                <v-menu :close-on-content-click="false">
+                  <template #activator="{ props }">
+                    <v-btn
+                      v-bind="props"
+                      variant="text"
+                      prepend-icon="mdi-sort"
+                      append-icon="mdi-chevron-down"
+                    >
+                      {{ $vuetify.locale.t('$vuetify.dataTable.sortBy') }}<template v-if="sortBy.length">
+                        · {{ columns.find(c=>c.key===sortBy[0]?.key)?.title }}
+                      </template>
+                    </v-btn>
+                  </template>
+                  <v-list density="compact">
+                    <v-list-item
+                      v-for="column in columns.filter(c=>c.sortable && c.title)"
+                      :key="column.key ?? column.title"
+                      :title="column.title"
+                      :active="isSorted(column)"
+                      @click="toggleSort(column)"
+                    >
+                      <template #append>
+                        <v-icon
+                          v-if="isSorted(column)"
+                          :icon="getSortIcon(column)"
+                        />
+                      </template>
+                    </v-list-item>
+                  </v-list>
+                </v-menu>
+              </div>
+            </th>
+          </tr>
+        </template>
         <template #item.enable="{ item }">
           <v-switch
             :model-value="item.enable"
@@ -437,6 +498,7 @@
   </v-row>
 </template>
 <script lang="ts" setup>
+import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
 import IPControlDialog from '@/features/antiabuse/components/IPControlDialog.vue'
 import Data from '@/store/modules/data'
 import ClientModal from '@/layouts/modals/Client.vue'
@@ -509,6 +571,8 @@ const filterItems = [
   { title: i18n.global.t('online'), value: 'online' },
 ]
 
+const { isNodes } = useThemeSwitcher()
+
 const headers = [
   { title: i18n.global.t('client.name'), key: 'name' },
   { title: i18n.global.t('enable'), key: 'enable' },
@@ -526,6 +590,15 @@ const headers = [
   { title: i18n.global.t('date.lastOnline'), key: 'onlineAt' },
   { key: 'data-table-group', width: 0 },
 ]
+
+const nodesHeaderWidths: Record<string, number> = { name: 150, actions: 124, volume: 148 }
+const displayHeaders = computed(() => {
+  if (!isNodes.value) return headers
+  return headers.map(header => {
+    const minWidth = nodesHeaderWidths[header.key]
+    return minWidth === undefined ? { ...header } : { ...header, minWidth }
+  })
+})
 
 const itemPerPage = ref(localStorage.getItem('items-per-page') || '10')
 

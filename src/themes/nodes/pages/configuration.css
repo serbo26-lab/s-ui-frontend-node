@@ -1,0 +1,596 @@
+/* Nodes configuration layout. */
+html[data-sui-nodes] .nodes-certificate,html[data-sui-nodes] .nodes-library {
+  grid-template-columns: repeat(auto-fill,minmax(min(100%,310px),1fr));
+}
+html[data-sui-nodes] :is(.nodes-certificate,.nodes-library)>.v-col>.v-card {
+  border: 1px solid var(--f-line);
+  border-radius: 4px 12px 12px 4px!important;
+  border-inline-start: 4px solid var(--f-accent);
+  background: linear-gradient(125deg,var(--f-raised),var(--f-surface) 64%)!important;
+}
+html[data-sui-nodes] :is(.nodes-certificate,.nodes-library)>.v-col>.v-card>.v-card-item {
+  padding: 17px 18px 5px!important;
+}
+html[data-sui-nodes] :is(.nodes-certificate,.nodes-library)>.v-col>.v-card>.v-card-subtitle {
+  padding: 0 18px 12px!important;
+  border-bottom: 1px solid var(--f-line)!important;
+}
+html[data-sui-nodes] :is(.nodes-certificate,.nodes-library)>.v-col>.v-card>.v-card-text {
+  padding: 12px 18px 14px!important;
+}
+html[data-sui-nodes] .nodes-sequence {
+  grid-template-columns: repeat(auto-fill,minmax(min(100%,270px),1fr));
+  gap: 18px!important;
+  counter-reset: none;
+}
+html[data-sui-nodes] .nodes-sequence>.v-col>.v-card {
+  border-top: 2px solid var(--f-accent);
+  border-radius: 7px!important;
+}
+html[data-sui-nodes] .nodes-sequence>.v-col>.v-card>.v-card-item {
+  padding: 14px 16px 0!important;
+}
+html[data-sui-nodes] .nodes-sequence .v-card-title {
+  font-size: 33px!important;
+  line-height: 39px;
+  letter-spacing: -1px;
+  color: var(--f-accent);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+html[data-sui-nodes] .nodes-sequence .v-card-text>.v-row:first-child,html[data-sui-nodes] .nodes-sequence .v-card-text>.v-row:nth-child(2) {
+  background: var(--f-bg);
+  border-radius: 6px;
+  padding: 9px!important;
+}
+html[data-sui-nodes] .nodes-sequence .v-card-text>.v-row:first-child>.v-col:last-child {
+  font-size: 16px!important;
+  font-weight: 600;
+  color: var(--f-accent);
+}
+html[data-sui-nodes] .nodes-sequence .v-card-text>.v-row:nth-child(2)>.v-col:last-child {
+  font-size: 15px!important;
+}
+html[data-sui-nodes] .nodes-resolver {
+  grid-template-columns: repeat(auto-fill,minmax(min(100%,280px),1fr));
+}
+html[data-sui-nodes] .nodes-resolver>.v-col>.v-card {
+  border-radius: 14px 14px 6px 6px!important;
+}
+html[data-sui-nodes] .nodes-resolver .v-card-text>.v-row:first-child {
+  grid-column: 1/-1;
+  padding: 10px!important;
+  background: var(--f-bg);
+  border-radius: 8px;
+}
+html[data-sui-nodes] .nodes-resolver .v-card-text>.v-row:first-child>.v-col:last-child {
+  font-family: ui-monospace,Consolas,monospace;
+  color: var(--f-accent);
+  font-size: 16px!important;
+  line-height: 23px;
+}
+html[data-sui-nodes] .nodes-settings {
+  display: grid!important;
+  grid-template-columns: 200px minmax(0,1fr);
+  align-items: start;
+  gap: 24px;
+  background: transparent!important;
+  border: 0!important;
+  margin: 0 var(--f-gutter) 32px!important;
+}
+html[data-sui-nodes] :is(.nodes-settings>.v-tabs,.nodes-node-tabs .v-tabs) {
+  border-bottom: 0!important;
+  border-inline-end: 1px solid var(--f-line)!important;
+  min-height: 190px;
+  height: auto!important;
+  padding-inline-end: 12px;
+}
+html[data-sui-nodes] :is(.nodes-settings>.v-tabs,.nodes-node-tabs .v-tabs) .v-slide-group__content {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+html[data-sui-nodes] :is(.nodes-settings>.v-tabs,.nodes-node-tabs .v-tabs) .v-tab {
+  justify-content: flex-start!important;
+  border-bottom: 0!important;
+  border-inline-start: 2px solid transparent;
+  border-radius: 0 6px 6px 0!important;
+  height: 40px!important;
+}
+html[data-sui-nodes] :is(.nodes-settings>.v-tabs,.nodes-node-tabs .v-tabs) .v-tab.v-tab--selected {
+  border-inline-start-color: var(--f-accent);
+}
+html[data-sui-nodes] .nodes-settings>.v-card-text {
+  padding: 0!important;
+  min-width: 0;
+}
+html[data-sui-nodes] .nodes-settings .nodes-page-toolbar {
+  margin: 0 0 20px!important;
+}
+html[data-sui-nodes] .nodes-settings .v-window-item>.v-row {
+  flex-wrap: wrap;
+  align-items: start;
+  margin: 0 0 16px!important;
+  display: grid!important;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,250px),1fr));
+  gap: 12px!important;
+  border: 0!important;
+  padding: 0!important;
+}
+html[data-sui-nodes] .nodes-settings .v-window-item>.v-row>.v-col {
+  flex: 1 1 270px;
+  background: var(--f-surface);
+  border: 1px solid var(--f-line);
+  border-radius: 8px;
+  padding: 8px!important;
+  min-width: 0;
+  max-width: none!important;
+  width: auto!important;
+}
+@media(max-width:959px) {
+  html[data-sui-nodes] .nodes-settings {
+    display: block!important;
+  }
+  html[data-sui-nodes] :is(.nodes-settings>.v-tabs,.nodes-node-tabs .v-tabs) {
+    min-height: 0;
+    height: 42px!important;
+    border-inline-end: 0!important;
+    border-bottom: 1px solid var(--f-line)!important;
+    padding: 0;
+    margin-bottom: 16px;
+  }
+  html[data-sui-nodes] :is(.nodes-settings>.v-tabs,.nodes-node-tabs .v-tabs) .v-slide-group__content {
+    flex-direction: row;
+    align-items: stretch;
+  }
+  html[data-sui-nodes] :is(.nodes-settings>.v-tabs,.nodes-node-tabs .v-tabs) .v-tab {
+    border-inline-start: 0;
+    border-bottom: 2px solid transparent;
+  }
+  html[data-sui-nodes] :is(.nodes-settings>.v-tabs,.nodes-node-tabs .v-tabs) .v-tab.v-tab--selected {
+    border-bottom-color: var(--f-accent);
+  }
+}
+html[data-sui-nodes] .nodes-policy-workspace {
+  min-width: 0;
+  align-items: start;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "config" "sequence" "library";
+  grid-template-rows: auto auto auto;
+  align-content: start;
+  gap: var(--f-space-5) !important;
+  margin: 0 var(--f-gutter) var(--f-space-6) !important;
+  width: auto;
+}
+html[data-sui-nodes] .nodes-policy-workspace>.v-row {
+  margin: 0!important;
+  min-width: 0;
+}
+html[data-sui-nodes] .nodes-policy-workspace>.nodes-config {
+  grid-area: config;
+  margin-bottom: 0 !important;
+}
+html[data-sui-nodes] .nodes-policy-workspace>:is(.nodes-library,.nodes-resolver) {
+  grid-area: library;
+}
+html[data-sui-nodes] .nodes-policy-workspace>.nodes-sequence {
+  grid-area: sequence;
+}
+html[data-sui-nodes] .nodes-policy-workspace .nodes-config>.nodes-section-heading {
+  padding: 0 0 12px!important;
+  border-bottom: 1px solid var(--f-line);
+  margin-bottom: 12px;
+}
+html[data-sui-nodes] .nodes-policy-workspace .nodes-config>.v-col:has(>.v-row)>.v-row {
+  background: transparent!important;
+  border: 0!important;
+  padding: 0!important;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: start;
+  align-content: start;
+  gap: var(--f-space-3) !important;
+  margin: 0;
+}
+html[data-sui-nodes] .nodes-policy-workspace>.nodes-sequence>.v-col:has(>.v-card) {
+  position: relative;
+  padding: 0!important;
+  min-width: 0;
+}
+html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence>.v-col>.v-card {
+  display: flex!important;
+  flex-direction: column;
+  gap: 0;
+  align-items: stretch;
+  border: 1px solid var(--f-line)!important;
+  border-radius: var(--f-tile-radius)!important;
+  background: var(--f-surface)!important;
+}
+html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence>.v-col>.v-card>.v-card-item {
+  grid-area: num;
+  padding: 13px 16px 0!important;
+}
+html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence>.v-col>.v-card>.v-card-subtitle {
+  grid-area: type;
+  padding: 2px 16px 12px!important;
+  align-self: stretch;
+}
+html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence>.v-col>.v-card>.v-card-text {
+  grid-area: data;
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  grid-template-areas: "condition condition" "action target" "invert invert";
+  gap: 10px!important;
+  padding: 0 16px 14px!important;
+  border: 0!important;
+  flex: 1 1 auto;
+}
+html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text>.v-row:nth-child(1) {
+  grid-area: action;
+  background: var(--f-bg)!important;
+}
+html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text>.v-row:nth-child(2) {
+  grid-area: target;
+  background: var(--f-bg)!important;
+}
+html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text>.v-row:nth-child(3) {
+  grid-area: condition;
+  border: 1px dashed var(--f-line);
+  border-radius: 7px;
+  background: var(--f-raised);
+  padding: 11px!important;
+  min-height: 70px;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text>.v-row:nth-child(4) {
+  grid-area: invert;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 0!important;
+}
+html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence>.v-col>.v-card>.v-card-actions {
+  grid-area: actions;
+  min-height: 44px;
+  padding: 8px 12px!important;
+  margin-top: auto!important;
+}
+html[data-sui-nodes] .nodes-condition-values {
+  margin-top: 7px;
+  display: grid;
+  gap: 6px;
+  max-width: 100%;
+}
+html[data-sui-nodes] .nodes-condition-line {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--f-text);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+html[data-sui-nodes] .nodes-condition-line code {
+  display: block;
+  color: var(--f-quiet);
+  font-size: 11px;
+  line-height: 16px;
+}
+html[data-sui-nodes] .v-main>.nodes-basic-tiles {
+  display: grid!important;
+  gap: 14px!important;
+  align-items: start;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+}
+html[data-sui-nodes] .v-main>.nodes-basic-tiles>.v-expansion-panel {
+  background: var(--f-surface)!important;
+  border: 1px solid var(--f-line)!important;
+  border-radius: 10px!important;
+  margin: 0!important;
+  min-width: 0!important;
+}
+html[data-sui-nodes] .v-main>.nodes-basic-tiles>.v-expansion-panel::after {
+  display: none!important;
+}
+html[data-sui-nodes] .v-main>.nodes-basic-tiles>.v-expansion-panel>.v-expansion-panel__shadow {
+  box-shadow: none!important;
+}
+html[data-sui-nodes] .v-main>.nodes-basic-tiles>.v-expansion-panel>.v-expansion-panel-title {
+  padding: 18px 20px!important;
+  font-size: 17px!important;
+  gap: 10px;
+  min-height: 112px!important;
+}
+html[data-sui-nodes] .v-main>.nodes-basic-tiles>.v-expansion-panel--active {
+  grid-column: 1/-1;
+}
+html[data-sui-nodes] .v-main>.nodes-basic-tiles>.v-expansion-panel--active>.v-expansion-panel-title {
+  border-bottom: 1px solid var(--f-line);
+  min-height: 64px!important;
+}
+html[data-sui-nodes] .nodes-basic-tiles .v-expansion-panel-text__wrapper {
+  padding: 18px 20px 20px!important;
+  min-width: 0;
+}
+html[data-sui-nodes] .nodes-basic-tiles .v-expansion-panel-text__wrapper>.v-row {
+  margin: 0 0 12px!important;
+  gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,235px),1fr));
+  align-items: start;
+}
+html[data-sui-nodes] .nodes-basic-tiles .v-expansion-panel-text__wrapper>.v-row>.v-col {
+  width: auto!important;
+  max-width: none!important;
+  min-width: 0;
+  padding: 0!important;
+}
+html[data-sui-nodes] .nodes-basic-tiles .v-expansion-panel-text__wrapper>.v-row:has(>.nodes-section-heading) {
+  display: block;
+}
+html[data-sui-nodes] .nodes-basic-tiles .v-expansion-panel-text__wrapper>.v-row>.nodes-section-heading {
+  border: 0;
+  text-align: start;
+}
+html[data-sui-nodes] .nodes-http-tiles {
+  background: transparent!important;
+  border: 0!important;
+  box-shadow: none!important;
+  border-radius: 0!important;
+}
+html[data-sui-nodes] .nodes-http-tiles .v-table__wrapper {
+  overflow: visible!important;
+}
+html[data-sui-nodes] .nodes-http-tiles table,html[data-sui-nodes] .nodes-http-tiles thead {
+  display: block;
+  width: 100%!important;
+  min-width: 0!important;
+}
+html[data-sui-nodes] .nodes-http-tiles thead tr,html[data-sui-nodes] .nodes-http-tiles thead th {
+  display: block;
+  width: 100%!important;
+  height: auto!important;
+  padding: 0!important;
+  border: 0!important;
+  background: transparent!important;
+}
+html[data-sui-nodes] .nodes-http-sort {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+html[data-sui-nodes] .nodes-http-tiles tbody {
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(min(100%,290px),1fr));
+  gap: 14px;
+}
+html[data-sui-nodes] .nodes-http-tiles tbody>tr.v-data-table__tr {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  grid-template-areas: "tag tag" "version engine" "detour detour" "actions actions";
+  gap: 12px 14px;
+  padding: 16px;
+  background: var(--f-bg);
+  border: 1px solid var(--f-line);
+  border-radius: var(--f-tile-radius);
+  min-width: 0;
+}
+html[data-sui-nodes] .nodes-http-tiles tbody td[data-field] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 4px;
+  height: auto!important;
+  min-width: 0!important;
+  max-width: none!important;
+  width: auto!important;
+  padding: 0!important;
+  border: 0!important;
+  white-space: normal!important;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 20px;
+}
+html[data-sui-nodes] .nodes-http-tiles tbody td[data-field]::before {
+  content: attr(data-label);
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--f-quiet);
+}
+html[data-sui-nodes] .nodes-http-tiles td[data-field="tag"] {
+  grid-area: tag;
+  font-size: 17px!important;
+  font-weight: 600;
+}
+html[data-sui-nodes] .nodes-http-tiles td[data-field="tag"]::before,html[data-sui-nodes] .nodes-http-tiles td[data-field="actions"]::before {
+  display: none;
+}
+html[data-sui-nodes] .nodes-http-tiles td[data-field="version"] {
+  grid-area: version;
+}
+html[data-sui-nodes] .nodes-http-tiles td[data-field="engine"] {
+  grid-area: engine;
+}
+html[data-sui-nodes] .nodes-http-tiles td[data-field="detour"] {
+  grid-area: detour;
+}
+html[data-sui-nodes] .nodes-http-tiles tbody td[data-field="actions"] {
+  grid-area: actions;
+  flex-direction: row;
+  justify-content: flex-end;
+  border-top: 1px solid var(--f-line)!important;
+  padding-top: 8px!important;
+}
+html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text>.v-row:nth-child(3)>.v-col {
+  flex: none!important;
+  min-height: 0;
+}
+html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text>.v-row:nth-child(1),html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text>.v-row:nth-child(2) {
+  padding: 10px!important;
+}
+html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text>.v-row:nth-child(4)>.v-col {
+  flex: 0 1 auto;
+  width: auto;
+}
+html[data-sui-nodes] .nodes-policy-workspace .nodes-config>.v-col:has(>.v-row)>.v-row>.v-col {
+  background: var(--f-surface);
+  border: 1px solid var(--f-line);
+  border-radius: 8px;
+  padding: 8px!important;
+  min-width: 0;
+  min-height: 60px;
+}
+html[data-sui-nodes] .nodes-policy-workspace>.nodes-library,html[data-sui-nodes] .nodes-policy-workspace>.nodes-resolver {
+  align-items: stretch;
+}
+html[data-sui-nodes] .nodes-settings .v-window-item>.v-row>.v-col:has(>.v-textarea) {
+  grid-column: 1/-1;
+}
+html[data-sui-nodes] .nodes-policy-workspace .nodes-config>.v-col:has(>.v-row)>.v-row>.v-col:has(>.v-input .v-field),
+html[data-sui-nodes] .nodes-settings .v-window-item>.v-row>.v-col:has(>.v-input .v-field) {
+  padding: 0!important;
+  border: 0!important;
+  background: transparent!important;
+}
+html[data-sui-nodes] .nodes-policy-workspace .nodes-config .v-field,
+html[data-sui-nodes] .nodes-settings .v-window-item>.v-row .v-field {
+  background: var(--f-surface)!important;
+  min-height: 60px;
+}
+html[data-sui-nodes] .nodes-http-tiles tbody>tr.v-data-table__tr:nth-child(even) {
+  background: var(--f-bg)!important;
+}
+@container(max-width:1050px) {
+  html[data-sui-nodes] .v-main>.nodes-basic-tiles {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+}
+/* Ordered policy sections: configuration, active rules, then fixed resources. */
+html[data-sui-nodes] .nodes-policy-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--f-space-3);
+  min-width: 0;
+  align-items: start;
+  align-content: start;
+  flex: none;
+}
+html[data-sui-nodes] .nodes-policy-fields > .v-col {
+  width: auto;
+  max-width: none;
+  min-width: 0;
+  padding: 0;
+  flex: none;
+}
+html[data-sui-nodes] .nodes-policy-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--f-space-2);
+  align-items: flex-start;
+  min-width: 0;
+  flex: none;
+}
+html[data-sui-nodes] .nodes-policy-options > .v-col {
+  width: auto;
+  max-width: 100%;
+  flex: 0 1 auto;
+  padding: 0 var(--f-space-3);
+  border: 1px solid var(--f-line);
+  border-radius: var(--f-control-radius);
+  background: var(--f-surface);
+  min-width: 0;
+}
+html[data-sui-nodes] .nodes-policy-options .v-selection-control {
+  min-height: 36px;
+  --v-selection-control-size: 32px;
+}
+html[data-sui-nodes] .nodes-policy-options .v-input__control,
+html[data-sui-nodes] .nodes-policy-options .v-selection-control__wrapper {
+  min-width: 0;
+}
+html[data-sui-nodes] .nodes-policy-options .v-label {
+  padding-inline-end: var(--f-space-1);
+  white-space: normal;
+}
+html[data-sui-nodes] .nodes-policy-workspace > :is(.nodes-sequence,.nodes-library,.nodes-resolver) {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)) !important;
+  gap: var(--f-space-3) !important;
+  align-items: stretch;
+}
+html[data-sui-nodes] .nodes-policy-workspace > :is(.nodes-sequence,.nodes-library,.nodes-resolver) > .nodes-section-heading {
+  grid-column: 1 / -1;
+  padding: 0 0 var(--f-space-2) !important;
+  border-bottom: 1px solid var(--f-line);
+  margin: 0;
+}
+@container(max-width:580px) {
+  html[data-sui-nodes] .v-main>.nodes-basic-tiles {
+    grid-template-columns: 1fr;
+  }
+  html[data-sui-nodes] .v-main>.nodes-basic-tiles>.v-expansion-panel>.v-expansion-panel-title {
+    padding: 14px !important;
+    min-height: 64px!important;
+  }
+  html[data-sui-nodes] .nodes-basic-tiles .v-expansion-panel-text__wrapper {
+    padding: 12px!important;
+  }
+  html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence>.v-col>.v-card>.v-card-text {
+    padding: 0 12px 12px!important;
+  }
+  html[data-sui-nodes] .nodes-settings .v-window-item>.v-row>.v-col {
+    padding: 6px!important;
+  }
+  html[data-sui-nodes] .nodes-policy-workspace .nodes-config .v-field,html[data-sui-nodes] .nodes-settings .v-window-item>.v-row .v-field {
+    min-height: 54px;
+  }
+  html[data-sui-nodes] .nodes-policy-options .v-selection-control {
+    min-height: 44px;
+  }
+  html[data-sui-nodes] .nodes-policy-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Preserve the rule-card grid, while rendering only fields belonging to the action. */
+html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text>.nodes-rule-facts {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 10px!important;
+  background: transparent!important;
+  padding: 0!important;
+}
+html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text>.nodes-rule-facts:not(.nodes-rule-facts--many) {
+  grid-template-columns: minmax(0,1fr);
+}
+html[data-sui-nodes] .nodes-rule-fact {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  min-width: 0;
+  background: var(--f-bg);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+html[data-sui-nodes] .nodes-rule-fact>span {
+  font-size: 11px;
+  color: var(--f-quiet);
+  line-height: 16px;
+}
+html[data-sui-nodes] .nodes-rule-fact>strong {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: normal;
+}
+html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text:has(>.nodes-rule-facts--many) {
+  grid-template-areas: "condition condition" "action action" "target target" "invert invert";
+}
+html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text:has(>.nodes-rule-facts--empty) {
+  grid-template-areas: "condition condition" "action action" "invert invert";
+}
+html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text>.nodes-rule-facts--empty {
+  display: none!important;
+}

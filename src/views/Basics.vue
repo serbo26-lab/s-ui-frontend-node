@@ -1,6 +1,10 @@
 <template>
-  <v-row style="margin-bottom: 10px;">
+  <v-row
+    class="nodes-page-toolbar"
+    style="margin-bottom: 10px;"
+  >
     <v-col
+      class="nodes-toolbar-actions"
       cols="12"
       justify="center"
       align="center"
@@ -25,7 +29,7 @@
     @close="httpClientModal.visible = false"
     @save="saveHttpClient"
   />
-  <v-expansion-panels>
+  <v-expansion-panels class="nodes-basic-tiles">
     <v-expansion-panel>
       <v-expansion-panel-title>
         {{ $t('basic.log.title') }}
@@ -190,6 +194,9 @@
         </v-row>
         <v-data-table
           :headers="httpClientHeaders"
+          class="nodes-http-tiles"
+          :mobile="$vuetify.theme.name === 'nodes' ? false : undefined"
+          :cell-props="$vuetify.theme.name === 'nodes' ? ({ column }) => ({ 'data-field': column.key, 'data-label': column.title }) : undefined"
           :items="httpClients"
           :no-data-text="$t('basic.httpClient.none')"
           item-value="tag"
@@ -197,6 +204,50 @@
           hide-default-footer
           items-per-page="-1"
         >
+          <template
+            v-if="$vuetify.theme.name === 'nodes'"
+            #headers="{ columns, sortBy, toggleSort, isSorted, getSortIcon }"
+          >
+            <tr>
+              <th
+                scope="colgroup"
+                :colspan="columns.length"
+              >
+                <div class="nodes-http-sort">
+                  <v-menu :close-on-content-click="false">
+                    <template #activator="{ props }">
+                      <v-btn
+                        v-bind="props"
+                        variant="text"
+                        prepend-icon="mdi-sort"
+                        append-icon="mdi-chevron-down"
+                      >
+                        {{ $vuetify.locale.t('$vuetify.dataTable.sortBy') }}<template v-if="sortBy.length">
+                          · {{ columns.find(c=>c.key===sortBy[0]?.key)?.title }}
+                        </template>
+                      </v-btn>
+                    </template>
+                    <v-list density="compact">
+                      <v-list-item
+                        v-for="column in columns.filter(c=>c.sortable && c.title)"
+                        :key="column.key ?? column.title"
+                        :title="column.title"
+                        :active="isSorted(column)"
+                        @click="toggleSort(column)"
+                      >
+                        <template #append>
+                          <v-icon
+                            v-if="isSorted(column)"
+                            :icon="getSortIcon(column)"
+                          />
+                        </template>
+                      </v-list-item>
+                    </v-list>
+                  </v-menu>
+                </div>
+              </th>
+            </tr>
+          </template>
           <template #item.version="{ value }">
             {{ versionName(value) }}
           </template>
@@ -251,7 +302,7 @@
       </v-expansion-panel-title>
       <v-expansion-panel-text>
         <v-row>
-          <v-col class="v-card-subtitle">
+          <v-col class="v-card-subtitle nodes-section-heading">
             Cache File <DocLink :href="CACHE_FILE_DOC" />
           </v-col>
         </v-row>
@@ -311,7 +362,7 @@
           </v-col>
         </v-row>
         <v-row>
-          <v-col class="v-card-subtitle">
+          <v-col class="v-card-subtitle nodes-section-heading">
             Clash API <DocLink :href="CLASH_API_DOC" />
           </v-col>
         </v-row>
@@ -435,7 +486,7 @@
           </v-col>
         </v-row>
         <v-row>
-          <v-col class="v-card-subtitle">
+          <v-col class="v-card-subtitle nodes-section-heading">
             V2Ray API <DocLink :href="V2RAY_API_DOC" />
           </v-col>
         </v-row>
@@ -526,7 +577,7 @@
           </v-col>
         </v-row>
         <v-row>
-          <v-col class="v-card-subtitle">
+          <v-col class="v-card-subtitle nodes-section-heading">
             Debug
           </v-col>
         </v-row>

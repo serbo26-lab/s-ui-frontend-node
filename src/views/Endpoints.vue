@@ -28,6 +28,7 @@
     @close="closeQrCode"
   />
   <v-row
+    class="nodes-page-toolbar"
     justify="center"
     align="center"
   >
@@ -53,7 +54,7 @@
     </v-col>
     <UrlTestTarget />
   </v-row>
-  <v-row>
+  <v-row class="nodes-object-grid nodes-objects nodes-endpoint">
     <v-col
       v-for="(item, index) in <any[]>endpoints"
       :key="item.tag"

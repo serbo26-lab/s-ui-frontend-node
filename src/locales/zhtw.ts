@@ -1,3 +1,5 @@
+import { nodesMessages } from "@/themes/nodes/messages"
+
 export default {
   success: "成功",
   failed: "失敗",
@@ -46,7 +48,9 @@ export default {
     dockerHint: "此面板執行於 Docker 中，無法替換自身映像。請在主機上拉取新映像並重建容器：",
     manualHint: "此安裝方式無法在面板中更新。請在伺服器上執行：",
   },
+  nodesTheme: nodesMessages("zhtw"),
   theme: {
+    nodes: "NODES",
     light: "淺色",
     dark: "深色",
     system: "跟隨系統",

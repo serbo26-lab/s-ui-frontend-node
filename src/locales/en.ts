@@ -1,3 +1,5 @@
+import { nodesMessages } from "@/themes/nodes/messages"
+
 export default {
   success: "success",
   failed: "failed",
@@ -46,7 +48,9 @@ export default {
     dockerHint: "This panel runs in Docker and cannot replace its own image. Pull the new image and recreate the container from the host:",
     manualHint: "This installation cannot be updated from the panel. Run this on the server:",
   },
+  nodesTheme: nodesMessages("en"),
   theme: {
+    nodes: "NODES",
     light: "Light",
     dark: "Dark",
     system: "System",

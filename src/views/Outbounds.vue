@@ -28,6 +28,7 @@
     @close="closeSessions"
   />
   <v-row
+    class="nodes-page-toolbar"
     justify="center"
     align="center"
   >
@@ -61,7 +62,7 @@
     </v-col>
     <UrlTestTarget />
   </v-row>
-  <v-row>
+  <v-row class="nodes-object-grid nodes-objects nodes-destination">
     <v-col
       v-for="(item, index) in <any[]>outbounds"
       :key="item.tag"
@@ -82,19 +83,19 @@
           </v-row>
         </v-card-subtitle>
         <v-card-text>
-          <v-row>
+          <v-row v-if="$vuetify.theme.name !== 'nodes' || (!['direct', 'selector', 'urltest', 'tor'].includes(item.type) && !('realm' in item && item.realm != null))">
             <v-col>{{ $t('in.addr') }}</v-col>
             <v-col>
               {{ item.server?? '-' }}
             </v-col>
           </v-row>
-          <v-row>
+          <v-row v-if="$vuetify.theme.name !== 'nodes' || (!['direct', 'selector', 'urltest', 'tor'].includes(item.type) && !('realm' in item && item.realm != null))">
             <v-col>{{ $t('in.port') }}</v-col>
             <v-col>
               {{ item.server_port?? '-' }}
             </v-col>
           </v-row>
-          <v-row>
+          <v-row v-if="$vuetify.theme.name !== 'nodes' || (Object.hasOwn(item, 'tls'))">
             <v-col>{{ $t('objects.tls') }}</v-col>
             <v-col>
               {{ Object.hasOwn(item,'tls') ? $t(item.tls?.enabled ? 'enable' : 'disable') : '-' }}

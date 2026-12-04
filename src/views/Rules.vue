@@ -45,8 +45,9 @@
     @save="savePresetRulesets"
     @close="presetRulesetsModal.visible = false"
   />
-  <v-row>
+  <v-row class="nodes-page-toolbar">
     <v-col
+      class="nodes-toolbar-actions"
       cols="12"
       justify="center"
       align="center"
@@ -128,318 +129,399 @@
       </v-btn>
     </v-col>
   </v-row>
-  <v-row>
-    <v-col
-      class="v-card-subtitle"
-      cols="12"
-    >
-      {{ $t('basic.routing.title') }}
-    </v-col>
-    <v-col cols="12">
-      <v-row>
+  <PolicyWorkspace
+    :enabled="$vuetify.theme.name === 'nodes'"
+    class="nodes-policy-workspace nodes-rules-workspace"
+  >
+    <template #config>
+      <v-row class="nodes-object-grid nodes-config">
         <v-col
+          class="v-card-subtitle nodes-section-heading"
           cols="12"
-          sm="6"
-          md="3"
-          lg="2"
         >
-          <v-select
-            v-model="route.final"
-            hide-details
-            :label="$t('basic.routing.defaultOut')"
-            clearable
-            :items="outboundTags"
-            @click:clear="delete route.final"
-          />
+          {{ $t('basic.routing.title') }}
         </v-col>
-        <v-col
-          cols="12"
-          sm="6"
-          md="3"
-          lg="2"
-        >
-          <!-- Which DNS server resolves the domains outbounds dial. sing-box
-               guesses when several servers exist and none is named. -->
-          <v-select
-            v-model="route.default_domain_resolver"
-            hide-details
-            :label="$t('basic.routing.defaultDns')"
-            clearable
-            :items="dnsTags"
-            @click:clear="delete route.default_domain_resolver"
-          />
-        </v-col>
-        <v-col
-          cols="12"
-          sm="6"
-          md="3"
-          lg="2"
-        >
-          <v-text-field
-            v-model="route.default_interface"
-            hide-details
-            clearable
-            :label="$t('basic.routing.defaultIf')"
-            @click:clear="delete route.default_interface"
-          />
-        </v-col>
-        <v-col
-          cols="12"
-          sm="6"
-          md="3"
-          lg="2"
-        >
-          <v-text-field
-            v-model.number="routeMark"
-            hide-details
-            type="number"
-            min="0"
-            :label="$t('basic.routing.defaultRm')"
-          />
-        </v-col>
-        <v-col
-          cols="12"
-          sm="6"
-          md="3"
-          lg="2"
-        >
-          <!-- Which shared client downloads the rule-sets that name none. -->
-          <v-select
-            v-model="route.default_http_client"
-            hide-details
-            :label="$t('basic.httpClient.title')"
-            clearable
-            :items="httpClients"
-            :no-data-text="$t('basic.httpClient.none')"
-            @click:clear="delete route.default_http_client"
-          />
-        </v-col>
-        <v-col
-          cols="12"
-          sm="6"
-          md="3"
-          lg="2"
-        >
-          <v-switch
-            v-model="route.auto_detect_interface"
-            color="primary"
-            :label="$t('basic.routing.autoBind')"
-            hide-details
-          />
+        <v-col cols="12">
+          <v-row>
+            <PresentationGroup
+              :enabled="$vuetify.theme.name === 'nodes'"
+              class="nodes-policy-fields"
+            >
+              <v-col
+                cols="12"
+                sm="6"
+                md="3"
+                lg="2"
+              >
+                <v-select
+                  v-model="route.final"
+                  hide-details
+                  :label="$t('basic.routing.defaultOut')"
+                  clearable
+                  :items="outboundTags"
+                  @click:clear="delete route.final"
+                />
+              </v-col>
+              <v-col
+                cols="12"
+                sm="6"
+                md="3"
+                lg="2"
+              >
+                <!-- Which DNS server resolves the domains outbounds dial. sing-box
+                   guesses when several servers exist and none is named. -->
+                <v-select
+                  v-model="route.default_domain_resolver"
+                  hide-details
+                  :label="$t('basic.routing.defaultDns')"
+                  clearable
+                  :items="dnsTags"
+                  @click:clear="delete route.default_domain_resolver"
+                />
+              </v-col>
+              <v-col
+                cols="12"
+                sm="6"
+                md="3"
+                lg="2"
+              >
+                <v-text-field
+                  v-model="route.default_interface"
+                  hide-details
+                  clearable
+                  :label="$t('basic.routing.defaultIf')"
+                  @click:clear="delete route.default_interface"
+                />
+              </v-col>
+              <v-col
+                cols="12"
+                sm="6"
+                md="3"
+                lg="2"
+              >
+                <v-text-field
+                  v-model.number="routeMark"
+                  hide-details
+                  type="number"
+                  min="0"
+                  :label="$t('basic.routing.defaultRm')"
+                />
+              </v-col>
+              <v-col
+                cols="12"
+                sm="6"
+                md="3"
+                lg="2"
+              >
+                <!-- Which shared client downloads the rule-sets that name none. -->
+                <v-select
+                  v-model="route.default_http_client"
+                  hide-details
+                  :label="$t('basic.httpClient.title')"
+                  clearable
+                  :items="httpClients"
+                  :no-data-text="$t('basic.httpClient.none')"
+                  @click:clear="delete route.default_http_client"
+                />
+              </v-col>
+            </PresentationGroup>
+            <PresentationGroup
+              :enabled="$vuetify.theme.name === 'nodes'"
+              class="nodes-policy-options"
+            >
+              <v-col
+                cols="12"
+                sm="6"
+                md="3"
+                lg="2"
+              >
+                <v-switch
+                  v-model="route.auto_detect_interface"
+                  color="primary"
+                  :label="$t('basic.routing.autoBind')"
+                  hide-details
+                />
+              </v-col>
+            </PresentationGroup>
+          </v-row>
         </v-col>
       </v-row>
-    </v-col>
-  </v-row>
-  <v-row>
-    <v-col
-      class="v-card-subtitle"
-      cols="12"
-    >
-      {{ $t('rule.ruleset') }}
-    </v-col>
-    <v-col
-      v-for="(item, index) in <any[]>rulesets"
-      :key="item.tag"
-      cols="12"
-      sm="4"
-      md="3"
-      lg="2"
-    >
-      <v-card
-        rounded="xl"
-        elevation="5"
-        min-width="200"
-        :title="item.tag"
-      >
-        <v-card-subtitle style="margin-top: -15px;">
-          <v-row><v-col>{{ $t('ruleset.' + item.type) }}</v-col></v-row>
-        </v-card-subtitle>
-        <v-card-text>
-          <v-row><v-col>{{ $t('ruleset.format') }}</v-col><v-col>{{ item.format }}</v-col></v-row>
-          <v-row><v-col>{{ $t('objects.outbound') }}</v-col><v-col>{{ item.http_client?.detour ?? '-' }}</v-col></v-row>
-          <v-row><v-col>{{ $t('actions.update') }}</v-col><v-col>{{ item.update_interval ?? '-' }}</v-col></v-row>
-        </v-card-text>
-        <v-divider />
-        <v-card-actions style="padding: 0;">
-          <v-btn
-            :aria-label="$t('actions.edit')"
-            icon="mdi-file-edit"
-            @click="showRulesetModal(index)"
+    </template>
+    <template #library>
+      <v-row class="nodes-objects nodes-library">
+        <v-col
+          class="v-card-subtitle nodes-section-heading"
+          cols="12"
+        >
+          {{ $t('rule.ruleset') }}
+        </v-col>
+        <v-col
+          v-for="(item, index) in <any[]>rulesets"
+          :key="item.tag"
+          cols="12"
+          sm="4"
+          md="3"
+          lg="2"
+        >
+          <v-card
+            rounded="xl"
+            elevation="5"
+            min-width="200"
+            :title="item.tag"
           >
-            <v-icon /><v-tooltip
-              activator="parent"
-              location="top"
-              :text="$t('actions.edit')"
-            />
-          </v-btn>
-          <v-btn
-            :aria-label="$t('actions.del')"
-            icon="mdi-file-remove"
-            style="margin-inline-start:0;"
-            color="warning"
-            @click="delRulesetOverlay[index] = true"
-          >
-            <v-icon /><v-tooltip
-              activator="parent"
-              location="top"
-              :text="$t('actions.del')"
-            />
-          </v-btn>
-          <v-overlay
-            v-model="delRulesetOverlay[index]"
-            contained
-            class="align-center justify-center"
-          >
-            <v-card
-              :title="$t('actions.del')"
-              rounded="lg"
-            >
-              <v-divider />
-              <v-card-text>{{ $t('confirm') }}</v-card-text>
-              <v-card-actions>
-                <v-btn
-                  color="error"
-                  variant="outlined"
-                  @click="delRuleset(index)"
+            <v-card-subtitle style="margin-top: -15px;">
+              <v-row><v-col>{{ $t('ruleset.' + item.type) }}</v-col></v-row>
+            </v-card-subtitle>
+            <v-card-text>
+              <v-row><v-col>{{ $t('ruleset.format') }}</v-col><v-col>{{ item.format }}</v-col></v-row>
+              <v-row v-if="$vuetify.theme.name !== 'nodes' || item.type === 'remote'">
+                <v-col>{{ $t('objects.outbound') }}</v-col><v-col>{{ item.http_client?.detour ?? '-' }}</v-col>
+              </v-row>
+              <v-row v-if="$vuetify.theme.name !== 'nodes' || item.type === 'remote'">
+                <v-col>{{ $t('actions.update') }}</v-col><v-col>{{ item.update_interval ?? '-' }}</v-col>
+              </v-row>
+            
+              <v-row v-if="$vuetify.theme.name === 'nodes' && item.type === 'local'">
+                <v-col>{{ $t('transport.path') }}</v-col><v-col>{{ item.path || '-' }}</v-col>
+              </v-row>
+              <v-row v-if="$vuetify.theme.name === 'nodes' && item.type === 'remote'">
+                <v-col>URL</v-col><v-col>{{ item.url || '-' }}</v-col>
+              </v-row>
+              <v-row v-if="$vuetify.theme.name === 'nodes' && item.type === 'remote' && typeof item.http_client === 'string'">
+                <v-col>{{ $t('basic.httpClient.title') }}</v-col><v-col>{{ item.http_client }}</v-col>
+              </v-row>
+            </v-card-text>
+            <v-divider />
+            <v-card-actions style="padding: 0;">
+              <v-btn
+                :aria-label="$t('actions.edit')"
+                icon="mdi-file-edit"
+                @click="showRulesetModal(index)"
+              >
+                <v-icon /><v-tooltip
+                  activator="parent"
+                  location="top"
+                  :text="$t('actions.edit')"
+                />
+              </v-btn>
+              <v-btn
+                :aria-label="$t('actions.del')"
+                icon="mdi-file-remove"
+                style="margin-inline-start:0;"
+                color="warning"
+                @click="delRulesetOverlay[index] = true"
+              >
+                <v-icon /><v-tooltip
+                  activator="parent"
+                  location="top"
+                  :text="$t('actions.del')"
+                />
+              </v-btn>
+              <v-overlay
+                v-model="delRulesetOverlay[index]"
+                contained
+                class="align-center justify-center"
+              >
+                <v-card
+                  :title="$t('actions.del')"
+                  rounded="lg"
                 >
-                  {{ $t('yes') }}
-                </v-btn>
-                <v-btn
-                  color="success"
-                  variant="outlined"
-                  @click="delRulesetOverlay[index] = false"
+                  <v-divider />
+                  <v-card-text>{{ $t('confirm') }}</v-card-text>
+                  <v-card-actions>
+                    <v-btn
+                      color="error"
+                      variant="outlined"
+                      @click="delRuleset(index)"
+                    >
+                      {{ $t('yes') }}
+                    </v-btn>
+                    <v-btn
+                      color="success"
+                      variant="outlined"
+                      @click="delRulesetOverlay[index] = false"
+                    >
+                      {{ $t('no') }}
+                    </v-btn>
+                  </v-card-actions>
+                </v-card>
+              </v-overlay>
+            </v-card-actions>
+          </v-card>
+        </v-col>
+      </v-row>
+    </template>
+    <template #sequence>
+      <v-row class="nodes-object-grid nodes-objects nodes-sequence">
+        <v-col
+          class="v-card-subtitle nodes-section-heading"
+          cols="12"
+        >
+          {{ $t('pages.rules') }}
+        </v-col>
+        <v-col
+          v-for="(item, index) in <any[]>rules"
+          :key="item.id"
+          cols="12"
+          sm="4"
+          md="3"
+          lg="2"
+          :draggable="true"
+          @dragstart="onDragStart(index)"
+          @dragover.prevent
+          @drop="onDrop(index)"
+        >
+          <v-card
+            rounded="xl"
+            elevation="5"
+            min-width="200"
+            :title="index+1"
+          >
+            <v-card-subtitle style="margin-top: -15px;">
+              <v-row><v-col>{{ item.type != undefined ? $t('rule.logical') + ' (' + item.mode + ')' : $t('rule.simple') }}</v-col></v-row>
+            </v-card-subtitle>
+            <v-card-text>
+              <v-row><v-col>{{ $t('admin.action') }}</v-col><v-col>{{ $vuetify.theme.name === 'nodes' ? (item.action || 'route') : item.action }}</v-col></v-row>
+              <v-row
+                v-if="$vuetify.theme.name === 'nodes'"
+                class="nodes-rule-facts"
+                :class="{ 'nodes-rule-facts--empty': !ruleFacts(item, 'route').length, 'nodes-rule-facts--many': ruleFacts(item, 'route').length > 1 }"
+              >
+                <div
+                  v-for="fact in ruleFacts(item, 'route')"
+                  :key="fact.key"
+                  class="nodes-rule-fact"
                 >
-                  {{ $t('no') }}
-                </v-btn>
-              </v-card-actions>
-            </v-card>
-          </v-overlay>
-        </v-card-actions>
-      </v-card>
-    </v-col>
-  </v-row>
-  <v-row>
-    <v-col
-      class="v-card-subtitle"
-      cols="12"
-    >
-      {{ $t('pages.rules') }}
-    </v-col>
-    <v-col
-      v-for="(item, index) in <any[]>rules"
-      :key="item.id"
-      cols="12"
-      sm="4"
-      md="3"
-      lg="2"
-      :draggable="true"
-      @dragstart="onDragStart(index)"
-      @dragover.prevent
-      @drop="onDrop(index)"
-    >
-      <v-card
-        rounded="xl"
-        elevation="5"
-        min-width="200"
-        :title="index+1"
-      >
-        <v-card-subtitle style="margin-top: -15px;">
-          <v-row><v-col>{{ item.type != undefined ? $t('rule.logical') + ' (' + item.mode + ')' : $t('rule.simple') }}</v-col></v-row>
-        </v-card-subtitle>
-        <v-card-text>
-          <v-row><v-col>{{ $t('admin.action') }}</v-col><v-col>{{ item.action }}</v-col></v-row>
-          <v-row><v-col>{{ $t('objects.outbound') }}</v-col><v-col>{{ item.outbound ?? '-' }}</v-col></v-row>
-          <v-row><v-col>{{ $t('pages.rules') }}</v-col><v-col>{{ item.rules ? item.rules.length : Object.keys(item).filter(r => !actionKeys.includes(r)).length }}</v-col></v-row>
-          <v-row><v-col>{{ $t('rule.invert') }}</v-col><v-col>{{ $t((item.invert ?? false) ? 'yes' : 'no') }}</v-col></v-row>
-        </v-card-text>
-        <v-divider />
-        <v-card-actions style="padding: 0;">
-          <v-btn
-            :aria-label="$t('actions.edit')"
-            icon="mdi-file-edit"
-            @click="showRuleModal(index)"
-          >
-            <v-icon /><v-tooltip
-              activator="parent"
-              location="top"
-              :text="$t('actions.edit')"
-            />
-          </v-btn>
-          <v-btn
-            :aria-label="$t('actions.del')"
-            icon="mdi-file-remove"
-            style="margin-inline-start:0;"
-            color="warning"
-            @click="delRuleOverlay[index] = true"
-          >
-            <v-icon /><v-tooltip
-              activator="parent"
-              location="top"
-              :text="$t('actions.del')"
-            />
-          </v-btn>
-          <v-spacer />
-          <v-btn
-            :aria-label="$t('actions.moveUp')"
-            icon="mdi-arrow-up"
-            :disabled="index == 0"
-            @click="moveRule(index, -1)"
-          >
-            <v-icon /><v-tooltip
-              activator="parent"
-              location="top"
-              :text="$t('actions.moveUp')"
-            />
-          </v-btn>
-          <v-btn
-            :aria-label="$t('actions.moveDown')"
-            icon="mdi-arrow-down"
-            style="margin-inline-start:0;"
-            :disabled="index == rules.length - 1"
-            @click="moveRule(index, 1)"
-          >
-            <v-icon /><v-tooltip
-              activator="parent"
-              location="top"
-              :text="$t('actions.moveDown')"
-            />
-          </v-btn>
-          <v-overlay
-            v-model="delRuleOverlay[index]"
-            contained
-            class="align-center justify-center"
-          >
-            <v-card
-              :title="$t('actions.del')"
-              rounded="lg"
-            >
-              <v-divider />
-              <v-card-text>{{ $t('confirm') }}</v-card-text>
-              <v-card-actions>
-                <v-btn
-                  color="error"
-                  variant="outlined"
-                  @click="delRule(index)"
+                  <span>{{ $te(fact.label) ? $t(fact.label) : fact.label }}</span>
+                  <strong>{{ typeof fact.value === 'boolean' ? $t(fact.value ? 'yes' : 'no') : factValue(fact.value) }}</strong>
+                </div>
+              </v-row>
+              <v-row v-else>
+                <v-col>{{ $t('objects.outbound') }}</v-col><v-col>{{ item.outbound ?? '-' }}</v-col>
+              </v-row>
+              <v-row>
+                <v-col>{{ $t('pages.rules') }}</v-col><v-col>
+                  {{ item.rules ? item.rules.length : Object.keys(item).filter(r => !actionKeys.includes(r)).length }}
+                  <div
+                    v-if="$vuetify.theme.name === 'nodes'"
+                    class="nodes-condition-values"
+                  >
+                    <template v-if="item.rules">
+                      <div
+                        v-for="(condition, ci) in item.rules"
+                        :key="ci"
+                        class="nodes-condition-line"
+                      >
+                        {{ JSON.stringify(condition) }}
+                      </div>
+                    </template>
+                    <template v-else>
+                      <div
+                        v-for="k in Object.keys(item).filter(r => !actionKeys.includes(r) && r !== 'invert' && r !== 'type' && r !== 'mode')"
+                        :key="k"
+                        class="nodes-condition-line"
+                      >
+                        <code>{{ k }}</code><span>{{ Array.isArray(item[k]) ? item[k].join(', ') : typeof item[k] === 'object' ? JSON.stringify(item[k]) : item[k] }}</span>
+                      </div>
+                    </template>
+                  </div>
+                </v-col>
+              </v-row>
+              <v-row><v-col>{{ $t('rule.invert') }}</v-col><v-col>{{ $t((item.invert ?? false) ? 'yes' : 'no') }}</v-col></v-row>
+            </v-card-text>
+            <v-divider />
+            <v-card-actions style="padding: 0;">
+              <v-btn
+                :aria-label="$t('actions.edit')"
+                icon="mdi-file-edit"
+                @click="showRuleModal(index)"
+              >
+                <v-icon /><v-tooltip
+                  activator="parent"
+                  location="top"
+                  :text="$t('actions.edit')"
+                />
+              </v-btn>
+              <v-btn
+                :aria-label="$t('actions.del')"
+                icon="mdi-file-remove"
+                style="margin-inline-start:0;"
+                color="warning"
+                @click="delRuleOverlay[index] = true"
+              >
+                <v-icon /><v-tooltip
+                  activator="parent"
+                  location="top"
+                  :text="$t('actions.del')"
+                />
+              </v-btn>
+              <v-spacer />
+              <v-btn
+                :aria-label="$t('actions.moveUp')"
+                icon="mdi-arrow-up"
+                :disabled="index == 0"
+                @click="moveRule(index, -1)"
+              >
+                <v-icon /><v-tooltip
+                  activator="parent"
+                  location="top"
+                  :text="$t('actions.moveUp')"
+                />
+              </v-btn>
+              <v-btn
+                :aria-label="$t('actions.moveDown')"
+                icon="mdi-arrow-down"
+                style="margin-inline-start:0;"
+                :disabled="index == rules.length - 1"
+                @click="moveRule(index, 1)"
+              >
+                <v-icon /><v-tooltip
+                  activator="parent"
+                  location="top"
+                  :text="$t('actions.moveDown')"
+                />
+              </v-btn>
+              <v-overlay
+                v-model="delRuleOverlay[index]"
+                contained
+                class="align-center justify-center"
+              >
+                <v-card
+                  :title="$t('actions.del')"
+                  rounded="lg"
                 >
-                  {{ $t('yes') }}
-                </v-btn>
-                <v-btn
-                  color="success"
-                  variant="outlined"
-                  @click="delRuleOverlay[index] = false"
-                >
-                  {{ $t('no') }}
-                </v-btn>
-              </v-card-actions>
-            </v-card>
-          </v-overlay>
-        </v-card-actions>
-      </v-card>
-    </v-col>
-  </v-row>
+                  <v-divider />
+                  <v-card-text>{{ $t('confirm') }}</v-card-text>
+                  <v-card-actions>
+                    <v-btn
+                      color="error"
+                      variant="outlined"
+                      @click="delRule(index)"
+                    >
+                      {{ $t('yes') }}
+                    </v-btn>
+                    <v-btn
+                      color="success"
+                      variant="outlined"
+                      @click="delRuleOverlay[index] = false"
+                    >
+                      {{ $t('no') }}
+                    </v-btn>
+                  </v-card-actions>
+                </v-card>
+              </v-overlay>
+            </v-card-actions>
+          </v-card>
+        </v-col>
+      </v-row>
+    </template>
+  </PolicyWorkspace>
 </template>
 
 <script lang="ts" setup>
+import { ruleFacts, factValue } from '@/themes/nodes/ruleFacts'
+import PresentationGroup from '@/themes/nodes/components/PresentationGroup'
+import PolicyWorkspace from '@/themes/nodes/components/PolicyWorkspace'
 import Data from '@/store/modules/data'
 import { httpClientTags } from '@/plugins/httpClient'
 import { computed, ref, onBeforeMount } from 'vue'
