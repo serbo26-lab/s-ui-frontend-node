@@ -1,11 +1,11 @@
+/// <reference types="node" />
 import { describe, expect, it } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 
-const directory = fileURLToPath(new URL('.', import.meta.url))
-const styles = readdirSync(directory, { recursive: true }).filter(name => typeof name === 'string' && name.endsWith('.css'))
-  .map(name => readFileSync(join(directory, String(name)), 'utf8')).join('\n')
+const directory = join(process.cwd(), 'src/themes/nodes')
+const styles = readdirSync(directory, { recursive: true }).filter(name => name.endsWith('.css'))
+  .map(name => readFileSync(join(directory, name), 'utf8')).join('\n')
 
 describe('Nodes style dependencies', () => {
   it('defines every shared Nodes custom property used across the stylesheet modules', () => {
