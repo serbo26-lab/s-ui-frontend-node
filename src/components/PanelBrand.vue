@@ -6,7 +6,7 @@
   >
     <span
       class="panel-brand__symbol"
-      :style="{ '--panel-logo': `url(${logo})` }"
+      :style="{ '--panel-logo': `url(\"${logo}\")` }"
       aria-hidden="true"
     >
       <img
