@@ -5,7 +5,7 @@ html[data-sui-nodes] .nodes-node-workspace {
   align-items: start;
   gap: 24px;
   min-width: 0;
-  margin: 0 var(--f-gutter) 32px!important;
+  margin: 0 var(--nodes-gutter) 32px!important;
   padding: 0!important;
 }
 html[data-sui-nodes] .nodes-node-content > .nodes-node-actions {
@@ -17,7 +17,7 @@ html[data-sui-nodes] .nodes-node-content > .nodes-node-actions>.v-col {
   justify-content: flex-start!important;
   padding: 0!important;
   align-items: center;
-  gap: var(--f-space-2);
+  gap: var(--nodes-space-2);
 }
 html[data-sui-nodes] .nodes-node-workspace>.nodes-node-tabs {
   margin: 0!important;
@@ -63,7 +63,7 @@ html[data-sui-nodes] .nodes-node-field .nodes-node-status {
   grid-column: 1/-1;
   margin: 0;
   padding: 7px 0 12px;
-  border-bottom: 1px solid var(--f-line);
+  border-bottom: 1px solid var(--nodes-line);
 }
 html[data-sui-nodes] .nodes-node-field .nodes-node-status>.v-col {
   padding: 0!important;
@@ -88,7 +88,7 @@ html[data-sui-nodes] .nodes-node-field .nodes-node-stat {
 html[data-sui-nodes] .nodes-node-field .nodes-node-stat>.v-col:first-child {
   font-size: 11px!important;
   line-height: 16px;
-  color: var(--f-quiet);
+  color: var(--nodes-quiet);
   padding: 0!important;
 }
 html[data-sui-nodes] .nodes-node-field .nodes-node-stat>.v-col:last-child {
@@ -101,11 +101,11 @@ html[data-sui-nodes] .nodes-node-field .nodes-node-card>.v-card-actions {
   padding: 8px 12px!important;
   justify-content: flex-end;
   border: 0!important;
-  border-top: 1px solid var(--f-line)!important;
+  border-top: 1px solid var(--nodes-line)!important;
 }
 html[data-sui-nodes] .nodes-node-open {
   margin-inline-end: auto!important;
-  border: 1px solid var(--f-line)!important;
+  border: 1px solid var(--nodes-line)!important;
 }
 html[data-sui-nodes] .nodes-node-content > .nodes-node-field,html[data-sui-nodes] .nodes-node-content > .nodes-node-collection {
   display: grid!important;
@@ -131,8 +131,8 @@ html[data-sui-nodes] .nodes-node-content > :is(.nodes-node-field,.nodes-node-col
 html[data-sui-nodes] .nodes-node-content > :is(.nodes-node-field,.nodes-node-collection)>.v-col>.nodes-node-card {
   width: 100%;
   height: 100%;
-  background: var(--f-surface)!important;
-  border: 1px solid var(--f-line)!important;
+  background: var(--nodes-surface)!important;
+  border: 1px solid var(--nodes-line)!important;
   border-radius: 10px!important;
   min-width: 0!important;
 }
@@ -165,7 +165,7 @@ html[data-sui-nodes] .nodes-node-collection .nodes-node-card>.v-card-text>.v-row
   margin: 0!important;
   min-width: 0;
   padding: 9px;
-  background: var(--f-bg);
+  background: var(--nodes-bg);
   border-radius: 7px;
   justify-content: flex-start;
   align-content: start;
@@ -182,7 +182,7 @@ html[data-sui-nodes] .nodes-node-collection .nodes-node-card>.v-card-text>.v-row
 }
 html[data-sui-nodes] .nodes-node-collection .nodes-node-card>.v-card-text>.v-row>.v-col:first-child {
   font-size: 11px;
-  color: var(--f-quiet);
+  color: var(--nodes-quiet);
 }
 html[data-sui-nodes] .nodes-node-collection .nodes-node-card>.v-card-actions {
   padding: 8px 12px!important;
@@ -194,8 +194,8 @@ html[data-sui-nodes] :is(.nodes-detail-tiles,.nodes-server-tiles) {
   background: transparent!important;
 }
 html[data-sui-nodes] :is(.nodes-detail-tiles,.nodes-server-tiles)>.v-list-item {
-  background: var(--f-surface);
-  border: 1px solid var(--f-line);
+  background: var(--nodes-surface);
+  border: 1px solid var(--nodes-line);
   border-radius: 8px!important;
   padding: 13px!important;
   min-width: 0;
@@ -266,13 +266,13 @@ html[data-sui-nodes] .nodes-node-tabs .v-tab .v-btn__content {
 html[data-sui-nodes] .node-configuration-dialog .code-editor {
   min-width: 0;
   max-width: 100%;
-  border: 1px solid var(--f-line);
-  border-radius: var(--f-control-radius);
-  background: var(--f-bg);
+  border: 1px solid var(--nodes-line);
+  border-radius: var(--nodes-control-radius);
+  background: var(--nodes-bg);
 }
 html[data-sui-nodes] .node-configuration-dialog .code-editor .v-field {
   border: 0;
-  background: var(--f-bg);
+  background: var(--nodes-bg);
 }
 html[data-sui-nodes] .node-configuration-dialog .code-editor .v-field__outline {
   display: none;
@@ -310,9 +310,9 @@ html[data-sui-nodes] .nodes-website-connections tbody tr {
   grid-template-columns: minmax(0,1fr) minmax(0,1fr);
   gap: 10px;
   padding: 12px;
-  border: 1px solid var(--f-line);
+  border: 1px solid var(--nodes-line);
   border-radius: 8px;
-  background: var(--f-bg);
+  background: var(--nodes-bg);
 }
 html[data-sui-nodes] .nodes-website-connections tbody td {
   display: flex;
@@ -336,5 +336,5 @@ html[data-sui-nodes] .nodes-website-connections tbody td::before {
   content: attr(data-label);
   font-size: 11px;
   font-weight: 400;
-  color: var(--f-quiet);
+  color: var(--nodes-quiet);
 }

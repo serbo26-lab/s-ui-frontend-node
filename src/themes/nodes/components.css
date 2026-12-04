@@ -1,69 +1,215 @@
-
 /* Nodes component geometry is shared by pages and teleported forms. */
 html[data-sui-nodes] {
-  --f-bg: rgb(var(--v-theme-background));
-  --f-surface: rgb(var(--v-theme-surface));
-  --f-raised: rgb(var(--v-theme-surface-bright));
-  --f-line: rgb(var(--v-theme-nodes-border));
-  --f-quiet: rgb(var(--v-theme-nodes-muted));
-  --f-text: rgb(var(--v-theme-on-surface));
-  --f-accent: rgb(var(--v-theme-primary));
-  --f-on-accent: rgb(var(--v-theme-on-primary));
-  --f-active: color-mix(in srgb, var(--f-accent) 18%, var(--f-surface));
-  --f-hover: color-mix(in srgb, var(--f-text) 7%, var(--f-surface));
-  --f-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Vazirmatn, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
-  --f-space-1: 4px; --f-space-2: 8px; --f-space-3: 12px; --f-space-4: 16px;
-  --f-space-5: 24px; --f-space-6: 32px;
-  --f-control-radius: 6px; --f-tile-radius: 12px; --f-dialog-radius: 10px;
-  --f-gutter: clamp(20px, 3vw, 48px);
-  --nodes-line: var(--f-line); --nodes-muted: var(--f-quiet);
-  --nodes-panel: var(--f-surface); --nodes-field: var(--f-bg);
-  --nodes-control-border: var(--f-line); --nodes-secondary-bg: var(--f-raised);
-  --nodes-page-inset: var(--f-gutter); --nodes-page-top: 0px;
-  --nodes-page-gap: var(--f-space-5); --nodes-action-height: 34px;
-  --nodes-control-height: 34px; --nodes-control-radius: var(--f-control-radius);
-  --nodes-page-tabs-height: 42px;
-  background: var(--f-bg);
-  color: var(--f-text);
+  --nodes-bg: rgb(var(--v-theme-background));
+  --nodes-surface: rgb(var(--v-theme-surface));
+  --nodes-raised: rgb(var(--v-theme-surface-bright));
+  --nodes-line: rgb(var(--v-theme-nodes-border));
+  --nodes-quiet: rgb(var(--v-theme-nodes-muted));
+  --nodes-text: rgb(var(--v-theme-on-surface));
+  --nodes-accent: rgb(var(--v-theme-primary));
+  --nodes-on-accent: rgb(var(--v-theme-on-primary));
+  --nodes-active: color-mix(in srgb, var(--nodes-accent) 18%, var(--nodes-surface));
+  --nodes-hover: color-mix(in srgb, var(--nodes-text) 7%, var(--nodes-surface));
+  --nodes-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Vazirmatn, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+  --nodes-space-1: 4px;
+  --nodes-space-2: 8px;
+  --nodes-space-3: 12px;
+  --nodes-space-4: 16px;
+  --nodes-space-5: 24px;
+  --nodes-space-6: 32px;
+  --nodes-control-radius: 6px;
+  --nodes-tile-radius: 12px;
+  --nodes-dialog-radius: 10px;
+  --nodes-gutter: clamp(20px, 3vw, 48px);
+  background: var(--nodes-bg);
+  color: var(--nodes-text);
+  --nodes-scroll-thumb: color-mix(in srgb, var(--nodes-quiet) 45%, transparent);
+  --nodes-scroll-track: transparent;
+  scrollbar-color: var(--nodes-scroll-thumb) var(--nodes-scroll-track);
+  scrollbar-width: thin;
 }
-html[data-sui-nodes] :is(body,.v-application,.v-card-title,.v-card-subtitle,.v-card-text,.v-app-bar-title,.v-list-item-title,.v-list-item-subtitle,.v-btn__content,.v-label,.v-field__input,.v-field input,.v-field textarea,.v-table,.v-tab,.v-chip,.v-select__selection,.v-switch .v-label,.nodes-login__brand,.nodes-login__intro,.nodes-nav-section,.gauge__cover,.text-h1,.text-h2,.text-h3,.text-h4,.text-h5,.text-h6,.text-body-1,.text-body-2,.text-caption,.text-subtitle-1,.text-subtitle-2) {
-  font-family: var(--f-font) !important;
+html[data-sui-nodes] .v-application {
+  font-size: 14px;
+  line-height: 21px;
+}
+html[data-sui-nodes] .v-main {
+  margin: 0;
+  container-type: inline-size;
+  min-width: 0;
+  background: var(--nodes-bg);
+}
+html[data-sui-nodes] .v-main > .v-container {
+  max-width: none;
+}
+html[data-sui-nodes] .v-card {
+  border: 1px solid var(--nodes-line);
+  border-radius: var(--nodes-tile-radius)!important;
+  box-shadow: none!important;
+}
+html[data-sui-nodes] .v-card-title {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+html[data-sui-nodes] .v-card-subtitle {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--nodes-quiet);
+  opacity: 1;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+  border-bottom-color: var(--nodes-line);
+}
+html[data-sui-nodes] .v-card-text {
+  font-size: 13px;
+  line-height: 20px;
+  min-width: 0;
+}
+html[data-sui-nodes] .v-card-item__content {
+  min-width: 0;
+}
+html[data-sui-nodes] .v-btn:not(.v-tab):not(.v-btn--icon):not(.v-btn-toggle > .v-btn) {
+  min-height: 34px;
+  height: auto;
+  padding: 6px 12px;
+  border-radius: var(--nodes-control-radius)!important;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
   letter-spacing: -.15px;
+  box-shadow: none!important;
+  text-transform: none;
 }
-html[data-sui-nodes] .v-application {font-size:14px;line-height:21px;}
-html[data-sui-nodes] .v-main {margin:0;container-type:inline-size;min-width:0;background:var(--f-bg);}
-html[data-sui-nodes] .v-main > .v-container {max-width:none;}
-html[data-sui-nodes] .v-card {border:1px solid var(--f-line);border-radius:var(--f-tile-radius)!important;box-shadow:none!important;}
-html[data-sui-nodes] .v-card-title {font-size:16px;line-height:24px;font-weight:600;white-space:normal;overflow-wrap:anywhere;}
-html[data-sui-nodes] .v-card-subtitle {font-size:12px;line-height:18px;color:var(--f-quiet);opacity:1;white-space:normal;overflow-wrap:anywhere;text-align:start;border-bottom-color:var(--f-line);}
-html[data-sui-nodes] .v-card-text {font-size:13px;line-height:20px;min-width:0;}
-html[data-sui-nodes] .v-card-item__content {min-width:0;}
-html[data-sui-nodes] .v-btn:not(.v-tab):not(.v-btn--icon):not(.v-btn-toggle > .v-btn) {min-height:34px;height:auto;padding:6px 12px;border-radius:var(--f-control-radius)!important;font-size:13px;line-height:20px;font-weight:600;letter-spacing:-.15px;box-shadow:none!important;text-transform:none;}
-html[data-sui-nodes] .v-btn:not(.v-tab):not(.v-btn--icon)>.v-btn__content {white-space:normal;overflow-wrap:anywhere;min-width:0;max-width:100%;gap:var(--f-space-1);}
-html[data-sui-nodes] .v-btn.bg-primary {background:var(--f-accent)!important;color:var(--f-on-accent)!important;}
-html[data-sui-nodes] :is(.v-btn,.v-list-item,.v-icon--clickable):focus-visible {outline:2px solid var(--f-accent);outline-offset:2px;}
-html[data-sui-nodes] .v-card-actions {gap:var(--f-space-2);flex-wrap:wrap;}
-html[data-sui-nodes] .v-card-actions .v-btn--icon {width:32px!important;height:32px!important;min-width:32px!important;margin:0!important;border-radius:var(--f-control-radius)!important;}
-html[data-sui-nodes] .v-card-actions .v-btn--icon .v-icon {font-size:18px!important;}
-html[data-sui-nodes] .v-field {border-radius:var(--f-control-radius)!important;box-shadow:none;}
-html[data-sui-nodes] .v-field:not(.v-field--variant-outlined,.v-field--variant-underlined,.v-field--variant-plain) {border:1px solid var(--f-line);background:var(--f-bg);}
-html[data-sui-nodes] .v-field--focused {border-color:var(--f-accent);}
-html[data-sui-nodes] .v-field--error {border-color:rgb(var(--v-theme-error));}
-html[data-sui-nodes] .v-field__input {font-size:14px;line-height:21px;min-width:0;}
-html[data-sui-nodes] .v-label {font-size:13px;line-height:20px;}
-html[data-sui-nodes] .v-selection-control .v-label {white-space:normal;overflow-wrap:anywhere;}
-html[data-sui-nodes] .v-chip {border-radius:8px!important;font-size:12px;line-height:18px;max-width:100%;height:auto;min-height:22px;}
-html[data-sui-nodes] .v-chip__content {white-space:normal;overflow-wrap:anywhere;min-width:0;}
-html[data-sui-nodes] .v-tabs {background:transparent!important;border:0!important;border-bottom:1px solid var(--f-line)!important;border-radius:0!important;--v-tabs-height:42px;min-width:0;}
-html[data-sui-nodes] .v-tabs .v-slide-group__content {gap:var(--f-space-1);padding:0;}
-html[data-sui-nodes] .v-tabs .v-tab {border-bottom:2px solid transparent;min-height:36px;font-size:13px;line-height:20px;border-radius:6px 6px 0 0!important;font-weight:400;color:var(--f-quiet);}
-html[data-sui-nodes] .v-tabs .v-tab.v-tab--selected {background:var(--f-active)!important;color:var(--f-text)!important;border-bottom-color:var(--f-accent);font-weight:600;}
-html[data-sui-nodes] .v-menu .v-list {background:var(--f-raised);border:1px solid var(--f-line);border-radius:12px!important;padding:var(--f-space-1);}
-html[data-sui-nodes] .v-menu .v-list-item {border-radius:6px;}
-html[data-sui-nodes] .v-table {font-size:13px;border-radius:8px;font-variant-numeric:tabular-nums;}
-html[data-sui-nodes] .v-table th {color:var(--f-quiet);font-weight:600;}
-html[data-sui-nodes] .v-table td {border-bottom-color:var(--f-line);}
-html[data-sui-nodes] .v-expansion-panel {box-shadow:none;}
-html[data-sui-nodes] .v-expansion-panel__shadow {box-shadow:none;}
-html[data-sui-nodes] .v-divider {border-color:var(--f-line);}
-html[data-sui-nodes] :is(.v-alert__content,.v-alert__title,.v-dialog p,.v-dialog .text-error) {min-width:0;overflow-wrap:anywhere;}
+html[data-sui-nodes] .v-btn:not(.v-tab):not(.v-btn--icon)>.v-btn__content {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+  gap: var(--nodes-space-1);
+}
+html[data-sui-nodes] .v-btn.bg-primary {
+  background: var(--nodes-accent)!important;
+  color: var(--nodes-on-accent)!important;
+}
+html[data-sui-nodes] :is(.v-btn,.v-list-item,.v-icon--clickable):focus-visible {
+  outline: 2px solid var(--nodes-accent);
+  outline-offset: 2px;
+}
+html[data-sui-nodes] .v-card-actions {
+  gap: var(--nodes-space-2);
+  flex-wrap: wrap;
+}
+html[data-sui-nodes] .v-card-actions .v-btn--icon {
+  width: 32px!important;
+  height: 32px!important;
+  min-width: 32px!important;
+  margin: 0!important;
+  border-radius: var(--nodes-control-radius)!important;
+}
+html[data-sui-nodes] .v-card-actions .v-btn--icon .v-icon {
+  font-size: 18px!important;
+}
+html[data-sui-nodes] .v-field {
+  border-radius: var(--nodes-control-radius)!important;
+  box-shadow: none;
+}
+html[data-sui-nodes] .v-field:not(.v-field--variant-outlined,.v-field--variant-underlined,.v-field--variant-plain) {
+  border: 1px solid var(--nodes-line);
+  background: var(--nodes-bg);
+}
+html[data-sui-nodes] .v-field--focused {
+  border-color: var(--nodes-accent);
+}
+html[data-sui-nodes] .v-field--error {
+  border-color: rgb(var(--v-theme-error));
+}
+html[data-sui-nodes] .v-field__input {
+  font-size: 14px;
+  line-height: 21px;
+  min-width: 0;
+}
+html[data-sui-nodes] .v-label {
+  font-size: 13px;
+  line-height: 20px;
+}
+html[data-sui-nodes] .v-selection-control .v-label {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+html[data-sui-nodes] .v-chip {
+  border-radius: 8px!important;
+  font-size: 12px;
+  line-height: 18px;
+  max-width: 100%;
+  height: auto;
+  min-height: 22px;
+}
+html[data-sui-nodes] .v-chip__content {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+html[data-sui-nodes] .v-tabs {
+  background: transparent!important;
+  border: 0!important;
+  border-bottom: 1px solid var(--nodes-line)!important;
+  border-radius: 0!important;
+  --v-tabs-height: 42px;
+  min-width: 0;
+}
+html[data-sui-nodes] .v-tabs .v-slide-group__content {
+  gap: var(--nodes-space-1);
+  padding: 0;
+}
+html[data-sui-nodes] .v-tabs .v-tab {
+  border-bottom: 2px solid transparent;
+  min-height: 36px;
+  font-size: 13px;
+  line-height: 20px;
+  border-radius: 6px 6px 0 0!important;
+  font-weight: 400;
+  color: var(--nodes-quiet);
+}
+html[data-sui-nodes] .v-tabs .v-tab.v-tab--selected {
+  background: var(--nodes-active)!important;
+  color: var(--nodes-text)!important;
+  border-bottom-color: var(--nodes-accent);
+  font-weight: 600;
+}
+html[data-sui-nodes] .v-menu .v-list {
+  background: var(--nodes-raised);
+  border: 1px solid var(--nodes-line);
+  border-radius: 12px!important;
+  padding: var(--nodes-space-1);
+}
+html[data-sui-nodes] .v-menu .v-list-item {
+  border-radius: 6px;
+}
+html[data-sui-nodes] .v-table {
+  font-size: 13px;
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}
+html[data-sui-nodes] .v-table th {
+  color: var(--nodes-quiet);
+  font-weight: 600;
+}
+html[data-sui-nodes] .v-table td {
+  border-bottom-color: var(--nodes-line);
+}
+html[data-sui-nodes] .v-expansion-panel {
+  box-shadow: none;
+}
+html[data-sui-nodes] .v-expansion-panel__shadow {
+  box-shadow: none;
+}
+html[data-sui-nodes] .v-divider {
+  border-color: var(--nodes-line);
+}
+html[data-sui-nodes] :is(.v-alert__content,.v-alert__title,.v-dialog p,.v-dialog .text-error) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

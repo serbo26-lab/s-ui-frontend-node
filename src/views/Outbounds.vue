@@ -83,19 +83,19 @@
           </v-row>
         </v-card-subtitle>
         <v-card-text>
-          <v-row v-if="$vuetify.theme.name !== 'nodes' || (!['direct', 'selector', 'urltest', 'tor'].includes(item.type) && !('realm' in item && item.realm != null))">
+          <v-row v-if="!isNodes || (!['direct', 'selector', 'urltest', 'tor'].includes(item.type) && !('realm' in item && item.realm != null))">
             <v-col>{{ $t('in.addr') }}</v-col>
             <v-col>
               {{ item.server?? '-' }}
             </v-col>
           </v-row>
-          <v-row v-if="$vuetify.theme.name !== 'nodes' || (!['direct', 'selector', 'urltest', 'tor'].includes(item.type) && !('realm' in item && item.realm != null))">
+          <v-row v-if="!isNodes || (!['direct', 'selector', 'urltest', 'tor'].includes(item.type) && !('realm' in item && item.realm != null))">
             <v-col>{{ $t('in.port') }}</v-col>
             <v-col>
               {{ item.server_port?? '-' }}
             </v-col>
           </v-row>
-          <v-row v-if="$vuetify.theme.name !== 'nodes' || (Object.hasOwn(item, 'tls'))">
+          <v-row v-if="!isNodes || (Object.hasOwn(item, 'tls'))">
             <v-col>{{ $t('objects.tls') }}</v-col>
             <v-col>
               {{ Object.hasOwn(item,'tls') ? $t(item.tls?.enabled ? 'enable' : 'disable') : '-' }}
@@ -256,6 +256,7 @@
 </template>
 
 <script lang="ts" setup>
+import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
 import Data from '@/store/modules/data'
 import HttpUtils from '@/plugins/httputil'
 import OutboundVue from '@/layouts/modals/Outbound.vue'
@@ -266,6 +267,8 @@ import { Outbound } from '@/types/outbounds'
 import { computed, ref } from 'vue'
 import UrlTestTarget from '@/components/UrlTestTarget.vue'
 import { useUrlTestTarget } from '@/composables/useUrlTestTarget'
+
+const { isNodes } = useThemeSwitcher()
 
 // What api/checkOutbound answers with.
 interface CheckReply {

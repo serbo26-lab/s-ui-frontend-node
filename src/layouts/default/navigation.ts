@@ -15,3 +15,12 @@ export const menu = [
   { title: 'pages.admins', icon: 'mdi-account-tie',  path: '/admins' },
   { title: 'pages.settings', icon: 'mdi-cog',  path: '/settings' },
 ]
+
+export type NavigationItem = typeof menu[number]
+
+export const nodesSectionStarts: Readonly<Partial<Record<string, string>>> = {
+  '/': 'nodesTheme.overview',
+  '/inbounds': 'nodesTheme.infrastructure',
+  '/tls': 'nodesTheme.configuration',
+  '/admins': 'nodesTheme.administration',
+}

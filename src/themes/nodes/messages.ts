@@ -13,9 +13,6 @@ const translations = {
   infrastructure: { en: "Infrastructure", fa: "زیرساخت", ru: "Инфраструктура", vi: "Hạ tầng", zhcn: "基础设施", zhtw: "基礎設施" },
   configuration: { en: "Configuration", fa: "پیکربندی", ru: "Конфигурация", vi: "Cấu hình", zhcn: "配置", zhtw: "設定" },
   administration: { en: "Administration", fa: "مدیریت", ru: "Администрирование", vi: "Quản trị", zhcn: "管理", zhtw: "管理" },
-  waitingMeasurements: { en: "Waiting for measurements", fa: "در انتظار اندازه‌گیری", ru: "Ожидание измерений", vi: "Đang chờ số liệu", zhcn: "等待测量数据", zhtw: "等待測量資料" },
-  write: { en: "Write", fa: "نوشتن", ru: "Запись", vi: "Ghi", zhcn: "写入", zhtw: "寫入" },
-  read: { en: "Read", fa: "خواندن", ru: "Чтение", vi: "Đọc", zhcn: "读取", zhtw: "讀取" },
 } satisfies Record<string, Translation>
 
 const colors = {

@@ -41,6 +41,8 @@
 import { useRoute } from 'vue-router'
 import { logout } from '@/plugins/httputil'
 
-defineProps<{ items: { path: string, title: string, icon: string }[] }>()
+import type { NavigationItem } from '@/layouts/default/navigation'
+
+defineProps<{ items: NavigationItem[] }>()
 const route = useRoute()
 </script>

@@ -130,8 +130,8 @@
     </v-col>
   </v-row>
   <PolicyWorkspace
-    :enabled="$vuetify.theme.name === 'nodes'"
-    class="nodes-policy-workspace nodes-rules-workspace"
+    :enabled="isNodes"
+    class="nodes-policy-workspace"
   >
     <template #config>
       <v-row class="nodes-object-grid nodes-config">
@@ -144,7 +144,7 @@
         <v-col cols="12">
           <v-row>
             <PresentationGroup
-              :enabled="$vuetify.theme.name === 'nodes'"
+              :enabled="isNodes"
               class="nodes-policy-fields"
             >
               <v-col
@@ -226,7 +226,7 @@
               </v-col>
             </PresentationGroup>
             <PresentationGroup
-              :enabled="$vuetify.theme.name === 'nodes'"
+              :enabled="isNodes"
               class="nodes-policy-options"
             >
               <v-col
@@ -274,20 +274,20 @@
             </v-card-subtitle>
             <v-card-text>
               <v-row><v-col>{{ $t('ruleset.format') }}</v-col><v-col>{{ item.format }}</v-col></v-row>
-              <v-row v-if="$vuetify.theme.name !== 'nodes' || item.type === 'remote'">
+              <v-row v-if="!isNodes || item.type === 'remote'">
                 <v-col>{{ $t('objects.outbound') }}</v-col><v-col>{{ item.http_client?.detour ?? '-' }}</v-col>
               </v-row>
-              <v-row v-if="$vuetify.theme.name !== 'nodes' || item.type === 'remote'">
+              <v-row v-if="!isNodes || item.type === 'remote'">
                 <v-col>{{ $t('actions.update') }}</v-col><v-col>{{ item.update_interval ?? '-' }}</v-col>
               </v-row>
             
-              <v-row v-if="$vuetify.theme.name === 'nodes' && item.type === 'local'">
+              <v-row v-if="isNodes && item.type === 'local'">
                 <v-col>{{ $t('transport.path') }}</v-col><v-col>{{ item.path || '-' }}</v-col>
               </v-row>
-              <v-row v-if="$vuetify.theme.name === 'nodes' && item.type === 'remote'">
+              <v-row v-if="isNodes && item.type === 'remote'">
                 <v-col>URL</v-col><v-col>{{ item.url || '-' }}</v-col>
               </v-row>
-              <v-row v-if="$vuetify.theme.name === 'nodes' && item.type === 'remote' && typeof item.http_client === 'string'">
+              <v-row v-if="isNodes && item.type === 'remote' && typeof item.http_client === 'string'">
                 <v-col>{{ $t('basic.httpClient.title') }}</v-col><v-col>{{ item.http_client }}</v-col>
               </v-row>
             </v-card-text>
@@ -381,50 +381,23 @@
               <v-row><v-col>{{ item.type != undefined ? $t('rule.logical') + ' (' + item.mode + ')' : $t('rule.simple') }}</v-col></v-row>
             </v-card-subtitle>
             <v-card-text>
-              <v-row><v-col>{{ $t('admin.action') }}</v-col><v-col>{{ $vuetify.theme.name === 'nodes' ? (item.action || 'route') : item.action }}</v-col></v-row>
-              <v-row
-                v-if="$vuetify.theme.name === 'nodes'"
-                class="nodes-rule-facts"
-                :class="{ 'nodes-rule-facts--empty': !ruleFacts(item, 'route').length, 'nodes-rule-facts--many': ruleFacts(item, 'route').length > 1 }"
-              >
-                <div
-                  v-for="fact in ruleFacts(item, 'route')"
-                  :key="fact.key"
-                  class="nodes-rule-fact"
-                >
-                  <span>{{ $te(fact.label) ? $t(fact.label) : fact.label }}</span>
-                  <strong>{{ typeof fact.value === 'boolean' ? $t(fact.value ? 'yes' : 'no') : factValue(fact.value) }}</strong>
-                </div>
-              </v-row>
+              <v-row><v-col>{{ $t('admin.action') }}</v-col><v-col>{{ isNodes ? (item.action || 'route') : item.action }}</v-col></v-row>
+              <RuleFacts
+                v-if="isNodes"
+                :rule="item"
+                kind="route"
+              />
               <v-row v-else>
                 <v-col>{{ $t('objects.outbound') }}</v-col><v-col>{{ item.outbound ?? '-' }}</v-col>
               </v-row>
               <v-row>
                 <v-col>{{ $t('pages.rules') }}</v-col><v-col>
                   {{ item.rules ? item.rules.length : Object.keys(item).filter(r => !actionKeys.includes(r)).length }}
-                  <div
-                    v-if="$vuetify.theme.name === 'nodes'"
-                    class="nodes-condition-values"
-                  >
-                    <template v-if="item.rules">
-                      <div
-                        v-for="(condition, ci) in item.rules"
-                        :key="ci"
-                        class="nodes-condition-line"
-                      >
-                        {{ JSON.stringify(condition) }}
-                      </div>
-                    </template>
-                    <template v-else>
-                      <div
-                        v-for="k in Object.keys(item).filter(r => !actionKeys.includes(r) && r !== 'invert' && r !== 'type' && r !== 'mode')"
-                        :key="k"
-                        class="nodes-condition-line"
-                      >
-                        <code>{{ k }}</code><span>{{ Array.isArray(item[k]) ? item[k].join(', ') : typeof item[k] === 'object' ? JSON.stringify(item[k]) : item[k] }}</span>
-                      </div>
-                    </template>
-                  </div>
+                  <RuleConditions
+                    v-if="isNodes"
+                    :rule="item"
+                    :action-keys="actionKeys"
+                  />
                 </v-col>
               </v-row>
               <v-row><v-col>{{ $t('rule.invert') }}</v-col><v-col>{{ $t((item.invert ?? false) ? 'yes' : 'no') }}</v-col></v-row>
@@ -519,7 +492,9 @@
 </template>
 
 <script lang="ts" setup>
-import { ruleFacts, factValue } from '@/themes/nodes/ruleFacts'
+import RuleFacts from '@/themes/nodes/components/RuleFacts.vue'
+import RuleConditions from '@/themes/nodes/components/RuleConditions.vue'
+import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
 import PresentationGroup from '@/themes/nodes/components/PresentationGroup'
 import PolicyWorkspace from '@/themes/nodes/components/PolicyWorkspace'
 import Data from '@/store/modules/data'
@@ -533,6 +508,8 @@ import RuleImport from '@/layouts/modals/RuleImport.vue'
 import { Config } from '@/types/config'
 import { actionKeys, logicalRule, rule, ruleset } from '@/types/rules'
 import { FindDiff } from '@/plugins/utils'
+
+const { isNodes } = useThemeSwitcher()
 
 // A routing rule as this page moves it around. The rule modal fills in a whole
 // one, but an imported or preset rule carries only the keys it sets, and a

@@ -1,14 +1,14 @@
 <template>
   <v-card
     :loading="loading"
-    :class="{ 'nodes-settings': $vuetify.theme.name === 'nodes' }"
+    :class="{ 'nodes-settings': isNodes }"
   >
     <v-tabs
       v-model="tab"
       class="nodes-page-tabs"
       color="primary"
-      :direction="$vuetify.theme.name === 'nodes' && $vuetify.display.mdAndUp ? 'vertical' : 'horizontal'"
-      :align-tabs="$vuetify.theme.name === 'nodes' ? 'start' : 'center'"
+      :direction="isNodes && $vuetify.display.mdAndUp ? 'vertical' : 'horizontal'"
+      :align-tabs="isNodes ? 'start' : 'center'"
       show-arrows
     >
       <v-tab value="t1">
@@ -396,6 +396,7 @@
 </template>
 
 <script lang="ts" setup>
+import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
 import { i18n } from '@/locales'
 import { Ref, computed, inject, onMounted, ref } from 'vue'
 import HttpUtils from '@/plugins/httputil'
@@ -404,6 +405,8 @@ import SubJsonExtVue from '@/components/SubJsonExt.vue'
 import SubClashExtVue from '@/components/SubClashExt.vue'
 import { push } from 'notivue'
 import Data from '@/store/modules/data'
+
+const { isNodes } = useThemeSwitcher()
 const tab = ref("t1")
 const loading:Ref = inject('loading')?? ref(false)
 const oldSettings = ref<Record<string, string>>({})

@@ -256,51 +256,22 @@
         :cell-props="isNodes ? ({ column }) => ({ 'data-field': column.key, 'data-label': column.title, 'aria-label': column.title }) : undefined"
         :mobile-breakpoint="isNodes ? 0 : 'sm'"
         width="100%"
-        class="elevation-3 rounded nodes-clients-table"
+        class="elevation-3 rounded"
         :class="{ 'client-roster': isNodes }"
         @update:items-per-page="setItemPerPage($event)"
       >
         <template
           v-if="isNodes"
-          #headers="{ columns, sortBy, toggleSort, isSorted, getSortIcon }"
+          #headers="table"
         >
           <tr>
             <th
               scope="colgroup"
-              :colspan="columns.length"
+              :colspan="table.columns.length"
             >
               <div class="client-roster-sort">
                 <span class="client-roster-sort-label">{{ filterSettings.enabled ? filterSettings.filteredClients.length : clients.length }} · {{ $t('pages.clients') }}</span>
-                <v-menu :close-on-content-click="false">
-                  <template #activator="{ props }">
-                    <v-btn
-                      v-bind="props"
-                      variant="text"
-                      prepend-icon="mdi-sort"
-                      append-icon="mdi-chevron-down"
-                    >
-                      {{ $vuetify.locale.t('$vuetify.dataTable.sortBy') }}<template v-if="sortBy.length">
-                        · {{ columns.find(c=>c.key===sortBy[0]?.key)?.title }}
-                      </template>
-                    </v-btn>
-                  </template>
-                  <v-list density="compact">
-                    <v-list-item
-                      v-for="column in columns.filter(c=>c.sortable && c.title)"
-                      :key="column.key ?? column.title"
-                      :title="column.title"
-                      :active="isSorted(column)"
-                      @click="toggleSort(column)"
-                    >
-                      <template #append>
-                        <v-icon
-                          v-if="isSorted(column)"
-                          :icon="getSortIcon(column)"
-                        />
-                      </template>
-                    </v-list-item>
-                  </v-list>
-                </v-menu>
+                <TableSortMenu :table="table" />
               </div>
             </th>
           </tr>
@@ -498,6 +469,7 @@
   </v-row>
 </template>
 <script lang="ts" setup>
+import TableSortMenu from '@/themes/nodes/components/TableSortMenu.vue'
 import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
 import IPControlDialog from '@/features/antiabuse/components/IPControlDialog.vue'
 import Data from '@/store/modules/data'

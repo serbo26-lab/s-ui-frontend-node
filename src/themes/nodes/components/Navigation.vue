@@ -57,18 +57,14 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import NodesDock from './Dock.vue'
 
-type Item = { path: string, title: string, icon: string }
-const props = defineProps<{ compact: boolean, items: Item[] }>()
+import { nodesSectionStarts, type NavigationItem } from '@/layouts/default/navigation'
+const props = defineProps<{ compact: boolean, items: NavigationItem[] }>()
 defineEmits<{ logout: [] }>()
 const route = useRoute()
-const groupStarts: Record<string, string> = {
-  '/': 'nodesTheme.overview', '/inbounds': 'nodesTheme.infrastructure',
-  '/tls': 'nodesTheme.configuration', '/admins': 'nodesTheme.administration',
-}
 const groups = computed(() => {
-  const result: { label: string, items: Item[] }[] = []
+  const result: { label: string, items: NavigationItem[] }[] = []
   for (const item of props.items) {
-    const label = groupStarts[item.path]
+    const label = nodesSectionStarts[item.path]
     if (label || !result.length) result.push({ label: label || 'nodesTheme.overview', items: [] })
     result.at(-1)?.items.push(item)
   }

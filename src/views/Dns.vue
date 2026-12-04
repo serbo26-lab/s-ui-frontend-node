@@ -54,8 +54,8 @@
     </v-col>
   </v-row>
   <PolicyWorkspace
-    :enabled="$vuetify.theme.name === 'nodes'"
-    class="nodes-policy-workspace nodes-dns-workspace"
+    :enabled="isNodes"
+    class="nodes-policy-workspace"
   >
     <template #config>
       <v-row class="nodes-object-grid nodes-config">
@@ -68,7 +68,7 @@
         <v-col cols="12">
           <v-row>
             <PresentationGroup
-              :enabled="$vuetify.theme.name === 'nodes'"
+              :enabled="isNodes"
               class="nodes-policy-fields"
             >
               <v-col
@@ -126,7 +126,7 @@
               </v-col>
             </PresentationGroup>
             <PresentationGroup
-              :enabled="$vuetify.theme.name === 'nodes'"
+              :enabled="isNodes"
               class="nodes-policy-options"
             >
               <v-col cols="auto">
@@ -183,44 +183,44 @@
               </v-row>
             </v-card-subtitle>
             <v-card-text>
-              <v-row v-if="$vuetify.theme.name !== 'nodes' || ['tcp', 'udp', 'tls', 'quic', 'https', 'h3'].includes(item.type)">
+              <v-row v-if="!isNodes || ['tcp', 'udp', 'tls', 'quic', 'https', 'h3'].includes(item.type)">
                 <v-col>{{ $t('dns.server') }}</v-col>
                 <v-col>
                   {{ item.server?? '-' }}
                 </v-col>
               </v-row>
-              <v-row v-if="$vuetify.theme.name !== 'nodes' || ['tcp', 'udp', 'tls', 'quic', 'https', 'h3'].includes(item.type)">
+              <v-row v-if="!isNodes || ['tcp', 'udp', 'tls', 'quic', 'https', 'h3'].includes(item.type)">
                 <v-col>{{ $t('in.port') }}</v-col>
                 <v-col>
                   {{ item.server_port?? '-' }}
                 </v-col>
               </v-row>
-              <v-row v-if="$vuetify.theme.name !== 'nodes' || ['tls', 'quic', 'https', 'h3'].includes(item.type)">
+              <v-row v-if="!isNodes || ['tls', 'quic', 'https', 'h3'].includes(item.type)">
                 <v-col>{{ $t('objects.tls') }}</v-col>
                 <v-col>
                   {{ Object.hasOwn(item,'tls') ? $t(item.tls?.enabled ? 'enable' : 'disable') : '-' }}
                 </v-col>
               </v-row>
             
-              <v-row v-if="$vuetify.theme.name === 'nodes' && item.type === 'local'">
+              <v-row v-if="isNodes && item.type === 'local'">
                 <v-col>{{ $t('dns.local.preferGo') }}</v-col><v-col>{{ $t(item.prefer_go ? 'yes' : 'no') }}</v-col>
               </v-row>
-              <v-row v-if="$vuetify.theme.name === 'nodes' && item.type === 'hosts'">
+              <v-row v-if="isNodes && item.type === 'hosts'">
                 <v-col>{{ $t('transport.path') }}</v-col><v-col>{{ item.path != null ? factValue(item.path) : '-' }}</v-col>
               </v-row>
-              <v-row v-if="$vuetify.theme.name === 'nodes' && item.type === 'dhcp'">
+              <v-row v-if="isNodes && item.type === 'dhcp'">
                 <v-col>{{ $t('types.tun.ifName') }}</v-col><v-col>{{ item.interface != null ? factValue(item.interface) : '-' }}</v-col>
               </v-row>
-              <v-row v-if="$vuetify.theme.name === 'nodes' && item.type === 'fakeip'">
+              <v-row v-if="isNodes && item.type === 'fakeip'">
                 <v-col>{{ $t('dns.rule.inet4Range') }}</v-col><v-col>{{ item.inet4_range != null ? factValue(item.inet4_range) : '-' }}</v-col>
               </v-row>
-              <v-row v-if="$vuetify.theme.name === 'nodes' && item.type === 'fakeip'">
+              <v-row v-if="isNodes && item.type === 'fakeip'">
                 <v-col>{{ $t('dns.rule.inet6Range') }}</v-col><v-col>{{ item.inet6_range != null ? factValue(item.inet6_range) : '-' }}</v-col>
               </v-row>
-              <v-row v-if="$vuetify.theme.name === 'nodes' && item.type === 'tailscale'">
+              <v-row v-if="isNodes && item.type === 'tailscale'">
                 <v-col>{{ $t('objects.endpoint') }}</v-col><v-col>{{ item.endpoint != null ? factValue(item.endpoint) : '-' }}</v-col>
               </v-row>
-              <v-row v-if="$vuetify.theme.name === 'nodes' && item.type === 'resolved'">
+              <v-row v-if="isNodes && item.type === 'resolved'">
                 <v-col>{{ $t('objects.service') }}</v-col><v-col>{{ item.service != null ? factValue(item.service) : '-' }}</v-col>
               </v-row>
             </v-card-text>
@@ -321,23 +321,14 @@
               <v-row>
                 <v-col>{{ $t('admin.action') }}</v-col>
                 <v-col>
-                  {{ $vuetify.theme.name === 'nodes' ? (item.action || 'route') : item.action }}
+                  {{ isNodes ? (item.action || 'route') : item.action }}
                 </v-col>
               </v-row>
-              <v-row
-                v-if="$vuetify.theme.name === 'nodes'"
-                class="nodes-rule-facts"
-                :class="{ 'nodes-rule-facts--empty': !ruleFacts(item, 'dns').length, 'nodes-rule-facts--many': ruleFacts(item, 'dns').length > 1 }"
-              >
-                <div
-                  v-for="fact in ruleFacts(item, 'dns')"
-                  :key="fact.key"
-                  class="nodes-rule-fact"
-                >
-                  <span>{{ $te(fact.label) ? $t(fact.label) : fact.label }}</span>
-                  <strong>{{ typeof fact.value === 'boolean' ? $t(fact.value ? 'yes' : 'no') : factValue(fact.value) }}</strong>
-                </div>
-              </v-row>
+              <RuleFacts
+                v-if="isNodes"
+                :rule="item"
+                kind="dns"
+              />
               <v-row v-else>
                 <v-col>{{ $t('dns.server') }}</v-col>
                 <v-col>
@@ -348,29 +339,11 @@
                 <v-col>{{ $t('pages.rules') }}</v-col>
                 <v-col>
                   {{ item.rules ? item.rules.length : Object.keys(item).filter(r => !actionDnsRuleKeys.includes(r)).length }}
-                  <div
-                    v-if="$vuetify.theme.name === 'nodes'"
-                    class="nodes-condition-values"
-                  >
-                    <template v-if="item.rules">
-                      <div
-                        v-for="(condition, ci) in item.rules"
-                        :key="ci"
-                        class="nodes-condition-line"
-                      >
-                        {{ JSON.stringify(condition) }}
-                      </div>
-                    </template>
-                    <template v-else>
-                      <div
-                        v-for="k in Object.keys(item).filter(r => !actionDnsRuleKeys.includes(r) && r !== 'invert' && r !== 'type' && r !== 'mode')"
-                        :key="k"
-                        class="nodes-condition-line"
-                      >
-                        <code>{{ k }}</code><span>{{ Array.isArray(item[k]) ? item[k].join(', ') : typeof item[k] === 'object' ? JSON.stringify(item[k]) : item[k] }}</span>
-                      </div>
-                    </template>
-                  </div>
+                  <RuleConditions
+                    v-if="isNodes"
+                    :rule="item"
+                    :action-keys="actionDnsRuleKeys"
+                  />
                 </v-col>
               </v-row>
               <v-row>
@@ -472,7 +445,10 @@
 </template>
 
 <script lang="ts" setup>
-import { ruleFacts, factValue } from '@/themes/nodes/ruleFacts'
+import RuleFacts from '@/themes/nodes/components/RuleFacts.vue'
+import { factValue } from '@/themes/nodes/ruleFacts'
+import RuleConditions from '@/themes/nodes/components/RuleConditions.vue'
+import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
 import PresentationGroup from '@/themes/nodes/components/PresentationGroup'
 import PolicyWorkspace from '@/themes/nodes/components/PolicyWorkspace'
 import Data from '@/store/modules/data'
@@ -482,6 +458,8 @@ import DnsRuleVue from '@/layouts/modals/DnsRule.vue'
 import { Config } from '@/types/config'
 import { actionDnsRuleKeys, Dns, dnsRule, DnsServer } from '@/types/dns'
 import { FindDiff } from '@/plugins/utils'
+
+const { isNodes } = useThemeSwitcher()
 
 const oldConfig = ref(<Partial<Config>>{})
 const loading = ref(false)

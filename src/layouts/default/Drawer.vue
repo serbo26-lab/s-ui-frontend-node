@@ -11,8 +11,8 @@
     v-else
     v-model="showDrawer"
     :temporary="isMobile"
-    :expand-on-hover="!isMobile && !isNodes"
-    :rail="!isMobile && (!isNodes || !displayDrawer)"
+    :expand-on-hover="!isMobile"
+    :rail="!isMobile"
     :width="isNodes ? 232 : undefined"
     :permanent="!isMobile"
     @click="isMobile ? $emit('toggleDrawer') : null"
@@ -37,14 +37,14 @@
       nav
     >
       <template
-        v-for="(item, index) in menu"
+        v-for="item in menu"
         :key="item.title"
       >
         <v-list-subheader
-          v-if="isNodes && (isMobile || displayDrawer) && sectionStarts[index]"
+          v-if="isNodes && nodesSectionStarts[item.path]"
           class="nodes-nav-section"
         >
-          {{ $t(sectionStarts[index]) }}
+          {{ $t(nodesSectionStarts[item.path] ?? '') }}
         </v-list-subheader>
         <v-list-item
           link
@@ -72,7 +72,7 @@
 import { computed } from 'vue'
 import router from '@/router'
 import { logout } from '@/plugins/httputil'
-import { menu } from './navigation'
+import { menu, nodesSectionStarts } from './navigation'
 import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
 import NodesNavigation from '@/themes/nodes/components/Navigation.vue'
 
@@ -81,19 +81,7 @@ const { isNodes } = useThemeSwitcher()
 const props = defineProps<{ isMobile: boolean, displayDrawer: boolean, inlineDock: boolean }>()
 defineEmits<{ toggleDrawer: [] }>()
 
-const showDrawer = computed((): boolean => {
-  return isNodes.value && !props.isMobile ? true : props.displayDrawer
-})
-
-
-
-// Section boundaries use the existing navigation list, not a second menu.
-const sectionStarts = Object.fromEntries(menu.map((item, index) => [index, ({
-  '/': 'nodesTheme.overview',
-  '/inbounds': 'nodesTheme.infrastructure',
-  '/tls': 'nodesTheme.configuration',
-  '/admins': 'nodesTheme.administration',
-} as Record<string, string>)[item.path]]).filter(([, label]) => label)) as Record<number, string>
+const showDrawer = computed(() => props.displayDrawer)
 
 const nodesIcons: Record<string, string> = {
   '/': 'mdi-home-outline',

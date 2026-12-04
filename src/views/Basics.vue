@@ -195,8 +195,8 @@
         <v-data-table
           :headers="httpClientHeaders"
           class="nodes-http-tiles"
-          :mobile="$vuetify.theme.name === 'nodes' ? false : undefined"
-          :cell-props="$vuetify.theme.name === 'nodes' ? ({ column }) => ({ 'data-field': column.key, 'data-label': column.title }) : undefined"
+          :mobile="isNodes ? false : undefined"
+          :cell-props="isNodes ? ({ column }) => ({ 'data-field': column.key, 'data-label': column.title }) : undefined"
           :items="httpClients"
           :no-data-text="$t('basic.httpClient.none')"
           item-value="tag"
@@ -205,45 +205,16 @@
           items-per-page="-1"
         >
           <template
-            v-if="$vuetify.theme.name === 'nodes'"
-            #headers="{ columns, sortBy, toggleSort, isSorted, getSortIcon }"
+            v-if="isNodes"
+            #headers="table"
           >
             <tr>
               <th
                 scope="colgroup"
-                :colspan="columns.length"
+                :colspan="table.columns.length"
               >
                 <div class="nodes-http-sort">
-                  <v-menu :close-on-content-click="false">
-                    <template #activator="{ props }">
-                      <v-btn
-                        v-bind="props"
-                        variant="text"
-                        prepend-icon="mdi-sort"
-                        append-icon="mdi-chevron-down"
-                      >
-                        {{ $vuetify.locale.t('$vuetify.dataTable.sortBy') }}<template v-if="sortBy.length">
-                          · {{ columns.find(c=>c.key===sortBy[0]?.key)?.title }}
-                        </template>
-                      </v-btn>
-                    </template>
-                    <v-list density="compact">
-                      <v-list-item
-                        v-for="column in columns.filter(c=>c.sortable && c.title)"
-                        :key="column.key ?? column.title"
-                        :title="column.title"
-                        :active="isSorted(column)"
-                        @click="toggleSort(column)"
-                      >
-                        <template #append>
-                          <v-icon
-                            v-if="isSorted(column)"
-                            :icon="getSortIcon(column)"
-                          />
-                        </template>
-                      </v-list-item>
-                    </v-list>
-                  </v-menu>
+                  <TableSortMenu :table="table" />
                 </div>
               </th>
             </tr>
@@ -648,6 +619,8 @@
 </template>
 
 <script lang="ts" setup>
+import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
+import TableSortMenu from '@/themes/nodes/components/TableSortMenu.vue'
 import Data from '@/store/modules/data'
 import Dial from '@/components/Dial.vue'
 import HttpClientVue from '@/layouts/modals/HttpClient.vue'
@@ -658,6 +631,8 @@ import { HttpClient } from '@/types/httpClient'
 import { FindDiff } from '@/plugins/utils'
 import { i18n } from '@/locales'
 import { LOG_DOC, NTP_DOC, EXPERIMENTAL_DOC, CACHE_FILE_DOC, CLASH_API_DOC, V2RAY_API_DOC } from '@/plugins/docs'
+
+const { isNodes } = useThemeSwitcher()
 
 const oldConfig = ref({})
 const loading = ref(false)
