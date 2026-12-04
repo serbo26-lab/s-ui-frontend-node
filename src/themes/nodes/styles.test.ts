@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
 const directory = join(process.cwd(), 'src/themes/nodes')
-const styles = readdirSync(directory, { recursive: true }).filter(name => name.endsWith('.css'))
+const styles = readdirSync(directory, { recursive: true, encoding: 'utf8' }).filter((name): name is string => typeof name === 'string' && name.endsWith('.css'))
   .map(name => readFileSync(join(directory, name), 'utf8')).join('\n')
 
 describe('Nodes style dependencies', () => {
