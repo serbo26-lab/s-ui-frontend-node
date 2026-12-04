@@ -156,6 +156,14 @@
     "inherit": "Use template values",
     "operationFailed": "Operation failed",
     "errors": {
+      "node_configuration_version_conflict": "Configuration changed. Your draft has been kept.",
+      "node_configuration_identity_conflict": "Inbound identities changed. Your draft has been kept.",
+      "node_configuration_managed_field": "This field is managed by the panel.",
+      "node_configuration_access_managed": "Manage client users and credentials in Clients.",
+      "node_configuration_too_large": "The configuration is too large.",
+      "node_runtime_configuration_upgrade_required": "Update the node agent to view the applied configuration.",
+      "node_runtime_configuration_unavailable": "@:nodeUI.configuration.liveFailed",
+      "invalid_runtime_configuration": "@:nodeUI.configuration.liveFailed",
       "structural_update_failed": "The agent could not apply the settings. Check the node status and retry.",
       "node_firewall_failed": "Could not update the node firewall rules. Check SSH access and firewall configuration.",
       "node_domain_not_ready": "Waiting for the node domain. Settings will apply once DNS is ready.",
@@ -291,7 +299,43 @@
       "node_address_use_pool": "Change the published IP in IP addresses.",
       "node_reboot_conflict": "The node has changed. Reopen the confirmation and try again.",
       "node_reboot_failed": "Could not confirm the reboot request. Check the node status before retrying.",
-      "node_host_maintenance_failed": "Could not configure swap or log limits. Check free disk space, filesystem support and host permissions."
+      "node_host_maintenance_failed": "Could not configure swap or log limits. Check free disk space, filesystem support and host permissions.",
+      "node_website_agent_update_required": "Update the node agent before enabling the website.",
+      "node_website_domain_required": "Configure the domain and certificate of this node first.",
+      "node_website_install_failed": "Could not install nginx. Check SSH access and the package manager.",
+      "node_website_apply_failed": "Could not apply the website. Check the node status and occupied ports.",
+      "node_website_transport_path_invalid": "Set a valid transport path.",
+      "node_website_domain_invalid": "@:nodeUI.errors.node_website_domain_required",
+      "node_website_certificate_required": "@:nodeUI.errors.node_website_domain_required",
+      "node_website_certificate_unavailable": "@:nodeUI.errors.node_website_domain_required",
+      "node_website_certificate_invalid": "@:nodeUI.errors.node_website_domain_required",
+      "node_website_state_required": "@:nodeUI.errors.node_website_domain_required",
+      "node_website_nginx_missing": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_nginx_config_invalid": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_nginx_start_failed": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_nginx_reload_failed": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_nginx_not_ready": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_nginx_stop_failed": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_port_conflict": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_inbound_invalid": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_listener_invalid": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_listener_conflict": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_shared_invalid": "The shared website port configuration is invalid.",
+      "node_website_shared_unsupported": "This connection cannot use the shared website port.",
+      "node_website_route_conflict": "Website transport paths overlap.",
+      "node_website_managed_configuration": "@:nodeUI.errors.node_configuration_managed_field"
+    },
+    "configuration": {
+      "title": "@:objects.config",
+      "saved": "@:nodeUI.intentSaved",
+      "actual": "Applied config",
+      "unsaved": "Unsaved changes",
+      "conflict": "Configuration changed. Your draft has been kept.",
+      "discard": "Discard changes and reload",
+      "loadFailed": "Unable to load the configuration.",
+      "liveFailed": "Unable to read the applied configuration.",
+      "invalidJSON": "Enter a valid JSON object.",
+      "unresolved": "Waiting for managed fields"
     },
     "states": {
       "ready": "Ready",
@@ -333,6 +377,13 @@
     "reboot": "Reboot server",
     "rebootConfirm": "Reboot the server hosting {name}? All connections on this VPS will be interrupted.",
     "rebootRequested": "Reboot requested.",
-    "rebootFailed": "Could not confirm the reboot request. Check the node status before retrying."
+    "rebootFailed": "Could not confirm the reboot request. Check the node status before retrying.",
+    "websitePlan": {
+      "shared": "Shared port",
+      "separate": "Separate port",
+      "unsupported": "Unsupported",
+      "loadFailed": "Unable to read the applied website ports."
+    },
+    "website": "Website"
   }
 }

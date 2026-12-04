@@ -255,7 +255,10 @@
             </v-row>
           </template>
           <template v-if="inTls.reality && (managedMaterial || outTls.reality)">
-            <v-row>
+            <v-row v-if="$slots['handshake-target']">
+              <slot name="handshake-target" />
+            </v-row>
+            <v-row v-else>
               <v-col
                 v-if="$slots['handshake-source']"
                 cols="12"

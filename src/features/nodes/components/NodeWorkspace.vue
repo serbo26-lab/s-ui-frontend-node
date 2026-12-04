@@ -65,6 +65,21 @@
     :offer="agentUpdate"
     @close="rebootOpen=false"
   />
+  <NodeWebsite
+    v-if="selected"
+    :visible="websiteOpen"
+    :node="selected"
+    :inbounds="store.inbounds.filter(i => i.node_id === selectedId && i.enable && !i.retired)"
+    :domain="store.resources.domains.find(d => d.node_id === selectedId)?.fqdn || ''"
+    @close="websiteOpen=false"
+  />
+  <NodeConfiguration
+    v-if="configurationNode"
+    :visible="configurationOpen"
+    :node="configurationNode"
+    @close="configurationOpen=false"
+    @saved="configurationSaved"
+  />
   <NodeSpecEntry
     :visible="overrideOpen"
     :value="editingEntry"
@@ -73,6 +88,7 @@
     :node-address="selected?.linkaddress"
     :node-domain="store.resources.domains.find(d => d.node_id === selectedId && d.state === 'ready')?.applied_fqdn"
     :node-ip="store.installations.find(i => i.node_id === selectedId)?.ip"
+    :node-website="selected?.website"
     :detour-targets="detourTargets"
     :busy="busy"
     :error="error"
@@ -229,6 +245,20 @@
                   activator="parent"
                   location="top"
                   :text="$t('nodes.openNode')"
+                />
+              </v-btn>
+              <v-btn
+                v-if="isManagedNode(node)"
+                icon="mdi-code-json"
+                :aria-label="$t('nodeUI.configuration.title')+' '+node.name"
+                :disabled="busy || !!activeNodeJob(node.id)"
+                @click="openConfiguration(node)"
+              >
+                <v-icon />
+                <v-tooltip
+                  activator="parent"
+                  location="top"
+                  :text="$t('nodeUI.configuration.title')"
                 />
               </v-btn>
               <v-btn
@@ -471,6 +501,12 @@
                       append-icon="mdi-chevron-right"
                       :disabled="busy||selectedInstalling"
                       @click="addressesOpen=true"
+                    />
+                    <v-list-item
+                      :title="$t('nodeUI.website')"
+                      append-icon="mdi-chevron-right"
+                      :disabled="busy||selectedInstalling"
+                      @click="websiteOpen=true"
                     />
                     <template v-if="store.installations.some(i=>i.node_id===selectedId)">
                       <v-divider />
@@ -807,6 +843,8 @@ import Stats from '@/layouts/modals/Stats.vue'
 import Http from '@/plugins/httputil'
 import { nodeErrorCode } from '@/features/nodes/types/nodeErrors'
 import NodeReboot from '@/features/nodes/dialogs/NodeReboot.vue'
+import NodeWebsite from '@/features/nodes/dialogs/NodeWebsite.vue'
+import NodeConfiguration from '@/features/nodes/dialogs/NodeConfiguration.vue'
 import type {
   NodeTemplate,
   DNSProfile,
@@ -959,6 +997,19 @@ let confirmAction: () => Promise<void> = async () => {},
 const dnsAlreadyRemoved = ref(false)
 const addressesOpen = ref(false)
 const rebootOpen = ref(false)
+const websiteOpen = ref(false)
+const configurationOpen = ref(false)
+const configurationNode = ref<NodeRecord>()
+function openConfiguration(node: NodeRecord) {
+  configurationNode.value = node
+  configurationOpen.value = true
+}
+async function configurationSaved() {
+  await refresh()
+  if (!alive || selectedId.value !== configurationNode.value?.id || overrideOpen.value) return
+  selectedInboundIds.value = [...(selected.value?.inbound_template_ids ?? [])]
+  selectionVersion.value = selected.value?.settings_version ?? 0
+}
 const serverAlreadyStopped = ref(false)
 const allowDnsConfirmation = ref(false)
 const dnsCleanupErrors = new Set([

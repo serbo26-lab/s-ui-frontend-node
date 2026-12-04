@@ -14,6 +14,7 @@ import type {
 } from '@/features/nodes/types/nodes'
 import { push } from 'notivue'
 import { i18n } from '@/locales'
+import type { NodeConfiguration, NodeConfigurationSave } from '@/features/nodes/types/nodeConfiguration'
 
 let requestSession = 0
 export function invalidateNodesRequests() {
@@ -42,6 +43,28 @@ export default defineStore('Nodes', {
     resourcesFailed: false,
   }),
   actions: {
+    async saveConfiguration(payload: NodeConfigurationSave): Promise<NodeConfiguration | undefined> {
+      this.writeEpoch++
+      this.writes++
+      this.lastSaveError = ''
+      const session = requestSession
+      let saved: NodeConfiguration | undefined
+      try {
+        const result = await HttpUtils.post<NodeConfiguration>('api/node-configuration', {
+          data: JSON.stringify(payload),
+        })
+        if (session !== requestSession) return
+        if (result.success) saved = result.obj
+        else this.lastSaveError = result.msg
+      } catch {
+        if (session === requestSession) this.lastSaveError = i18n.global.t('nodes.saveFailed')
+      } finally {
+        if (session === requestSession) this.writes = Math.max(0, this.writes - 1)
+      }
+      if (session !== requestSession) return
+      if (saved) await this.refreshAfterProvision(session)
+      return session === requestSession ? saved : undefined
+    },
     async updateAgent(offer: NodeAgentUpdate, requestKey: string): Promise<boolean> {
       return this.hostOperation('api/node-agent-update', {
         node_id: offer.node_id,
@@ -57,14 +80,25 @@ export default defineStore('Nodes', {
         request_key: requestKey,
       })
     },
-    async hostOperation(endpoint: string, payload: Record<string, unknown>): Promise<boolean> {
+    async saveWebsite(node: NodeRecord, enabled: boolean): Promise<boolean> {
+      return this.hostOperation('api/node-website', {
+        node_id: node.id,
+        expected_version: node.settings_version,
+        expected_generation: node.management_generation,
+        enabled,
+      }, 300000)
+    },
+    async hostOperation(endpoint: string, payload: Record<string, unknown>, timeout?: number): Promise<boolean> {
       this.writeEpoch++
       this.writes++
       this.lastSaveError = ''
       const session = requestSession
       let success = false
       try {
-        const result = await HttpUtils.post(endpoint, { data: JSON.stringify(payload) })
+        const data = { data: JSON.stringify(payload) }
+        const result = timeout
+          ? await HttpUtils.post(endpoint, data, { timeout })
+          : await HttpUtils.post(endpoint, data)
         if (session !== requestSession) return false
         success = result.success
         if (!success) this.lastSaveError = result.msg

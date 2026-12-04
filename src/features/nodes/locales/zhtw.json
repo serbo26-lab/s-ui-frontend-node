@@ -156,6 +156,14 @@
     "inherit": "使用範本值",
     "operationFailed": "操作失敗",
     "errors": {
+      "node_configuration_version_conflict": "設定已變更。你的草稿已保留。",
+      "node_configuration_identity_conflict": "入站識別碼已變更。你的草稿已保留。",
+      "node_configuration_managed_field": "此欄位由面板管理。",
+      "node_configuration_access_managed": "請在用戶端頁面管理使用者和憑證。",
+      "node_configuration_too_large": "設定過大。",
+      "node_runtime_configuration_upgrade_required": "請更新節點代理以查看已套用的設定。",
+      "node_runtime_configuration_unavailable": "@:nodeUI.configuration.liveFailed",
+      "invalid_runtime_configuration": "@:nodeUI.configuration.liveFailed",
       "structural_update_failed": "代理程式無法套用設定。請檢查節點狀態後重試。",
       "node_firewall_failed": "無法更新節點防火牆規則。請檢查 SSH 存取及防火牆設定。",
       "node_domain_not_ready": "等待節點網域。DNS 就緒後將套用設定。",
@@ -291,7 +299,43 @@
       "node_address_use_pool": "請在 IP 位址中變更已發佈 IP。",
       "node_reboot_conflict": "節點設定已變更。請重新開啟確認視窗後重試。",
       "node_reboot_failed": "無法確認重新啟動要求。重試前請檢查節點狀態。",
-      "node_host_maintenance_failed": "無法設定交換空間或日誌限制。請檢查可用磁碟空間、檔案系統支援和伺服器權限。"
+      "node_host_maintenance_failed": "無法設定交換空間或日誌限制。請檢查可用磁碟空間、檔案系統支援和伺服器權限。",
+      "node_website_agent_update_required": "啟用網站前，請先更新節點代理程式。",
+      "node_website_domain_required": "請先設定此節點的網域名稱和憑證。",
+      "node_website_install_failed": "無法安裝 nginx。請檢查 SSH 存取權限和套件管理員。",
+      "node_website_apply_failed": "無法套用網站設定。請檢查節點狀態和連接埠使用情況。",
+      "node_website_transport_path_invalid": "請設定有效的傳輸路徑。",
+      "node_website_domain_invalid": "@:nodeUI.errors.node_website_domain_required",
+      "node_website_certificate_required": "@:nodeUI.errors.node_website_domain_required",
+      "node_website_certificate_unavailable": "@:nodeUI.errors.node_website_domain_required",
+      "node_website_certificate_invalid": "@:nodeUI.errors.node_website_domain_required",
+      "node_website_state_required": "@:nodeUI.errors.node_website_domain_required",
+      "node_website_nginx_missing": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_nginx_config_invalid": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_nginx_start_failed": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_nginx_reload_failed": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_nginx_not_ready": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_nginx_stop_failed": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_port_conflict": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_inbound_invalid": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_listener_invalid": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_listener_conflict": "@:nodeUI.errors.node_website_apply_failed",
+      "node_website_shared_invalid": "網站共用連接埠設定無效。",
+      "node_website_shared_unsupported": "此連線無法使用網站共用連接埠。",
+      "node_website_route_conflict": "網站傳輸路徑重疊。",
+      "node_website_managed_configuration": "@:nodeUI.errors.node_configuration_managed_field"
+    },
+    "configuration": {
+      "title": "@:objects.config",
+      "saved": "@:nodeUI.intentSaved",
+      "actual": "已套用設定",
+      "unsaved": "尚未儲存的變更",
+      "conflict": "設定已變更。你的草稿已保留。",
+      "discard": "放棄變更並重新載入",
+      "loadFailed": "無法載入設定。",
+      "liveFailed": "無法讀取已套用的設定。",
+      "invalidJSON": "請輸入有效的 JSON 物件。",
+      "unresolved": "等待受管欄位"
     },
     "states": {
       "ready": "就緒",
@@ -333,6 +377,13 @@
     "reboot": "重新啟動伺服器",
     "rebootConfirm": "重新啟動代管 {name} 的伺服器？此 VPS 上的所有連線都將中斷。",
     "rebootRequested": "已要求重新啟動。",
-    "rebootFailed": "無法確認重新啟動要求。重試前請檢查節點狀態。"
+    "rebootFailed": "無法確認重新啟動要求。重試前請檢查節點狀態。",
+    "websitePlan": {
+      "shared": "共用連接埠",
+      "separate": "獨立連接埠",
+      "unsupported": "不支援",
+      "loadFailed": "無法讀取已套用的網站連接埠。"
+    },
+    "website": "網站"
   }
 }

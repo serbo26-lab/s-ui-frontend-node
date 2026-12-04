@@ -9,7 +9,7 @@
     managed-material
     :server-only="nodeOverride"
     :allow-reality="allowReality"
-    :handshake-from-source="sourceMode(tlsHandshakeSource) !== 'manual'"
+    :handshake-from-source="websiteTLS || sourceMode(tlsHandshakeSource) !== 'manual'"
     :validate-reality-target="(server, port) => handshakeError(tlsHandshakeSource, server, port)"
     :context-name="form.tag"
     @close="tlsOpen=false; tlsVisited=true"
@@ -22,22 +22,54 @@
         md="4"
       >
         <v-select
+          v-if="!websiteTLS"
           :model-value="sourceMode(tlsSniSource)"
           :items="sourceItems(sniPath, true, false)"
           :label="$t('nodeUI.fieldSource', { field: 'SNI' })"
           hide-details
           @update:model-value="tlsSniSource = valueSource(sniPath, $event)"
         />
+        <v-text-field
+          v-else
+          :model-value="$t('nodeUI.website')"
+          :label="$t('nodeUI.fieldSource', { field: 'SNI' })"
+          readonly
+          hide-details
+        />
       </v-col>
       <v-col
-        v-if="sourceMode(tlsSniSource) === 'manual'"
+        v-if="websiteTLS || sourceMode(tlsSniSource) === 'manual'"
         cols="12"
         sm="6"
         md="4"
       >
         <v-text-field
+          v-if="websiteTLS"
+          :model-value="nodeDomain || nodeAddress"
+          label="SNI"
+          readonly
+          hide-details
+        />
+        <v-text-field
+          v-else
           v-model="server.server_name"
           label="SNI"
+          hide-details
+        />
+      </v-col>
+    </template>
+    <template
+      v-if="websiteTLS"
+      #handshake-target
+    >
+      <v-col
+        cols="12"
+        sm="6"
+      >
+        <v-text-field
+          model-value="nginx"
+          :label="$t('types.shdwTls.hs')"
+          readonly
           hide-details
         />
       </v-col>
@@ -390,10 +422,12 @@ import TlsModal from '@/layouts/modals/Tls.vue'
 import OutJson from '@/components/OutJson.vue'
 import AddrVue from '@/components/Addr.vue'
 import Dial from '@/components/Dial.vue'
-import { isPublishedAddress } from '@/features/nodes/types/nodeForms'
+import { isPublishedAddress, serializeNodeInbound } from '@/features/nodes/types/nodeForms'
+import { nodeWebsiteMode } from '@/features/nodes/types/nodeWebsite'
 import { normalizeRealityHost, realityTargetIsListener } from '@/features/nodes/types/realityTarget'
 
 const props = defineProps<{
+  nodeWebsite?: boolean
   visible: boolean
   value?: SpecEntry
   loading?: boolean
@@ -430,6 +464,10 @@ const entry = ref(newEntry())
 const initial = openEntry(entry.value)
 const form = ref(initial.form)
 const tlsData = ref(initial.tls)
+const websiteTLS = computed(() => {
+  if (!props.nodeWebsite) return false
+  return !!nodeWebsiteMode(form.value.type, serializeNodeInbound(form.value, tlsData.value).options)
+})
 const profileId = ref(0)
 const sources = ref<Record<string, ValueSource>>(clone(entry.value.sources))
 const tlsOpen = ref(false)
@@ -533,6 +571,7 @@ function handshakeTarget(mode: SourceMode, server: string) {
 }
 
 function handshakeLoops(source: ValueSource | undefined, server: string, port: number) {
+  if (websiteTLS.value) return false
   if (sourceMode(sources.value['/listen']) !== 'manual') return false
   const mode = sourceMode(source)
   const localSource = mode === 'primary_domain' || mode === 'node_address'
@@ -553,6 +592,7 @@ function handshakeLoops(source: ValueSource | undefined, server: string, port: n
 }
 
 function handshakeError(source: ValueSource | undefined, server: string, port: number) {
+  if (websiteTLS.value) return ''
   if (!Number.isInteger(port) || port < 1 || port > 65535) return t('nodeUI.portInvalid')
   if (sourceMode(source) === 'manual' && !server.trim()) return t('nodeUI.targetRequired')
   return handshakeLoops(source, server, port) ? t('nodeUI.errors.node_reality_handshake_loop') : ''
