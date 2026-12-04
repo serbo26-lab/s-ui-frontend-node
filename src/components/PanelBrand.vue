@@ -19,7 +19,7 @@
     <span
       v-if="!markOnly"
       class="panel-brand__name"
-    >S-UI <strong>Nodes</strong></span>
+    ><span class="panel-brand__prefix">S-UI </span><strong>Nodes</strong></span>
   </span>
 </template>
 

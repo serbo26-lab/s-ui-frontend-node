@@ -199,6 +199,9 @@ html[data-sui-nodes] .v-main>.v-expansion-panels>.v-expansion-panel {
   }
 }
 @media(max-width:400px) {
+  html[data-sui-nodes] .nodes-brand .panel-brand__prefix {
+    display: none;
+  }
   html[data-sui-nodes] {
     --nodes-gutter: 12px;
   }
