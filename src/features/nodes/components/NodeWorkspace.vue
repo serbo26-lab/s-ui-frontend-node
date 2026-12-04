@@ -340,8 +340,8 @@
               {{ $t('nodes.status') }}
             </v-tab>
           </v-tabs>
-          <v-card-text class="py-0 px-4">
-            <v-container>
+          <v-card-text class="pa-4">
+            <v-container class="pa-0">
               <v-alert
                 v-if="workspaceFailed||error&&!overrideOpen"
                 type="error"
@@ -396,77 +396,86 @@
                     chips
                     closable-chips
                   />
-                  <v-list
+                  <v-card
                     v-if="workspace?.spec?.entries.length"
-                    class="mt-2 pa-0"
-                    density="compact"
+                    :subtitle="$t('nodeUI.inboundTemplates')"
+                    elevation="0"
+                    class="border my-3"
                   >
-                    <v-list-item
-                      v-for="entry in workspace.spec.entries"
-                      :key="entry.connection_key"
-                      :title="entry.name"
-                      class="px-0 py-2"
-                    >
-                      <v-row
-                        no-gutters
-                        class="text-body-2"
+                    <v-card-text>
+                      <v-list
+                        v-if="workspace?.spec?.entries.length"
+                        class="mt-2 pa-0"
+                        density="compact"
                       >
-                        <v-col cols="4">
-                          {{ $t('type') }}
-                        </v-col>
-                        <v-col>{{ entry.protocol.toUpperCase() }}</v-col>
-                      </v-row>
-                      <v-row
-                        no-gutters
-                        class="text-body-2"
-                      >
-                        <v-col cols="4">
-                          {{ $t('in.port') }}
-                        </v-col>
-                        <v-col>{{ connectionPort(entry.connection_key) ?? '—' }}</v-col>
-                      </v-row>
-                      <v-row
-                        v-if="!entry.enable"
-                        no-gutters
-                        class="text-body-2"
-                      >
-                        <v-col cols="4">
-                          {{ $t('nodes.status') }}
-                        </v-col>
-                        <v-col>{{ $t('nodeUI.off') }}</v-col>
-                      </v-row>
-                      <template #append>
-                        <v-btn
-                          icon="mdi-file-edit"
-                          variant="text"
-                          :aria-label="$t('nodeUI.override')+' '+entry.name"
-                          @click="openOverride(entry)"
+                        <v-list-item
+                          v-for="entry in workspace.spec.entries"
+                          :key="entry.connection_key"
+                          :title="entry.name"
+                          class="px-0 py-2"
                         >
-                          <v-icon />
-                          <v-tooltip
-                            activator="parent"
-                            location="top"
-                            :text="$t('nodeUI.override')"
-                          />
-                        </v-btn>
-                        <v-btn
-                          v-if="entryOverrides(entry.connection_key).length"
-                          icon="mdi-restore"
-                          variant="text"
-                          :disabled="busy"
-                          :aria-label="$t('nodeUI.inherit')+' '+entry.name"
-                          @click="resetOverride(entry.connection_key)"
-                        >
-                          <v-icon />
-                          <v-tooltip
-                            activator="parent"
-                            location="top"
-                            :text="$t('nodeUI.inherit')"
-                          />
-                        </v-btn>
-                      </template>
-                    </v-list-item>
-                  </v-list>
+                          <v-row
+                            no-gutters
+                            class="text-body-2"
+                          >
+                            <v-col cols="4">
+                              {{ $t('type') }}
+                            </v-col>
+                            <v-col>{{ entry.protocol.toUpperCase() }}</v-col>
+                          </v-row>
+                          <v-row
+                            no-gutters
+                            class="text-body-2"
+                          >
+                            <v-col cols="4">
+                              {{ $t('in.port') }}
+                            </v-col>
+                            <v-col>{{ connectionPort(entry.connection_key) ?? '—' }}</v-col>
+                          </v-row>
+                          <v-row
+                            v-if="!entry.enable"
+                            no-gutters
+                            class="text-body-2"
+                          >
+                            <v-col cols="4">
+                              {{ $t('nodes.status') }}
+                            </v-col>
+                            <v-col>{{ $t('nodeUI.off') }}</v-col>
+                          </v-row>
+                          <template #append>
+                            <v-btn
+                              icon="mdi-file-edit"
+                              variant="text"
+                              :aria-label="$t('nodeUI.override')+' '+entry.name"
+                              @click="openOverride(entry)"
+                            >
+                              <v-icon />
+                              <v-tooltip
+                                activator="parent"
+                                location="top"
+                                :text="$t('nodeUI.override')"
+                              />
+                            </v-btn>
+                            <v-btn
+                              v-if="entryOverrides(entry.connection_key).length"
+                              icon="mdi-restore"
+                              variant="text"
+                              :disabled="busy"
+                              :aria-label="$t('nodeUI.inherit')+' '+entry.name"
+                              @click="resetOverride(entry.connection_key)"
+                            >
+                              <v-icon />
+                              <v-tooltip
+                                activator="parent"
+                                location="top"
+                                :text="$t('nodeUI.inherit')"
+                              />
+                            </v-btn>
+                          </template>
+                        </v-list-item>
+                      </v-list>
+                    </v-card-text>
+                  </v-card>
                 </v-window-item>
                 <v-window-item value="clients">
                   <NodeClients
@@ -476,60 +485,67 @@
                   />
                 </v-window-item>
                 <v-window-item value="server">
-                  <v-list
-                    density="compact"
-                    class="pa-0"
+                  <v-card
+                    elevation="0"
+                    class="border my-3"
                   >
-                    <v-list-item
-                      append-icon="mdi-chevron-right"
-                      @click="resourceOpen=true"
-                    >
-                      <v-row no-gutters>
-                        <v-col
-                          cols="12"
-                          sm="5"
+                    <v-card-text>
+                      <v-list
+                        density="compact"
+                        class="pa-0"
+                      >
+                        <v-list-item
+                          append-icon="mdi-chevron-right"
+                          @click="resourceOpen=true"
                         >
-                          {{ $t('nodeUI.domainTLS') }}
-                        </v-col>
-                        <v-col class="text-break">
-                          {{ selected.linkaddress || '—' }}
-                        </v-col>
-                      </v-row>
-                    </v-list-item>
-                    <v-list-item
-                      :title="$t('nodeUI.rotation.title')"
-                      append-icon="mdi-chevron-right"
-                      :disabled="busy||selectedInstalling"
-                      @click="addressesOpen=true"
-                    />
-                    <v-list-item
-                      :title="$t('nodeUI.website')"
-                      append-icon="mdi-chevron-right"
-                      :disabled="busy||selectedInstalling"
-                      @click="websiteOpen=true"
-                    />
-                    <template v-if="store.installations.some(i=>i.node_id===selectedId)">
-                      <v-divider />
-                      <v-list-item
-                        :title="$t('nodeOnboarding.access')"
-                        append-icon="mdi-chevron-right"
-                        :disabled="busy||selectedInstalling"
-                        @click="openHost(selected)"
-                      />
-                      <v-list-item
-                        :title="$t('nodeOnboarding.recover')"
-                        append-icon="mdi-chevron-right"
-                        :disabled="busy||selectedInstalling"
-                        @click="openHost(selected,true)"
-                      />
-                      <v-list-item
-                        :title="$t('nodeUI.reboot')"
-                        append-icon="mdi-restart"
-                        :disabled="busy||selectedInstalling||agentUpdatePending||!agentUpdate"
-                        @click="rebootOpen=true"
-                      />
-                    </template>
-                  </v-list>
+                          <v-row no-gutters>
+                            <v-col
+                              cols="12"
+                              sm="5"
+                            >
+                              {{ $t('nodeUI.domainTLS') }}
+                            </v-col>
+                            <v-col class="text-break">
+                              {{ selected.linkaddress || '—' }}
+                            </v-col>
+                          </v-row>
+                        </v-list-item>
+                        <v-list-item
+                          :title="$t('nodeUI.rotation.title')"
+                          append-icon="mdi-chevron-right"
+                          :disabled="busy||selectedInstalling"
+                          @click="addressesOpen=true"
+                        />
+                        <v-list-item
+                          :title="$t('nodeUI.website')"
+                          append-icon="mdi-chevron-right"
+                          :disabled="busy||selectedInstalling"
+                          @click="websiteOpen=true"
+                        />
+                        <template v-if="store.installations.some(i=>i.node_id===selectedId)">
+                          <v-divider />
+                          <v-list-item
+                            :title="$t('nodeOnboarding.access')"
+                            append-icon="mdi-chevron-right"
+                            :disabled="busy||selectedInstalling"
+                            @click="openHost(selected)"
+                          />
+                          <v-list-item
+                            :title="$t('nodeOnboarding.recover')"
+                            append-icon="mdi-chevron-right"
+                            :disabled="busy||selectedInstalling"
+                            @click="openHost(selected,true)"
+                          />
+                          <v-list-item
+                            :title="$t('nodeUI.reboot')"
+                            append-icon="mdi-restart"
+                            :disabled="busy||selectedInstalling||agentUpdatePending||!agentUpdate"
+                            @click="rebootOpen=true"
+                          />
+                        </template>
+                      </v-list>
+                    </v-card-text>
+                  </v-card>
                 </v-window-item>
                 <v-window-item value="status">
                   <v-alert
@@ -554,7 +570,10 @@
                     variant="accordion"
                     class="my-3"
                   >
-                    <v-expansion-panel>
+                    <v-expansion-panel
+                      class="border rounded-lg"
+                      elevation="0"
+                    >
                       <v-expansion-panel-title>
                         <v-row no-gutters>
                           <v-col cols="6">
@@ -562,8 +581,8 @@
                           </v-col>
                           <v-col>{{ $t('nodeOnboarding.stages.'+latestJob.stage) }}</v-col>
                         </v-row>
-                      </v-expansion-panel-title>
-                      <v-expansion-panel-text>
+                      </v-expansion-panel-title><v-expansion-panel-text class="pt-3">
+                        <v-divider class="mb-3" />
                         <v-progress-linear
                           v-if="selectedInstalling"
                           indeterminate
@@ -618,7 +637,8 @@
               </p>
             </v-container>
           </v-card-text>
-          <v-card-actions class="pt-0">
+          <v-divider />
+          <v-card-actions>
             <v-spacer />
             <v-btn
               color="primary"

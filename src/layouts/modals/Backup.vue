@@ -20,29 +20,36 @@
       </v-card-title>
       <v-divider />
       <v-card-text>
-        <v-checkbox
-          v-model="fullBackup"
-          :label="$t('nodeOnboarding.fullBackup')"
-          hide-details
-        />
-        <v-row>
-          <v-col cols="auto">
+        <v-card
+          class="border mb-4"
+          elevation="0"
+        >
+          <v-card-text>
             <v-checkbox
-              v-model="exclude"
-              :label="$t('main.backup.exclStats')"
-              value="stats"
+              v-model="fullBackup"
+              :label="$t('nodeOnboarding.fullBackup')"
               hide-details
             />
-          </v-col>
-          <v-col cols="auto">
-            <v-checkbox
-              v-model="exclude"
-              :label="$t('main.backup.exclChanges')"
-              value="changes"
-              hide-details
-            />
-          </v-col>
-        </v-row>
+            <v-row>
+              <v-col cols="auto">
+                <v-checkbox
+                  v-model="exclude"
+                  :label="$t('main.backup.exclStats')"
+                  value="stats"
+                  hide-details
+                />
+              </v-col>
+              <v-col cols="auto">
+                <v-checkbox
+                  v-model="exclude"
+                  :label="$t('main.backup.exclChanges')"
+                  value="changes"
+                  hide-details
+                />
+              </v-col>
+            </v-row>
+          </v-card-text>
+        </v-card>
         <v-row>
           <v-col
             cols="auto"
@@ -70,8 +77,8 @@
             </v-btn>
           </v-col>
         </v-row>
+        <v-divider class="my-3" />
         <v-row>
-          <v-divider />
           <v-col
             cols="auto"
             align-self="center"

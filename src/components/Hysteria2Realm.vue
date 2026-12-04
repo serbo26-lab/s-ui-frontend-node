@@ -1,91 +1,15 @@
 <template>
   <v-card :subtitle="$t('types.hy.realm')">
-    <v-row>
-      <v-col
-        cols="12"
-        sm="8"
-      >
-        <v-text-field
-          v-model="data.server_url"
-          :label="$t('types.hy.realmUrl')"
-          placeholder="https://realm.example.com"
-          hide-details
-        />
-      </v-col>
-      <v-col
-        cols="12"
-        sm="6"
-        md="4"
-      >
-        <v-text-field
-          v-model="data.realm_id"
-          :label="$t('types.hy.realmId')"
-          hide-details
-        />
-      </v-col>
-      <v-col
-        v-if="!hideToken"
-        cols="12"
-        sm="6"
-        md="4"
-      >
-        <v-text-field
-          v-model="token"
-          :label="$t('types.hy.token')"
-          :type="managedToken ? 'password' : 'text'"
-          :clearable="managedToken && (tokenConfigured || !!token)"
-          hide-details
-          @click:clear="token = ''"
-        />
-      </v-col>
-      <v-col
-        cols="12"
-        sm="8"
-      >
-        <v-text-field
-          v-model="stun_servers"
-          :label="$t('types.hy.stunServers') + ' ' + $t('commaSeparated')"
-          placeholder="stun.l.google.com:19302"
-          hide-details
-        />
-      </v-col>
-      <v-col
-        cols="12"
-        sm="6"
-        md="4"
-      >
-        <v-select
-          v-model="ip_version"
-          :label="$t('rule.ipVer')"
-          :items="ipVersions"
-          hide-details
-        />
-      </v-col>
-    </v-row>
-    <v-row>
-      <v-col
-        cols="12"
-        sm="6"
-        md="4"
-      >
-        <v-switch
-          v-model="portMapping"
-          color="primary"
-          :label="$t('types.hy.portMapping')"
-          :disabled="data.ip_version == 6"
-          hide-details
-        />
-      </v-col>
-      <template v-if="data.port_mapping">
+    <v-card-text>
+      <v-row>
         <v-col
           cols="12"
-          sm="6"
-          md="4"
+          sm="8"
         >
           <v-text-field
-            v-model="portMappingTimeout"
-            :label="$t('types.hy.timeout')"
-            placeholder="10s"
+            v-model="data.server_url"
+            :label="$t('types.hy.realmUrl')"
+            placeholder="https://realm.example.com"
             hide-details
           />
         </v-col>
@@ -95,14 +19,92 @@
           md="4"
         >
           <v-text-field
-            v-model="portMappingLifetime"
-            :label="$t('types.hy.lifetime')"
-            placeholder="10m"
+            v-model="data.realm_id"
+            :label="$t('types.hy.realmId')"
             hide-details
           />
         </v-col>
-      </template>
-    </v-row>
+        <v-col
+          v-if="!hideToken"
+          cols="12"
+          sm="6"
+          md="4"
+        >
+          <v-text-field
+            v-model="token"
+            :label="$t('types.hy.token')"
+            :type="managedToken ? 'password' : 'text'"
+            :clearable="managedToken && (tokenConfigured || !!token)"
+            hide-details
+            @click:clear="token = ''"
+          />
+        </v-col>
+        <v-col
+          cols="12"
+          sm="8"
+        >
+          <v-text-field
+            v-model="stun_servers"
+            :label="$t('types.hy.stunServers') + ' ' + $t('commaSeparated')"
+            placeholder="stun.l.google.com:19302"
+            hide-details
+          />
+        </v-col>
+        <v-col
+          cols="12"
+          sm="6"
+          md="4"
+        >
+          <v-select
+            v-model="ip_version"
+            :label="$t('rule.ipVer')"
+            :items="ipVersions"
+            hide-details
+          />
+        </v-col>
+      </v-row>
+      <v-row>
+        <v-col
+          cols="12"
+          sm="6"
+          md="4"
+        >
+          <v-switch
+            v-model="portMapping"
+            color="primary"
+            :label="$t('types.hy.portMapping')"
+            :disabled="data.ip_version == 6"
+            hide-details
+          />
+        </v-col>
+        <template v-if="data.port_mapping">
+          <v-col
+            cols="12"
+            sm="6"
+            md="4"
+          >
+            <v-text-field
+              v-model="portMappingTimeout"
+              :label="$t('types.hy.timeout')"
+              placeholder="10s"
+              hide-details
+            />
+          </v-col>
+          <v-col
+            cols="12"
+            sm="6"
+            md="4"
+          >
+            <v-text-field
+              v-model="portMappingLifetime"
+              :label="$t('types.hy.lifetime')"
+              placeholder="10m"
+              hide-details
+            />
+          </v-col>
+        </template>
+      </v-row>
+    </v-card-text>
   </v-card>
 </template>
 

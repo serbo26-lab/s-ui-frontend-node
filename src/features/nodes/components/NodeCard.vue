@@ -15,11 +15,11 @@
       <slot name="append" />
     </template>
     <v-card-subtitle
-      style="margin-top: -15px;"
+      class="pb-3"
       :title="subtitle"
     >
-      <v-row>
-        <v-col class="text-truncate">
+      <v-row no-gutters>
+        <v-col class="text-break">
           {{ subtitle }}
         </v-col>
       </v-row>
@@ -28,7 +28,7 @@
       <slot />
     </v-card-text>
     <v-divider class="flex-0-0-auto" />
-    <v-card-actions class="pa-0">
+    <v-card-actions class="pa-2 flex-wrap">
       <slot name="actions" />
     </v-card-actions>
     <v-overlay

@@ -46,7 +46,10 @@
           </v-col>
         </v-row>
       </v-card-title>
-      <v-card-subtitle style="margin-top: -20px">
+      <v-card-subtitle
+        :style="displayResource ? undefined : { marginTop: '-20px' }"
+        :class="{ 'text-wrap text-break pb-3': displayResource }"
+      >
         {{ (displayResource || $t('objects.' + resource)) + " : " + (displayName || tag) }}
       </v-card-subtitle>
       <v-card-text

@@ -19,7 +19,7 @@
         width="95%"
         type="card, text, divider, list-item-two-line"
       />
-      <v-card-text class="py-0 px-4">
+      <v-card-text class="pa-4">
         <v-alert
           v-if="failed"
           type="error"
@@ -33,100 +33,110 @@
           v-model="valid"
           :disabled="loading || saving"
         >
-          <v-container>
-            <v-row>
-              <v-col cols="12">
-                <v-switch
-                  v-model="form.enabled"
-                  color="primary"
-                  :label="$t('enable')"
-                  hide-details
-                />
-              </v-col>
-            </v-row>
-            <v-row>
-              <v-col
-                cols="12"
-                sm="6"
-              >
-                <v-text-field
-                  v-model.number="form.default_limit"
-                  type="number"
-                  min="0"
-                  max="4294967295"
-                  step="1"
-                  :label="$t('ipControl.defaultLimit')"
-                  :suffix="form.default_limit === 0 ? $t('unlimited') : undefined"
-                  :rules="[limitRule]"
-                  hide-details="auto"
-                />
-              </v-col>
-            </v-row>
-            <v-row>
-              <v-col cols="12">
-                <div class="text-center text-medium-emphasis">
-                  {{ $t('ipControl.groups') }}
-                </div>
-                <v-divider class="mb-4" />
-              </v-col>
-            </v-row>
-            <v-row
-              v-for="(rule, index) in form.groups"
-              :key="index"
-              align="center"
+          <v-container class="pa-0">
+            <v-card
+              elevation="0"
+              class="border mb-4"
             >
-              <v-col
-                cols="12"
-                sm="6"
-              >
-                <v-combobox
-                  v-model="rule.group"
-                  :items="groupOptions(index)"
-                  :label="$t('client.group')"
-                  :rules="[requiredGroup]"
-                  hide-details="auto"
-                />
-              </v-col>
-              <v-col
-                cols="9"
-                sm="5"
-              >
-                <v-text-field
-                  v-model.number="rule.limit"
-                  type="number"
-                  min="0"
-                  max="4294967295"
-                  step="1"
-                  :label="$t('ipControl.limit')"
-                  :suffix="rule.limit === 0 ? $t('unlimited') : undefined"
-                  :rules="[limitRule]"
-                  hide-details="auto"
-                />
-              </v-col>
-              <v-col
-                cols="3"
-                sm="1"
-              >
+              <v-card-text>
+                <v-row>
+                  <v-col cols="12">
+                    <v-switch
+                      v-model="form.enabled"
+                      color="primary"
+                      :label="$t('enable')"
+                      hide-details
+                    />
+                  </v-col>
+                </v-row>
+                <v-row>
+                  <v-col
+                    cols="12"
+                    sm="6"
+                  >
+                    <v-text-field
+                      v-model.number="form.default_limit"
+                      type="number"
+                      min="0"
+                      max="4294967295"
+                      step="1"
+                      :label="$t('ipControl.defaultLimit')"
+                      :suffix="form.default_limit === 0 ? $t('unlimited') : undefined"
+                      :rules="[limitRule]"
+                      hide-details="auto"
+                    />
+                  </v-col>
+                </v-row>
+              </v-card-text>
+            </v-card><v-card
+              :subtitle="$t('ipControl.groups')"
+              elevation="0"
+              class="border mb-4"
+            >
+              <v-card-text>
+                <v-row
+                  v-for="(rule, index) in form.groups"
+                  :key="index"
+                  align="center"
+                >
+                  <v-col
+                    cols="12"
+                    sm="6"
+                  >
+                    <v-combobox
+                      v-model="rule.group"
+                      :items="groupOptions(index)"
+                      :label="$t('client.group')"
+                      :rules="[requiredGroup]"
+                      hide-details="auto"
+                    />
+                  </v-col>
+                  <v-col
+                    cols="9"
+                    sm="5"
+                  >
+                    <v-text-field
+                      v-model.number="rule.limit"
+                      type="number"
+                      min="0"
+                      max="4294967295"
+                      step="1"
+                      :label="$t('ipControl.limit')"
+                      :suffix="rule.limit === 0 ? $t('unlimited') : undefined"
+                      :rules="[limitRule]"
+                      hide-details="auto"
+                    />
+                  </v-col>
+                  <v-col
+                    cols="3"
+                    sm="1"
+                  >
+                    <v-btn
+                      v-tooltip:top="$t('actions.del')"
+                      variant="text"
+                      icon="mdi-delete"
+                      size="small"
+                      :aria-label="$t('actions.del')"
+                      @click="form.groups.splice(index, 1)"
+                    />
+                  </v-col>
+                </v-row>
                 <v-btn
-                  v-tooltip:top="$t('actions.del')"
-                  variant="text"
-                  icon="mdi-delete"
-                  size="small"
-                  :aria-label="$t('actions.del')"
-                  @click="form.groups.splice(index, 1)"
-                />
-              </v-col>
-            </v-row>
-            <v-btn
-              class="my-4"
-              variant="tonal"
-              @click="addGroup"
-            >
-              {{ $t('actions.add') }}
-            </v-btn>
-            <v-expansion-panels class="mb-4">
-              <v-expansion-panel :title="$t('ipControl.advanced')">
-                <v-expansion-panel-text>
+                  class="my-4"
+                  variant="tonal"
+                  @click="addGroup"
+                >
+                  {{ $t('actions.add') }}
+                </v-btn>
+              </v-card-text>
+            </v-card><v-expansion-panels class="mb-4">
+              <v-expansion-panel
+                class="border rounded-lg"
+                elevation="0"
+                :title="$t('ipControl.advanced')"
+              >
+                <v-expansion-panel-text class="pt-3">
+                  <v-divider class="mb-3" />
                   <v-row>
                     <v-col
                       cols="12"
@@ -188,8 +198,13 @@
               </v-expansion-panel>
             </v-expansion-panels>
             <v-expansion-panels v-model="journal">
-              <v-expansion-panel :title="$t('ipControl.journal')">
-                <v-expansion-panel-text>
+              <v-expansion-panel
+                class="border rounded-lg"
+                elevation="0"
+                :title="$t('ipControl.journal')"
+              >
+                <v-expansion-panel-text class="pt-3">
+                  <v-divider class="mb-3" />
                   <v-data-table
                     :headers="eventHeaders"
                     :items="store.events"
@@ -215,6 +230,7 @@
           </v-container>
         </v-form>
       </v-card-text>
+      <v-divider />
       <v-card-actions>
         <v-btn
           v-tooltip:top="$t('actions.update')"

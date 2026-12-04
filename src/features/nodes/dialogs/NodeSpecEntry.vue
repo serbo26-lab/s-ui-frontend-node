@@ -98,8 +98,8 @@
     >
       <v-card-title>{{ $t(nodeOverride ? 'nodeUI.override' : value ? 'nodeUI.editInboundTemplate' : 'nodeUI.addInboundTemplate') }}</v-card-title>
       <v-divider />
-      <v-card-text class="py-0 px-4">
-        <v-container>
+      <v-card-text class="pa-4">
+        <v-container class="pa-0">
           <v-skeleton-loader
             v-if="loading"
             type="list-item-two-line, list-item-three-line"
@@ -264,8 +264,9 @@
               />
               <v-card
                 v-if="nodeSupportsTLS(form.type)"
-                variant="outlined"
-                class="my-4"
+                :subtitle="$t('pages.tls')"
+                elevation="0"
+                class="border my-4"
               >
                 <v-card-text>
                   <v-select
@@ -314,20 +315,23 @@
                 :dial="form.out_json"
                 mode="client"
               />
-              <v-card v-if="!viaRealm">
-                <v-card-text>
-                  <v-card-subtitle>
-                    {{ $t('in.multiDomain') }}
-                    <v-chip
-                      :aria-label="$t('actions.add')"
-                      color="primary"
-                      density="compact"
-                      variant="elevated"
-                      @click="addAddress"
-                    >
-                      <v-icon icon="mdi-plus" />
-                    </v-chip>
-                  </v-card-subtitle>
+              <v-card
+                v-if="!viaRealm"
+                elevation="0"
+                class="border my-4"
+              >
+                <v-card-subtitle class="d-flex align-center ga-2 py-2">
+                  {{ $t('in.multiDomain') }}
+                  <v-chip
+                    :aria-label="$t('actions.add')"
+                    color="primary"
+                    density="compact"
+                    variant="elevated"
+                    @click="addAddress"
+                  >
+                    <v-icon icon="mdi-plus" />
+                  </v-chip>
+                </v-card-subtitle><v-card-text>
                   <template
                     v-for="(address, index) in form.addrs"
                     :key="index"
@@ -367,7 +371,8 @@
           </v-alert>
         </v-container>
       </v-card-text>
-      <v-card-actions class="pt-0">
+      <v-divider />
+      <v-card-actions>
         <v-spacer /><v-btn
           color="primary"
           variant="outlined"

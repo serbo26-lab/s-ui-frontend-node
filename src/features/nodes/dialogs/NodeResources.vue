@@ -31,153 +31,169 @@
           {{ $t('tls.cert') }}
         </v-tab>
       </v-tabs>
-      <v-card-text class="py-0 px-4">
-        <v-container>
+      <v-card-text class="pa-4">
+        <v-container class="pa-0">
           <template v-if="tab==='domain'">
-            <v-select
-              v-model="domain.mode"
-              :label="$t('nodeUI.dnsMode')"
-              :items="[{title:$t('nodeUI.managedDNS'),value:'managed'},{title:$t('nodeUI.manualDNS'),value:'manual'}]"
-            />
-            <template v-if="domain.mode==='managed'">
-              <v-select
-                :model-value="domain.profile_id || null"
-                :items="resources.dnsprofiles.map(p=>({title:p.name,value:p.id}))"
-                :label="$t('nodeUI.dnsProfile')"
-                @update:model-value="domain.profile_id = $event ?? 0; domain.zone_id = ''"
-              />
-              <v-btn
-                v-if="!resources.dnsprofiles.length"
-                class="mb-3"
-                variant="text"
-                @click="emit('profiles')"
-              >
-                {{ $t('nodeUI.addProfile') }}
-              </v-btn>
-              <v-select
-                v-model="domain.zone_id"
-                :items="zones.map(z=>({title:z.name,value:z.id}))"
-                :label="$t('nodeUI.zone')"
-              />
-              <v-switch
-                v-model="domain.automatic_prefix"
-                color="primary"
-                :label="$t('nodeUI.randomPrefix')"
-              />
-              <v-text-field
-                v-if="!domain.automatic_prefix"
-                v-model="domain.prefix"
-                :label="$t('nodeUI.prefix')"
-                :suffix="zones.find(z=>z.id===domain.zone_id)?.name"
-              />
-            </template>
-            <v-text-field
-              v-else
-              v-model="domain.fqdn"
-              :label="$t('setting.domain')"
-            />
-            <v-text-field
-              v-model="domain.ip"
-              :label="$t('nodeUI.dnsIP')"
-              :readonly="poolManaged"
-            />
-            <v-select
-              v-model="domain.certificate_mode"
-              :label="$t('nodeUI.certificateMode')"
-              :items="certModes"
-            />
-            <p
-              v-if="currentDomain"
-              class="text-body-2 mt-3"
+            <v-card
+              :subtitle="$t('setting.domain')"
+              elevation="0"
+              class="border"
             >
-              {{ $t('nodeUI.savedDomain') }}: {{ currentDomain.fqdn }} · {{ status(currentDomain.state) }}
-            </p>
-            <v-alert
-              v-if="currentDomain?.last_error"
-              type="error"
-              variant="tonal"
-              class="mt-3"
-            >
-              {{ message(currentDomain.last_error) }}
-            </v-alert>
+              <v-card-text>
+                <v-select
+                  v-model="domain.mode"
+                  :label="$t('nodeUI.dnsMode')"
+                  :items="[{title:$t('nodeUI.managedDNS'),value:'managed'},{title:$t('nodeUI.manualDNS'),value:'manual'}]"
+                />
+                <template v-if="domain.mode==='managed'">
+                  <v-select
+                    :model-value="domain.profile_id || null"
+                    :items="resources.dnsprofiles.map(p=>({title:p.name,value:p.id}))"
+                    :label="$t('nodeUI.dnsProfile')"
+                    @update:model-value="domain.profile_id = $event ?? 0; domain.zone_id = ''"
+                  />
+                  <v-btn
+                    v-if="!resources.dnsprofiles.length"
+                    class="mb-3"
+                    variant="text"
+                    @click="emit('profiles')"
+                  >
+                    {{ $t('nodeUI.addProfile') }}
+                  </v-btn>
+                  <v-select
+                    v-model="domain.zone_id"
+                    :items="zones.map(z=>({title:z.name,value:z.id}))"
+                    :label="$t('nodeUI.zone')"
+                  />
+                  <v-switch
+                    v-model="domain.automatic_prefix"
+                    color="primary"
+                    :label="$t('nodeUI.randomPrefix')"
+                  />
+                  <v-text-field
+                    v-if="!domain.automatic_prefix"
+                    v-model="domain.prefix"
+                    :label="$t('nodeUI.prefix')"
+                    :suffix="zones.find(z=>z.id===domain.zone_id)?.name"
+                  />
+                </template>
+                <v-text-field
+                  v-else
+                  v-model="domain.fqdn"
+                  :label="$t('setting.domain')"
+                />
+                <v-text-field
+                  v-model="domain.ip"
+                  :label="$t('nodeUI.dnsIP')"
+                  :readonly="poolManaged"
+                />
+                <v-select
+                  v-model="domain.certificate_mode"
+                  :label="$t('nodeUI.certificateMode')"
+                  :items="certModes"
+                />
+                <p
+                  v-if="currentDomain"
+                  class="text-body-2 mt-3"
+                >
+                  {{ $t('nodeUI.savedDomain') }}: {{ currentDomain.fqdn }} · {{ status(currentDomain.state) }}
+                </p>
+                <v-alert
+                  v-if="currentDomain?.last_error"
+                  type="error"
+                  variant="tonal"
+                  class="mt-3"
+                >
+                  {{ message(currentDomain.last_error) }}
+                </v-alert>
+              </v-card-text>
+            </v-card>
           </template>
           <template v-else>
-            <p class="text-body-2 mb-4">
-              {{ currentDomain?.fqdn }}
-            </p>
-            <v-select
-              v-model="cert.mode"
-              :label="$t('nodeUI.certificateMode')"
-              :items="certModes"
-            />
-            <template v-if="cert.mode==='auto'">
-              <v-select
-                :model-value="cert.dns_profile_id || null"
-                clearable
-                :items="resources.dnsprofiles.map(p=>({title:p.name,value:p.id}))"
-                :label="$t('nodeUI.optionalDNS01')"
-                @update:model-value="cert.dns_profile_id = $event ?? 0; cert.zone_id = ''"
-              />
-              <v-select
-                v-if="cert.dns_profile_id"
-                v-model="cert.zone_id"
-                :items="certZones.map(z=>({title:z.name,value:z.id}))"
-                :label="$t('nodeUI.zone')"
-              />
-              <v-text-field
-                v-model="cert.email"
-                :label="$t('nodeUI.acmeEmail')"
-                type="email"
-              />
-            </template>
-            <template v-if="cert.mode==='provided'">
-              <v-textarea
-                v-model="pem"
-                :label="$t('tls.cert')"
-                :spellcheck="false"
-                rows="5"
-              /><v-textarea
-                v-model="key"
-                :label="$t('tls.key')"
-                :spellcheck="false"
-                rows="4"
-                autocomplete="off"
-              />
-            </template>
-            <template v-if="cert.mode==='remote_paths'">
-              <v-text-field
-                v-model="cert.certificate_path"
-                :label="$t('tls.certPath')"
-              /><v-text-field
-                v-model="cert.key_path"
-                :label="$t('tls.keyPath')"
-              />
-            </template>
-            <div
-              v-if="currentCert"
-              class="text-body-2 mt-3"
+            <v-card
+              :subtitle="$t('tls.cert')"
+              elevation="0"
+              class="border"
             >
-              <p>{{ $t('nodeUI.installed') }}: {{ status(currentCert.state) }}</p><p v-if="currentCert.metadata?.not_after">
-                {{ $t('nodeUI.expires') }}: {{ new Date(currentCert.metadata.not_after*1000).toLocaleString() }}
-              </p><p>{{ $t('nodeUI.delivery') }}: {{ currentCert.applied_revision }} / {{ currentCert.desired_revision }}</p>
-            </div>
-            <v-alert
-              v-if="currentCert?.last_error"
-              type="error"
-              variant="tonal"
-              class="mt-3"
-            >
-              {{ message(currentCert.last_error) }}
-            </v-alert>
-            <v-btn
-              v-if="['dns01','http01'].includes(currentCert?.mode??'')"
-              class="mt-3"
-              variant="outlined"
-              :disabled="busy"
-              @click="renew"
-            >
-              {{ $t('nodeUI.renew') }}
-            </v-btn>
+              <v-card-text>
+                <p class="text-body-2 mb-4">
+                  {{ currentDomain?.fqdn }}
+                </p>
+                <v-select
+                  v-model="cert.mode"
+                  :label="$t('nodeUI.certificateMode')"
+                  :items="certModes"
+                />
+                <template v-if="cert.mode==='auto'">
+                  <v-select
+                    :model-value="cert.dns_profile_id || null"
+                    clearable
+                    :items="resources.dnsprofiles.map(p=>({title:p.name,value:p.id}))"
+                    :label="$t('nodeUI.optionalDNS01')"
+                    @update:model-value="cert.dns_profile_id = $event ?? 0; cert.zone_id = ''"
+                  />
+                  <v-select
+                    v-if="cert.dns_profile_id"
+                    v-model="cert.zone_id"
+                    :items="certZones.map(z=>({title:z.name,value:z.id}))"
+                    :label="$t('nodeUI.zone')"
+                  />
+                  <v-text-field
+                    v-model="cert.email"
+                    :label="$t('nodeUI.acmeEmail')"
+                    type="email"
+                  />
+                </template>
+                <template v-if="cert.mode==='provided'">
+                  <v-textarea
+                    v-model="pem"
+                    :label="$t('tls.cert')"
+                    :spellcheck="false"
+                    rows="5"
+                  /><v-textarea
+                    v-model="key"
+                    :label="$t('tls.key')"
+                    :spellcheck="false"
+                    rows="4"
+                    autocomplete="off"
+                  />
+                </template>
+                <template v-if="cert.mode==='remote_paths'">
+                  <v-text-field
+                    v-model="cert.certificate_path"
+                    :label="$t('tls.certPath')"
+                  /><v-text-field
+                    v-model="cert.key_path"
+                    :label="$t('tls.keyPath')"
+                  />
+                </template>
+                <div
+                  v-if="currentCert"
+                  class="text-body-2 mt-3"
+                >
+                  <p>{{ $t('nodeUI.installed') }}: {{ status(currentCert.state) }}</p><p v-if="currentCert.metadata?.not_after">
+                    {{ $t('nodeUI.expires') }}: {{ new Date(currentCert.metadata.not_after*1000).toLocaleString() }}
+                  </p><p>{{ $t('nodeUI.delivery') }}: {{ currentCert.applied_revision }} / {{ currentCert.desired_revision }}</p>
+                </div>
+                <v-alert
+                  v-if="currentCert?.last_error"
+                  type="error"
+                  variant="tonal"
+                  class="mt-3"
+                >
+                  {{ message(currentCert.last_error) }}
+                </v-alert>
+                <v-btn
+                  v-if="['dns01','http01'].includes(currentCert?.mode??'')"
+                  class="mt-3"
+                  variant="outlined"
+                  :disabled="busy"
+                  @click="renew"
+                >
+                  {{ $t('nodeUI.renew') }}
+                </v-btn>
+              </v-card-text>
+            </v-card>
           </template>
           <v-alert
             v-if="error"
@@ -196,7 +212,8 @@
             {{ $t('nodeUI.intentSaved') }}
           </v-alert>
         </v-container>
-      </v-card-text><v-card-actions class="pt-0">
+      </v-card-text><v-divider />
+      <v-card-actions>
         <v-spacer /><v-btn
           color="primary"
           variant="outlined"

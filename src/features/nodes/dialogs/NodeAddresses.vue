@@ -13,8 +13,8 @@
     >
       <v-card-title>{{ $t('nodeUI.rotation.title') }}</v-card-title>
       <v-divider class="flex-0-0-auto" />
-      <v-card-text class="py-0 px-4">
-        <v-container>
+      <v-card-text class="pa-4">
+        <v-container class="pa-0">
           <v-alert
             v-if="error || view?.pool?.last_error"
             type="error"
@@ -41,237 +41,261 @@
             {{ $t('nodeUI.errors.node_address_managed_domain_required') }}
           </v-alert>
           <template v-if="view">
-            <v-row
-              class="my-2"
-              no-gutters
+            <v-card
+              elevation="0"
+              class="border mb-4"
             >
-              <v-col
-                cols="12"
-                sm="4"
-              >
-                {{ $t('nodeUI.rotation.management') }}
-              </v-col>
-              <v-col class="text-break">
-                {{ view.management_ip || '—' }}
-              </v-col>
-            </v-row>
-            <v-row
-              class="my-2"
-              no-gutters
-            >
-              <v-col
-                cols="12"
-                sm="4"
-              >
-                {{ $t('nodeUI.rotation.published') }}
-              </v-col>
-              <v-col class="text-break">
-                {{
-                  view.pool?.published_ip || '—'
-                }}
-              </v-col>
-            </v-row>
-            <v-row
-              v-if="pending"
-              class="my-2"
-              no-gutters
-            >
-              <v-col
-                cols="12"
-                sm="4"
-              >
-                {{ $t('nodeUI.states.pending') }}
-              </v-col>
-              <v-col class="text-break">
-                {{ pending.target_ip }}
-              </v-col>
-            </v-row>
-            <v-row
-              class="mt-3"
-              align="center"
-            >
-              <v-col>
-                <v-combobox
-                  v-model="candidate"
-                  :items="available"
-                  :label="$t('in.addr')"
-                  hide-details
-                  clearable
-                  :disabled="!editable"
-                  @keydown.enter.prevent="add"
-                />
-              </v-col>
-              <v-col
-                cols="auto"
-                class="px-0"
-              >
-                <v-btn
-                  v-tooltip="$t('actions.add')"
-                  icon="mdi-plus"
-                  variant="text"
-                  :disabled="!editable || !canAdd"
-                  :aria-label="$t('actions.add')"
-                  @click="add"
-                />
-                <v-btn
-                  v-tooltip="$t('nodeUI.rotation.refresh')"
-                  icon="mdi-refresh"
-                  variant="text"
-                  :disabled="busy || !view.supported"
-                  :aria-label="$t('nodeUI.rotation.refresh')"
-                  @click="load(false, true)"
-                />
-              </v-col>
-            </v-row>
-            <v-table
-              density="compact"
-              class="mt-3"
-            >
-              <thead>
-                <tr>
-                  <th scope="col">
-                    {{ $t('in.addr') }}
-                  </th>
-                  <th scope="col">
-                    {{ $t('nodeUI.rotation.automatic') }}
-                  </th>
-                  <th scope="col">
-                    {{ $t('actions.action') }}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr
-                  v-for="(member, index) in members"
-                  :key="member.ip"
+              <v-card-text>
+                <v-row
+                  class="my-2"
+                  no-gutters
                 >
-                  <td class="text-no-wrap">
-                    {{ member.ip }}
-                  </td>
-                  <td>
-                    <v-checkbox
-                      v-model="member.rotate"
-                      hide-details
-                      density="compact"
-                      :disabled="!editable"
-                      :aria-label="$t('nodeUI.rotation.automatic')"
-                    />
-                  </td>
-                  <td class="text-end text-no-wrap">
-                    <v-btn
-                      v-tooltip="$t('nodeUI.rotation.up')"
-                      icon="mdi-arrow-up"
-                      size="small"
-                      variant="text"
-                      :disabled="!editable || index === 0"
-                      :aria-label="$t('nodeUI.rotation.up')"
-                      @click="move(index, -1)"
-                    />
-                    <v-btn
-                      v-tooltip="$t('nodeUI.rotation.down')"
-                      icon="mdi-arrow-down"
-                      size="small"
-                      variant="text"
-                      :disabled="!editable || index === members.length - 1"
-                      :aria-label="$t('nodeUI.rotation.down')"
-                      @click="move(index, 1)"
-                    />
-                    <v-btn
-                      v-tooltip="$t('nodeUI.rotation.publish')"
-                      icon="mdi-swap-horizontal"
-                      size="small"
-                      variant="text"
-                      :disabled="
-                        !editable ||
-                          dirty ||
-                          !view.pool ||
-                          member.ip === view.pool.published_ip
-                      "
-                      :aria-label="$t('nodeUI.rotation.publish')"
-                      @click="publish(member.ip)"
-                    />
-                    <v-btn
-                      v-tooltip="$t('actions.del')"
-                      icon="mdi-delete"
-                      size="small"
-                      variant="text"
-                      :disabled="
-                        !editable || member.ip === view.pool?.published_ip
-                      "
-                      :aria-label="$t('actions.del')"
-                      @click="members.splice(index, 1)"
-                    />
-                  </td>
-                </tr>
-              </tbody>
-            </v-table>
-            <v-divider class="my-3" />
-            <v-row>
-              <v-col
-                cols="12"
-                sm="4"
-              >
-                <v-switch
-                  v-model="automatic"
-                  color="primary"
-                  :disabled="!view.supported || !view.managed_domain || busy || (!!view.pool?.pending_id && !automatic)"
-                  :label="$t('nodeUI.rotation.automatic')"
-                  hide-details
-                  @update:model-value="toggleAutomatic"
-                />
-              </v-col>
-              <v-col
-                cols="12"
-                sm="4"
-              >
-                <v-select
-                  v-model="method"
-                  :items="methods"
-                  :disabled="!editable || !automatic"
-                  :label="$t('nodeUI.rotation.method')"
-                  hide-details
-                />
-              </v-col>
-              <v-col
-                cols="12"
-                sm="4"
-              >
-                <v-text-field
-                  v-model.number="minutes"
-                  type="number"
-                  min="1"
-                  max="525600"
-                  :disabled="!editable || !automatic"
-                  :label="$t('nodeUI.rotation.interval')"
-                  hide-details
-                />
-              </v-col>
-            </v-row>
-            <v-row
-              v-if="view.pool?.automatic && view.pool.next_switch_at"
-              class="my-3"
-              no-gutters
+                  <v-col
+                    cols="12"
+                    sm="4"
+                  >
+                    {{ $t('nodeUI.rotation.management') }}
+                  </v-col>
+                  <v-col class="text-break">
+                    {{ view.management_ip || '—' }}
+                  </v-col>
+                </v-row>
+                <v-row
+                  class="my-2"
+                  no-gutters
+                >
+                  <v-col
+                    cols="12"
+                    sm="4"
+                  >
+                    {{ $t('nodeUI.rotation.published') }}
+                  </v-col>
+                  <v-col class="text-break">
+                    {{
+                      view.pool?.published_ip || '—'
+                    }}
+                  </v-col>
+                </v-row>
+                <v-row
+                  v-if="pending"
+                  class="my-2"
+                  no-gutters
+                >
+                  <v-col
+                    cols="12"
+                    sm="4"
+                  >
+                    {{ $t('nodeUI.states.pending') }}
+                  </v-col>
+                  <v-col class="text-break">
+                    {{ pending.target_ip }}
+                  </v-col>
+                </v-row>
+              </v-card-text>
+            </v-card><v-card
+              :subtitle="$t('nodeUI.rotation.title')"
+              elevation="0"
+              class="border mb-4"
             >
-              <v-col
-                cols="12"
-                sm="4"
-              >
-                {{ $t('nodeUI.rotation.next') }}
-              </v-col>
-              <v-col>{{ formatTime(view.pool.next_switch_at) }}</v-col>
-            </v-row>
-            <v-expansion-panels
+              <v-card-text>
+                <v-row
+                  class="mt-3"
+                  align="center"
+                >
+                  <v-col>
+                    <v-combobox
+                      v-model="candidate"
+                      :items="available"
+                      :label="$t('in.addr')"
+                      hide-details
+                      clearable
+                      :disabled="!editable"
+                      @keydown.enter.prevent="add"
+                    />
+                  </v-col>
+                  <v-col
+                    cols="auto"
+                    class="px-0"
+                  >
+                    <v-btn
+                      v-tooltip="$t('actions.add')"
+                      icon="mdi-plus"
+                      variant="text"
+                      :disabled="!editable || !canAdd"
+                      :aria-label="$t('actions.add')"
+                      @click="add"
+                    />
+                    <v-btn
+                      v-tooltip="$t('nodeUI.rotation.refresh')"
+                      icon="mdi-refresh"
+                      variant="text"
+                      :disabled="busy || !view.supported"
+                      :aria-label="$t('nodeUI.rotation.refresh')"
+                      @click="load(false, true)"
+                    />
+                  </v-col>
+                </v-row>
+                <v-table
+                  density="compact"
+                  class="mt-3"
+                >
+                  <thead>
+                    <tr>
+                      <th scope="col">
+                        {{ $t('in.addr') }}
+                      </th>
+                      <th scope="col">
+                        {{ $t('nodeUI.rotation.automatic') }}
+                      </th>
+                      <th scope="col">
+                        {{ $t('actions.action') }}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr
+                      v-for="(member, index) in members"
+                      :key="member.ip"
+                    >
+                      <td class="text-no-wrap">
+                        {{ member.ip }}
+                      </td>
+                      <td>
+                        <v-checkbox
+                          v-model="member.rotate"
+                          hide-details
+                          density="compact"
+                          :disabled="!editable"
+                          :aria-label="$t('nodeUI.rotation.automatic')"
+                        />
+                      </td>
+                      <td class="text-end text-no-wrap">
+                        <v-btn
+                          v-tooltip="$t('nodeUI.rotation.up')"
+                          icon="mdi-arrow-up"
+                          size="small"
+                          variant="text"
+                          :disabled="!editable || index === 0"
+                          :aria-label="$t('nodeUI.rotation.up')"
+                          @click="move(index, -1)"
+                        />
+                        <v-btn
+                          v-tooltip="$t('nodeUI.rotation.down')"
+                          icon="mdi-arrow-down"
+                          size="small"
+                          variant="text"
+                          :disabled="!editable || index === members.length - 1"
+                          :aria-label="$t('nodeUI.rotation.down')"
+                          @click="move(index, 1)"
+                        />
+                        <v-btn
+                          v-tooltip="$t('nodeUI.rotation.publish')"
+                          icon="mdi-swap-horizontal"
+                          size="small"
+                          variant="text"
+                          :disabled="
+                            !editable ||
+                              dirty ||
+                              !view.pool ||
+                              member.ip === view.pool.published_ip
+                          "
+                          :aria-label="$t('nodeUI.rotation.publish')"
+                          @click="publish(member.ip)"
+                        />
+                        <v-btn
+                          v-tooltip="$t('actions.del')"
+                          icon="mdi-delete"
+                          size="small"
+                          variant="text"
+                          :disabled="
+                            !editable || member.ip === view.pool?.published_ip
+                          "
+                          :aria-label="$t('actions.del')"
+                          @click="members.splice(index, 1)"
+                        />
+                      </td>
+                    </tr>
+                  </tbody>
+                </v-table>
+              </v-card-text>
+            </v-card>
+            <v-card
+              :subtitle="$t('nodeUI.rotation.automatic')"
+              elevation="0"
+              class="border mb-4"
+            >
+              <v-card-text>
+                <v-row>
+                  <v-col
+                    cols="12"
+                    sm="4"
+                  >
+                    <v-switch
+                      v-model="automatic"
+                      color="primary"
+                      :disabled="!view.supported || !view.managed_domain || busy || (!!view.pool?.pending_id && !automatic)"
+                      :label="$t('nodeUI.rotation.automatic')"
+                      hide-details
+                      @update:model-value="toggleAutomatic"
+                    />
+                  </v-col>
+                  <v-col
+                    cols="12"
+                    sm="4"
+                  >
+                    <v-select
+                      v-model="method"
+                      :items="methods"
+                      :disabled="!editable || !automatic"
+                      :label="$t('nodeUI.rotation.method')"
+                      hide-details
+                    />
+                  </v-col>
+                  <v-col
+                    cols="12"
+                    sm="4"
+                  >
+                    <v-text-field
+                      v-model.number="minutes"
+                      type="number"
+                      min="1"
+                      max="525600"
+                      :disabled="!editable || !automatic"
+                      :label="$t('nodeUI.rotation.interval')"
+                      hide-details
+                    />
+                  </v-col>
+                </v-row>
+                <v-row
+                  v-if="view.pool?.automatic && view.pool.next_switch_at"
+                  class="my-3"
+                  no-gutters
+                >
+                  <v-col
+                    cols="12"
+                    sm="4"
+                  >
+                    {{ $t('nodeUI.rotation.next') }}
+                  </v-col>
+                  <v-col>{{ formatTime(view.pool.next_switch_at) }}</v-col>
+                </v-row>
+              </v-card-text>
+            </v-card><v-expansion-panels
               v-if="view.changes.length"
               variant="accordion"
               class="mt-3"
             >
-              <v-expansion-panel>
+              <v-expansion-panel
+                class="border rounded-lg"
+                elevation="0"
+              >
                 <v-expansion-panel-title>
                   {{
                     $t('nodeUI.rotation.history')
                   }}
                 </v-expansion-panel-title>
-                <v-expansion-panel-text>
+                <v-expansion-panel-text class="pt-3">
+                  <v-divider class="mb-3" />
                   <v-table density="compact">
                     <thead>
                       <tr>
@@ -305,6 +329,7 @@
           </template>
         </v-container>
       </v-card-text>
+      <v-divider />
       <v-card-actions>
         <v-spacer />
         <v-btn

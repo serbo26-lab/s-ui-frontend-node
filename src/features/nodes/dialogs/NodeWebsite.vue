@@ -1,5 +1,6 @@
 <template>
   <v-dialog
+    class="node-website-dialog"
     :model-value="visible"
     :persistent="busy"
     width="800"
@@ -13,75 +14,90 @@
     >
       <v-card-title>{{ $t('nodeUI.website') }}</v-card-title>
       <v-divider />
-      <v-card-text class="py-0 px-4">
-        <v-container>
-          <v-row>
-            <v-col
-              cols="12"
-              sm="4"
-            >
-              <v-switch
-                v-model="enabled"
-                color="primary"
-                :label="$t('enable')"
-                :disabled="busy"
-                hide-details
-              />
-            </v-col>
-            <v-col
-              cols="12"
-              sm="8"
-            >
-              <v-text-field
-                :model-value="targetDomain"
-                :label="$t('setting.domain')"
-                readonly
-                hide-details
-              />
-            </v-col>
-          </v-row>
-          <v-row
-            v-if="plan"
-            class="text-body-2 mt-1"
-            no-gutters
-            aria-live="polite"
+      <v-card-text class="pa-4">
+        <v-container class="pa-0">
+          <v-card
+            class="border mb-4"
+            elevation="0"
           >
-            <v-col>{{ $t('nodes.status') }}</v-col>
-            <v-col>{{ $t('nodes.state.' + websitePlanState(plan, enabled)) }}</v-col>
-          </v-row>
-          <v-table
-            v-if="plan?.connections.length"
-            density="compact"
-            class="mt-3"
-          >
-            <thead>
-              <tr>
-                <th scope="col">
-                  {{ $t('objects.tag') }}
-                </th>
-                <th scope="col">
-                  {{ $t('type') }}
-                </th>
-                <th scope="col">
-                  {{ $t('in.port') }}
-                </th>
-                <th scope="col">
-                  {{ $t('nodeUI.website') }}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                v-for="connection in plan.connections"
-                :key="connection.id"
+            <v-card-text>
+              <v-row>
+                <v-col
+                  cols="12"
+                  sm="4"
+                >
+                  <v-switch
+                    v-model="enabled"
+                    color="primary"
+                    :label="$t('enable')"
+                    :disabled="busy"
+                    hide-details
+                  />
+                </v-col>
+                <v-col
+                  cols="12"
+                  sm="8"
+                >
+                  <v-text-field
+                    :model-value="targetDomain"
+                    :label="$t('setting.domain')"
+                    readonly
+                    hide-details
+                  />
+                </v-col>
+              </v-row>
+              <v-row
+                v-if="plan"
+                class="text-body-2 mt-1"
+                no-gutters
+                aria-live="polite"
               >
-                <td>{{ connectionName(connection) }}</td>
-                <td>{{ connection.protocol }}</td>
-                <td>{{ connection.port || '-' }}</td>
-                <td>{{ $t(websiteConnectionState(connection)) }}</td>
-              </tr>
-            </tbody>
-          </v-table>
+                <v-col>{{ $t('nodes.status') }}</v-col>
+                <v-col>{{ $t('nodes.state.' + websitePlanState(plan, enabled)) }}</v-col>
+              </v-row>
+            </v-card-text>
+          </v-card>
+          <v-card
+            v-if="plan?.connections.length"
+            class="border mt-3"
+            elevation="0"
+            :subtitle="$t('nodeUI.website')"
+          >
+            <v-card-text>
+              <v-table
+                v-if="plan?.connections.length"
+                density="compact"
+              >
+                <thead>
+                  <tr>
+                    <th scope="col">
+                      {{ $t('objects.tag') }}
+                    </th>
+                    <th scope="col">
+                      {{ $t('type') }}
+                    </th>
+                    <th scope="col">
+                      {{ $t('in.port') }}
+                    </th>
+                    <th scope="col">
+                      {{ $t('nodeUI.website') }}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    v-for="connection in plan.connections"
+                    :key="connection.id"
+                  >
+                    <td>{{ connectionName(connection) }}</td>
+                    <td>{{ connection.protocol }}</td>
+                    <td>{{ connection.port || '-' }}</td>
+                    <td>{{ $t(websiteConnectionState(connection)) }}</td>
+                  </tr>
+                </tbody>
+              </v-table>
+            </v-card-text>
+          </v-card>
           <v-alert
             v-if="error || planError"
             type="error"

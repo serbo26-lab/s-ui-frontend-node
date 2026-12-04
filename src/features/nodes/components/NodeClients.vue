@@ -28,42 +28,46 @@
       />
     </template>
   </v-combobox>
-  <div class="text-center text-medium-emphasis mt-4">
-    {{ $t('main.stats.title') }}
-  </div>
-  <v-divider />
-  <v-table density="compact">
-    <tbody>
-      <tr>
-        <td class="pa-2">
-          <v-icon
-            icon="mdi-account-multiple"
-            size="small"
-          />
-        </td>
-        <td class="pa-2">
-          {{ $t('pages.clients') }}
-        </td>
-        <td class="pa-2 text-end">
-          {{ node.usage?.clients ?? '—' }}
-        </td>
-      </tr>
-      <tr>
-        <td class="pa-2">
-          <v-icon
-            icon="mdi-account-group"
-            size="small"
-          />
-        </td>
-        <td class="pa-2">
-          {{ $t('nodes.groups') }}
-        </td>
-        <td class="pa-2 text-end">
-          {{ node.usage?.groups ?? '—' }}
-        </td>
-      </tr>
-    </tbody>
-  </v-table>
+  <v-card
+    :subtitle="$t('main.stats.title')"
+    elevation="0"
+    class="border my-3"
+  >
+    <v-card-text>
+      <v-table density="compact">
+        <tbody>
+          <tr>
+            <td class="pa-2">
+              <v-icon
+                icon="mdi-account-multiple"
+                size="small"
+              />
+            </td>
+            <td class="pa-2">
+              {{ $t('pages.clients') }}
+            </td>
+            <td class="pa-2 text-end">
+              {{ node.usage?.clients ?? '—' }}
+            </td>
+          </tr>
+          <tr>
+            <td class="pa-2">
+              <v-icon
+                icon="mdi-account-group"
+                size="small"
+              />
+            </td>
+            <td class="pa-2">
+              {{ $t('nodes.groups') }}
+            </td>
+            <td class="pa-2 text-end">
+              {{ node.usage?.groups ?? '—' }}
+            </td>
+          </tr>
+        </tbody>
+      </v-table>
+    </v-card-text>
+  </v-card>
 </template>
 
 <script setup lang="ts">

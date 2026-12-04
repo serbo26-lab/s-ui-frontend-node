@@ -14,69 +14,76 @@
     >
       <v-card-title>{{ $t(recover?'nodeOnboarding.recover':node?'nodeOnboarding.access':'nodes.addNode') }}</v-card-title>
       <v-divider />
-      <v-card-text class="py-0 px-4">
-        <v-container>
-          <v-row>
-            <v-col cols="12">
-              <v-text-field
-                v-model="form.name"
-                :label="$t('nodeOnboarding.name')"
-                maxlength="80"
-                autocomplete="off"
+      <v-card-text class="pa-4">
+        <v-container class="pa-0">
+          <v-card
+            :subtitle="$t('nodeOnboarding.access')"
+            elevation="0"
+            class="border mb-4"
+          >
+            <v-card-text>
+              <v-row>
+                <v-col cols="12">
+                  <v-text-field
+                    v-model="form.name"
+                    :label="$t('nodeOnboarding.name')"
+                    maxlength="80"
+                    autocomplete="off"
+                  />
+                </v-col>
+                <v-col
+                  cols="12"
+                  sm="8"
+                >
+                  <v-text-field
+                    v-model="form.ip"
+                    :label="$t('nodeOnboarding.ip')"
+                    placeholder="203.0.113.10"
+                    autocomplete="off"
+                  />
+                </v-col>
+                <v-col
+                  cols="12"
+                  sm="4"
+                >
+                  <v-text-field
+                    v-model.number="form.ssh_port"
+                    :label="$t('nodeOnboarding.port')"
+                    type="number"
+                    min="1"
+                    max="65535"
+                  />
+                </v-col>
+                <v-col
+                  cols="12"
+                  sm="5"
+                >
+                  <v-text-field
+                    v-model="form.ssh_user"
+                    :label="$t('nodeOnboarding.user')"
+                    autocomplete="off"
+                  />
+                </v-col>
+                <v-col
+                  cols="12"
+                  sm="7"
+                >
+                  <v-text-field
+                    v-model="form.password"
+                    :label="$t('nodeOnboarding.password')"
+                    type="password"
+                    autocomplete="new-password"
+                  />
+                </v-col>
+              </v-row>
+              <v-checkbox
+                v-if="recover"
+                v-model="form.replace_host_key"
+                :label="$t('nodeOnboarding.replaceHostKey')"
+                hide-details
               />
-            </v-col>
-            <v-col
-              cols="12"
-              sm="8"
-            >
-              <v-text-field
-                v-model="form.ip"
-                :label="$t('nodeOnboarding.ip')"
-                placeholder="203.0.113.10"
-                autocomplete="off"
-              />
-            </v-col>
-            <v-col
-              cols="12"
-              sm="4"
-            >
-              <v-text-field
-                v-model.number="form.ssh_port"
-                :label="$t('nodeOnboarding.port')"
-                type="number"
-                min="1"
-                max="65535"
-              />
-            </v-col>
-            <v-col
-              cols="12"
-              sm="5"
-            >
-              <v-text-field
-                v-model="form.ssh_user"
-                :label="$t('nodeOnboarding.user')"
-                autocomplete="off"
-              />
-            </v-col>
-            <v-col
-              cols="12"
-              sm="7"
-            >
-              <v-text-field
-                v-model="form.password"
-                :label="$t('nodeOnboarding.password')"
-                type="password"
-                autocomplete="new-password"
-              />
-            </v-col>
-          </v-row>
-          <v-checkbox
-            v-if="recover"
-            v-model="form.replace_host_key"
-            :label="$t('nodeOnboarding.replaceHostKey')"
-            hide-details
-          />
-          <template v-if="!node">
+            </v-card-text>
+          </v-card><template v-if="!node">
             <v-select
               v-model="selectedTemplates"
               :items="templateItems"
@@ -89,77 +96,84 @@
               @update:model-value="loadTemplates"
             />
             <template v-if="needsDomain">
-              <v-divider class="my-4" />
-              <v-select
-                v-model="domain.mode"
-                :label="$t('nodeUI.dnsMode')"
-                :items="[{title:$t('nodeUI.managedDNS'),value:'managed'},{title:$t('nodeUI.manualDNS'),value:'manual'}]"
-              />
-              <template v-if="domain.mode==='managed'">
-                <v-btn
-                  v-if="!profiles.length"
-                  variant="text"
-                  class="mb-3"
-                  @click="emit('profiles')"
-                >
-                  {{ $t('nodeUI.addProfile') }}
-                </v-btn>
-                <v-select
-                  :model-value="domain.profile_id || null"
-                  :items="profiles.map(p=>({title:p.name,value:p.id}))"
-                  :label="$t('nodeUI.dnsProfile')"
-                  @update:model-value="domain.profile_id = $event ?? 0; selectZone()"
-                />
-                <v-select
-                  v-model="domain.zone_id"
-                  :items="zones.map(z=>({title:z.name,value:z.id}))"
-                  :label="$t('nodeUI.zone')"
-                />
-                <v-switch
-                  v-model="domain.automatic_prefix"
-                  color="primary"
-                  :label="$t('nodeOnboarding.random')"
-                />
-                <v-text-field
-                  v-if="!domain.automatic_prefix"
-                  v-model="domain.prefix"
-                  :label="$t('nodeOnboarding.prefix')"
-                  :suffix="zones.find(z=>z.id===domain.zone_id)?.name"
-                />
-              </template>
-              <v-text-field
-                v-else
-                v-model="domain.fqdn"
-                :label="$t('nodeOnboarding.fqdn')"
-              />
-              <v-select
-                v-model="domain.certificate_mode"
-                class="mt-3"
-                :label="$t('nodeUI.certificateMode')"
-                :items="[{title:$t('nodeUI.automatic'),value:'auto'},{title:$t('nodeUI.provided'),value:'provided'},{title:$t('nodeUI.nodeFiles'),value:'remote_paths'}]"
-              />
-              <template v-if="domain.certificate_mode==='provided'">
-                <v-textarea
-                  v-model="domain.certificate"
-                  :label="$t('nodeOnboarding.certificatePEM')"
-                  autocomplete="off"
-                />
-                <v-textarea
-                  v-model="domain.key"
-                  :label="$t('nodeOnboarding.keyPEM')"
-                  autocomplete="off"
-                />
-              </template>
-              <template v-if="domain.certificate_mode==='remote_paths'">
-                <v-text-field
-                  v-model="domain.certificate_path"
-                  :label="$t('tls.certPath')"
-                />
-                <v-text-field
-                  v-model="domain.key_path"
-                  :label="$t('tls.keyPath')"
-                />
-              </template>
+              <v-card
+                :subtitle="$t('nodeUI.domainTLS')"
+                elevation="0"
+                class="border mb-4"
+              >
+                <v-card-text>
+                  <v-select
+                    v-model="domain.mode"
+                    :label="$t('nodeUI.dnsMode')"
+                    :items="[{title:$t('nodeUI.managedDNS'),value:'managed'},{title:$t('nodeUI.manualDNS'),value:'manual'}]"
+                  />
+                  <template v-if="domain.mode==='managed'">
+                    <v-btn
+                      v-if="!profiles.length"
+                      variant="text"
+                      class="mb-3"
+                      @click="emit('profiles')"
+                    >
+                      {{ $t('nodeUI.addProfile') }}
+                    </v-btn>
+                    <v-select
+                      :model-value="domain.profile_id || null"
+                      :items="profiles.map(p=>({title:p.name,value:p.id}))"
+                      :label="$t('nodeUI.dnsProfile')"
+                      @update:model-value="domain.profile_id = $event ?? 0; selectZone()"
+                    />
+                    <v-select
+                      v-model="domain.zone_id"
+                      :items="zones.map(z=>({title:z.name,value:z.id}))"
+                      :label="$t('nodeUI.zone')"
+                    />
+                    <v-switch
+                      v-model="domain.automatic_prefix"
+                      color="primary"
+                      :label="$t('nodeOnboarding.random')"
+                    />
+                    <v-text-field
+                      v-if="!domain.automatic_prefix"
+                      v-model="domain.prefix"
+                      :label="$t('nodeOnboarding.prefix')"
+                      :suffix="zones.find(z=>z.id===domain.zone_id)?.name"
+                    />
+                  </template>
+                  <v-text-field
+                    v-else
+                    v-model="domain.fqdn"
+                    :label="$t('nodeOnboarding.fqdn')"
+                  />
+                  <v-select
+                    v-model="domain.certificate_mode"
+                    class="mt-3"
+                    :label="$t('nodeUI.certificateMode')"
+                    :items="[{title:$t('nodeUI.automatic'),value:'auto'},{title:$t('nodeUI.provided'),value:'provided'},{title:$t('nodeUI.nodeFiles'),value:'remote_paths'}]"
+                  />
+                  <template v-if="domain.certificate_mode==='provided'">
+                    <v-textarea
+                      v-model="domain.certificate"
+                      :label="$t('nodeOnboarding.certificatePEM')"
+                      autocomplete="off"
+                    />
+                    <v-textarea
+                      v-model="domain.key"
+                      :label="$t('nodeOnboarding.keyPEM')"
+                      autocomplete="off"
+                    />
+                  </template>
+                  <template v-if="domain.certificate_mode==='remote_paths'">
+                    <v-text-field
+                      v-model="domain.certificate_path"
+                      :label="$t('tls.certPath')"
+                    />
+                    <v-text-field
+                      v-model="domain.key_path"
+                      :label="$t('tls.keyPath')"
+                    />
+                  </template>
+                </v-card-text>
+              </v-card>
             </template>
           </template>
           <v-alert
@@ -172,7 +186,8 @@
           </v-alert>
         </v-container>
       </v-card-text>
-      <v-card-actions class="pt-0">
+      <v-divider />
+      <v-card-actions>
         <v-spacer />
         <v-btn
           color="primary"
