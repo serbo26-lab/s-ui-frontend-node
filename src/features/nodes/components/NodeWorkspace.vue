@@ -118,7 +118,10 @@
       class="nodes-node-content"
       :style="isNodes ? undefined : { display: 'contents' }"
     >
-      <v-row class="nodes-node-actions">
+      <v-row
+        class="nodes-node-actions"
+        :style="isNodes ? undefined : { marginTop: 'var(--v-col-gap-y)' }"
+      >
         <v-col
           cols="12"
           align="center"
