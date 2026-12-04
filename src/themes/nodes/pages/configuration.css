@@ -26,12 +26,12 @@ html[data-sui-nodes] .nodes-sequence .v-card-title {
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
-html[data-sui-nodes] .nodes-sequence .v-card-text>.v-row:first-child,html[data-sui-nodes] .nodes-sequence .v-card-text>.v-row:nth-child(2) {
+html[data-sui-nodes] .nodes-sequence .v-card-text>.v-row.nodes-rule-action,html[data-sui-nodes] .nodes-sequence .v-card-text>.v-row.nodes-rule-target {
   background: var(--nodes-bg);
   border-radius: 6px;
   padding: 9px!important;
 }
-html[data-sui-nodes] .nodes-sequence .v-card-text>.v-row:first-child>.v-col:last-child {
+html[data-sui-nodes] .nodes-sequence .v-card-text>.v-row.nodes-rule-action>.v-col:last-child {
   font-size: 16px!important;
   font-weight: 600;
   color: var(--nodes-accent);
@@ -206,17 +206,17 @@ html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence>.v-col>.v-card>.v-c
   border: 0!important;
   flex: 1 1 auto;
 }
-html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text>.v-row:nth-child(1) {
+html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text>.v-row.nodes-rule-action {
   grid-area: action;
   background: var(--nodes-bg)!important;
   padding: 10px!important;
 }
-html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text>.v-row:nth-child(2) {
+html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text>.v-row.nodes-rule-target {
   grid-area: target;
   background: var(--nodes-bg)!important;
   padding: 10px!important;
 }
-html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text>.v-row:nth-child(3) {
+html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text>.v-row.nodes-rule-condition {
   grid-area: condition;
   border: 1px dashed var(--nodes-line);
   border-radius: 7px;
@@ -226,7 +226,7 @@ html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text>.v-row
   align-items: stretch;
   justify-content: flex-start;
 }
-html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text>.v-row:nth-child(4) {
+html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text>.v-row.nodes-rule-invert {
   grid-area: invert;
   display: flex;
   flex-direction: row;
@@ -404,11 +404,11 @@ html[data-sui-nodes] .nodes-http-tiles tbody td[data-field="actions"] {
   border-top: 1px solid var(--nodes-line)!important;
   padding-top: 8px!important;
 }
-html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text>.v-row:nth-child(3)>.v-col {
+html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text>.v-row.nodes-rule-condition>.v-col {
   flex: none!important;
   min-height: 0;
 }
-html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text>.v-row:nth-child(4)>.v-col {
+html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text>.v-row.nodes-rule-invert>.v-col {
   flex: 0 1 auto;
   width: auto;
 }

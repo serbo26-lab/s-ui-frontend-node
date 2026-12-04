@@ -19,6 +19,7 @@
         v-for="group in groups"
         :key="group.label"
         class="nodes-nav-group"
+        :class="{ 'nodes-nav-group--configuration': group.label === 'nodesTheme.configuration' }"
       >
         <div class="nodes-nav-label">
           {{ $t(group.label) }}

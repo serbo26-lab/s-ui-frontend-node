@@ -24,3 +24,19 @@ export const nodesSectionStarts: Readonly<Partial<Record<string, string>>> = {
   '/tls': 'nodesTheme.configuration',
   '/admins': 'nodesTheme.administration',
 }
+
+export const nodesMobileIcons: Readonly<Partial<Record<string, string>>> = {
+  '/': 'mdi-home-outline',
+  '/inbounds': 'mdi-arrow-down-box',
+  '/nodes': 'mdi-server-network-outline',
+  '/clients': 'mdi-account-multiple-outline',
+  '/outbounds': 'mdi-arrow-up-box',
+  '/endpoints': 'mdi-lan-connect',
+  '/services': 'mdi-server',
+  '/tls': 'mdi-shield-lock-outline',
+  '/basics': 'mdi-tune-variant',
+  '/rules': 'mdi-routes',
+  '/dns': 'mdi-dns-outline',
+  '/admins': 'mdi-account-cog-outline',
+  '/settings': 'mdi-cog-outline',
+}

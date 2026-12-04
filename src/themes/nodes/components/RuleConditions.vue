@@ -23,12 +23,12 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { ruleConditionKeys } from '../ruleFacts'
 
-const props = defineProps<{ rule: object, actionKeys: readonly string[] }>()
+const props = defineProps<{ rule: object, kind: 'route' | 'dns' }>()
 const data = computed(() => props.rule as Record<string, unknown>)
 const rules = computed(() => Array.isArray(data.value.rules) ? data.value.rules : undefined)
-const keys = computed(() => Object.keys(data.value).filter(key =>
-  !props.actionKeys.includes(key) && !['invert', 'type', 'mode'].includes(key)))
+const keys = computed(() => ruleConditionKeys(data.value, props.kind))
 
 function conditionValue(value: unknown) {
   if (Array.isArray(value)) return value.join(', ')

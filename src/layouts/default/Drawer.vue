@@ -52,7 +52,7 @@
           :active="router.currentRoute.value.path == item.path"
         >
           <template #prepend>
-            <v-icon :icon="isNodes ? (nodesIcons[item.path] ?? item.icon) : item.icon" />
+            <v-icon :icon="isNodes ? (nodesMobileIcons[item.path] ?? item.icon) : item.icon" />
           </template>
           <v-list-item-title>{{ $t(item.title) }}</v-list-item-title>
         </v-list-item>
@@ -72,7 +72,7 @@
 import { computed } from 'vue'
 import router from '@/router'
 import { logout } from '@/plugins/httputil'
-import { menu, nodesSectionStarts } from './navigation'
+import { menu, nodesSectionStarts, nodesMobileIcons } from './navigation'
 import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
 import NodesNavigation from '@/themes/nodes/components/Navigation.vue'
 
@@ -82,22 +82,6 @@ const props = defineProps<{ isMobile: boolean, displayDrawer: boolean, inlineDoc
 defineEmits<{ toggleDrawer: [] }>()
 
 const showDrawer = computed(() => props.displayDrawer)
-
-const nodesIcons: Record<string, string> = {
-  '/': 'mdi-home-outline',
-  '/inbounds': 'mdi-arrow-down-box',
-  '/nodes': 'mdi-server-network-outline',
-  '/clients': 'mdi-account-multiple-outline',
-  '/outbounds': 'mdi-arrow-up-box',
-  '/endpoints': 'mdi-lan-connect',
-  '/services': 'mdi-server',
-  '/tls': 'mdi-shield-lock-outline',
-  '/basics': 'mdi-tune-variant',
-  '/rules': 'mdi-routes',
-  '/dns': 'mdi-dns-outline',
-  '/admins': 'mdi-account-cog-outline',
-  '/settings': 'mdi-cog-outline',
-}
 
 const Logout = async () => {
   logout()

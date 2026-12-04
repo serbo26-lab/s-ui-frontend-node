@@ -197,7 +197,7 @@
                   <v-row class="nodes-fact-grid">
                     <PresentationGroup
                       :enabled="isNodes"
-                      class="nodes-fact-tile"
+                      class="nodes-fact-tile nodes-fact-wide"
                     >
                       <v-col cols="3">
                         {{ $t('main.info.host') }}
@@ -211,7 +211,7 @@
                     </PresentationGroup>
                     <PresentationGroup
                       :enabled="isNodes"
-                      class="nodes-fact-tile"
+                      class="nodes-fact-tile nodes-fact-wide"
                     >
                       <v-col cols="3">
                         {{ $t('main.info.cpu') }}
@@ -322,7 +322,7 @@
                   <v-row class="nodes-fact-grid">
                     <PresentationGroup
                       :enabled="isNodes"
-                      class="nodes-fact-tile"
+                      class="nodes-fact-tile nodes-fact-wide"
                     >
                       <v-col cols="4">
                         {{ $t('main.info.running') }}
@@ -377,7 +377,7 @@
                     </PresentationGroup>
                     <PresentationGroup
                       :enabled="isNodes"
-                      class="nodes-fact-tile"
+                      class="nodes-fact-tile nodes-fact-wide"
                     >
                       <v-col cols="4">
                         {{ $t('main.info.memory') }}

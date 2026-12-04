@@ -83,13 +83,13 @@
           </v-row>
         </v-card-subtitle>
         <v-card-text>
-          <v-row v-if="!isNodes || (!['direct', 'selector', 'urltest', 'tor'].includes(item.type) && !('realm' in item && item.realm != null))">
+          <v-row v-if="!isNodes || showsEndpoint(item)">
             <v-col>{{ $t('in.addr') }}</v-col>
             <v-col>
               {{ item.server?? '-' }}
             </v-col>
           </v-row>
-          <v-row v-if="!isNodes || (!['direct', 'selector', 'urltest', 'tor'].includes(item.type) && !('realm' in item && item.realm != null))">
+          <v-row v-if="!isNodes || showsEndpoint(item)">
             <v-col>{{ $t('in.port') }}</v-col>
             <v-col>
               {{ item.server_port?? '-' }}
@@ -126,7 +126,7 @@
               </template>
             </v-col>
           </v-row>
-          <v-row>
+          <v-row :class="{ 'nodes-outbound-delay': showsEndpoint(item) && Object.hasOwn(item, 'tls') }">
             <v-col>{{ $t('out.delay') }}</v-col>
             <v-col>
               <v-progress-circular
@@ -269,6 +269,9 @@ import UrlTestTarget from '@/components/UrlTestTarget.vue'
 import { useUrlTestTarget } from '@/composables/useUrlTestTarget'
 
 const { isNodes } = useThemeSwitcher()
+
+// Keep the full-width delay block only on cards that display both endpoint and TLS fields.
+const showsEndpoint = (item: Outbound) => !['direct', 'selector', 'urltest', 'tor'].includes(item.type) && !('realm' in item && item.realm != null)
 
 // What api/checkOutbound answers with.
 interface CheckReply {

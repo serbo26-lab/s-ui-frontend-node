@@ -199,7 +199,7 @@ html[data-sui-nodes] .nodes-info-tile .nodes-fact-tile {
   padding: 13px 15px;
   min-height: 84px;
 }
-html[data-sui-nodes] .nodes-info-tile .nodes-fact-tile:first-child,html[data-sui-nodes] .nodes-info-tile .nodes-fact-tile:nth-child(2) {
+html[data-sui-nodes] .nodes-info-tile .nodes-fact-tile.nodes-fact-wide {
   grid-column: span 3;
 }
 html[data-sui-nodes] .nodes-info-tile .nodes-fact-tile>.v-col {
@@ -246,7 +246,7 @@ html[data-sui-nodes] .nodes-info-tile .nodes-fact-tile .v-chip {
   html[data-sui-nodes] .nodes-info-tile .nodes-fact-grid {
     grid-template-columns: repeat(2,minmax(0,1fr));
   }
-  html[data-sui-nodes] .nodes-info-tile .nodes-fact-tile,html[data-sui-nodes] .nodes-info-tile .nodes-fact-tile:first-child,html[data-sui-nodes] .nodes-info-tile .nodes-fact-tile:nth-child(2) {
+  html[data-sui-nodes] .nodes-info-tile .nodes-fact-tile,html[data-sui-nodes] .nodes-info-tile .nodes-fact-tile.nodes-fact-wide {
     grid-column: span 1;
   }
   html[data-sui-nodes] .nodes-info-tile .nodes-fact-tile:last-child {

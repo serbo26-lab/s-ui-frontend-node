@@ -1,7 +1,5 @@
 import { loadPalette, paletteColors } from './palette'
 
-export const nodesFontFamily = '-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"'
-
 export const nodesTheme = {
   dark: true,
   colors: paletteColors(loadPalette()),

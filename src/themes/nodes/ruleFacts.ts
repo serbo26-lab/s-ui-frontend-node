@@ -18,10 +18,29 @@ const dns: Record<string, Field[]> = {
   reject,
   predefined: [['rcode', 'dns.rule.action.rcode'], ['answer', 'dns.rule.action.answer'], ['ns', 'dns.rule.action.ns'], ['extra', 'dns.rule.action.extra']],
 }
-export function ruleFacts(rule: object, kind: 'route' | 'dns'): Fact[] {
+type RuleKind = 'route' | 'dns'
+const actionFields = { route: routing, dns }
+const conditionExclusions = Object.fromEntries(
+  Object.entries(actionFields).map(([kind, actions]) => [
+    kind,
+    new Set(['action', 'invert', 'type', 'mode', 'rules', ...Object.values(actions).flatMap(fields => fields.map(([key]) => key))]),
+  ])
+) as Record<RuleKind, Set<string>>
+
+export function ruleConditionKeys(rule: object, kind: RuleKind): string[] {
+  return Object.keys(rule).filter(key => !conditionExclusions[kind].has(key))
+}
+
+export function ruleConditionCount(rule: object, kind: RuleKind): number {
+  const data = rule as Record<string, unknown>
+  return Array.isArray(data.rules) ? data.rules.length : ruleConditionKeys(rule, kind).length
+}
+
+export function ruleFacts(rule: object, kind: RuleKind): Fact[] {
   const data = rule as Record<string, unknown>
   const action = typeof data.action === 'string' && data.action ? data.action : 'route'
-  const fields = (kind === 'dns' ? dns : routing)[action] ?? []
+  const actions = actionFields[kind]
+  const fields = Object.hasOwn(actions, action) ? actions[action] : []
   return fields.flatMap(([key, label]) => {
     if (action === 'predefined' && key !== 'rcode' && data.rcode !== 'NOERROR') return []
     let value = data[key]

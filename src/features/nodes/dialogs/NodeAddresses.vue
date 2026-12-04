@@ -92,7 +92,8 @@
                   </v-col>
                 </v-row>
               </v-card-text>
-            </v-card><v-card
+            </v-card>
+            <v-card
               :subtitle="$t('nodeUI.rotation.title')"
               elevation="0"
               class="border mb-4"
@@ -280,7 +281,8 @@
                   <v-col>{{ formatTime(view.pool.next_switch_at) }}</v-col>
                 </v-row>
               </v-card-text>
-            </v-card><v-expansion-panels
+            </v-card>
+            <v-expansion-panels
               v-if="view.changes.length"
               variant="accordion"
               class="mt-3"

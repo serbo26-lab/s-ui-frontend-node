@@ -1,6 +1,6 @@
 <template>
   <v-row
-    class="nodes-rule-facts"
+    class="nodes-rule-facts nodes-rule-target"
     :class="{ 'nodes-rule-facts--empty': !facts.length, 'nodes-rule-facts--many': facts.length > 1 }"
   >
     <div

@@ -10,6 +10,7 @@
 <script lang="ts">
 import { PropType, ref } from 'vue'
 import { useTheme } from 'vuetify'
+import { nodesChart } from '@/themes/nodes/theme'
 import { Line } from 'vue-chartjs'
 import {
   Chart as ChartJS,
@@ -206,8 +207,8 @@ export default {
         ...this.data,
         datasets: this.data.datasets.map((dataset, index) => ({
           ...dataset,
-          borderColor: index === 0 ? accent : '#72c6aa',
-          backgroundColor: index === 0 ? accent + '1a' : 'rgba(114,198,170,0.12)',
+          borderColor: index === 0 ? accent : nodesChart.secondary,
+          backgroundColor: index === 0 ? accent + '1a' : nodesChart.secondaryFill,
         })),
       }
     },

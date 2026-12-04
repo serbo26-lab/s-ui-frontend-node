@@ -29,7 +29,6 @@ html[data-sui-nodes] .client-roster-toolbar .v-btn:not(.bg-primary) {
   border: 1px solid var(--nodes-line)!important;
   background: var(--nodes-raised)!important;
   color: var(--nodes-text)!important;
-  border-color: var(--nodes-line)!important;
 }
 html[data-sui-nodes] .client-roster-wrap {
   max-width: none!important;
@@ -190,9 +189,6 @@ html[data-sui-nodes] .client-roster td[data-field="actions"]::before {
 }
 html[data-sui-nodes] .client-roster td[data-field="enable"] {
   grid-area: enable;
-}
-html[data-sui-nodes] .client-roster td[data-field="data-table-group"] {
-  display: none!important;
 }
 html[data-sui-nodes] .client-roster td .v-chip {
   max-width: 100%;

@@ -70,13 +70,13 @@
           </v-row>
         </v-card-subtitle>
         <v-card-text>
-          <v-row>
+          <v-row class="nodes-socket-address">
             <v-col>{{ $t('in.addr') }}</v-col>
             <v-col>
               {{ item.listen }}
             </v-col>
           </v-row>
-          <v-row>
+          <v-row class="nodes-socket-port">
             <v-col>{{ $t('in.port') }}</v-col>
             <v-col>
               {{ item.listen_port }}

@@ -44,8 +44,7 @@ html[data-sui-nodes] .nodes-index {
   grid-template-columns: minmax(88px,.46fr) minmax(0,2.05fr) minmax(0,1.43fr) minmax(130px,.84fr);
   width: 100%;
   gap: 16px;
-  padding: 12px 0;
-  padding-block: 8px;
+  padding: 8px 0;
   align-items: start;
 }
 html[data-sui-nodes] .nodes-nav-group {
@@ -75,7 +74,7 @@ html[data-sui-nodes] .nodes-nav-links {
 html[data-sui-nodes] .nodes-nav-group:first-child .nodes-nav-links {
   grid-template-columns: 1fr;
 }
-html[data-sui-nodes] .nodes-nav-group:nth-child(3) .nodes-nav-links {
+html[data-sui-nodes] .nodes-nav-group.nodes-nav-group--configuration .nodes-nav-links {
   grid-template-columns: repeat(2,minmax(0,1fr));
 }
 html[data-sui-nodes] .nodes-link {

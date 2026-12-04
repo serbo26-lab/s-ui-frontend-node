@@ -331,7 +331,8 @@
                   >
                     <v-icon icon="mdi-plus" />
                   </v-chip>
-                </v-card-subtitle><v-card-text>
+                </v-card-subtitle>
+                <v-card-text>
                   <template
                     v-for="(address, index) in form.addrs"
                     :key="index"

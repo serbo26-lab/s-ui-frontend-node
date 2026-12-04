@@ -318,7 +318,7 @@
               </v-row>
             </v-card-subtitle>
             <v-card-text>
-              <v-row>
+              <v-row class="nodes-rule-action">
                 <v-col>{{ $t('admin.action') }}</v-col>
                 <v-col>
                   {{ isNodes ? (item.action || 'route') : item.action }}
@@ -329,24 +329,27 @@
                 :rule="item"
                 kind="dns"
               />
-              <v-row v-else>
+              <v-row
+                v-else
+                class="nodes-rule-target"
+              >
                 <v-col>{{ $t('dns.server') }}</v-col>
                 <v-col>
                   {{ item.server?? '-' }}
                 </v-col>
               </v-row>
-              <v-row>
+              <v-row class="nodes-rule-condition">
                 <v-col>{{ $t('pages.rules') }}</v-col>
                 <v-col>
-                  {{ item.rules ? item.rules.length : Object.keys(item).filter(r => !actionDnsRuleKeys.includes(r)).length }}
+                  {{ isNodes ? ruleConditionCount(item, 'dns') : (item.rules ? item.rules.length : Object.keys(item).filter(r => !actionDnsRuleKeys.includes(r)).length) }}
                   <RuleConditions
                     v-if="isNodes"
                     :rule="item"
-                    :action-keys="actionDnsRuleKeys"
+                    kind="dns"
                   />
                 </v-col>
               </v-row>
-              <v-row>
+              <v-row class="nodes-rule-invert">
                 <v-col>{{ $t('rule.invert') }}</v-col>
                 <v-col>
                   {{ $t( (item.invert?? false)? 'yes' : 'no') }}
@@ -446,7 +449,7 @@
 
 <script lang="ts" setup>
 import RuleFacts from '@/themes/nodes/components/RuleFacts.vue'
-import { factValue } from '@/themes/nodes/ruleFacts'
+import { factValue, ruleConditionCount } from '@/themes/nodes/ruleFacts'
 import RuleConditions from '@/themes/nodes/components/RuleConditions.vue'
 import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
 import PresentationGroup from '@/themes/nodes/components/PresentationGroup'

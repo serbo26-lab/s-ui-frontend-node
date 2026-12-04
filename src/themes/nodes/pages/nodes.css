@@ -208,10 +208,10 @@ html[data-sui-nodes] :is(.nodes-detail-tiles,.nodes-server-tiles)>.v-list-item .
 html[data-sui-nodes] .nodes-server-tiles>.v-divider {
   display: none;
 }
-html[data-sui-nodes] .nodes-node-collection .nodes-node-card>.v-card-text:has(>.v-row:nth-child(2)>.v-col:first-child[title]) {
+html[data-sui-nodes] .nodes-node-collection .nodes-node-card>.v-card-text:has(>.v-row.nodes-collection-zones>.v-col:first-child[title]) {
   grid-template-columns: 1fr!important;
 }
-html[data-sui-nodes] .nodes-node-collection .nodes-node-card>.v-card-text>.v-row:nth-child(2)>.v-col:last-child {
+html[data-sui-nodes] .nodes-node-collection .nodes-node-card>.v-card-text>.v-row.nodes-collection-detail>.v-col:last-child {
   overflow-wrap: break-word!important;
 }
 /* Actions belong to the selected tab, not to the page heading. */

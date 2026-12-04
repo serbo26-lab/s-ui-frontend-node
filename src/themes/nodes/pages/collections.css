@@ -98,19 +98,19 @@ html[data-sui-nodes] .nodes-socket {
 html[data-sui-nodes] .nodes-socket>.v-col>.v-card>.v-card-text {
   grid-template-columns: repeat(3,minmax(0,1fr));
 }
-html[data-sui-nodes] .nodes-socket .v-card-text>.v-row:nth-child(1) {
+html[data-sui-nodes] .nodes-socket .v-card-text>.v-row.nodes-socket-address {
   grid-column: span 2;
   background: var(--nodes-bg);
   border-radius: 7px 0 0 7px;
   padding: 10px!important;
   margin-inline-end: -14px!important;
 }
-html[data-sui-nodes] .nodes-socket .v-card-text>.v-row:nth-child(2) {
+html[data-sui-nodes] .nodes-socket .v-card-text>.v-row.nodes-socket-port {
   background: var(--nodes-bg);
   border-radius: 0 7px 7px 0;
   padding: 10px!important;
 }
-html[data-sui-nodes] .nodes-socket .v-card-text>.v-row:nth-child(-n+2)>.v-col:last-child {
+html[data-sui-nodes] .nodes-socket .v-card-text>.v-row:is(.nodes-socket-address,.nodes-socket-port)>.v-col:last-child {
   font-family: ui-monospace,Consolas,monospace;
   font-size: 20px!important;
   line-height: 27px;
@@ -136,7 +136,7 @@ html[data-sui-nodes] .nodes-destination .v-card-text>.v-row:first-child>.v-col:l
   font-size: 17px!important;
   color: var(--nodes-text);
 }
-html[data-sui-nodes] .nodes-destination .v-card-text>.v-row:nth-child(5) {
+html[data-sui-nodes] .nodes-destination .v-card-text>.v-row.nodes-outbound-delay {
   grid-column: 1/-1;
   display: flex;
   flex-direction: row;
@@ -146,7 +146,7 @@ html[data-sui-nodes] .nodes-destination .v-card-text>.v-row:nth-child(5) {
   background: var(--nodes-bg);
   border-radius: 7px;
 }
-html[data-sui-nodes] .nodes-destination .v-card-text>.v-row:nth-child(5)>.v-col {
+html[data-sui-nodes] .nodes-destination .v-card-text>.v-row.nodes-outbound-delay>.v-col {
   flex: 0 1 auto;
   width: auto;
   display: flex;

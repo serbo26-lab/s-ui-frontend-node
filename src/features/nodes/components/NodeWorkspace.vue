@@ -594,7 +594,8 @@
                             </v-col>
                             <v-col>{{ $t('nodeOnboarding.stages.'+latestJob.stage) }}</v-col>
                           </v-row>
-                        </v-expansion-panel-title><v-expansion-panel-text class="pt-3">
+                        </v-expansion-panel-title>
+                        <v-expansion-panel-text class="pt-3">
                           <v-divider class="mb-3" />
                           <v-progress-linear
                             v-if="selectedInstalling"
@@ -729,7 +730,7 @@
                   {{ item.protocol?.toUpperCase() }}
                 </v-col>
               </v-row>
-              <v-row>
+              <v-row class="nodes-collection-detail">
                 <v-col>{{ $t('nodes.title') }}</v-col>
                 <v-col>{{ store.nodes.filter(n=>n.inbound_template_ids?.includes(item.id!)).length }}</v-col>
               </v-row>
@@ -806,7 +807,7 @@
                   {{ $t(p.auth_type==='token'?'nodeUI.apiToken':'nodeUI.globalAPIKey') }}
                 </v-col>
               </v-row>
-              <v-row>
+              <v-row class="nodes-collection-detail nodes-collection-zones">
                 <v-col
                   :title="$t('nodeUI.allowedZones')"
                 >

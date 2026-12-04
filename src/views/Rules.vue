@@ -381,26 +381,35 @@
               <v-row><v-col>{{ item.type != undefined ? $t('rule.logical') + ' (' + item.mode + ')' : $t('rule.simple') }}</v-col></v-row>
             </v-card-subtitle>
             <v-card-text>
-              <v-row><v-col>{{ $t('admin.action') }}</v-col><v-col>{{ isNodes ? (item.action || 'route') : item.action }}</v-col></v-row>
+              <v-row class="nodes-rule-action">
+                <v-col>{{ $t('admin.action') }}</v-col>
+                <v-col>{{ isNodes ? (item.action || 'route') : item.action }}</v-col>
+              </v-row>
               <RuleFacts
                 v-if="isNodes"
                 :rule="item"
                 kind="route"
               />
-              <v-row v-else>
+              <v-row
+                v-else
+                class="nodes-rule-target"
+              >
                 <v-col>{{ $t('objects.outbound') }}</v-col><v-col>{{ item.outbound ?? '-' }}</v-col>
               </v-row>
-              <v-row>
+              <v-row class="nodes-rule-condition">
                 <v-col>{{ $t('pages.rules') }}</v-col><v-col>
-                  {{ item.rules ? item.rules.length : Object.keys(item).filter(r => !actionKeys.includes(r)).length }}
+                  {{ isNodes ? ruleConditionCount(item, 'route') : (item.rules ? item.rules.length : Object.keys(item).filter(r => !actionKeys.includes(r)).length) }}
                   <RuleConditions
                     v-if="isNodes"
                     :rule="item"
-                    :action-keys="actionKeys"
+                    kind="route"
                   />
                 </v-col>
               </v-row>
-              <v-row><v-col>{{ $t('rule.invert') }}</v-col><v-col>{{ $t((item.invert ?? false) ? 'yes' : 'no') }}</v-col></v-row>
+              <v-row class="nodes-rule-invert">
+                <v-col>{{ $t('rule.invert') }}</v-col>
+                <v-col>{{ $t((item.invert ?? false) ? 'yes' : 'no') }}</v-col>
+              </v-row>
             </v-card-text>
             <v-divider />
             <v-card-actions style="padding: 0;">
@@ -493,6 +502,7 @@
 
 <script lang="ts" setup>
 import RuleFacts from '@/themes/nodes/components/RuleFacts.vue'
+import { ruleConditionCount } from '@/themes/nodes/ruleFacts'
 import RuleConditions from '@/themes/nodes/components/RuleConditions.vue'
 import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
 import PresentationGroup from '@/themes/nodes/components/PresentationGroup'
