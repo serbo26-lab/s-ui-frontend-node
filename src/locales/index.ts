@@ -8,18 +8,19 @@ import ru from './ru'
 import { withBackupMessages } from './backup'
 import { ipMessages } from '@/features/antiabuse/locales'
 import { nodeMessages } from '@/features/nodes/locales'
+import { backupMessages } from '@/features/backup/locales'
 
 export const i18n = createI18n({
   legacy: false,
   locale: localStorage.getItem("locale") ?? 'en',
   fallbackLocale: 'en',
   messages: {
-    en: { ...withBackupMessages(en, 'en'), ...nodeMessages.en, ...ipMessages.en },
-    fa: { ...withBackupMessages(fa, 'fa'), ...nodeMessages.fa, ...ipMessages.fa },
-    vi: { ...withBackupMessages(vi, 'vi'), ...nodeMessages.vi, ...ipMessages.vi },
-    zhHans: { ...withBackupMessages(zhcn, 'zhHans'), ...nodeMessages.zhHans, ...ipMessages.zhHans },
-    zhHant: { ...withBackupMessages(zhtw, 'zhHant'), ...nodeMessages.zhHant, ...ipMessages.zhHant },
-    ru: { ...withBackupMessages(ru, 'ru'), ...nodeMessages.ru, ...ipMessages.ru },
+    en: { ...withBackupMessages(en, 'en'), ...nodeMessages.en, ...ipMessages.en, ...backupMessages.en },
+    fa: { ...withBackupMessages(fa, 'fa'), ...nodeMessages.fa, ...ipMessages.fa, ...backupMessages.fa },
+    vi: { ...withBackupMessages(vi, 'vi'), ...nodeMessages.vi, ...ipMessages.vi, ...backupMessages.vi },
+    zhHans: { ...withBackupMessages(zhcn, 'zhHans'), ...nodeMessages.zhHans, ...ipMessages.zhHans, ...backupMessages.zhHans },
+    zhHant: { ...withBackupMessages(zhtw, 'zhHant'), ...nodeMessages.zhHant, ...ipMessages.zhHant, ...backupMessages.zhHant },
+    ru: { ...withBackupMessages(ru, 'ru'), ...nodeMessages.ru, ...ipMessages.ru, ...backupMessages.ru },
   },
 })
 

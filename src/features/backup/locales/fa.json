@@ -1,0 +1,35 @@
+{
+  "backupCompatibility": {
+    "export": "خروجی برای S-UI",
+    "title": "S-UI {version}",
+    "omitted": "این داده‌ها در پشتیبان S-UI قرار نمی‌گیرند.",
+    "warnings": "فایل‌های خارجی باید جداگانه منتقل شوند.",
+    "errors": "پیش از خروجی گرفتن، این مشکلات را برطرف کنید.",
+    "changed": "گزارش تغییر کرده است. پیش از دانلود آن را بررسی کنید.",
+    "failed": "خروجی گرفتن از پشتیبان ناموفق بود.",
+    "codes": {
+      "extension": "داده‌های فورک",
+      "client_protocol": "پروتکل کاربر پشتیبانی نمی‌شود",
+      "invalid_json": "JSON نامعتبر",
+      "duplicate_setting": "تنظیم تکراری",
+      "core_version": "نسخه هسته پشتیبانی نمی‌شود",
+      "unsupported_config": "پیکربندی پشتیبانی نمی‌شود",
+      "missing_tls": "قالب TLS پیدا نشد",
+      "missing_inbound": "ورودی پیدا نشد",
+      "external_file": "فایل خارجی"
+    },
+    "tables": {
+      "nodes": "@:nodes.title",
+      "ip_control": "@:ipControl.title",
+      "clients": "@:pages.clients",
+      "tls": "@:pages.tls",
+      "inbounds": "@:pages.inbounds",
+      "outbounds": "@:pages.outbounds",
+      "services": "@:pages.services",
+      "endpoints": "@:pages.endpoints",
+      "settings": "@:pages.settings",
+      "stats": "@:main.backup.exclStats",
+      "changes": "@:main.backup.exclChanges"
+    }
+  }
+}

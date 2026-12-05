@@ -1,0 +1,35 @@
+{
+  "backupCompatibility": {
+    "export": "Xuất cho S-UI",
+    "title": "S-UI {version}",
+    "omitted": "Các dữ liệu này không có trong bản sao lưu S-UI.",
+    "warnings": "Các tệp bên ngoài cần được chuyển riêng.",
+    "errors": "Khắc phục các vấn đề này trước khi xuất.",
+    "changed": "Báo cáo đã thay đổi. Hãy xem lại trước khi tải xuống.",
+    "failed": "Không thể xuất bản sao lưu.",
+    "codes": {
+      "extension": "Dữ liệu của bản fork",
+      "client_protocol": "Giao thức máy khách không được hỗ trợ",
+      "invalid_json": "JSON không hợp lệ",
+      "duplicate_setting": "Cài đặt trùng lặp",
+      "core_version": "Phiên bản lõi không được hỗ trợ",
+      "unsupported_config": "Cấu hình không được hỗ trợ",
+      "missing_tls": "Không tìm thấy mẫu TLS",
+      "missing_inbound": "Không tìm thấy kết nối vào",
+      "external_file": "Tệp bên ngoài"
+    },
+    "tables": {
+      "nodes": "@:nodes.title",
+      "ip_control": "@:ipControl.title",
+      "clients": "@:pages.clients",
+      "tls": "@:pages.tls",
+      "inbounds": "@:pages.inbounds",
+      "outbounds": "@:pages.outbounds",
+      "services": "@:pages.services",
+      "endpoints": "@:pages.endpoints",
+      "settings": "@:pages.settings",
+      "stats": "@:main.backup.exclStats",
+      "changes": "@:main.backup.exclChanges"
+    }
+  }
+}

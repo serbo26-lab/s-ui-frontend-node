@@ -1,0 +1,35 @@
+{
+  "backupCompatibility": {
+    "export": "导出为 S-UI 备份",
+    "title": "S-UI {version}",
+    "omitted": "以下数据不会包含在 S-UI 备份中。",
+    "warnings": "外部文件需要单独迁移。",
+    "errors": "请先解决以下问题再导出。",
+    "changed": "报告已更改，请在下载前重新检查。",
+    "failed": "无法导出备份。",
+    "codes": {
+      "extension": "分支扩展数据",
+      "client_protocol": "不支持的客户端协议",
+      "invalid_json": "JSON 格式无效",
+      "duplicate_setting": "重复的设置",
+      "core_version": "不支持的核心版本",
+      "unsupported_config": "不支持的配置",
+      "missing_tls": "未找到 TLS 模板",
+      "missing_inbound": "未找到入站",
+      "external_file": "外部文件"
+    },
+    "tables": {
+      "nodes": "@:nodes.title",
+      "ip_control": "@:ipControl.title",
+      "clients": "@:pages.clients",
+      "tls": "@:pages.tls",
+      "inbounds": "@:pages.inbounds",
+      "outbounds": "@:pages.outbounds",
+      "services": "@:pages.services",
+      "endpoints": "@:pages.endpoints",
+      "settings": "@:pages.settings",
+      "stats": "@:main.backup.exclStats",
+      "changes": "@:main.backup.exclChanges"
+    }
+  }
+}
