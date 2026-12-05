@@ -26,10 +26,18 @@
       <v-divider />
       <v-card-actions>
         <v-spacer />
-        <v-btn variant="outlined" @click="visible = false">
+        <v-btn
+          variant="outlined"
+          @click="visible = false"
+        >
           {{ $t('actions.close') }}
         </v-btn>
-        <v-btn variant="tonal" color="primary" :disabled="stale" @click="apply">
+        <v-btn
+          variant="tonal"
+          color="primary"
+          :disabled="stale"
+          @click="apply"
+        >
           {{ tr('apply') }}
         </v-btn>
       </v-card-actions>

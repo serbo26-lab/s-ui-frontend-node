@@ -1539,6 +1539,7 @@ const dragIndex=ref(-1)
 const ruleOpen=ref(false)
 const ruleIndex=ref(-1)
 const ruleRaw=ref('')
+const ruleBaseline=ref('')
 const rulePosition=ref(1)
 const inspectOpen=ref(false)
 const inspectPath=ref<Path>([])
@@ -1747,6 +1748,7 @@ function addSub(){
 }
 function removeSub(){remove(['sub-rules',subSelection.value])}
 function openRule(index:number){
+  ruleBaseline.value=source.value
   ruleIndex.value=index
   const match=rules.value.findIndex(x=>typeof x==='string'&&parseRule(x).type==='MATCH')
   rulePosition.value=index>=0?index+1:match>=0?match+1:rules.value.length+1
@@ -1755,6 +1757,7 @@ function openRule(index:number){
 }
 function applyRule(raw:string,position:number){
   try{
+    if (source.value !== ruleBaseline.value) throw new Error(tr('draftChanged'))
     let next=source.value
     if(ruleIndex.value===-1)next=insertValue(next,rulePath.value,position-1,raw)
     else{
