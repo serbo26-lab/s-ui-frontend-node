@@ -3,6 +3,9 @@ type NodesLocale = 'en' | 'fa' | 'ru' | 'vi' | 'zhcn' | 'zhtw'
 type Translation = Record<NodesLocale, string>
 
 const translations = {
+  clientView: { en: "Client view", fa: "نمایش کاربران", ru: "Вид клиентов", vi: "Hiển thị khách hàng", zhcn: "客户端视图", zhtw: "用戶端檢視" },
+  clientTiles: { en: "Tiles", fa: "کاشی‌ها", ru: "Плитки", vi: "Thẻ", zhcn: "卡片", zhtw: "卡片" },
+  clientRows: { en: "Rows", fa: "ردیف‌ها", ru: "Строки", vi: "Hàng", zhcn: "行", zhtw: "列" },
   palette: { en: "Color palette", fa: "پالت رنگ", ru: "Цветовая палитра", vi: "Bảng màu", zhcn: "调色板", zhtw: "調色盤" },
   resetPalette: { en: "Reset palette", fa: "بازنشانی پالت", ru: "Сбросить палитру", vi: "Đặt lại bảng màu", zhcn: "重置调色板", zhtw: "重設調色盤" },
   lowContrast: { en: "Some colors have insufficient text contrast.", fa: "کنتراست برخی رنگ‌ها کافی نیست.", ru: "Некоторые сочетания цветов имеют недостаточную контрастность.", vi: "Một số màu không đủ độ tương phản.", zhcn: "部分颜色的文字对比度不足。", zhtw: "部分顏色的文字對比度不足。" },

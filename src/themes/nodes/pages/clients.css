@@ -1,4 +1,13 @@
 /* Nodes clients layout. */
+html[data-sui-nodes] .nodes-client-view {
+  display: flex;
+  gap: 4px;
+}
+html[data-sui-nodes] .client-roster-toolbar .nodes-client-view .v-btn {
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+}
 html[data-sui-nodes] .client-roster-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -249,6 +258,11 @@ html[data-sui-nodes] .client-roster .v-data-table-footer>* {
   max-width: 100%;
 }
 @media(max-width:600px) {
+  html[data-sui-nodes] .client-roster-toolbar .nodes-client-view .v-btn {
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px!important;
+  }
   html[data-sui-nodes] .client-roster-toolbar .client-heading {
     flex-basis: 100%;
   }
