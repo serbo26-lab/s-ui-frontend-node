@@ -66,6 +66,7 @@
             <v-card-text>
               <v-table
                 v-if="plan?.connections.length"
+                class="nodes-website-connections"
                 density="compact"
               >
                 <thead>
@@ -89,10 +90,18 @@
                     v-for="connection in plan.connections"
                     :key="connection.id"
                   >
-                    <td>{{ connectionName(connection) }}</td>
-                    <td>{{ connection.protocol }}</td>
-                    <td>{{ connection.port || '-' }}</td>
-                    <td>{{ $t(websiteConnectionState(connection)) }}</td>
+                    <td :data-label="$t('objects.tag')">
+                      {{ connectionName(connection) }}
+                    </td>
+                    <td :data-label="$t('type')">
+                      {{ connection.protocol }}
+                    </td>
+                    <td :data-label="$t('in.port')">
+                      {{ connection.port || '-' }}
+                    </td>
+                    <td :data-label="$t('nodeUI.website')">
+                      {{ $t(websiteConnectionState(connection)) }}
+                    </td>
                   </tr>
                 </tbody>
               </v-table>

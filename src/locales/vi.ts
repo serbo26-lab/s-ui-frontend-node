@@ -1,3 +1,5 @@
+import { nodesMessages } from "@/themes/nodes/messages"
+
 export default {
   success: "Thành công",
   failed: "Thất bại",
@@ -18,7 +20,6 @@ export default {
   network: "Mạng",
   copyToClipboard: "Sao chép vào clipboard",
   docs: "Tài liệu",
-  donate: "Ủng hộ dự án ❤️",
   noData: "Không có dữ liệu!",
   invalidLogin: "Đăng nhập không hợp lệ!",
   online: "Trực tuyến",
@@ -36,7 +37,7 @@ export default {
   update: {
     available: "Phiên bản mới v{version}",
     hint: "Đã cài: v{current}",
-    title: "Cập nhật S-UI",
+    title: "Cập nhật S-UI Nodes",
     notes: "Ghi chú phát hành",
     now: "Cập nhật ngay",
     confirm: "Tải và cài phiên bản mới rồi khởi động lại bảng điều khiển? Người dùng sẽ bị ngắt kết nối vài giây.",
@@ -46,7 +47,9 @@ export default {
     dockerHint: "Bảng điều khiển chạy trong Docker và không thể tự thay image. Hãy kéo image mới và tạo lại container từ máy chủ:",
     manualHint: "Bản cài này không thể cập nhật từ bảng điều khiển. Chạy lệnh sau trên máy chủ:",
   },
+  nodesTheme: nodesMessages("vi"),
   theme: {
+    nodes: "NODES",
     light: "Nhật",
     dark: "Xanh",
     system: "Phòng bán",

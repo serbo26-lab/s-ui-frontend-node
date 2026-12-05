@@ -1,3 +1,5 @@
+import { nodesMessages } from "@/themes/nodes/messages"
+
 export default {
   success: "موفق",
   failed: "خطا",
@@ -18,7 +20,6 @@ export default {
   network: "شبکه",
   copyToClipboard: "کپی در حافظه",
   docs: "مستندات",
-  donate: "از این پروژه حمایت کنید ❤️",
   noData: "بدون داده!",
   invalidLogin: "ورود نامعتبر!",
   online: "آنلاین",
@@ -36,7 +37,7 @@ export default {
   update: {
     available: "نسخه جدید v{version}",
     hint: "نسخه نصب‌شده: v{current}",
-    title: "به‌روزرسانی S-UI",
+    title: "به‌روزرسانی S-UI Nodes",
     notes: "یادداشت‌های انتشار",
     now: "به‌روزرسانی",
     confirm: "نسخه جدید دانلود و نصب شود و پنل ریستارت شود؟ اتصال کاربران چند ثانیه قطع می‌شود.",
@@ -46,7 +47,9 @@ export default {
     dockerHint: "این پنل روی داکر اجرا می‌شود و نمی‌تواند ایمیج خود را عوض کند. از روی هاست ایمیج جدید را بگیرید و کانتینر را دوباره بسازید:",
     manualHint: "این نصب از داخل پنل قابل به‌روزرسانی نیست. این دستور را روی سرور اجرا کنید:",
   },
+  nodesTheme: nodesMessages("fa"),
   theme: {
+    nodes: "NODES",
     light: "روشن",
     dark: "تیره",
     system: "سیستم",

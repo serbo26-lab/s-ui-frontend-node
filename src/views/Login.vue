@@ -2,20 +2,35 @@
   <v-container
     class="fill-height"
     style="margin-top: 100px;"
+    :class="{ 'nodes-login': isNodes }"
   >
     <v-row
       justify="center"
       align="center"
+      :class="{ 'nodes-login__row': isNodes }"
     >
       <v-col
         cols="12"
         sm="8"
         md="4"
+        :class="{ 'nodes-login__column': isNodes }"
       >
         <v-card>
+          <div
+            class="panel-login-brand"
+            :class="{ 'nodes-login__brand': isNodes }"
+          >
+            <PanelBrand />
+          </div>
           <v-card-title class="headline">
             {{ $t('login.title') }}
           </v-card-title>
+          <p
+            v-if="isNodes"
+            class="nodes-login__intro"
+          >
+            {{ $t('nodesTheme.loginIntro') }}
+          </p>
           <v-card-text>
             <v-form
               ref="form"
@@ -41,13 +56,15 @@
                 block
                 class="mt-2"
               >
-                {{ $t('actions.submit') }}
+                {{ $t(isNodes ? 'nodesTheme.signIn' : 'actions.submit') }}
               </v-btn>
             </v-form>
             <v-select
               v-model="$i18n.locale"
               density="compact"
               class="mt-2"
+              :class="{ 'nodes-login__controls': isNodes }"
+              :aria-label="isNodes ? $t('a11y.language') : undefined"
               hide-details
               variant="solo"
               :items="languages"
@@ -58,10 +75,13 @@
                   <template #activator="{ props }">
                     <v-btn
                       :aria-label="$t('a11y.theme')"
-                      icon
+                      :icon="!isNodes"
+                      :variant="isNodes ? 'outlined' : undefined"
+                      :class="{ 'nodes-login__theme': isNodes }"
                       v-bind="props"
                     >
                       <v-icon>mdi-theme-light-dark</v-icon>
+                      <span v-if="isNodes">{{ $t('theme.nodes') }}</span>
                     </v-btn>
                   </template>
                   <v-list>
@@ -84,7 +104,7 @@
     </v-row>
   </v-container>
 </template>
-  
+
 <script lang="ts" setup>
 import { ref } from "vue"
 import { useLocale } from 'vuetify'
@@ -93,10 +113,11 @@ import { useRouter } from 'vue-router'
 import HttpUtil from '@/plugins/httputil'
 import { setAuthenticated } from '@/plugins/auth'
 import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
+import PanelBrand from '@/components/PanelBrand.vue'
 
 
 const locale = useLocale()
-const { themes, changeTheme, isActiveTheme } = useThemeSwitcher()
+const { themes, changeTheme, isActiveTheme, isNodes } = useThemeSwitcher()
 
 const username = ref('')
 const usernameRules = [
@@ -136,4 +157,4 @@ const changeLocale = (l: string | null) => {
   localStorage.setItem('locale', locale.current.value)
 }
 </script>
-  
+

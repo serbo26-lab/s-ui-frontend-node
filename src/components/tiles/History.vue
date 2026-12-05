@@ -2,7 +2,7 @@
   <LineChart
     v-if="loaded"
     :key="theme.global.name"
-    :data="data"
+    :data="displayData"
     :options="<any>options"
   />
 </template>
@@ -199,11 +199,25 @@ export default {
     }
   },
   computed: {
+    displayData(): LineChartData {
+      if (this.theme.name !== 'nodes' || !this.data.datasets) return this.data
+      const accent = String(this.theme.current.colors.primary)
+      const secondary = String(this.theme.current.colors.success)
+      return {
+        ...this.data,
+        datasets: this.data.datasets.map((dataset, index) => ({
+          ...dataset,
+          borderColor: index === 0 ? accent : secondary,
+          backgroundColor: index === 0 ? accent + '1a' : secondary + '1f',
+        })),
+      }
+    },
     chartColors() {
       // Vuetify types a theme colour as a string or one of its object forms;
       // the palette this app defines holds CSS colour strings throughout.
       const onSurface = <string>this.theme.current.colors['on-surface']
       const dark = this.theme.current.dark
+      if (this.theme.name === 'nodes') return { text: onSurface, gridY: String(this.theme.current.colors['surface-variant']), gridX: 'transparent' }
       return {
         text: onSurface,
         gridY: dark ? '#333333' : '#88888850',

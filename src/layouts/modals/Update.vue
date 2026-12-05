@@ -26,6 +26,13 @@
       <v-divider />
       <v-card-text v-if="update">
         <p class="mb-4">
+          <a
+            :href="projectReleasesURL"
+            target="_blank"
+            rel="noopener"
+          >{{ projectRepository }}</a>
+        </p>
+        <p class="mb-4">
           <v-chip
             density="compact"
             color="primary"
@@ -118,10 +125,14 @@ import api from '@/plugins/api'
 import HttpUtils from '@/plugins/httputil'
 import Data from '@/store/modules/data'
 import type { UpdateInfo } from '@/store/modules/data'
+import { isProjectRelease, projectReleasesURL, projectRepository } from '@/config/project'
 
 const visible = defineModel<boolean>({ required: true })
 
-const update = computed(() => Data().update)
+const update = computed(() => {
+  const candidate = Data().update
+  return candidate && isProjectRelease(candidate.url) ? candidate : null
+})
 const loading = ref(false)
 const state = ref<'idle' | 'restarting' | 'timeout'>('idle')
 

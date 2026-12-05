@@ -1,3 +1,5 @@
+import { nodesMessages } from "@/themes/nodes/messages"
+
 export default {
   success: "success",
   failed: "failed",
@@ -18,7 +20,6 @@ export default {
   network: "Network",
   copyToClipboard: "Copy to clipboard",
   docs: "Documentation",
-  donate: "Support this project ❤️",
   noData: "No data!",
   invalidLogin: "Invalid Login!",
   online: "Online",
@@ -36,7 +37,7 @@ export default {
   update: {
     available: "New version v{version}",
     hint: "Installed: v{current}",
-    title: "Update S-UI",
+    title: "Update S-UI Nodes",
     notes: "Release notes",
     now: "Update now",
     confirm: "Download and install the new version, then restart the panel? Clients are disconnected for a few seconds.",
@@ -46,7 +47,9 @@ export default {
     dockerHint: "This panel runs in Docker and cannot replace its own image. Pull the new image and recreate the container from the host:",
     manualHint: "This installation cannot be updated from the panel. Run this on the server:",
   },
+  nodesTheme: nodesMessages("en"),
   theme: {
+    nodes: "NODES",
     light: "Light",
     dark: "Dark",
     system: "System",

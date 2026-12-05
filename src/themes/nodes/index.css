@@ -1,0 +1,15 @@
+@import "./components.css";
+@import "./layout-extra.css";
+@import "./layout.css";
+@import "./pages/collections.css";
+@import "./pages/dashboard.css";
+@import "./pages/clients.css";
+@import "./pages/nodes.css";
+@import "./pages/configuration.css";
+@import "./dialogs.css";
+
+@import "./scrollbars.css";
+
+@import "./fields.css";
+
+@import "./dock.css";

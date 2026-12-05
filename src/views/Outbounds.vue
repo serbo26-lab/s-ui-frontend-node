@@ -28,6 +28,7 @@
     @close="closeSessions"
   />
   <v-row
+    class="nodes-page-toolbar"
     justify="center"
     align="center"
   >
@@ -61,7 +62,7 @@
     </v-col>
     <UrlTestTarget />
   </v-row>
-  <v-row>
+  <v-row class="nodes-object-grid nodes-objects nodes-destination">
     <v-col
       v-for="(item, index) in <any[]>outbounds"
       :key="item.tag"
@@ -82,19 +83,22 @@
           </v-row>
         </v-card-subtitle>
         <v-card-text>
-          <v-row>
+          <v-row
+            v-if="!isNodes || showsEndpoint(item)"
+            class="nodes-outbound-address"
+          >
             <v-col>{{ $t('in.addr') }}</v-col>
             <v-col>
               {{ item.server?? '-' }}
             </v-col>
           </v-row>
-          <v-row>
+          <v-row v-if="!isNodes || showsEndpoint(item)">
             <v-col>{{ $t('in.port') }}</v-col>
             <v-col>
               {{ item.server_port?? '-' }}
             </v-col>
           </v-row>
-          <v-row>
+          <v-row v-if="!isNodes || (Object.hasOwn(item, 'tls'))">
             <v-col>{{ $t('objects.tls') }}</v-col>
             <v-col>
               {{ Object.hasOwn(item,'tls') ? $t(item.tls?.enabled ? 'enable' : 'disable') : '-' }}
@@ -125,7 +129,7 @@
               </template>
             </v-col>
           </v-row>
-          <v-row>
+          <v-row :class="{ 'nodes-outbound-delay': showsEndpoint(item) && Object.hasOwn(item, 'tls') }">
             <v-col>{{ $t('out.delay') }}</v-col>
             <v-col>
               <v-progress-circular
@@ -255,6 +259,7 @@
 </template>
 
 <script lang="ts" setup>
+import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
 import Data from '@/store/modules/data'
 import HttpUtils from '@/plugins/httputil'
 import OutboundVue from '@/layouts/modals/Outbound.vue'
@@ -265,6 +270,11 @@ import { Outbound } from '@/types/outbounds'
 import { computed, ref } from 'vue'
 import UrlTestTarget from '@/components/UrlTestTarget.vue'
 import { useUrlTestTarget } from '@/composables/useUrlTestTarget'
+
+const { isNodes } = useThemeSwitcher()
+
+// Keep the full-width delay block only on cards that display both endpoint and TLS fields.
+const showsEndpoint = (item: Outbound) => !['direct', 'selector', 'urltest', 'tor'].includes(item.type) && !('realm' in item && item.realm != null)
 
 // What api/checkOutbound answers with.
 interface CheckReply {

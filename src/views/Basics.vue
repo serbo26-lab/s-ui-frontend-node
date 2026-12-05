@@ -1,6 +1,10 @@
 <template>
-  <v-row style="margin-bottom: 10px;">
+  <v-row
+    class="nodes-page-toolbar"
+    style="margin-bottom: 10px;"
+  >
     <v-col
+      class="nodes-toolbar-actions"
       cols="12"
       justify="center"
       align="center"
@@ -25,7 +29,7 @@
     @close="httpClientModal.visible = false"
     @save="saveHttpClient"
   />
-  <v-expansion-panels>
+  <v-expansion-panels class="nodes-basic-tiles">
     <v-expansion-panel>
       <v-expansion-panel-title>
         {{ $t('basic.log.title') }}
@@ -190,6 +194,9 @@
         </v-row>
         <v-data-table
           :headers="httpClientHeaders"
+          class="nodes-http-tiles"
+          :mobile="isNodes ? false : undefined"
+          :cell-props="isNodes ? ({ column }) => ({ 'data-field': column.key, 'data-label': column.title }) : undefined"
           :items="httpClients"
           :no-data-text="$t('basic.httpClient.none')"
           item-value="tag"
@@ -197,6 +204,21 @@
           hide-default-footer
           items-per-page="-1"
         >
+          <template
+            v-if="isNodes"
+            #headers="table"
+          >
+            <tr>
+              <th
+                scope="colgroup"
+                :colspan="table.columns.length"
+              >
+                <div class="nodes-http-sort">
+                  <TableSortMenu :table="table" />
+                </div>
+              </th>
+            </tr>
+          </template>
           <template #item.version="{ value }">
             {{ versionName(value) }}
           </template>
@@ -251,7 +273,7 @@
       </v-expansion-panel-title>
       <v-expansion-panel-text>
         <v-row>
-          <v-col class="v-card-subtitle">
+          <v-col class="v-card-subtitle nodes-section-heading">
             Cache File <DocLink :href="CACHE_FILE_DOC" />
           </v-col>
         </v-row>
@@ -311,7 +333,7 @@
           </v-col>
         </v-row>
         <v-row>
-          <v-col class="v-card-subtitle">
+          <v-col class="v-card-subtitle nodes-section-heading">
             Clash API <DocLink :href="CLASH_API_DOC" />
           </v-col>
         </v-row>
@@ -435,7 +457,7 @@
           </v-col>
         </v-row>
         <v-row>
-          <v-col class="v-card-subtitle">
+          <v-col class="v-card-subtitle nodes-section-heading">
             V2Ray API <DocLink :href="V2RAY_API_DOC" />
           </v-col>
         </v-row>
@@ -526,7 +548,7 @@
           </v-col>
         </v-row>
         <v-row>
-          <v-col class="v-card-subtitle">
+          <v-col class="v-card-subtitle nodes-section-heading">
             Debug
           </v-col>
         </v-row>
@@ -597,6 +619,8 @@
 </template>
 
 <script lang="ts" setup>
+import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
+import TableSortMenu from '@/themes/nodes/components/TableSortMenu.vue'
 import Data from '@/store/modules/data'
 import Dial from '@/components/Dial.vue'
 import HttpClientVue from '@/layouts/modals/HttpClient.vue'
@@ -607,6 +631,8 @@ import { HttpClient } from '@/types/httpClient'
 import { FindDiff } from '@/plugins/utils'
 import { i18n } from '@/locales'
 import { LOG_DOC, NTP_DOC, EXPERIMENTAL_DOC, CACHE_FILE_DOC, CLASH_API_DOC, V2RAY_API_DOC } from '@/plugins/docs'
+
+const { isNodes } = useThemeSwitcher()
 
 const oldConfig = ref({})
 const loading = ref(false)

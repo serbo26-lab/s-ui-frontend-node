@@ -12,18 +12,19 @@
   <UsageStats v-model:visible="usageStatsModal.visible" />
   <v-container
     class="fill-height"
+    :class="{ 'nodes-dashboard': isNodes }"
     :loading="loading"
   >
     <v-responsive :class="reloadItems.length>0 ? 'fill-height text-center' : 'align-center'">
-      <v-row class="d-flex align-center justify-center">
+      <v-row
+        v-if="!isNodes"
+        class="d-flex align-center justify-center"
+      >
         <v-col cols="auto">
-          <v-img
-            src="@/assets/logo.svg"
-            :width="reloadItems.length>0 ? 100 : 200"
-          />
+          <PanelBrand class="dashboard-brand" />
         </v-col>
       </v-row>
-      <v-row class="d-flex align-center justify-center">
+      <v-row class="d-flex align-center justify-center nodes-dashboard-toolbar">
         <v-col cols="auto">
           <v-dialog
             v-model="menu"
@@ -122,327 +123,394 @@
           </v-btn>
         </v-col>
       </v-row>
-      <v-row>
-        <v-col
-          v-for="i in reloadItems"
+      <v-row class="nodes-dashboard-tiles">
+        <template
+          v-for="(i,index) in displayedTiles"
           :key="i"
-          cols="12"
-          sm="6"
-          md="3"
         >
-          <v-card
-            class="rounded-lg"
-            variant="outlined"
-            height="210px"
-            elevation="5"
+          <v-col
+            v-if="isNodes && (index === 0 || tileGroup(i) !== tileGroup(displayedTiles[index - 1]))"
+            cols="12"
+            class="nodes-dash-label"
+            :data-group="tileGroup(i)"
           >
-            <v-card-title>
-              {{ menuItems.flatMap(cat => cat.value).find(m => m.value == i)?.title }}
-              <template v-if="i == 'i-sys'">
-                <v-icon
-                  v-tooltip:top="$t('actions.update')"
-                  :aria-label="$t('actions.update')"
-                  icon="mdi-update"
-                  color="primary"
-                  size="small"
-                  style="margin-inline-start: 10px;"
-                  @click="reloadSys()"
-                />
-              </template>
-              <template v-if="i == 'h-net'">
-                <v-icon
-                  v-tooltip:top="'↓' + 
-                    HumanReadable.sizeFormat(tilesData.net?.recv) + ' - ' + 
-                    HumanReadable.sizeFormat(tilesData.net?.sent) + '↑'"
-                  icon="mdi-information"
-                  color="primary"
-                  size="small"
-                  style="margin-inline-start: 10px;"
-                />
-              </template>
-            </v-card-title>
-            <v-card-text
-              style="padding: 0 16px;"
-              align="center"
-              justify="center"
+            <h2>{{ menuItems[tileGroup(i)].title }}</h2>
+          </v-col>
+          <v-col
+            cols="12"
+            sm="6"
+            :md="isNodes ? nodesTileColumns(i) : 3"
+            :class="{ 'nodes-chart-column': isNodes && i.startsWith('h'), 'nodes-gauge': isNodes && i.startsWith('g-'), 'nodes-fact': isNodes && i.startsWith('i-') }"
+            :data-tile="isNodes ? i : undefined"
+          >
+            <v-card
+              class="rounded-lg"
+              variant="outlined"
+              :height="isNodes && i.startsWith('g-') ? '144px' : isNodes && i.startsWith('i-') ? undefined : '210px'"
+              :elevation="isNodes ? 0 : 5"
+              :class="{ 'nodes-gauge-tile': isNodes && i.startsWith('g-'), 'nodes-info-tile': isNodes && i.startsWith('i-') }"
             >
-              <Gauge
-                v-if="i.charAt(0) == 'g'"
-                :tiles-data="tilesData"
-                :type="i"
-              />
-              <History
-                v-if="i.charAt(0) == 'h'"
-                :tiles-data="tilesData"
-                :type="i"
-              />
-              <template v-if="i == 'i-sys'">
-                <v-row>
-                  <v-col cols="3">
-                    {{ $t('main.info.host') }}
-                  </v-col>
-                  <v-col
-                    cols="9"
-                    style="text-wrap: nowrap; overflow: hidden"
-                  >
-                    {{ tilesData.sys?.hostName }}
-                  </v-col>
-                  <v-col cols="3">
-                    {{ $t('main.info.cpu') }}
-                  </v-col>
-                  <v-col cols="9">
-                    <v-chip
-                      density="compact"
-                      variant="flat"
+              <v-card-title>
+                {{ menuItems.flatMap(cat => cat.value).find(m => m.value == i)?.title }}
+                <template v-if="i == 'i-sys'">
+                  <v-icon
+                    v-tooltip:top="$t('actions.update')"
+                    :aria-label="$t('actions.update')"
+                    icon="mdi-update"
+                    color="primary"
+                    size="small"
+                    style="margin-inline-start: 10px;"
+                    @click="reloadSys()"
+                  />
+                </template>
+                <template v-if="i == 'h-net'">
+                  <v-icon
+                    v-tooltip:top="'↓' + 
+                      HumanReadable.sizeFormat(tilesData.net?.recv) + ' - ' + 
+                      HumanReadable.sizeFormat(tilesData.net?.sent) + '↑'"
+                    icon="mdi-information"
+                    color="primary"
+                    size="small"
+                    style="margin-inline-start: 10px;"
+                  />
+                </template>
+              </v-card-title>
+              <v-card-text
+                style="padding: 0 16px;"
+                align="center"
+                justify="center"
+              >
+                <Gauge
+                  v-if="i.charAt(0) == 'g'"
+                  :tiles-data="tilesData"
+                  :type="i"
+                />
+                <History
+                  v-if="i.charAt(0) == 'h'"
+                  :tiles-data="tilesData"
+                  :type="i"
+                />
+                <template v-if="i == 'i-sys'">
+                  <v-row class="nodes-fact-grid">
+                    <PresentationGroup
+                      :enabled="isNodes"
+                      class="nodes-fact-tile nodes-fact-wide"
                     >
-                      <v-tooltip
-                        activator="parent"
-                        location="top"
-                        style="direction: ltr;"
+                      <v-col cols="3">
+                        {{ $t('main.info.host') }}
+                      </v-col>
+                      <v-col
+                        cols="9"
+                        style="text-wrap: nowrap; overflow: hidden"
                       >
-                        {{ tilesData.sys?.cpuType }}
-                      </v-tooltip>
-                      {{ tilesData.sys?.cpuCount }} {{ $t('main.info.core') }}
-                    </v-chip>
-                  </v-col>
-                  <v-col cols="3">
-                    IP
-                  </v-col>
-                  <v-col cols="9">
-                    <v-chip
-                      v-if="tilesData.sys?.ipv4?.length>0"
-                      density="compact"
-                      color="primary"
-                      variant="flat"
+                        {{ tilesData.sys?.hostName }}
+                      </v-col>
+                    </PresentationGroup>
+                    <PresentationGroup
+                      :enabled="isNodes"
+                      class="nodes-fact-tile nodes-fact-wide"
                     >
-                      <v-tooltip
-                        activator="parent"
-                        location="top"
-                        style="direction: ltr;"
+                      <v-col cols="3">
+                        {{ $t('main.info.cpu') }}
+                      </v-col>
+                      <v-col cols="9">
+                        <v-chip
+                          density="compact"
+                          variant="flat"
+                        >
+                          <v-tooltip
+                            activator="parent"
+                            location="top"
+                            style="direction: ltr;"
+                          >
+                            {{ tilesData.sys?.cpuType }}
+                          </v-tooltip>
+                          {{ tilesData.sys?.cpuCount }} {{ $t('main.info.core') }}
+                        </v-chip>
+                      </v-col>
+                    </PresentationGroup>
+                    <PresentationGroup
+                      :enabled="isNodes"
+                      class="nodes-fact-tile"
+                    >
+                      <v-col cols="3">
+                        IP
+                      </v-col>
+                      <v-col cols="9">
+                        <v-chip
+                          v-if="tilesData.sys?.ipv4?.length>0"
+                          density="compact"
+                          color="primary"
+                          variant="flat"
+                        >
+                          <v-tooltip
+                            activator="parent"
+                            location="top"
+                            style="direction: ltr;"
+                          >
+                            <span style="white-space: pre-line">{{ (tilesData.sys?.ipv4 ?? []).join('\n') }}</span>
+                          </v-tooltip>
+                          IPv4
+                        </v-chip>
+                        <v-chip
+                          v-if="tilesData.sys?.ipv6?.length>0"
+                          density="compact"
+                          color="primary"
+                          variant="flat"
+                        >
+                          <v-tooltip
+                            activator="parent"
+                            location="top"
+                            style="direction: ltr;"
+                          >
+                            <span style="white-space: pre-line">{{ (tilesData.sys?.ipv6 ?? []).join('\n') }}</span>
+                          </v-tooltip>
+                          IPv6
+                        </v-chip>
+                      </v-col>
+                    </PresentationGroup>
+                    <PresentationGroup
+                      :enabled="isNodes"
+                      class="nodes-fact-tile"
+                    >
+                      <v-col cols="3">
+                        S-UI
+                      </v-col>
+                      <v-col cols="9">
+                        <v-chip
+                          v-tooltip:top="{ text: 'Sing-Box v' + tilesData.sys?.coreVersion, disabled: !tilesData.sys?.coreVersion }"
+                          density="compact"
+                          color="primary"
+                        >
+                          v{{ tilesData.sys?.appVersion }}
+                        </v-chip>
+                        <v-chip
+                          v-if="Data().update"
+                          v-tooltip:top="$t('update.hint', { current: Data().update?.current })"
+                          density="compact"
+                          color="info"
+                          variant="flat"
+                          prepend-icon="mdi-update"
+                          class="ms-1"
+                          @click="Data().updateVisible = true"
+                        >
+                          v{{ Data().update?.latest }}
+                        </v-chip>
+                      </v-col>
+                    </PresentationGroup>
+                    <PresentationGroup
+                      :enabled="isNodes"
+                      class="nodes-fact-tile"
+                    >
+                      <v-col cols="3">
+                        {{ $t('main.info.uptime') }}
+                      </v-col>
+                      <v-col
+                        v-tooltip:top="$t('main.info.startupTime')
+                          + ': ' + new Date((tilesData.sys?.bootTime || 0) * 1000).toLocaleString(locale)"
+                        cols="9"
                       >
-                        <span style="white-space: pre-line">{{ (tilesData.sys?.ipv4 ?? []).join('\n') }}</span>
-                      </v-tooltip>
-                      IPv4
-                    </v-chip>
-                    <v-chip
-                      v-if="tilesData.sys?.ipv6?.length>0"
-                      density="compact"
-                      color="primary"
-                      variant="flat"
+                        {{ HumanReadable.formatSecond((Date.now()/1000) - tilesData.sys?.bootTime) }}
+                      </v-col>
+                    </PresentationGroup>
+                  </v-row>
+                </template>
+                <template v-if="i == 'i-sbd'">
+                  <v-row class="nodes-fact-grid">
+                    <PresentationGroup
+                      :enabled="isNodes"
+                      class="nodes-fact-tile nodes-fact-wide"
                     >
-                      <v-tooltip
-                        activator="parent"
-                        location="top"
-                        style="direction: ltr;"
-                      >
-                        <span style="white-space: pre-line">{{ (tilesData.sys?.ipv6 ?? []).join('\n') }}</span>
-                      </v-tooltip>
-                      IPv6
-                    </v-chip>
-                  </v-col>
-                  <v-col cols="3">
-                    S-UI
-                  </v-col>
-                  <v-col cols="9">
-                    <v-chip
-                      v-tooltip:top="{ text: 'Sing-Box v' + tilesData.sys?.coreVersion, disabled: !tilesData.sys?.coreVersion }"
-                      density="compact"
-                      color="primary"
-                    >
-                      v{{ tilesData.sys?.appVersion }}
-                    </v-chip>
-                    <v-chip
-                      v-if="Data().update"
-                      v-tooltip:top="$t('update.hint', { current: Data().update?.current })"
-                      density="compact"
-                      color="info"
-                      variant="flat"
-                      prepend-icon="mdi-update"
-                      class="ms-1"
-                      @click="Data().updateVisible = true"
-                    >
-                      v{{ Data().update?.latest }}
-                    </v-chip>
-                  </v-col>
-                  <v-col cols="3">
-                    {{ $t('main.info.uptime') }}
-                  </v-col>
-                  <v-col
-                    v-tooltip:top="$t('main.info.startupTime')
-                      + ': ' + new Date((tilesData.sys?.bootTime || 0) * 1000).toLocaleString(locale)"
-                    cols="9"
-                  >
-                    {{ HumanReadable.formatSecond((Date.now()/1000) - tilesData.sys?.bootTime) }}
-                  </v-col>
-                </v-row>
-              </template>
-              <template v-if="i == 'i-sbd'">
-                <v-row>
-                  <v-col cols="4">
-                    {{ $t('main.info.running') }}
-                  </v-col>
-                  <v-col cols="8">
-                    <v-chip
-                      v-if="tilesData.sbd?.running"
-                      density="compact"
-                      color="success"
-                      variant="flat"
-                    >
-                      {{ $t('yes') }}
-                    </v-chip> 
-                    <!-- A core stopped on purpose reads the same as a crashed
+                      <v-col cols="4">
+                        {{ $t('main.info.running') }}
+                      </v-col>
+                      <v-col cols="8">
+                        <v-chip
+                          v-if="tilesData.sbd?.running"
+                          density="compact"
+                          color="success"
+                          variant="flat"
+                        >
+                          {{ $t('yes') }}
+                        </v-chip> 
+                        <!-- A core stopped on purpose reads the same as a crashed
                          one here, and the operator has to be able to tell. -->
-                    <v-chip
-                      v-else-if="tilesData.sbd?.maintenance"
-                      density="compact"
-                      color="warning"
-                      variant="flat"
-                    >
-                      {{ $t('setting.maintenance') }}
-                    </v-chip>
-                    <v-chip
-                      v-else
-                      density="compact"
-                      color="error"
-                      variant="flat"
-                    >
-                      {{ $t('no') }}
-                    </v-chip>
-                    <v-chip
-                      v-if="tilesData.sbd?.running && !loading"
-                      density="compact"
-                      color="transparent"
-                      style="cursor: pointer;"
-                      @click="restartSingbox()"
-                    >
-                      <v-tooltip
-                        activator="parent"
-                        location="top"
-                      >
-                        {{ $t('actions.restartSb') }}
-                      </v-tooltip>
-                      <v-icon
-                        icon="mdi-restart"
-                        color="warning"
-                      />
-                    </v-chip>
-                  </v-col>
-                  <v-col cols="4">
-                    {{ $t('main.info.memory') }}
-                  </v-col>
-                  <v-col cols="8">
-                    <v-chip
-                      v-if="tilesData.sbd?.stats?.Alloc"
-                      density="compact"
-                      color="primary"
-                      variant="flat"
-                    >
-                      {{ HumanReadable.sizeFormat(tilesData.sbd?.stats?.Alloc) }}
-                    </v-chip> 
-                  </v-col>
-                  <v-col cols="4">
-                    {{ $t('main.info.threads') }}
-                  </v-col>
-                  <v-col cols="8">
-                    <v-chip
-                      v-if="tilesData.sbd?.stats?.NumGoroutine"
-                      density="compact"
-                      color="primary"
-                      variant="flat"
-                    >
-                      {{ tilesData.sbd?.stats?.NumGoroutine }}
-                    </v-chip>
-                  </v-col>
-                  <v-col cols="4">
-                    {{ $t('main.info.uptime') }}
-                  </v-col>
-                  <v-col cols="8">
-                    {{ HumanReadable.formatSecond(tilesData.sbd?.stats?.Uptime) }}
-                  </v-col>
-                  <v-col cols="4">
-                    {{ $t('online') }}
-                  </v-col>
-                  <v-col cols="8">
-                    <template v-if="tilesData.sbd?.running">
-                      <v-chip
-                        v-if="Data().onlines.user"
-                        density="compact"
-                        color="primary"
-                        variant="flat"
-                      >
-                        <v-tooltip
-                          activator="parent"
-                          location="top"
-                          overflow="auto"
+                        <v-chip
+                          v-else-if="tilesData.sbd?.maintenance"
+                          density="compact"
+                          color="warning"
+                          variant="flat"
                         >
-                          <span
-                            style="font-weight: bold;"
-                            v-text="$t('pages.clients')"
-                          /><br>
-                          <span
-                            v-for="user in Data().onlines.user"
-                            :key="user"
-                          >{{ user }}<br></span>
-                        </v-tooltip>
-                        {{ Data().onlines.user?.length }}
-                      </v-chip>
-                      <v-chip
-                        v-if="Data().onlines.inbound"
-                        density="compact"
-                        color="success"
-                        variant="flat"
-                      >
-                        <v-tooltip
-                          activator="parent"
-                          location="top"
-                          :text="$t('pages.inbounds')"
+                          {{ $t('setting.maintenance') }}
+                        </v-chip>
+                        <v-chip
+                          v-else
+                          density="compact"
+                          color="error"
+                          variant="flat"
                         >
-                          <span
-                            style="font-weight: bold;"
-                            v-text="$t('pages.inbounds')"
-                          /><br>
-                          <span
-                            v-for="tag in Data().onlines.inbound"
-                            :key="tag"
-                          >{{ tag }}<br></span>
-                        </v-tooltip>
-                        {{ Data().onlines.inbound?.length }}
-                      </v-chip>
-                      <v-chip
-                        v-if="Data().onlines.outbound"
-                        density="compact"
-                        color="info"
-                        variant="flat"
-                      >
-                        <v-tooltip
-                          activator="parent"
-                          location="top"
-                          :text="$t('pages.outbounds')"
+                          {{ $t('no') }}
+                        </v-chip>
+                        <v-chip
+                          v-if="tilesData.sbd?.running && !loading"
+                          density="compact"
+                          color="transparent"
+                          style="cursor: pointer;"
+                          :aria-label="$vuetify.theme.name === 'nodes' ? $t('actions.restartSb') : undefined"
+                          @click="restartSingbox()"
                         >
-                          <span
-                            style="font-weight: bold;"
-                            v-text="$t('pages.outbounds')"
-                          /><br>
-                          <span
-                            v-for="o in Data().onlines.outbound"
-                            :key="o"
-                          >{{ o }}<br></span>
-                        </v-tooltip>
-                        {{ Data().onlines.outbound?.length }}
-                      </v-chip>
-                    </template>
-                  </v-col>
-                </v-row>
-              </template>
-            </v-card-text>
-          </v-card>
-        </v-col>
+                          <v-tooltip
+                            activator="parent"
+                            location="top"
+                          >
+                            {{ $t('actions.restartSb') }}
+                          </v-tooltip>
+                          <v-icon
+                            icon="mdi-restart"
+                            color="warning"
+                          />
+                        </v-chip>
+                      </v-col>
+                    </PresentationGroup>
+                    <PresentationGroup
+                      :enabled="isNodes"
+                      class="nodes-fact-tile nodes-fact-wide"
+                    >
+                      <v-col cols="4">
+                        {{ $t('main.info.memory') }}
+                      </v-col>
+                      <v-col cols="8">
+                        <v-chip
+                          v-if="tilesData.sbd?.stats?.Alloc"
+                          density="compact"
+                          color="primary"
+                          variant="flat"
+                        >
+                          {{ HumanReadable.sizeFormat(tilesData.sbd?.stats?.Alloc) }}
+                        </v-chip> 
+                      </v-col>
+                    </PresentationGroup>
+                    <PresentationGroup
+                      :enabled="isNodes"
+                      class="nodes-fact-tile"
+                    >
+                      <v-col cols="4">
+                        {{ $t('main.info.threads') }}
+                      </v-col>
+                      <v-col cols="8">
+                        <v-chip
+                          v-if="tilesData.sbd?.stats?.NumGoroutine"
+                          density="compact"
+                          color="primary"
+                          variant="flat"
+                        >
+                          {{ tilesData.sbd?.stats?.NumGoroutine }}
+                        </v-chip>
+                      </v-col>
+                    </PresentationGroup>
+                    <PresentationGroup
+                      :enabled="isNodes"
+                      class="nodes-fact-tile"
+                    >
+                      <v-col cols="4">
+                        {{ $t('main.info.uptime') }}
+                      </v-col>
+                      <v-col cols="8">
+                        {{ HumanReadable.formatSecond(tilesData.sbd?.stats?.Uptime) }}
+                      </v-col>
+                    </PresentationGroup>
+                    <PresentationGroup
+                      :enabled="isNodes"
+                      class="nodes-fact-tile"
+                    >
+                      <v-col cols="4">
+                        {{ $t('online') }}
+                      </v-col>
+                      <v-col cols="8">
+                        <template v-if="tilesData.sbd?.running">
+                          <v-chip
+                            v-if="Data().onlines.user"
+                            density="compact"
+                            color="primary"
+                            variant="flat"
+                          >
+                            <v-tooltip
+                              activator="parent"
+                              location="top"
+                              overflow="auto"
+                            >
+                              <span
+                                style="font-weight: bold;"
+                                v-text="$t('pages.clients')"
+                              /><br>
+                              <span
+                                v-for="user in Data().onlines.user"
+                                :key="user"
+                              >{{ user }}<br></span>
+                            </v-tooltip>
+                            {{ Data().onlines.user?.length }}
+                          </v-chip>
+                          <v-chip
+                            v-if="Data().onlines.inbound"
+                            density="compact"
+                            color="success"
+                            variant="flat"
+                          >
+                            <v-tooltip
+                              activator="parent"
+                              location="top"
+                              :text="$t('pages.inbounds')"
+                            >
+                              <span
+                                style="font-weight: bold;"
+                                v-text="$t('pages.inbounds')"
+                              /><br>
+                              <span
+                                v-for="tag in Data().onlines.inbound"
+                                :key="tag"
+                              >{{ tag }}<br></span>
+                            </v-tooltip>
+                            {{ Data().onlines.inbound?.length }}
+                          </v-chip>
+                          <v-chip
+                            v-if="Data().onlines.outbound"
+                            density="compact"
+                            color="info"
+                            variant="flat"
+                          >
+                            <v-tooltip
+                              activator="parent"
+                              location="top"
+                              :text="$t('pages.outbounds')"
+                            >
+                              <span
+                                style="font-weight: bold;"
+                                v-text="$t('pages.outbounds')"
+                              /><br>
+                              <span
+                                v-for="o in Data().onlines.outbound"
+                                :key="o"
+                              >{{ o }}<br></span>
+                            </v-tooltip>
+                            {{ Data().onlines.outbound?.length }}
+                          </v-chip>
+                        </template>
+                      </v-col>
+                    </PresentationGroup>
+                  </v-row>
+                </template>
+              </v-card-text>
+            </v-card>
+          </v-col>
+        </template>
       </v-row>
     </v-responsive>
   </v-container>
 </template>
 
 <script lang="ts" setup>
+import PresentationGroup from '@/themes/nodes/components/PresentationGroup'
+import PanelBrand from '@/components/PanelBrand.vue'
 import HttpUtils from '@/plugins/httputil'
 import { HumanReadable } from '@/plugins/utils'
 import Data from '@/store/modules/data'
@@ -453,6 +521,9 @@ import { i18n, locale } from '@/locales'
 import LogVue from '@/layouts/modals/Logs.vue'
 import Backup from '@/layouts/modals/Backup.vue'
 import UsageStats from '@/layouts/modals/UsageStats.vue'
+import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
+
+const { isNodes } = useThemeSwitcher()
 
 const loading = ref(false)
 const menu = ref(false)
@@ -544,6 +615,24 @@ const reloadItems = computed({
     else localStorage.removeItem("reloadItems")
   }
 })
+
+// Preserve the saved selection; only arrange its presentation in Nodes.
+const displayedTiles = computed(() => isNodes.value
+  ? [...reloadItems.value].sort((a, b) => [0,2,1].indexOf(tileGroup(a)) - [0,2,1].indexOf(tileGroup(b)))
+  : reloadItems.value)
+const tileGroup = (key: string) => {
+  if (key.startsWith('g-')) return 0
+  if (key.startsWith('h')) return 1
+  return 2
+}
+const nodesTileColumns = (key: string) => {
+  const group = tileGroup(key)
+  const items = displayedTiles.value.filter(item => tileGroup(item) === group)
+  const perRow = [4, 3, 2][group]
+  const last = items.length % perRow
+  const index = items.indexOf(key)
+  return last && index >= items.length - last ? 12 / last : 12 / perRow
+}
 
 const reloadData = async () => {
   const request = [...new Set(reloadItems.value.map(r => r.split('-')[1]))]

@@ -1,0 +1,334 @@
+/* Nodes nodes layout. */
+html[data-sui-nodes] .nodes-node-workspace {
+  display: grid;
+  grid-template-columns: 200px minmax(0,1fr);
+  align-items: start;
+  gap: 24px;
+  min-width: 0;
+  margin: 0 var(--nodes-gutter) 32px!important;
+  padding: 0!important;
+}
+html[data-sui-nodes] .nodes-node-content > .nodes-node-actions {
+  margin: 0!important;
+}
+html[data-sui-nodes] .nodes-node-content > .nodes-node-actions>.v-col {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start!important;
+  padding: 0!important;
+  align-items: center;
+  gap: var(--nodes-space-2);
+}
+html[data-sui-nodes] .nodes-node-workspace>.nodes-node-tabs {
+  margin: 0!important;
+}
+html[data-sui-nodes] .nodes-node-workspace>.nodes-node-tabs>.v-col {
+  padding: 0!important;
+}
+html[data-sui-nodes] .nodes-node-field .nodes-node-card>.v-card-item {
+  padding: 17px 18px 4px;
+}
+html[data-sui-nodes] .nodes-node-field .nodes-node-card .v-card-title {
+  font-size: 19px!important;
+  line-height: 26px;
+}
+html[data-sui-nodes] .nodes-node-field .nodes-node-card>.v-card-subtitle {
+  padding: 0 18px 12px!important;
+  margin: 0!important;
+  border: 0!important;
+}
+html[data-sui-nodes] .nodes-node-field .nodes-node-card>.v-card-subtitle .v-row {
+  margin: 0;
+}
+html[data-sui-nodes] .nodes-node-field .nodes-node-card>.v-card-subtitle .v-col {
+  padding: 0;
+  white-space: normal!important;
+  overflow-wrap: anywhere;
+}
+html[data-sui-nodes] .nodes-node-field .nodes-node-card>.v-card-text {
+  padding: 0 18px 14px;
+}
+html[data-sui-nodes] .nodes-node-field .nodes-node-metrics {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 12px;
+}
+html[data-sui-nodes] .nodes-node-field .nodes-node-status {
+  grid-column: 1/-1;
+  margin: 0;
+  padding: 7px 0 12px;
+  border-bottom: 1px solid var(--nodes-line);
+}
+html[data-sui-nodes] .nodes-node-field .nodes-node-status>.v-col {
+  padding: 0!important;
+  font-size: 12px;
+  line-height: 18px;
+}
+html[data-sui-nodes] .nodes-node-field [data-node-state]::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  margin-inline-end: 6px;
+}
+html[data-sui-nodes] .nodes-node-field .nodes-node-stat {
+  margin: 0!important;
+  padding: 0!important;
+  background: transparent;
+  border-radius: 0;
+}
+html[data-sui-nodes] .nodes-node-field .nodes-node-stat>.v-col:first-child {
+  font-size: 11px!important;
+  line-height: 16px;
+  color: var(--nodes-quiet);
+  padding: 0!important;
+}
+html[data-sui-nodes] .nodes-node-field .nodes-node-stat>.v-col:last-child {
+  font-size: 23px!important;
+  line-height: 29px;
+  font-weight: 600;
+  padding: 0!important;
+}
+html[data-sui-nodes] .nodes-node-field .nodes-node-card>.v-card-actions {
+  padding: 8px 12px!important;
+  justify-content: flex-end;
+  border: 0!important;
+  border-top: 1px solid var(--nodes-line)!important;
+}
+html[data-sui-nodes] .nodes-node-open {
+  margin-inline-end: auto!important;
+  border: 1px solid var(--nodes-line)!important;
+}
+html[data-sui-nodes] .nodes-node-content > .nodes-node-field,html[data-sui-nodes] .nodes-node-content > .nodes-node-collection {
+  display: grid!important;
+  grid-template-columns: repeat(auto-fill,minmax(min(100%,310px),1fr))!important;
+  gap: 14px!important;
+  margin: 0!important;
+  min-width: 0;
+  background: transparent!important;
+  border: 0!important;
+  border-radius: 0!important;
+  overflow: visible!important;
+  align-items: stretch;
+}
+html[data-sui-nodes] .nodes-node-content > :is(.nodes-node-field,.nodes-node-collection)>.v-col {
+  padding: 0!important;
+  min-width: 0;
+  width: auto!important;
+  max-width: none!important;
+  border: 0!important;
+  display: flex;
+  flex: none!important;
+}
+html[data-sui-nodes] .nodes-node-content > :is(.nodes-node-field,.nodes-node-collection)>.v-col>.nodes-node-card {
+  width: 100%;
+  height: 100%;
+  background: var(--nodes-surface)!important;
+  border: 1px solid var(--nodes-line)!important;
+  border-radius: 10px!important;
+  min-width: 0!important;
+}
+html[data-sui-nodes] .nodes-node-collection .nodes-node-card>.v-card-item {
+  padding: 16px 16px 6px!important;
+}
+html[data-sui-nodes] .nodes-node-collection .nodes-node-card>.v-card-subtitle {
+  padding: 0 16px 12px!important;
+  margin: 0!important;
+  border: 0!important;
+}
+html[data-sui-nodes] .nodes-node-collection .nodes-node-card>.v-card-subtitle .v-row {
+  margin: 0!important;
+}
+html[data-sui-nodes] .nodes-node-collection .nodes-node-card>.v-card-subtitle .v-col {
+  padding: 0!important;
+  white-space: normal!important;
+  overflow-wrap: anywhere;
+}
+html[data-sui-nodes] .nodes-node-collection .nodes-node-card>.v-card-text {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 10px;
+  padding: 0 16px 14px!important;
+}
+html[data-sui-nodes] .nodes-node-collection .nodes-node-card>.v-card-text>.v-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0!important;
+  min-width: 0;
+  padding: 9px;
+  background: var(--nodes-bg);
+  border-radius: 7px;
+  justify-content: flex-start;
+  align-content: start;
+}
+html[data-sui-nodes] .nodes-node-collection .nodes-node-card>.v-card-text>.v-row>.v-col {
+  padding: 0!important;
+  width: 100%!important;
+  max-width: 100%!important;
+  min-width: 0;
+  white-space: normal!important;
+  overflow: visible!important;
+  overflow-wrap: anywhere;
+  flex: none!important;
+}
+html[data-sui-nodes] .nodes-node-collection .nodes-node-card>.v-card-text>.v-row>.v-col:first-child {
+  font-size: 11px;
+  color: var(--nodes-quiet);
+}
+html[data-sui-nodes] .nodes-node-collection .nodes-node-card>.v-card-actions {
+  padding: 8px 12px!important;
+}
+html[data-sui-nodes] :is(.nodes-detail-tiles,.nodes-server-tiles) {
+  display: grid!important;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,240px),1fr));
+  gap: 12px;
+  background: transparent!important;
+}
+html[data-sui-nodes] :is(.nodes-detail-tiles,.nodes-server-tiles)>.v-list-item {
+  background: var(--nodes-surface);
+  border: 1px solid var(--nodes-line);
+  border-radius: 8px!important;
+  padding: 13px!important;
+  min-width: 0;
+  min-height: 72px;
+}
+html[data-sui-nodes] :is(.nodes-detail-tiles,.nodes-server-tiles)>.v-list-item .v-list-item-title {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+html[data-sui-nodes] .nodes-server-tiles>.v-divider {
+  display: none;
+}
+html[data-sui-nodes] .nodes-node-collection .nodes-node-card>.v-card-text:has(>.v-row.nodes-collection-zones>.v-col:first-child[title]) {
+  grid-template-columns: 1fr!important;
+}
+html[data-sui-nodes] .nodes-node-collection .nodes-node-card>.v-card-text>.v-row.nodes-collection-detail>.v-col:last-child {
+  overflow-wrap: break-word!important;
+}
+/* Actions belong to the selected tab, not to the page heading. */
+html[data-sui-nodes] .nodes-node-actions .v-btn:not(.v-btn--icon) {
+  max-width: 100%;
+  white-space: normal;
+}
+html[data-sui-nodes] .nodes-node-actions .v-btn--icon {
+  margin-inline-start: 0 !important;
+}
+@container(max-width:580px) {
+  html[data-sui-nodes] .nodes-node-actions .v-btn:not(.v-btn--icon) {
+    min-height: 44px;
+  }
+}
+html[data-sui-nodes] .nodes-node-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+html[data-sui-nodes] .nodes-node-tabs {
+  min-width: 0;
+}
+html[data-sui-nodes] .nodes-node-tabs .v-tabs {
+  width: 100%;
+  min-width: 0;
+}
+html[data-sui-nodes] .nodes-node-tabs .v-tab {
+  min-width: 0;
+  max-width: 100%;
+}
+html[data-sui-nodes] .nodes-node-tabs .v-tab .v-btn__content {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 18px;
+}
+@media(max-width:959px) {
+  html[data-sui-nodes] .nodes-node-workspace {
+    grid-template-columns: minmax(0,1fr);
+    gap: 16px;
+  }
+  html[data-sui-nodes] .nodes-node-tabs .v-tabs {
+    margin-bottom: 0;
+  }
+  html[data-sui-nodes] .nodes-node-tabs .v-tab .v-btn__content {
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+}
+/* New node configuration editor and website endpoint status. */
+html[data-sui-nodes] .node-configuration-dialog .code-editor {
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--nodes-line);
+  border-radius: var(--nodes-control-radius);
+  background: var(--nodes-bg);
+}
+html[data-sui-nodes] .node-configuration-dialog .code-editor .v-field {
+  border: 0;
+  background: var(--nodes-bg);
+}
+html[data-sui-nodes] .node-configuration-dialog .code-editor .v-field__outline {
+  display: none;
+}
+html[data-sui-nodes] .node-configuration-dialog .code-editor textarea {
+  font-family: monospace!important;
+  letter-spacing: 0;
+}
+html[data-sui-nodes] .node-website-dialog .v-table td {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+/* Website endpoint status: responsive tiles, retaining the underlying table data. */
+html[data-sui-nodes] .nodes-website-connections .v-table__wrapper {
+  overflow: visible;
+}
+html[data-sui-nodes] .nodes-website-connections table {
+  display: block;
+  width: 100%;
+}
+html[data-sui-nodes] .nodes-website-connections thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+html[data-sui-nodes] .nodes-website-connections tbody {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,240px),1fr));
+  gap: 12px;
+}
+html[data-sui-nodes] .nodes-website-connections tbody tr {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--nodes-line);
+  border-radius: 8px;
+  background: var(--nodes-bg);
+}
+html[data-sui-nodes] .nodes-website-connections tbody td {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0!important;
+  height: auto!important;
+  min-width: 0;
+  border: 0!important;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+html[data-sui-nodes] .nodes-website-connections tbody td:first-child {
+  grid-column: 1/-1;
+  font-weight: 600;
+}
+html[data-sui-nodes] .nodes-website-connections tbody td:last-child {
+  grid-column: 1/-1;
+}
+html[data-sui-nodes] .nodes-website-connections tbody td::before {
+  content: attr(data-label);
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--nodes-quiet);
+}

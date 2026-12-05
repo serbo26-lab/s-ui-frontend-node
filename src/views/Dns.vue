@@ -21,8 +21,9 @@
     @close="closeDnsRuleModal"
     @save="saveDnsRuleModal"
   />
-  <v-row>
+  <v-row class="nodes-page-toolbar">
     <v-col
+      class="nodes-toolbar-actions"
       cols="12"
       justify="center"
       align="center"
@@ -52,345 +53,407 @@
       </v-btn>
     </v-col>
   </v-row>
-  <v-row>
-    <v-col
-      class="v-card-subtitle"
-      cols="12"
-    >
-      {{ $t('pages.basics') }}
-    </v-col>
-    <v-col cols="12">
-      <v-row>
+  <PolicyWorkspace
+    :enabled="isNodes"
+    class="nodes-policy-workspace"
+  >
+    <template #config>
+      <v-row class="nodes-object-grid nodes-config">
         <v-col
+          class="v-card-subtitle nodes-section-heading"
           cols="12"
-          sm="6"
-          md="3"
-          lg="2"
         >
-          <v-select
-            v-model="finalDns"
-            hide-details
-            :label="$t('dns.final')"
-            :items="[ {title: $t('dns.firstServer'), value: ''}, ...dnsServerTags]"
-          />
+          {{ $t('pages.basics') }}
         </v-col>
-        <v-col
-          cols="12"
-          sm="6"
-          md="3"
-          lg="2"
-        >
-          <v-select
-            v-model="dns.strategy"
-            hide-details
-            :label="$t('dns.domainStrategy')"
-            clearable
-            :items="['prefer_ipv4','prefer_ipv6','ipv4_only','ipv6_only']"
-            @click:clear="delete dns.strategy"
-          />
-        </v-col>
-        <v-col
-          cols="12"
-          sm="6"
-          md="3"
-          lg="2"
-        >
-          <v-text-field
-            v-model="dns.client_subnet"
-            hide-details
-            clearable
-            :label="$t('dns.rule.action.clientSubnet')"
-            @click:clear="delete dns.client_subnet"
-          />
-        </v-col>
-        <v-col cols="auto">
-          <v-text-field
-            v-model.number="dns.cache_capacity"
-            type="number"
-            min="1024"
-            hide-details
-            clearable
-            :label="$t('dns.cacheCapacity')"
-            @click:clear="delete dns.cache_capacity"
-          />
-        </v-col>
-        <v-col cols="auto">
-          <v-checkbox
-            v-model="dns.disable_cache"
-            hide-details
-            :label="$t('dns.disableCache')"
-          />
-        </v-col>
-        <v-col cols="auto">
-          <v-checkbox
-            v-model="dns.disable_expire"
-            hide-details
-            :label="$t('dns.disableExpire')"
-          />
-        </v-col>
-        <v-col cols="auto">
-          <v-checkbox
-            v-model="dns.reverse_mapping"
-            hide-details
-            :label="$t('dns.reverseMapping')"
-          />
+        <v-col cols="12">
+          <v-row>
+            <PresentationGroup
+              :enabled="isNodes"
+              class="nodes-policy-fields"
+            >
+              <v-col
+                cols="12"
+                sm="6"
+                md="3"
+                lg="2"
+              >
+                <v-select
+                  v-model="finalDns"
+                  hide-details
+                  :label="$t('dns.final')"
+                  :items="[ {title: $t('dns.firstServer'), value: ''}, ...dnsServerTags]"
+                />
+              </v-col>
+              <v-col
+                cols="12"
+                sm="6"
+                md="3"
+                lg="2"
+              >
+                <v-select
+                  v-model="dns.strategy"
+                  hide-details
+                  :label="$t('dns.domainStrategy')"
+                  clearable
+                  :items="['prefer_ipv4','prefer_ipv6','ipv4_only','ipv6_only']"
+                  @click:clear="delete dns.strategy"
+                />
+              </v-col>
+              <v-col
+                cols="12"
+                sm="6"
+                md="3"
+                lg="2"
+              >
+                <v-text-field
+                  v-model="dns.client_subnet"
+                  hide-details
+                  clearable
+                  :label="$t('dns.rule.action.clientSubnet')"
+                  @click:clear="delete dns.client_subnet"
+                />
+              </v-col>
+              <v-col cols="auto">
+                <v-text-field
+                  v-model.number="dns.cache_capacity"
+                  type="number"
+                  min="1024"
+                  hide-details
+                  clearable
+                  :label="$t('dns.cacheCapacity')"
+                  @click:clear="delete dns.cache_capacity"
+                />
+              </v-col>
+            </PresentationGroup>
+            <PresentationGroup
+              :enabled="isNodes"
+              class="nodes-policy-options"
+            >
+              <v-col cols="auto">
+                <v-checkbox
+                  v-model="dns.disable_cache"
+                  hide-details
+                  :label="$t('dns.disableCache')"
+                />
+              </v-col>
+              <v-col cols="auto">
+                <v-checkbox
+                  v-model="dns.disable_expire"
+                  hide-details
+                  :label="$t('dns.disableExpire')"
+                />
+              </v-col>
+              <v-col cols="auto">
+                <v-checkbox
+                  v-model="dns.reverse_mapping"
+                  hide-details
+                  :label="$t('dns.reverseMapping')"
+                />
+              </v-col>
+            </PresentationGroup>
+          </v-row>
         </v-col>
       </v-row>
-    </v-col>
-  </v-row>
-  <v-row>
-    <v-col
-      class="v-card-subtitle"
-      cols="12"
-    >
-      {{ $t('dns.title') }}
-    </v-col>
-    <v-col
-      v-for="(item, index) in <any[]>dns.servers"
-      :key="item.id"
-      cols="12"
-      sm="4"
-      md="3"
-      lg="2"
-    >
-      <v-card
-        rounded="xl"
-        elevation="5"
-        min-width="200"
-        :title="item.tag"
-      >
-        <v-card-subtitle style="margin-top: -15px;">
-          <v-row>
-            <v-col>{{ item.type }}</v-col>
-          </v-row>
-        </v-card-subtitle>
-        <v-card-text>
-          <v-row>
-            <v-col>{{ $t('dns.server') }}</v-col>
-            <v-col>
-              {{ item.server?? '-' }}
-            </v-col>
-          </v-row>
-          <v-row>
-            <v-col>{{ $t('in.port') }}</v-col>
-            <v-col>
-              {{ item.server_port?? '-' }}
-            </v-col>
-          </v-row>
-          <v-row>
-            <v-col>{{ $t('objects.tls') }}</v-col>
-            <v-col>
-              {{ Object.hasOwn(item,'tls') ? $t(item.tls?.enabled ? 'enable' : 'disable') : '-' }}
-            </v-col>
-          </v-row>
-        </v-card-text>
-        <v-divider />
-        <v-card-actions style="padding: 0;">
-          <v-btn
-            :aria-label="$t('actions.edit')"
-            icon="mdi-file-edit"
-            @click="showDnsModal(index)"
+    </template>
+    <template #library>
+      <v-row class="nodes-objects nodes-resolver">
+        <v-col
+          class="v-card-subtitle nodes-section-heading"
+          cols="12"
+        >
+          {{ $t('dns.title') }}
+        </v-col>
+        <v-col
+          v-for="(item, index) in <any[]>dns.servers"
+          :key="item.id"
+          cols="12"
+          sm="4"
+          md="3"
+          lg="2"
+        >
+          <v-card
+            rounded="xl"
+            elevation="5"
+            min-width="200"
+            :title="item.tag"
           >
-            <v-icon />
-            <v-tooltip
-              activator="parent"
-              location="top"
-              :text="$t('actions.edit')"
-            />
-          </v-btn>
-          <v-btn
-            :aria-label="$t('actions.del')"
-            icon="mdi-file-remove"
-            style="margin-inline-start:0;"
-            color="warning"
-            @click="delDnsOverlay[index] = true"
-          >
-            <v-icon />
-            <v-tooltip
-              activator="parent"
-              location="top"
-              :text="$t('actions.del')"
-            />
-          </v-btn>
-          <v-overlay
-            v-model="delDnsOverlay[index]"
-            contained
-            class="align-center justify-center"
-          >
-            <v-card
-              :title="$t('actions.del')"
-              rounded="lg"
-            >
-              <v-divider />
-              <v-card-text>{{ $t('confirm') }}</v-card-text>
-              <v-card-actions>
-                <v-btn
-                  color="error"
-                  variant="outlined"
-                  @click="delDns(index)"
+            <v-card-subtitle style="margin-top: -15px;">
+              <v-row>
+                <v-col>{{ item.type }}</v-col>
+              </v-row>
+            </v-card-subtitle>
+            <v-card-text>
+              <v-row v-if="!isNodes || ['tcp', 'udp', 'tls', 'quic', 'https', 'h3'].includes(item.type)">
+                <v-col>{{ $t('dns.server') }}</v-col>
+                <v-col>
+                  {{ item.server?? '-' }}
+                </v-col>
+              </v-row>
+              <v-row v-if="!isNodes || ['tcp', 'udp', 'tls', 'quic', 'https', 'h3'].includes(item.type)">
+                <v-col>{{ $t('in.port') }}</v-col>
+                <v-col>
+                  {{ item.server_port?? '-' }}
+                </v-col>
+              </v-row>
+              <v-row v-if="!isNodes || ['tls', 'quic', 'https', 'h3'].includes(item.type)">
+                <v-col>{{ $t('objects.tls') }}</v-col>
+                <v-col>
+                  {{ Object.hasOwn(item,'tls') ? $t(item.tls?.enabled ? 'enable' : 'disable') : '-' }}
+                </v-col>
+              </v-row>
+            
+              <v-row v-if="isNodes && item.type === 'local'">
+                <v-col>{{ $t('dns.local.preferGo') }}</v-col><v-col>{{ $t(item.prefer_go ? 'yes' : 'no') }}</v-col>
+              </v-row>
+              <v-row v-if="isNodes && item.type === 'hosts'">
+                <v-col>{{ $t('transport.path') }}</v-col><v-col>{{ item.path != null ? factValue(item.path) : '-' }}</v-col>
+              </v-row>
+              <v-row v-if="isNodes && item.type === 'dhcp'">
+                <v-col>{{ $t('types.tun.ifName') }}</v-col><v-col>{{ item.interface != null ? factValue(item.interface) : '-' }}</v-col>
+              </v-row>
+              <v-row v-if="isNodes && item.type === 'fakeip'">
+                <v-col>{{ $t('dns.rule.inet4Range') }}</v-col><v-col>{{ item.inet4_range != null ? factValue(item.inet4_range) : '-' }}</v-col>
+              </v-row>
+              <v-row v-if="isNodes && item.type === 'fakeip'">
+                <v-col>{{ $t('dns.rule.inet6Range') }}</v-col><v-col>{{ item.inet6_range != null ? factValue(item.inet6_range) : '-' }}</v-col>
+              </v-row>
+              <v-row v-if="isNodes && item.type === 'tailscale'">
+                <v-col>{{ $t('objects.endpoint') }}</v-col><v-col>{{ item.endpoint != null ? factValue(item.endpoint) : '-' }}</v-col>
+              </v-row>
+              <v-row v-if="isNodes && item.type === 'resolved'">
+                <v-col>{{ $t('objects.service') }}</v-col><v-col>{{ item.service != null ? factValue(item.service) : '-' }}</v-col>
+              </v-row>
+            </v-card-text>
+            <v-divider />
+            <v-card-actions style="padding: 0;">
+              <v-btn
+                :aria-label="$t('actions.edit')"
+                icon="mdi-file-edit"
+                @click="showDnsModal(index)"
+              >
+                <v-icon />
+                <v-tooltip
+                  activator="parent"
+                  location="top"
+                  :text="$t('actions.edit')"
+                />
+              </v-btn>
+              <v-btn
+                :aria-label="$t('actions.del')"
+                icon="mdi-file-remove"
+                style="margin-inline-start:0;"
+                color="warning"
+                @click="delDnsOverlay[index] = true"
+              >
+                <v-icon />
+                <v-tooltip
+                  activator="parent"
+                  location="top"
+                  :text="$t('actions.del')"
+                />
+              </v-btn>
+              <v-overlay
+                v-model="delDnsOverlay[index]"
+                contained
+                class="align-center justify-center"
+              >
+                <v-card
+                  :title="$t('actions.del')"
+                  rounded="lg"
                 >
-                  {{ $t('yes') }}
-                </v-btn>
-                <v-btn
-                  color="success"
-                  variant="outlined"
-                  @click="delDnsOverlay[index] = false"
+                  <v-divider />
+                  <v-card-text>{{ $t('confirm') }}</v-card-text>
+                  <v-card-actions>
+                    <v-btn
+                      color="error"
+                      variant="outlined"
+                      @click="delDns(index)"
+                    >
+                      {{ $t('yes') }}
+                    </v-btn>
+                    <v-btn
+                      color="success"
+                      variant="outlined"
+                      @click="delDnsOverlay[index] = false"
+                    >
+                      {{ $t('no') }}
+                    </v-btn>
+                  </v-card-actions>
+                </v-card>
+              </v-overlay>
+            </v-card-actions>
+          </v-card>
+        </v-col>
+      </v-row>
+    </template>
+    <template #sequence>
+      <v-row class="nodes-object-grid nodes-objects nodes-sequence">
+        <v-col
+          class="v-card-subtitle nodes-section-heading"
+          cols="12"
+        >
+          {{ $t('dns.rule.title') }}
+        </v-col>
+        <v-col
+          v-for="(item, index) in <any[]>dnsRules"
+          :key="item.id"
+          cols="12"
+          sm="4"
+          md="3"
+          lg="2"
+          :draggable="true"
+          @dragstart="onDragStart(index)"
+          @dragover.prevent
+          @drop="onDrop(index)"
+        >
+          <v-card
+            rounded="xl"
+            elevation="5"
+            min-width="200"
+            :title="index+1"
+          >
+            <v-card-subtitle style="margin-top: -15px;">
+              <v-row>
+                <v-col>{{ item.type != undefined ? $t('rule.logical') + ' (' + item.mode + ')' : $t('rule.simple') }}</v-col>
+              </v-row>
+            </v-card-subtitle>
+            <v-card-text>
+              <v-row class="nodes-rule-action">
+                <v-col>{{ $t('admin.action') }}</v-col>
+                <v-col>
+                  {{ isNodes ? (item.action || 'route') : item.action }}
+                </v-col>
+              </v-row>
+              <RuleFacts
+                v-if="isNodes"
+                :rule="item"
+                kind="dns"
+              />
+              <v-row
+                v-else
+                class="nodes-rule-target"
+              >
+                <v-col>{{ $t('dns.server') }}</v-col>
+                <v-col>
+                  {{ item.server?? '-' }}
+                </v-col>
+              </v-row>
+              <v-row class="nodes-rule-condition">
+                <v-col>{{ $t('pages.rules') }}</v-col>
+                <v-col>
+                  {{ isNodes ? ruleConditionCount(item, 'dns') : (item.rules ? item.rules.length : Object.keys(item).filter(r => !actionDnsRuleKeys.includes(r)).length) }}
+                  <RuleConditions
+                    v-if="isNodes"
+                    :rule="item"
+                    kind="dns"
+                  />
+                </v-col>
+              </v-row>
+              <v-row class="nodes-rule-invert">
+                <v-col>{{ $t('rule.invert') }}</v-col>
+                <v-col>
+                  {{ $t( (item.invert?? false)? 'yes' : 'no') }}
+                </v-col>
+              </v-row>
+            </v-card-text>
+            <v-divider />
+            <v-card-actions style="padding: 0;">
+              <v-btn
+                :aria-label="$t('actions.edit')"
+                icon="mdi-file-edit"
+                @click="showDnsRuleModal(index)"
+              >
+                <v-icon />
+                <v-tooltip
+                  activator="parent"
+                  location="top"
+                  :text="$t('actions.edit')"
+                />
+              </v-btn>
+              <v-btn
+                :aria-label="$t('actions.del')"
+                icon="mdi-file-remove"
+                style="margin-inline-start:0;"
+                color="warning"
+                @click="delDnsRuleOverlay[index] = true"
+              >
+                <v-icon />
+                <v-tooltip
+                  activator="parent"
+                  location="top"
+                  :text="$t('actions.del')"
+                />
+              </v-btn>
+              <v-spacer />
+              <v-btn
+                :aria-label="$t('actions.moveUp')"
+                icon="mdi-arrow-up"
+                :disabled="index == 0"
+                @click="moveRule(index, -1)"
+              >
+                <v-icon /><v-tooltip
+                  activator="parent"
+                  location="top"
+                  :text="$t('actions.moveUp')"
+                />
+              </v-btn>
+              <v-btn
+                :aria-label="$t('actions.moveDown')"
+                icon="mdi-arrow-down"
+                style="margin-inline-start:0;"
+                :disabled="index == dnsRules.length - 1"
+                @click="moveRule(index, 1)"
+              >
+                <v-icon /><v-tooltip
+                  activator="parent"
+                  location="top"
+                  :text="$t('actions.moveDown')"
+                />
+              </v-btn>
+              <v-overlay
+                v-model="delDnsRuleOverlay[index]"
+                contained
+                class="align-center justify-center"
+              >
+                <v-card
+                  :title="$t('actions.del')"
+                  rounded="lg"
                 >
-                  {{ $t('no') }}
-                </v-btn>
-              </v-card-actions>
-            </v-card>
-          </v-overlay>
-        </v-card-actions>
-      </v-card>
-    </v-col>
-  </v-row>
-  <v-row>
-    <v-col
-      class="v-card-subtitle"
-      cols="12"
-    >
-      {{ $t('dns.rule.title') }}
-    </v-col>
-    <v-col
-      v-for="(item, index) in <any[]>dnsRules"
-      :key="item.id"
-      cols="12"
-      sm="4"
-      md="3"
-      lg="2"
-      :draggable="true"
-      @dragstart="onDragStart(index)"
-      @dragover.prevent
-      @drop="onDrop(index)"
-    >
-      <v-card
-        rounded="xl"
-        elevation="5"
-        min-width="200"
-        :title="index+1"
-      >
-        <v-card-subtitle style="margin-top: -15px;">
-          <v-row>
-            <v-col>{{ item.type != undefined ? $t('rule.logical') + ' (' + item.mode + ')' : $t('rule.simple') }}</v-col>
-          </v-row>
-        </v-card-subtitle>
-        <v-card-text>
-          <v-row>
-            <v-col>{{ $t('admin.action') }}</v-col>
-            <v-col>
-              {{ item.action }}
-            </v-col>
-          </v-row>
-          <v-row>
-            <v-col>{{ $t('dns.server') }}</v-col>
-            <v-col>
-              {{ item.server?? '-' }}
-            </v-col>
-          </v-row>
-          <v-row>
-            <v-col>{{ $t('pages.rules') }}</v-col>
-            <v-col>
-              {{ item.rules ? item.rules.length : Object.keys(item).filter(r => !actionDnsRuleKeys.includes(r)).length }}
-            </v-col>
-          </v-row>
-          <v-row>
-            <v-col>{{ $t('rule.invert') }}</v-col>
-            <v-col>
-              {{ $t( (item.invert?? false)? 'yes' : 'no') }}
-            </v-col>
-          </v-row>
-        </v-card-text>
-        <v-divider />
-        <v-card-actions style="padding: 0;">
-          <v-btn
-            :aria-label="$t('actions.edit')"
-            icon="mdi-file-edit"
-            @click="showDnsRuleModal(index)"
-          >
-            <v-icon />
-            <v-tooltip
-              activator="parent"
-              location="top"
-              :text="$t('actions.edit')"
-            />
-          </v-btn>
-          <v-btn
-            :aria-label="$t('actions.del')"
-            icon="mdi-file-remove"
-            style="margin-inline-start:0;"
-            color="warning"
-            @click="delDnsRuleOverlay[index] = true"
-          >
-            <v-icon />
-            <v-tooltip
-              activator="parent"
-              location="top"
-              :text="$t('actions.del')"
-            />
-          </v-btn>
-          <v-spacer />
-          <v-btn
-            :aria-label="$t('actions.moveUp')"
-            icon="mdi-arrow-up"
-            :disabled="index == 0"
-            @click="moveRule(index, -1)"
-          >
-            <v-icon /><v-tooltip
-              activator="parent"
-              location="top"
-              :text="$t('actions.moveUp')"
-            />
-          </v-btn>
-          <v-btn
-            :aria-label="$t('actions.moveDown')"
-            icon="mdi-arrow-down"
-            style="margin-inline-start:0;"
-            :disabled="index == dnsRules.length - 1"
-            @click="moveRule(index, 1)"
-          >
-            <v-icon /><v-tooltip
-              activator="parent"
-              location="top"
-              :text="$t('actions.moveDown')"
-            />
-          </v-btn>
-          <v-overlay
-            v-model="delDnsRuleOverlay[index]"
-            contained
-            class="align-center justify-center"
-          >
-            <v-card
-              :title="$t('actions.del')"
-              rounded="lg"
-            >
-              <v-divider />
-              <v-card-text>{{ $t('confirm') }}</v-card-text>
-              <v-card-actions>
-                <v-btn
-                  color="error"
-                  variant="outlined"
-                  @click="delDnsRule(index)"
-                >
-                  {{ $t('yes') }}
-                </v-btn>
-                <v-btn
-                  color="success"
-                  variant="outlined"
-                  @click="delDnsRuleOverlay[index] = false"
-                >
-                  {{ $t('no') }}
-                </v-btn>
-              </v-card-actions>
-            </v-card>
-          </v-overlay>
-        </v-card-actions>
-      </v-card>
-    </v-col>
-  </v-row>
+                  <v-divider />
+                  <v-card-text>{{ $t('confirm') }}</v-card-text>
+                  <v-card-actions>
+                    <v-btn
+                      color="error"
+                      variant="outlined"
+                      @click="delDnsRule(index)"
+                    >
+                      {{ $t('yes') }}
+                    </v-btn>
+                    <v-btn
+                      color="success"
+                      variant="outlined"
+                      @click="delDnsRuleOverlay[index] = false"
+                    >
+                      {{ $t('no') }}
+                    </v-btn>
+                  </v-card-actions>
+                </v-card>
+              </v-overlay>
+            </v-card-actions>
+          </v-card>
+        </v-col>
+      </v-row>
+    </template>
+  </PolicyWorkspace>
 </template>
 
 <script lang="ts" setup>
+import RuleFacts from '@/themes/nodes/components/RuleFacts.vue'
+import { factValue, ruleConditionCount } from '@/themes/nodes/ruleFacts'
+import RuleConditions from '@/themes/nodes/components/RuleConditions.vue'
+import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
+import PresentationGroup from '@/themes/nodes/components/PresentationGroup'
+import PolicyWorkspace from '@/themes/nodes/components/PolicyWorkspace'
 import Data from '@/store/modules/data'
 import { computed, ref, onBeforeMount } from 'vue'
 import DnsVue from '@/layouts/modals/Dns.vue'
@@ -398,6 +461,8 @@ import DnsRuleVue from '@/layouts/modals/DnsRule.vue'
 import { Config } from '@/types/config'
 import { actionDnsRuleKeys, Dns, dnsRule, DnsServer } from '@/types/dns'
 import { FindDiff } from '@/plugins/utils'
+
+const { isNodes } = useThemeSwitcher()
 
 const oldConfig = ref(<Partial<Config>>{})
 const loading = ref(false)

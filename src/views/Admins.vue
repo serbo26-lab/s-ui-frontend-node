@@ -18,8 +18,9 @@
     :visible="tokenModal.visible"
     @close="closeTokenModal"
   />
-  <v-row>
+  <v-row class="nodes-page-toolbar">
     <v-col
+      class="nodes-toolbar-actions"
       cols="12"
       justify="center"
       align="center"
@@ -39,7 +40,7 @@
       </v-btn>
     </v-col>
   </v-row>
-  <v-row>
+  <v-row class="nodes-object-grid nodes-objects nodes-identity">
     <v-col
       v-for="item in <any[]>users"
       :key="item.id"

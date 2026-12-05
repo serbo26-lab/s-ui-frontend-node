@@ -3,7 +3,7 @@
     rounded="xl"
     elevation="5"
     min-width="min(200px, 100%)"
-    class="h-100 d-flex flex-column"
+    class="h-100 d-flex flex-column nodes-node-card"
     :class="{ 'node-disabled': disabled && !confirming }"
     :title="title"
     :loading="loading"

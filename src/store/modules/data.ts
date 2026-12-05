@@ -9,6 +9,7 @@ import { Srv } from '@/types/services'
 import { Endpoint } from '@/types/endpoints'
 import { Config } from '@/types/config'
 import { tls } from '@/types/tls'
+import { isProjectRelease } from '@/config/project'
 
 // Online tags, by kind. The backend marks each list `omitempty`, so a poll
 // with nobody online answers with {} rather than three empty lists. Every
@@ -98,7 +99,7 @@ const Data = defineStore('Data', {
     },
     async checkUpdate() {
       const msg = await HttpUtils.get<UpdateInfo>('api/checkUpdate')
-      if (msg.success && msg.obj?.hasUpdate) this.update = msg.obj
+      this.update = msg.success && msg.obj?.hasUpdate && isProjectRelease(msg.obj.url) ? msg.obj : null
     },
     setNewData(data: LoadedData) {
       this.lastLoad = Math.floor((new Date()).getTime()/1000)

@@ -21,8 +21,9 @@
     :tag="sessions.tag"
     @close="closeSessions"
   />
-  <v-row>
+  <v-row class="nodes-page-toolbar">
     <v-col
+      class="nodes-toolbar-actions"
       cols="12"
       justify="center"
       align="center"
@@ -35,7 +36,7 @@
       </v-btn>
     </v-col>
   </v-row>
-  <v-row>
+  <v-row class="nodes-object-grid nodes-objects nodes-socket">
     <v-col
       v-for="(item, index) in <any[]>inbounds"
       :key="item.tag"
@@ -69,13 +70,13 @@
           </v-row>
         </v-card-subtitle>
         <v-card-text>
-          <v-row>
+          <v-row class="nodes-socket-address">
             <v-col>{{ $t('in.addr') }}</v-col>
             <v-col>
               {{ item.listen }}
             </v-col>
           </v-row>
-          <v-row>
+          <v-row class="nodes-socket-port">
             <v-col>{{ $t('in.port') }}</v-col>
             <v-col>
               {{ item.listen_port }}

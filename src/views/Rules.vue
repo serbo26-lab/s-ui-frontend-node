@@ -45,8 +45,9 @@
     @save="savePresetRulesets"
     @close="presetRulesetsModal.visible = false"
   />
-  <v-row>
+  <v-row class="nodes-page-toolbar">
     <v-col
+      class="nodes-toolbar-actions"
       cols="12"
       justify="center"
       align="center"
@@ -128,318 +129,384 @@
       </v-btn>
     </v-col>
   </v-row>
-  <v-row>
-    <v-col
-      class="v-card-subtitle"
-      cols="12"
-    >
-      {{ $t('basic.routing.title') }}
-    </v-col>
-    <v-col cols="12">
-      <v-row>
+  <PolicyWorkspace
+    :enabled="isNodes"
+    class="nodes-policy-workspace"
+  >
+    <template #config>
+      <v-row class="nodes-object-grid nodes-config">
         <v-col
+          class="v-card-subtitle nodes-section-heading"
           cols="12"
-          sm="6"
-          md="3"
-          lg="2"
         >
-          <v-select
-            v-model="route.final"
-            hide-details
-            :label="$t('basic.routing.defaultOut')"
-            clearable
-            :items="outboundTags"
-            @click:clear="delete route.final"
-          />
+          {{ $t('basic.routing.title') }}
         </v-col>
-        <v-col
-          cols="12"
-          sm="6"
-          md="3"
-          lg="2"
-        >
-          <!-- Which DNS server resolves the domains outbounds dial. sing-box
-               guesses when several servers exist and none is named. -->
-          <v-select
-            v-model="route.default_domain_resolver"
-            hide-details
-            :label="$t('basic.routing.defaultDns')"
-            clearable
-            :items="dnsTags"
-            @click:clear="delete route.default_domain_resolver"
-          />
-        </v-col>
-        <v-col
-          cols="12"
-          sm="6"
-          md="3"
-          lg="2"
-        >
-          <v-text-field
-            v-model="route.default_interface"
-            hide-details
-            clearable
-            :label="$t('basic.routing.defaultIf')"
-            @click:clear="delete route.default_interface"
-          />
-        </v-col>
-        <v-col
-          cols="12"
-          sm="6"
-          md="3"
-          lg="2"
-        >
-          <v-text-field
-            v-model.number="routeMark"
-            hide-details
-            type="number"
-            min="0"
-            :label="$t('basic.routing.defaultRm')"
-          />
-        </v-col>
-        <v-col
-          cols="12"
-          sm="6"
-          md="3"
-          lg="2"
-        >
-          <!-- Which shared client downloads the rule-sets that name none. -->
-          <v-select
-            v-model="route.default_http_client"
-            hide-details
-            :label="$t('basic.httpClient.title')"
-            clearable
-            :items="httpClients"
-            :no-data-text="$t('basic.httpClient.none')"
-            @click:clear="delete route.default_http_client"
-          />
-        </v-col>
-        <v-col
-          cols="12"
-          sm="6"
-          md="3"
-          lg="2"
-        >
-          <v-switch
-            v-model="route.auto_detect_interface"
-            color="primary"
-            :label="$t('basic.routing.autoBind')"
-            hide-details
-          />
+        <v-col cols="12">
+          <v-row>
+            <PresentationGroup
+              :enabled="isNodes"
+              class="nodes-policy-fields"
+            >
+              <v-col
+                cols="12"
+                sm="6"
+                md="3"
+                lg="2"
+              >
+                <v-select
+                  v-model="route.final"
+                  hide-details
+                  :label="$t('basic.routing.defaultOut')"
+                  clearable
+                  :items="outboundTags"
+                  @click:clear="delete route.final"
+                />
+              </v-col>
+              <v-col
+                cols="12"
+                sm="6"
+                md="3"
+                lg="2"
+              >
+                <!-- Which DNS server resolves the domains outbounds dial. sing-box
+                   guesses when several servers exist and none is named. -->
+                <v-select
+                  v-model="route.default_domain_resolver"
+                  hide-details
+                  :label="$t('basic.routing.defaultDns')"
+                  clearable
+                  :items="dnsTags"
+                  @click:clear="delete route.default_domain_resolver"
+                />
+              </v-col>
+              <v-col
+                cols="12"
+                sm="6"
+                md="3"
+                lg="2"
+              >
+                <v-text-field
+                  v-model="route.default_interface"
+                  hide-details
+                  clearable
+                  :label="$t('basic.routing.defaultIf')"
+                  @click:clear="delete route.default_interface"
+                />
+              </v-col>
+              <v-col
+                cols="12"
+                sm="6"
+                md="3"
+                lg="2"
+              >
+                <v-text-field
+                  v-model.number="routeMark"
+                  hide-details
+                  type="number"
+                  min="0"
+                  :label="$t('basic.routing.defaultRm')"
+                />
+              </v-col>
+              <v-col
+                cols="12"
+                sm="6"
+                md="3"
+                lg="2"
+              >
+                <!-- Which shared client downloads the rule-sets that name none. -->
+                <v-select
+                  v-model="route.default_http_client"
+                  hide-details
+                  :label="$t('basic.httpClient.title')"
+                  clearable
+                  :items="httpClients"
+                  :no-data-text="$t('basic.httpClient.none')"
+                  @click:clear="delete route.default_http_client"
+                />
+              </v-col>
+            </PresentationGroup>
+            <PresentationGroup
+              :enabled="isNodes"
+              class="nodes-policy-options"
+            >
+              <v-col
+                cols="12"
+                sm="6"
+                md="3"
+                lg="2"
+              >
+                <v-switch
+                  v-model="route.auto_detect_interface"
+                  color="primary"
+                  :label="$t('basic.routing.autoBind')"
+                  hide-details
+                />
+              </v-col>
+            </PresentationGroup>
+          </v-row>
         </v-col>
       </v-row>
-    </v-col>
-  </v-row>
-  <v-row>
-    <v-col
-      class="v-card-subtitle"
-      cols="12"
-    >
-      {{ $t('rule.ruleset') }}
-    </v-col>
-    <v-col
-      v-for="(item, index) in <any[]>rulesets"
-      :key="item.tag"
-      cols="12"
-      sm="4"
-      md="3"
-      lg="2"
-    >
-      <v-card
-        rounded="xl"
-        elevation="5"
-        min-width="200"
-        :title="item.tag"
-      >
-        <v-card-subtitle style="margin-top: -15px;">
-          <v-row><v-col>{{ $t('ruleset.' + item.type) }}</v-col></v-row>
-        </v-card-subtitle>
-        <v-card-text>
-          <v-row><v-col>{{ $t('ruleset.format') }}</v-col><v-col>{{ item.format }}</v-col></v-row>
-          <v-row><v-col>{{ $t('objects.outbound') }}</v-col><v-col>{{ item.http_client?.detour ?? '-' }}</v-col></v-row>
-          <v-row><v-col>{{ $t('actions.update') }}</v-col><v-col>{{ item.update_interval ?? '-' }}</v-col></v-row>
-        </v-card-text>
-        <v-divider />
-        <v-card-actions style="padding: 0;">
-          <v-btn
-            :aria-label="$t('actions.edit')"
-            icon="mdi-file-edit"
-            @click="showRulesetModal(index)"
+    </template>
+    <template #library>
+      <v-row class="nodes-objects nodes-library">
+        <v-col
+          class="v-card-subtitle nodes-section-heading"
+          cols="12"
+        >
+          {{ $t('rule.ruleset') }}
+        </v-col>
+        <v-col
+          v-for="(item, index) in <any[]>rulesets"
+          :key="item.tag"
+          cols="12"
+          sm="4"
+          md="3"
+          lg="2"
+        >
+          <v-card
+            rounded="xl"
+            elevation="5"
+            min-width="200"
+            :title="item.tag"
           >
-            <v-icon /><v-tooltip
-              activator="parent"
-              location="top"
-              :text="$t('actions.edit')"
-            />
-          </v-btn>
-          <v-btn
-            :aria-label="$t('actions.del')"
-            icon="mdi-file-remove"
-            style="margin-inline-start:0;"
-            color="warning"
-            @click="delRulesetOverlay[index] = true"
-          >
-            <v-icon /><v-tooltip
-              activator="parent"
-              location="top"
-              :text="$t('actions.del')"
-            />
-          </v-btn>
-          <v-overlay
-            v-model="delRulesetOverlay[index]"
-            contained
-            class="align-center justify-center"
-          >
-            <v-card
-              :title="$t('actions.del')"
-              rounded="lg"
-            >
-              <v-divider />
-              <v-card-text>{{ $t('confirm') }}</v-card-text>
-              <v-card-actions>
-                <v-btn
-                  color="error"
-                  variant="outlined"
-                  @click="delRuleset(index)"
+            <v-card-subtitle style="margin-top: -15px;">
+              <v-row><v-col>{{ $t('ruleset.' + item.type) }}</v-col></v-row>
+            </v-card-subtitle>
+            <v-card-text>
+              <v-row><v-col>{{ $t('ruleset.format') }}</v-col><v-col>{{ item.format }}</v-col></v-row>
+              <v-row v-if="!isNodes || item.type === 'remote'">
+                <v-col>{{ $t('objects.outbound') }}</v-col><v-col>{{ item.http_client?.detour ?? '-' }}</v-col>
+              </v-row>
+              <v-row v-if="!isNodes || item.type === 'remote'">
+                <v-col>{{ $t('actions.update') }}</v-col><v-col>{{ item.update_interval ?? '-' }}</v-col>
+              </v-row>
+            
+              <v-row v-if="isNodes && item.type === 'local'">
+                <v-col>{{ $t('transport.path') }}</v-col><v-col>{{ item.path || '-' }}</v-col>
+              </v-row>
+              <v-row v-if="isNodes && item.type === 'remote'">
+                <v-col>URL</v-col><v-col>{{ item.url || '-' }}</v-col>
+              </v-row>
+              <v-row v-if="isNodes && item.type === 'remote' && typeof item.http_client === 'string'">
+                <v-col>{{ $t('basic.httpClient.title') }}</v-col><v-col>{{ item.http_client }}</v-col>
+              </v-row>
+            </v-card-text>
+            <v-divider />
+            <v-card-actions style="padding: 0;">
+              <v-btn
+                :aria-label="$t('actions.edit')"
+                icon="mdi-file-edit"
+                @click="showRulesetModal(index)"
+              >
+                <v-icon /><v-tooltip
+                  activator="parent"
+                  location="top"
+                  :text="$t('actions.edit')"
+                />
+              </v-btn>
+              <v-btn
+                :aria-label="$t('actions.del')"
+                icon="mdi-file-remove"
+                style="margin-inline-start:0;"
+                color="warning"
+                @click="delRulesetOverlay[index] = true"
+              >
+                <v-icon /><v-tooltip
+                  activator="parent"
+                  location="top"
+                  :text="$t('actions.del')"
+                />
+              </v-btn>
+              <v-overlay
+                v-model="delRulesetOverlay[index]"
+                contained
+                class="align-center justify-center"
+              >
+                <v-card
+                  :title="$t('actions.del')"
+                  rounded="lg"
                 >
-                  {{ $t('yes') }}
-                </v-btn>
-                <v-btn
-                  color="success"
-                  variant="outlined"
-                  @click="delRulesetOverlay[index] = false"
+                  <v-divider />
+                  <v-card-text>{{ $t('confirm') }}</v-card-text>
+                  <v-card-actions>
+                    <v-btn
+                      color="error"
+                      variant="outlined"
+                      @click="delRuleset(index)"
+                    >
+                      {{ $t('yes') }}
+                    </v-btn>
+                    <v-btn
+                      color="success"
+                      variant="outlined"
+                      @click="delRulesetOverlay[index] = false"
+                    >
+                      {{ $t('no') }}
+                    </v-btn>
+                  </v-card-actions>
+                </v-card>
+              </v-overlay>
+            </v-card-actions>
+          </v-card>
+        </v-col>
+      </v-row>
+    </template>
+    <template #sequence>
+      <v-row class="nodes-object-grid nodes-objects nodes-sequence">
+        <v-col
+          class="v-card-subtitle nodes-section-heading"
+          cols="12"
+        >
+          {{ $t('pages.rules') }}
+        </v-col>
+        <v-col
+          v-for="(item, index) in <any[]>rules"
+          :key="item.id"
+          cols="12"
+          sm="4"
+          md="3"
+          lg="2"
+          :draggable="true"
+          @dragstart="onDragStart(index)"
+          @dragover.prevent
+          @drop="onDrop(index)"
+        >
+          <v-card
+            rounded="xl"
+            elevation="5"
+            min-width="200"
+            :title="index+1"
+          >
+            <v-card-subtitle style="margin-top: -15px;">
+              <v-row><v-col>{{ item.type != undefined ? $t('rule.logical') + ' (' + item.mode + ')' : $t('rule.simple') }}</v-col></v-row>
+            </v-card-subtitle>
+            <v-card-text>
+              <v-row class="nodes-rule-action">
+                <v-col>{{ $t('admin.action') }}</v-col>
+                <v-col>{{ isNodes ? (item.action || 'route') : item.action }}</v-col>
+              </v-row>
+              <RuleFacts
+                v-if="isNodes"
+                :rule="item"
+                kind="route"
+              />
+              <v-row
+                v-else
+                class="nodes-rule-target"
+              >
+                <v-col>{{ $t('objects.outbound') }}</v-col><v-col>{{ item.outbound ?? '-' }}</v-col>
+              </v-row>
+              <v-row class="nodes-rule-condition">
+                <v-col>{{ $t('pages.rules') }}</v-col><v-col>
+                  {{ isNodes ? ruleConditionCount(item, 'route') : (item.rules ? item.rules.length : Object.keys(item).filter(r => !actionKeys.includes(r)).length) }}
+                  <RuleConditions
+                    v-if="isNodes"
+                    :rule="item"
+                    kind="route"
+                  />
+                </v-col>
+              </v-row>
+              <v-row class="nodes-rule-invert">
+                <v-col>{{ $t('rule.invert') }}</v-col>
+                <v-col>{{ $t((item.invert ?? false) ? 'yes' : 'no') }}</v-col>
+              </v-row>
+            </v-card-text>
+            <v-divider />
+            <v-card-actions style="padding: 0;">
+              <v-btn
+                :aria-label="$t('actions.edit')"
+                icon="mdi-file-edit"
+                @click="showRuleModal(index)"
+              >
+                <v-icon /><v-tooltip
+                  activator="parent"
+                  location="top"
+                  :text="$t('actions.edit')"
+                />
+              </v-btn>
+              <v-btn
+                :aria-label="$t('actions.del')"
+                icon="mdi-file-remove"
+                style="margin-inline-start:0;"
+                color="warning"
+                @click="delRuleOverlay[index] = true"
+              >
+                <v-icon /><v-tooltip
+                  activator="parent"
+                  location="top"
+                  :text="$t('actions.del')"
+                />
+              </v-btn>
+              <v-spacer />
+              <v-btn
+                :aria-label="$t('actions.moveUp')"
+                icon="mdi-arrow-up"
+                :disabled="index == 0"
+                @click="moveRule(index, -1)"
+              >
+                <v-icon /><v-tooltip
+                  activator="parent"
+                  location="top"
+                  :text="$t('actions.moveUp')"
+                />
+              </v-btn>
+              <v-btn
+                :aria-label="$t('actions.moveDown')"
+                icon="mdi-arrow-down"
+                style="margin-inline-start:0;"
+                :disabled="index == rules.length - 1"
+                @click="moveRule(index, 1)"
+              >
+                <v-icon /><v-tooltip
+                  activator="parent"
+                  location="top"
+                  :text="$t('actions.moveDown')"
+                />
+              </v-btn>
+              <v-overlay
+                v-model="delRuleOverlay[index]"
+                contained
+                class="align-center justify-center"
+              >
+                <v-card
+                  :title="$t('actions.del')"
+                  rounded="lg"
                 >
-                  {{ $t('no') }}
-                </v-btn>
-              </v-card-actions>
-            </v-card>
-          </v-overlay>
-        </v-card-actions>
-      </v-card>
-    </v-col>
-  </v-row>
-  <v-row>
-    <v-col
-      class="v-card-subtitle"
-      cols="12"
-    >
-      {{ $t('pages.rules') }}
-    </v-col>
-    <v-col
-      v-for="(item, index) in <any[]>rules"
-      :key="item.id"
-      cols="12"
-      sm="4"
-      md="3"
-      lg="2"
-      :draggable="true"
-      @dragstart="onDragStart(index)"
-      @dragover.prevent
-      @drop="onDrop(index)"
-    >
-      <v-card
-        rounded="xl"
-        elevation="5"
-        min-width="200"
-        :title="index+1"
-      >
-        <v-card-subtitle style="margin-top: -15px;">
-          <v-row><v-col>{{ item.type != undefined ? $t('rule.logical') + ' (' + item.mode + ')' : $t('rule.simple') }}</v-col></v-row>
-        </v-card-subtitle>
-        <v-card-text>
-          <v-row><v-col>{{ $t('admin.action') }}</v-col><v-col>{{ item.action }}</v-col></v-row>
-          <v-row><v-col>{{ $t('objects.outbound') }}</v-col><v-col>{{ item.outbound ?? '-' }}</v-col></v-row>
-          <v-row><v-col>{{ $t('pages.rules') }}</v-col><v-col>{{ item.rules ? item.rules.length : Object.keys(item).filter(r => !actionKeys.includes(r)).length }}</v-col></v-row>
-          <v-row><v-col>{{ $t('rule.invert') }}</v-col><v-col>{{ $t((item.invert ?? false) ? 'yes' : 'no') }}</v-col></v-row>
-        </v-card-text>
-        <v-divider />
-        <v-card-actions style="padding: 0;">
-          <v-btn
-            :aria-label="$t('actions.edit')"
-            icon="mdi-file-edit"
-            @click="showRuleModal(index)"
-          >
-            <v-icon /><v-tooltip
-              activator="parent"
-              location="top"
-              :text="$t('actions.edit')"
-            />
-          </v-btn>
-          <v-btn
-            :aria-label="$t('actions.del')"
-            icon="mdi-file-remove"
-            style="margin-inline-start:0;"
-            color="warning"
-            @click="delRuleOverlay[index] = true"
-          >
-            <v-icon /><v-tooltip
-              activator="parent"
-              location="top"
-              :text="$t('actions.del')"
-            />
-          </v-btn>
-          <v-spacer />
-          <v-btn
-            :aria-label="$t('actions.moveUp')"
-            icon="mdi-arrow-up"
-            :disabled="index == 0"
-            @click="moveRule(index, -1)"
-          >
-            <v-icon /><v-tooltip
-              activator="parent"
-              location="top"
-              :text="$t('actions.moveUp')"
-            />
-          </v-btn>
-          <v-btn
-            :aria-label="$t('actions.moveDown')"
-            icon="mdi-arrow-down"
-            style="margin-inline-start:0;"
-            :disabled="index == rules.length - 1"
-            @click="moveRule(index, 1)"
-          >
-            <v-icon /><v-tooltip
-              activator="parent"
-              location="top"
-              :text="$t('actions.moveDown')"
-            />
-          </v-btn>
-          <v-overlay
-            v-model="delRuleOverlay[index]"
-            contained
-            class="align-center justify-center"
-          >
-            <v-card
-              :title="$t('actions.del')"
-              rounded="lg"
-            >
-              <v-divider />
-              <v-card-text>{{ $t('confirm') }}</v-card-text>
-              <v-card-actions>
-                <v-btn
-                  color="error"
-                  variant="outlined"
-                  @click="delRule(index)"
-                >
-                  {{ $t('yes') }}
-                </v-btn>
-                <v-btn
-                  color="success"
-                  variant="outlined"
-                  @click="delRuleOverlay[index] = false"
-                >
-                  {{ $t('no') }}
-                </v-btn>
-              </v-card-actions>
-            </v-card>
-          </v-overlay>
-        </v-card-actions>
-      </v-card>
-    </v-col>
-  </v-row>
+                  <v-divider />
+                  <v-card-text>{{ $t('confirm') }}</v-card-text>
+                  <v-card-actions>
+                    <v-btn
+                      color="error"
+                      variant="outlined"
+                      @click="delRule(index)"
+                    >
+                      {{ $t('yes') }}
+                    </v-btn>
+                    <v-btn
+                      color="success"
+                      variant="outlined"
+                      @click="delRuleOverlay[index] = false"
+                    >
+                      {{ $t('no') }}
+                    </v-btn>
+                  </v-card-actions>
+                </v-card>
+              </v-overlay>
+            </v-card-actions>
+          </v-card>
+        </v-col>
+      </v-row>
+    </template>
+  </PolicyWorkspace>
 </template>
 
 <script lang="ts" setup>
+import RuleFacts from '@/themes/nodes/components/RuleFacts.vue'
+import { ruleConditionCount } from '@/themes/nodes/ruleFacts'
+import RuleConditions from '@/themes/nodes/components/RuleConditions.vue'
+import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
+import PresentationGroup from '@/themes/nodes/components/PresentationGroup'
+import PolicyWorkspace from '@/themes/nodes/components/PolicyWorkspace'
 import Data from '@/store/modules/data'
 import { httpClientTags } from '@/plugins/httpClient'
 import { computed, ref, onBeforeMount } from 'vue'
@@ -451,6 +518,8 @@ import RuleImport from '@/layouts/modals/RuleImport.vue'
 import { Config } from '@/types/config'
 import { actionKeys, logicalRule, rule, ruleset } from '@/types/rules'
 import { FindDiff } from '@/plugins/utils'
+
+const { isNodes } = useThemeSwitcher()
 
 // A routing rule as this page moves it around. The rule modal fills in a whole
 // one, but an imported or preset rule carries only the keys it sets, and a

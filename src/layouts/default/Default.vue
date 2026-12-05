@@ -3,10 +3,13 @@
     <drawer
       :is-mobile="isMobile"
       :display-drawer="displayDrawer"
+      :inline-dock="inlineDock"
       @toggle-drawer="toggleDrawer"
     />
     <default-bar
       :is-mobile="isMobile"
+      :display-drawer="displayDrawer"
+      :inline-dock="inlineDock"
       @toggle-drawer="toggleDrawer"
     />
     <default-view />
@@ -24,7 +27,7 @@ import Data from '@/store/modules/data'
 import UpdateModal from '@/layouts/modals/Update.vue'
 import { storeToRefs } from 'pinia'
 
-const { smAndDown } = useDisplay()
+const { smAndDown, width } = useDisplay()
 const displayDrawer = ref(false)
 
 const toggleDrawer = () => {
@@ -32,6 +35,8 @@ const toggleDrawer = () => {
 }
 
 const isMobile = computed((): boolean => smAndDown.value)
+// A narrow desktop or a maintenance banner needs a separate compact shelf.
+const inlineDock = computed(() => width.value >= (Data().maintenance ? 1760 : 1440))
 
 // keep the drawer open on desktop and closed on mobile
 watch(smAndDown, (v) => { displayDrawer.value = !v }, { immediate: true })

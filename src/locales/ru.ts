@@ -1,3 +1,5 @@
+import { nodesMessages } from "@/themes/nodes/messages"
+
 export default {
   success: "успех",
   failed: "ошибка",
@@ -18,7 +20,6 @@ export default {
   network: "Сеть",
   copyToClipboard: "Копировать в буфер обмена",
   docs: "Документация",
-  donate: "Поддержать проект ❤️",
   noData: "Нет данных!",
   invalidLogin: "Неверный логин!",
   online: "В сети",
@@ -36,7 +37,7 @@ export default {
   update: {
     available: "Новая версия v{version}",
     hint: "Установлена: v{current}",
-    title: "Обновление S-UI",
+    title: "Обновление S-UI Nodes",
     notes: "Описание релиза",
     now: "Обновить",
     confirm: "Скачать и установить новую версию и перезапустить панель? Клиенты будут отключены на несколько секунд.",
@@ -46,7 +47,9 @@ export default {
     dockerHint: "Панель работает в Docker и не может заменить собственный образ. Скачайте новый образ и пересоздайте контейнер на хосте:",
     manualHint: "Эту установку нельзя обновить из панели. Выполните на сервере:",
   },
+  nodesTheme: nodesMessages("ru"),
   theme: {
+    nodes: "NODES",
     light: "Светлый", 
     dark: "Темный",
     system: "Система",

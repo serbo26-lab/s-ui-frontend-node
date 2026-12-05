@@ -1,0 +1,36 @@
+/* Field labels use the native geometry of their variant. */
+html[data-sui-nodes] .v-field--variant-outlined {
+  background:var(--nodes-bg);
+}
+html[data-sui-nodes] .v-field--variant-outlined .v-field__outline {
+  --v-field-border-opacity:1;
+  color:var(--nodes-line);
+}
+html[data-sui-nodes] .v-field--variant-outlined.v-field--focused .v-field__outline {
+  color:var(--nodes-accent);
+}
+html[data-sui-nodes] .v-field--variant-outlined.v-field--error .v-field__outline {
+  color:rgb(var(--v-theme-error));
+}
+html[data-sui-nodes] .v-menu .v-card:has(.v-field) {
+  min-inline-size:min(260px,calc(100vw - 24px));
+  max-inline-size:calc(100vw - 24px);
+}
+html[data-sui-nodes] .v-menu .v-card > .v-container {
+  padding:12px;
+}
+html[data-sui-nodes] .v-menu .v-card > .v-container > .v-row {
+  margin:0;
+}
+html[data-sui-nodes] .v-menu .v-card > .v-container > .v-row > .v-col {
+  min-width:0;
+  padding:4px 0;
+}
+html[data-sui-nodes] .v-menu .v-card .v-field--variant-solo-filled {
+  --v-input-control-height:52px;
+  --v-field-padding-start:12px;
+  --v-field-padding-end:12px;
+}
+html[data-sui-nodes] .v-menu .v-card .v-field__input {
+  min-height:52px;
+}

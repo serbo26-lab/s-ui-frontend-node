@@ -19,6 +19,11 @@ the original S-UI interface and uses the matching fork backend.
   disabled by default.
 - **Separate modules:** Nodes and IP control components, state and translations
   are kept in their own feature directories.
+- **NODES theme:** optional responsive layout, compact navigation and a browser
+  color palette. Used by default for fresh profiles; saved theme choices remain.
+  Light, Dark and System remain available.
+- **Fork identity:** the original S/box symbol with a Nodes wordmark, no donation
+  shortcut, and update notifications linked to this fork's backend releases.
 
 ## Installation
 
@@ -40,6 +45,8 @@ The panel and both added modules support:
 - [Backend](https://github.com/serbo26-lab/s-ui-node)
 - [Nodes documentation](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/nodes.md)
 - [IP control documentation](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/ip-control.md)
+- [Theme integration](docs/themes.md)
+- [Fork update behavior](docs/fork-updates.md)
 
 ## Planned
 

@@ -1,0 +1,301 @@
+/* Nodes layout layout. */
+html[data-sui-nodes] .nodes-header {
+  background: var(--nodes-bg)!important;
+  border-bottom: 1px solid var(--nodes-line)!important;
+}
+html[data-sui-nodes] .nodes-header .v-toolbar__content {
+  padding-inline: var(--nodes-gutter);
+  gap: 8px;
+}
+html[data-sui-nodes] .nodes-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 24px;
+  color: var(--nodes-quiet);
+}
+html[data-sui-nodes] .panel-brand__symbol {
+  background: var(--nodes-accent);
+  mask: var(--panel-logo) center / contain no-repeat;
+}
+html[data-sui-nodes] .panel-brand__symbol img {
+  opacity: 0;
+}
+html[data-sui-nodes] .panel-brand__name {
+  color: var(--nodes-text);
+  font-size: 16px;
+  font-weight: 400;
+}
+html[data-sui-nodes] .panel-brand__name strong {
+  color: var(--nodes-accent);
+  font-size: inherit;
+  font-weight: 600;
+}
+html[data-sui-nodes] .nodes-header .v-btn--icon {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  border-radius: 7px!important;
+}
+html[data-sui-nodes] .nodes-shelf {
+  background: var(--nodes-surface)!important;
+  border-bottom: 1px solid var(--nodes-line)!important;
+}
+html[data-sui-nodes] .nodes-shelf>.v-toolbar__content {
+  padding: 0 var(--nodes-gutter)!important;
+  align-items: stretch;
+}
+html[data-sui-nodes] .nodes-index {
+  display: grid;
+  grid-template-columns: minmax(88px,.46fr) minmax(0,2.05fr) minmax(0,1.43fr) minmax(130px,.84fr);
+  width: 100%;
+  gap: 16px;
+  padding: 8px 0;
+  align-items: start;
+}
+html[data-sui-nodes] .nodes-nav-group {
+  min-width: 0;
+  padding-inline-start: 14px;
+  border-inline-start: 1px solid var(--nodes-line);
+}
+html[data-sui-nodes] .nodes-nav-group:first-child {
+  padding-inline-start: 0;
+  border: 0;
+}
+html[data-sui-nodes] .nodes-nav-label {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 15px;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+  color: var(--nodes-quiet);
+  margin: 0 0 5px 5px;
+}
+html[data-sui-nodes] .nodes-nav-links {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 4px;
+}
+html[data-sui-nodes] .nodes-nav-group:first-child .nodes-nav-links {
+  grid-template-columns: 1fr;
+}
+html[data-sui-nodes] .nodes-nav-group.nodes-nav-group--configuration .nodes-nav-links {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+}
+html[data-sui-nodes] .nodes-link {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 4px 7px;
+  border-radius: 5px;
+  text-decoration: none;
+  color: var(--nodes-text);
+  line-height: 16px;
+  overflow-wrap: anywhere;
+  transition: background .12s;
+  font-size: 13px;
+  font-weight: 400;
+}
+html[data-sui-nodes] .nodes-link .v-icon {
+  flex-shrink: 0;
+  color: var(--nodes-quiet);
+}
+html[data-sui-nodes] .nodes-link:hover {
+  background: var(--nodes-hover);
+  color: var(--nodes-text);
+}
+html[data-sui-nodes] .nodes-link-active {
+  color: var(--nodes-text);
+  font-weight: 600;
+  background: var(--nodes-active)!important;
+}
+html[data-sui-nodes] .nodes-link-active .v-icon {
+  color: var(--nodes-accent);
+}
+html[data-sui-nodes] .nodes-exit.v-btn {
+  justify-content: flex-start!important;
+  padding: 2px 7px!important;
+  min-height: 24px!important;
+  font-size: 12px!important;
+  font-weight: 400!important;
+  line-height: 16px;
+  color: var(--nodes-quiet);
+}
+html[data-sui-nodes] .nodes-exit .v-btn__prepend {
+  margin-inline-end: 5px;
+}
+html[data-sui-nodes] .v-navigation-drawer {
+  background: var(--nodes-surface)!important;
+}
+html[data-sui-nodes] .v-navigation-drawer .v-list-item {
+  min-height: 36px;
+  border-radius: 7px!important;
+}
+html[data-sui-nodes] .v-navigation-drawer .v-list-item-title {
+  font-size: 14px!important;
+  font-weight: 400;
+}
+html[data-sui-nodes] .v-navigation-drawer .v-list-item--active {
+  background: var(--nodes-active)!important;
+  color: var(--nodes-text)!important;
+}
+html[data-sui-nodes] .nodes-heading {
+  margin: 28px var(--nodes-gutter) 18px;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+html[data-sui-nodes] .nodes-heading h1 {
+  font-size: 31px;
+  line-height: 39px;
+  font-weight: 650;
+  letter-spacing: -.75px;
+  margin: 0;
+  color: var(--nodes-text);
+}
+html[data-sui-nodes] .v-main>.v-row {
+  margin-inline: var(--nodes-gutter)!important;
+  max-width: none!important;
+}
+html[data-sui-nodes] .v-main>.nodes-page-toolbar {
+  margin-block: 0 22px!important;
+}
+html[data-sui-nodes] .nodes-toolbar-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+html[data-sui-nodes] .v-main>.v-expansion-panels {
+  margin: 0 var(--nodes-gutter) 30px!important;
+  width: auto!important;
+  gap: 0;
+}
+html[data-sui-nodes] .v-main>.v-expansion-panels>.v-expansion-panel {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--nodes-line);
+  border-radius: 0!important;
+  margin: 0!important;
+}
+@media(max-width:959px) {
+  html[data-sui-nodes] {
+    --nodes-gutter: 16px;
+  }
+  html[data-sui-nodes] .nodes-heading {
+    margin-top: 22px;
+  }
+  html[data-sui-nodes] .nodes-heading h1 {
+    font-size: 26px;
+    line-height: 33px;
+  }
+  html[data-sui-nodes] .nodes-header .v-toolbar__content {
+    padding-inline: 8px;
+  }
+}
+@media(max-width:400px) {
+  html[data-sui-nodes] .nodes-brand .panel-brand__prefix {
+    display: none;
+  }
+  html[data-sui-nodes] {
+    --nodes-gutter: 12px;
+  }
+  html[data-sui-nodes] .nodes-header .v-toolbar__content {
+    gap: 2px;
+  }
+}
+html[data-sui-nodes] .nodes-nav-group:last-child .nodes-nav-links {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+}
+html[data-sui-nodes] .nodes-nav-group:last-child .nodes-link:first-child {
+  grid-column: 1/-1;
+}
+html[data-sui-nodes] .nodes-nav-group:last-child .nodes-exit {
+  min-width: 0!important;
+  white-space: normal;
+}
+html[data-sui-nodes] .nodes-nav-group:last-child .nodes-exit .v-btn__content {
+  font-size: 11px;
+}
+html[data-sui-nodes] .nodes-nav-group:last-child .nodes-exit .v-btn__prepend {
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-inline-end: 5px;
+}
+html[data-sui-nodes] .nodes-exit .v-btn__prepend .v-icon {
+  font-size: 17px;
+}
+html[data-sui-nodes] .nodes-shelf .nodes-nav-group:last-child .nodes-nav-links .nodes-link {
+  padding-inline: 4px;
+}
+@media(min-width:960px) and (max-width:1199px) {
+  html[data-sui-nodes] .nodes-index {
+    gap: 8px;
+    grid-template-columns: minmax(78px,.42fr) minmax(0,1.95fr) minmax(0,1.35fr) minmax(120px,.85fr);
+    padding-block: 3px;
+  }
+  html[data-sui-nodes] .nodes-nav-group {
+    padding-inline-start: 8px;
+  }
+  html[data-sui-nodes] .nodes-link {
+    padding-inline: 4px;
+    font-size: 11px;
+    gap: 4px;
+  }
+  html[data-sui-nodes] .nodes-link .v-icon {
+    font-size: 15px!important;
+  }
+  html[data-sui-nodes] .nodes-nav-group:last-child .nodes-nav-links {
+    grid-template-columns: 1fr;
+  }
+  html[data-sui-nodes] .nodes-nav-group:last-child .nodes-link {
+    min-height: 23px;
+    padding-block: 2px;
+  }
+  html[data-sui-nodes] .nodes-exit.v-btn {
+    min-height: 22px!important;
+  }
+}
+/* The document owns page scrolling; dialogs and editors retain their own scroll areas. */
+html[data-sui-nodes] .v-application.v-theme--nodes {
+  overflow: visible!important;
+}
+@media (max-width:600px) {
+  html[data-sui-nodes] .nodes-header .v-toolbar__content {
+    gap: 2px;
+    padding-inline: 4px;
+  }
+  html[data-sui-nodes] .nodes-header .nodes-status-chip {
+    flex-shrink: 0;
+    margin-inline-end: 0!important;
+    padding: 4px 6px;
+    min-height: 36px;
+  }
+  html[data-sui-nodes] .nodes-header .nodes-status-chip .v-chip__prepend {
+    margin: 0;
+  }
+  html[data-sui-nodes] .nodes-header .nodes-status-chip .v-chip__content > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  html[data-sui-nodes] .nodes-header .v-app-bar-title {
+    margin-inline: 0;
+    min-width: 0;
+  }
+  html[data-sui-nodes] .nodes-header .nodes-brand {
+    gap: 4px;
+  }
+  html[data-sui-nodes] .nodes-header .v-btn--icon {
+    width: 36px;
+    min-width: 36px;
+    height: 44px;
+  }
+}
