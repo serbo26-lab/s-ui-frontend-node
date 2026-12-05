@@ -266,7 +266,7 @@
         :mobile-breakpoint="isNodes ? 0 : 'sm'"
         width="100%"
         class="elevation-3 rounded"
-        :class="{ 'client-roster': clientTiles }"
+        :class="{ 'client-roster': clientTiles, 'client-rows': isNodes && !clientTiles }"
         @update:items-per-page="setItemPerPage($event)"
       >
         <template
@@ -578,7 +578,7 @@ const headers = [
 
 const nodesHeaderWidths: Record<string, number> = { name: 150, actions: 124, volume: 148 }
 const displayHeaders = computed(() => {
-  if (!isNodes.value) return headers
+  if (!clientTiles.value) return headers
   return headers.map(header => {
     const minWidth = nodesHeaderWidths[header.key]
     return minWidth === undefined ? { ...header } : { ...header, minWidth }

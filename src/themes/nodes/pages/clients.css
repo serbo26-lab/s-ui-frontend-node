@@ -8,6 +8,12 @@ html[data-sui-nodes] .client-roster-toolbar .nodes-client-view .v-btn {
   min-width: 36px;
   height: 36px;
 }
+html[data-sui-nodes] .client-rows td[data-field="actions"] {
+  white-space: nowrap;
+}
+html[data-sui-nodes] .client-rows .v-chip__content {
+  white-space: nowrap!important;
+}
 html[data-sui-nodes] .client-roster-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -323,7 +329,7 @@ html[data-sui-nodes] .client-roster tbody>tr.v-data-table__tr>td[data-field="vol
 html[data-sui-nodes] .client-roster tbody>tr.v-data-table__tr>td[data-field="enable"] .v-selection-control {
   min-height: 23px;
 }
-html[data-sui-nodes] .v-application:has(.client-roster) .v-app-bar-title {
+html[data-sui-nodes] .v-application:has(.client-roster-wrap) .v-app-bar-title {
   font-size: 13px!important;
   font-weight: 400!important;
   color: var(--nodes-quiet);
