@@ -1403,9 +1403,8 @@ import ClashRuleEditor from './ClashRuleEditor.vue'
 import { useClashText, type Term } from './messages'
 import { schema, proxyFields, type Field } from './schema'
 import { defaultConfig } from './defaults'
+import { validate } from './validation'
 import { scalarText } from './validationUtils'
-import { validate } from './validation'
-import { validate } from './validation'
 import { checkRawYaml, type ClashSettings } from './settings'
 import { entityName, entityReferences, renameEntity } from './references'
 import { detailedValidation } from './diagnostics'
@@ -1599,9 +1598,11 @@ const canLookupGeo=computed(()=>client.value==='Mihomo' && (config.value['geodat
 const destinationGeoCodes = computed(() => {
   if (testGeoKnown.value) return testGeoCodes.value.split(',').map(x => x.trim()).filter(Boolean)
   if (canLookupGeo.value) return geoResult.value?.ipCodes
+  return undefined
 })
 const destinationGeoSites = computed(() => {
   if (testGeoSiteKnown.value) return testGeoSites.value.split(',').map(x => x.trim()).filter(Boolean)
+  return undefined
 })
 const simulation = computed(() => simulatePacket(config.value, {
   domain: testDomain.value, network: testNetwork.value, ip: testIP.value,

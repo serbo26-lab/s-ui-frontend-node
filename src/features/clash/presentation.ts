@@ -1,5 +1,6 @@
 import type { Issue } from './model'
 import { useI18n } from 'vue-i18n'
+import { issueLocales } from './issueLocales'
 
 // Stable translation templates at the presentation boundary. Technical keys and
 // user-defined names are deliberately left untouched; no generated YAML is changed.
@@ -62,10 +63,11 @@ const ru: Record<string,string> = {
   'No known reference found; check raw rules and client overrides':'Не найдены известные ссылки; проверьте исходные правила и переопределения клиента',
 }
 export function localizeIssue(issue:Issue,locale:string):string {
-  if(locale!=='ru')return issue.message
-  const exact=ru[issue.message]
+  const index = ['fa', 'vi', 'zhHans', 'zhHant'].indexOf(locale)
+  const messages = locale === 'ru' ? ru : Object.fromEntries(Object.entries(issueLocales).map(([key, values]) => [key, values[index]]))
+  const exact=messages[issue.message]
   if(exact)return exact
-  for(const [key,value] of Object.entries(ru))if((key.endsWith(' ')||key.endsWith('#'))&&issue.message.startsWith(key))return value+issue.message.slice(key.length)
+  for(const [key,value] of Object.entries(messages))if(value && (key.endsWith(' ')||key.endsWith('#'))&&issue.message.startsWith(key))return value+issue.message.slice(key.length)
   return issue.message
 }
 export function useIssueText(){

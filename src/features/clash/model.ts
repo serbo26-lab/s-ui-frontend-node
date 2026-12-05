@@ -113,20 +113,26 @@ export function moveValue(source: string, path: Path, from: number, to: number):
     seq.items.splice(to, 0, item)
   })
 }
-// Commas inside balanced logical expressions and regex groups are not separators.
+interface Delimiters { depth: number; bracket: number; escaped: boolean }
+function separator(ch: string, state: Delimiters): boolean {
+  if (state.escaped) { state.escaped = false; return false }
+  if (ch === '\\') { state.escaped = true; return false }
+  if (ch === '[') state.bracket++
+  if (ch === ']' && state.bracket) state.bracket--
+  if (state.bracket) return false
+  if (ch === '(') state.depth++
+  if (ch === ')') state.depth--
+  return ch === ',' && state.depth === 0
+}
+// Commas inside logical expressions and regexp groups/classes are preserved.
 export function splitTopLevel(text: string): string[] {
-  let depth = 0, bracket = 0, escaped = false, start = 0
+  const state: Delimiters = { depth: 0, bracket: 0, escaped: false }
+  let start = 0
   const parts: string[] = []
   for (let i = 0; i < text.length; i++) {
-    const ch = text[i]
-    if (escaped) { escaped = false; continue }
-    if (ch === '\\') { escaped = true; continue }
-    if (ch === '[') bracket++
-    if (ch === ']' && bracket) bracket--
-    if (bracket) continue
-    if (ch === '(') depth++
-    if (ch === ')') depth--
-    if (ch === ',' && depth === 0) { parts.push(text.slice(start, i).trim()); start = i + 1 }
+    if (!separator(text[i]!, state)) continue
+    parts.push(text.slice(start, i).trim())
+    start = i + 1
   }
   parts.push(text.slice(start).trim())
   return parts

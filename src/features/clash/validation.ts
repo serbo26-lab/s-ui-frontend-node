@@ -65,24 +65,25 @@ function ruleReferences(rule: Rule, config: Mapping, known: Set<string>, path: s
   } else if (rule.target && !known.has(rule.target)) report('warning', path, 'Target may be generated for a client: ' + rule.target)
 }
 
-function rules(config: Mapping, noDefault: boolean, clashMi: boolean, report: Report) {
-  const known = new Set(names(config, noDefault))
-  for (const list of ruleLists(config)) {
-    let matched = false
-    const seen = new Set<string>()
-    for (const [i, raw] of list.rules.entries()) {
-      const path = list.path.join('.') + '[' + i + ']'
-      if (typeof raw !== 'string') { report('error', path, 'Rule must be a string'); continue }
-      const rule = parseRule(raw)
-      if (!rule.structured) report('warning', path, 'Rule needs raw/core validation')
-      if (matched) report('warning', path, 'Rule follows MATCH and can be unreachable')
-      if (seen.has(raw)) report('warning', path, 'Duplicate rule')
-      seen.add(raw)
-      matched ||= rule.type === 'MATCH'
-      ruleReferences(rule, config, known, path, report)
-      if (clashMi && /IP-ASN|PROCESS-/.test(rule.type)) report('warning', path, 'Platform limitation: check Clash Mi, especially iOS')
-    }
+function ruleList(config: Mapping, known: Set<string>, clashMi: boolean, report: Report, list: ReturnType<typeof ruleLists>[number]) {
+  let matched = false
+  const seen = new Set<string>()
+  for (const [i, raw] of list.rules.entries()) {
+    const path = list.path.join('.') + '[' + i + ']'
+    if (typeof raw !== 'string') { report('error', path, 'Rule must be a string'); continue }
+    const rule = parseRule(raw)
+    if (!rule.structured) report('warning', path, 'Rule needs raw/core validation')
+    if (matched) report('warning', path, 'Rule follows MATCH and can be unreachable')
+    if (seen.has(raw)) report('warning', path, 'Duplicate rule')
+    seen.add(raw)
+    matched ||= rule.type === 'MATCH'
+    ruleReferences(rule, config, known, path, report)
+    if (clashMi && /IP-ASN|PROCESS-/.test(rule.type)) report('warning', path, 'Platform limitation: check Clash Mi, especially iOS')
   }
+}
+function rules(config: Mapping, noDefault: boolean, clashMi: boolean, report: Report) {
+  const known = new Set(names(config,noDefault))
+  for (const list of ruleLists(config)) ruleList(config,known,clashMi,report,list)
 }
 
 function subRules(config: Mapping, report: Report) {

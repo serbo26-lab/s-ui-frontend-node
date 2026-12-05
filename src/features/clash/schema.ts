@@ -1,6454 +1,993 @@
 export type Kind = 'string' | 'boolean' | 'number' | 'list' | 'map' | 'null'
 export interface Field { key: string; kind: Kind; choices?: string[]; sourceType?: string; itemKind?: Kind; itemSchema?: string; required?: boolean }
-export const schema: Record<string, Field[]> = {
-  "RawCors": [
-    {
-      "key": "allow-origins",
-      "kind": "list",
-      "sourceType": "[]string"
-    },
-    {
-      "key": "allow-private-network",
-      "kind": "boolean",
-      "sourceType": "bool"
-    }
-  ],
-  "RawDNS": [
-    {
-      "key": "enable",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "prefer-h3",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "ipv6",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "ipv6-timeout",
-      "kind": "number",
-      "sourceType": "uint"
-    },
-    {
-      "key": "use-hosts",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "use-system-hosts",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "respect-rules",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "nameserver",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    },
-    {
-      "key": "fallback",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    },
-    {
-      "key": "fallback-filter",
-      "kind": "map",
-      "sourceType": "RawFallbackFilter"
-    },
-    {
-      "key": "fallback-lazy-query",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "listen",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "listen-routing-mark",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "enhanced-mode",
-      "kind": "string",
-      "sourceType": "C.DNSMode",
-      "choices": [
-        "fake-ip",
-        "redir-host"
-      ]
-    },
-    {
-      "key": "fake-ip-range",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "fake-ip-range6",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "fake-ip-filter",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    },
-    {
-      "key": "fake-ip-filter-mode",
-      "kind": "string",
-      "sourceType": "C.FilterMode",
-      "choices": [
-        "blacklist",
-        "whitelist",
-        "rule"
-      ]
-    },
-    {
-      "key": "fake-ip-ttl",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "default-nameserver",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    },
-    {
-      "key": "cache-algorithm",
-      "kind": "string",
-      "sourceType": "string",
-      "choices": [
-        "lru",
-        "arc"
-      ]
-    },
-    {
-      "key": "cache-max-size",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "nameserver-policy",
-      "kind": "map",
-      "sourceType": "*orderedmap.OrderedMap[string, any]"
-    },
-    {
-      "key": "proxy-server-nameserver",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    },
-    {
-      "key": "proxy-server-nameserver-policy",
-      "kind": "map",
-      "sourceType": "*orderedmap.OrderedMap[string, any]"
-    },
-    {
-      "key": "direct-nameserver",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    },
-    {
-      "key": "direct-nameserver-follow-policy",
-      "kind": "boolean",
-      "sourceType": "bool"
-    }
-  ],
-  "RawFallbackFilter": [
-    {
-      "key": "geoip",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "geoip-code",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "ipcidr",
-      "kind": "list",
-      "sourceType": "[]string"
-    },
-    {
-      "key": "domain",
-      "kind": "list",
-      "sourceType": "[]string"
-    },
-    {
-      "key": "geosite",
-      "kind": "list",
-      "sourceType": "[]string"
-    }
-  ],
-  "RawClashForAndroid": [
-    {
-      "key": "append-system-dns",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "ui-subtitle-pattern",
-      "kind": "string",
-      "sourceType": "string"
-    }
-  ],
-  "RawNTP": [
-    {
-      "key": "enable",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "server",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "port",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "interval",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "dialer-proxy",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "write-to-system",
-      "kind": "boolean",
-      "sourceType": "bool"
-    }
-  ],
-  "RawTun": [
-    {
-      "key": "enable",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "device",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "stack",
-      "kind": "string",
-      "sourceType": "C.TUNStack",
-      "choices": [
-        "system",
-        "gvisor",
-        "mixed"
-      ]
-    },
-    {
-      "key": "dns-mode",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "dns-hijack",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    },
-    {
-      "key": "auto-route",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "auto-detect-interface",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "mtu",
-      "kind": "number",
-      "sourceType": "uint32"
-    },
-    {
-      "key": "gso",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "gso-max-size",
-      "kind": "number",
-      "sourceType": "uint32"
-    },
-    {
-      "key": "inet4-address",
-      "kind": "list",
-      "sourceType": "[]netip.Prefix"
-    },
-    {
-      "key": "inet6-address",
-      "kind": "list",
-      "sourceType": "[]netip.Prefix"
-    },
-    {
-      "key": "iproute2-table-index",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "iproute2-rule-index",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "auto-redirect",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "auto-redirect-input-mark",
-      "kind": "number",
-      "sourceType": "uint32"
-    },
-    {
-      "key": "auto-redirect-output-mark",
-      "kind": "number",
-      "sourceType": "uint32"
-    },
-    {
-      "key": "auto-redirect-iproute2-fallback-rule-index",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "loopback-address",
-      "kind": "list",
-      "sourceType": "[]netip.Addr"
-    },
-    {
-      "key": "strict-route",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "route-address",
-      "kind": "list",
-      "sourceType": "[]netip.Prefix"
-    },
-    {
-      "key": "route-address-set",
-      "kind": "list",
-      "sourceType": "[]string"
-    },
-    {
-      "key": "route-exclude-address",
-      "kind": "list",
-      "sourceType": "[]netip.Prefix"
-    },
-    {
-      "key": "route-exclude-address-set",
-      "kind": "list",
-      "sourceType": "[]string"
-    },
-    {
-      "key": "include-interface",
-      "kind": "list",
-      "sourceType": "[]string"
-    },
-    {
-      "key": "exclude-interface",
-      "kind": "list",
-      "sourceType": "[]string"
-    },
-    {
-      "key": "include-uid",
-      "kind": "list",
-      "sourceType": "[]uint32"
-    },
-    {
-      "key": "include-uid-range",
-      "kind": "list",
-      "sourceType": "[]string"
-    },
-    {
-      "key": "exclude-uid",
-      "kind": "list",
-      "sourceType": "[]uint32"
-    },
-    {
-      "key": "exclude-uid-range",
-      "kind": "list",
-      "sourceType": "[]string"
-    },
-    {
-      "key": "exclude-src-port",
-      "kind": "list",
-      "sourceType": "[]uint16"
-    },
-    {
-      "key": "exclude-src-port-range",
-      "kind": "list",
-      "sourceType": "[]string"
-    },
-    {
-      "key": "exclude-dst-port",
-      "kind": "list",
-      "sourceType": "[]uint16"
-    },
-    {
-      "key": "exclude-dst-port-range",
-      "kind": "list",
-      "sourceType": "[]string"
-    },
-    {
-      "key": "include-android-user",
-      "kind": "list",
-      "sourceType": "[]int"
-    },
-    {
-      "key": "include-package",
-      "kind": "list",
-      "sourceType": "[]string"
-    },
-    {
-      "key": "exclude-package",
-      "kind": "list",
-      "sourceType": "[]string"
-    },
-    {
-      "key": "include-mac-address",
-      "kind": "list",
-      "sourceType": "[]string"
-    },
-    {
-      "key": "exclude-mac-address",
-      "kind": "list",
-      "sourceType": "[]string"
-    },
-    {
-      "key": "endpoint-independent-nat",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "udp-timeout",
-      "kind": "number",
-      "sourceType": "int64"
-    },
-    {
-      "key": "icmp-timeout",
-      "kind": "number",
-      "sourceType": "int64"
-    },
-    {
-      "key": "disable-icmp-forwarding",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "congestion-controller",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "file-descriptor",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "inet4-route-address",
-      "kind": "list",
-      "sourceType": "[]netip.Prefix"
-    },
-    {
-      "key": "inet6-route-address",
-      "kind": "list",
-      "sourceType": "[]netip.Prefix"
-    },
-    {
-      "key": "inet4-route-exclude-address",
-      "kind": "list",
-      "sourceType": "[]netip.Prefix"
-    },
-    {
-      "key": "inet6-route-exclude-address",
-      "kind": "list",
-      "sourceType": "[]netip.Prefix"
-    },
-    {
-      "key": "recvmsgx",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "sendmsgx",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "processors-per-channel",
-      "kind": "number",
-      "sourceType": "int"
-    }
-  ],
-  "RawTuicServer": [
-    {
-      "key": "enable",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "listen",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "token",
-      "kind": "list",
-      "sourceType": "[]string"
-    },
-    {
-      "key": "users",
-      "kind": "map",
-      "sourceType": "map[string]string"
-    },
-    {
-      "key": "certificate",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "private-key",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "congestion-controller",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "max-idle-time",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "authentication-timeout",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "alpn",
-      "kind": "list",
-      "sourceType": "[]string"
-    },
-    {
-      "key": "max-udp-relay-packet-size",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "cwnd",
-      "kind": "number",
-      "sourceType": "int"
-    }
-  ],
-  "RawIPTables": [
-    {
-      "key": "enable",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "inbound-interface",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "bypass",
-      "kind": "list",
-      "sourceType": "[]string"
-    },
-    {
-      "key": "dns-redirect",
-      "kind": "boolean",
-      "sourceType": "bool"
-    }
-  ],
-  "RawExperimental": [
-    {
-      "key": "fingerprints",
-      "kind": "list",
-      "sourceType": "[]string"
-    },
-    {
-      "key": "quic-go-disable-gso",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "quic-go-disable-ecn",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "dialer-ip4p-convert",
-      "kind": "boolean",
-      "sourceType": "bool"
-    }
-  ],
-  "RawProfile": [
-    {
-      "key": "store-selected",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "store-fake-ip",
-      "kind": "boolean",
-      "sourceType": "bool"
-    }
-  ],
-  "RawGeoXUrl": [
-    {
-      "key": "geoip",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "mmdb",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "asn",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "geosite",
-      "kind": "string",
-      "sourceType": "string"
-    }
-  ],
-  "RawSniffer": [
-    {
-      "key": "enable",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "override-destination",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "sniffing",
-      "kind": "list",
-      "sourceType": "[]string"
-    },
-    {
-      "key": "force-domain",
-      "kind": "list",
-      "sourceType": "[]string"
-    },
-    {
-      "key": "skip-src-address",
-      "kind": "list",
-      "sourceType": "[]string"
-    },
-    {
-      "key": "skip-dst-address",
-      "kind": "list",
-      "sourceType": "[]string"
-    },
-    {
-      "key": "skip-domain",
-      "kind": "list",
-      "sourceType": "[]string"
-    },
-    {
-      "key": "port-whitelist",
-      "kind": "list",
-      "sourceType": "[]string"
-    },
-    {
-      "key": "force-dns-mapping",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "parse-pure-ip",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "sniff",
-      "kind": "map",
-      "sourceType": "map[string]RawSniffingConfig"
-    }
-  ],
-  "RawSniffingConfig": [
-    {
-      "key": "ports",
-      "kind": "list",
-      "sourceType": "[]string"
-    },
-    {
-      "key": "override-destination",
-      "kind": "string",
-      "sourceType": "*bool"
-    }
-  ],
-  "RawTLS": [
-    {
-      "key": "certificate",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "private-key",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "client-auth-type",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "client-auth-cert",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "ech-key",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "custom-certifactes",
-      "kind": "list",
-      "sourceType": "[]string"
-    }
-  ],
-  "RawConfig": [
-    {
-      "key": "port",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "socks-port",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "redir-port",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "tproxy-port",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "mixed-port",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "ss-config",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "vmess-config",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "inbound-tfo",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "inbound-mptcp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "authentication",
-      "kind": "list",
-      "sourceType": "[]string"
-    },
-    {
-      "key": "skip-auth-prefixes",
-      "kind": "list",
-      "sourceType": "[]netip.Prefix"
-    },
-    {
-      "key": "lan-allowed-ips",
-      "kind": "list",
-      "sourceType": "[]netip.Prefix"
-    },
-    {
-      "key": "lan-disallowed-ips",
-      "kind": "list",
-      "sourceType": "[]netip.Prefix"
-    },
-    {
-      "key": "allow-lan",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "bind-address",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "mode",
-      "kind": "string",
-      "sourceType": "T.TunnelMode",
-      "choices": [
-        "rule",
-        "global",
-        "direct"
-      ]
-    },
-    {
-      "key": "unified-delay",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "log-level",
-      "kind": "string",
-      "sourceType": "log.LogLevel",
-      "choices": [
-        "silent",
-        "error",
-        "warning",
-        "info",
-        "debug"
-      ]
-    },
-    {
-      "key": "ipv6",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "external-controller",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "external-controller-routing-mark",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "external-controller-pipe",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "external-controller-unix",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "external-controller-tls",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "external-controller-cors",
-      "kind": "map",
-      "sourceType": "RawCors"
-    },
-    {
-      "key": "external-ui",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "external-ui-url",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "external-ui-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "external-doh-server",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "secret",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "interface-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "routing-mark",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "tunnels",
-      "kind": "list",
-      "sourceType": "[]LC.Tunnel"
-    },
-    {
-      "key": "geo-auto-update",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "geo-update-interval",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "geodata-mode",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "geodata-loader",
-      "kind": "string",
-      "sourceType": "string",
-      "choices": [
-        "standard",
-        "memconservative"
-      ]
-    },
-    {
-      "key": "geosite-matcher",
-      "kind": "string",
-      "sourceType": "string",
-      "choices": [
-        "succinct",
-        "mph"
-      ]
-    },
-    {
-      "key": "tcp-concurrent",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "find-process-mode",
-      "kind": "string",
-      "sourceType": "process.FindProcessMode",
-      "choices": [
-        "always",
-        "strict",
-        "off"
-      ]
-    },
-    {
-      "key": "global-client-fingerprint",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "global-ua",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "etag-support",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "keep-alive-idle",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "keep-alive-interval",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "disable-keep-alive",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "proxy-providers",
-      "kind": "map",
-      "sourceType": "map[string]map[string]any"
-    },
-    {
-      "key": "rule-providers",
-      "kind": "map",
-      "sourceType": "map[string]map[string]any"
-    },
-    {
-      "key": "proxies",
-      "kind": "list",
-      "sourceType": "[]map[string]any",
-      "itemKind": "string"
-    },
-    {
-      "key": "proxy-groups",
-      "kind": "list",
-      "sourceType": "[]map[string]any"
-    },
-    {
-      "key": "rules",
-      "kind": "list",
-      "sourceType": "[]string"
-    },
-    {
-      "key": "sub-rules",
-      "kind": "map",
-      "sourceType": "map[string][]string"
-    },
-    {
-      "key": "listeners",
-      "kind": "list",
-      "sourceType": "[]map[string]any"
-    },
-    {
-      "key": "hosts",
-      "kind": "map",
-      "sourceType": "map[string]any"
-    },
-    {
-      "key": "dns",
-      "kind": "map",
-      "sourceType": "RawDNS"
-    },
-    {
-      "key": "ntp",
-      "kind": "map",
-      "sourceType": "RawNTP"
-    },
-    {
-      "key": "tun",
-      "kind": "map",
-      "sourceType": "RawTun"
-    },
-    {
-      "key": "tuic-server",
-      "kind": "map",
-      "sourceType": "RawTuicServer"
-    },
-    {
-      "key": "iptables",
-      "kind": "map",
-      "sourceType": "RawIPTables"
-    },
-    {
-      "key": "experimental",
-      "kind": "map",
-      "sourceType": "RawExperimental"
-    },
-    {
-      "key": "profile",
-      "kind": "map",
-      "sourceType": "RawProfile"
-    },
-    {
-      "key": "geox-url",
-      "kind": "map",
-      "sourceType": "RawGeoXUrl"
-    },
-    {
-      "key": "sniffer",
-      "kind": "map",
-      "sourceType": "RawSniffer"
-    },
-    {
-      "key": "tls",
-      "kind": "map",
-      "sourceType": "RawTLS"
-    },
-    {
-      "key": "clash-for-android",
-      "kind": "map",
-      "sourceType": "RawClashForAndroid"
-    }
-  ],
-  "Group": [
-    {
-      "key": "name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "type",
-      "kind": "string",
-      "sourceType": "string",
-      "choices": [
-        "select",
-        "url-test",
-        "fallback",
-        "load-balance"
-      ]
-    },
-    {
-      "key": "proxies",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    },
-    {
-      "key": "use",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    },
-    {
-      "key": "url",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "interval",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "timeout",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "max-failed-times",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "empty-fallback",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "lazy",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "disable-udp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "filter",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "exclude-filter",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "exclude-type",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "expected-status",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "include-all",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "include-all-proxies",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "include-all-providers",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "hidden",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "icon",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "tolerance",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "strategy",
-      "kind": "string",
-      "sourceType": "string",
-      "choices": [
-        "consistent-hashing",
-        "round-robin",
-        "sticky-sessions"
-      ]
-    }
-  ],
-  "RuleProvider": [
-    {
-      "key": "type",
-      "kind": "string",
-      "choices": [
-        "http",
-        "file",
-        "inline"
-      ],
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "behavior",
-      "kind": "string",
-      "choices": [
-        "domain",
-        "ipcidr",
-        "classical"
-      ],
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "format",
-      "kind": "string",
-      "choices": [
-        "yaml",
-        "text",
-        "mrs"
-      ],
-      "sourceType": "string"
-    },
-    {
-      "key": "url",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "path",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "interval",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "proxy",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "size-limit",
-      "kind": "number",
-      "sourceType": "int64"
-    },
-    {
-      "key": "payload",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    },
-    {
-      "key": "header",
-      "kind": "map",
-      "sourceType": "map[string][]string"
-    },
-    {
-      "key": "path-in-bundle",
-      "kind": "string",
-      "sourceType": "string"
-    }
-  ],
-  "ProxyProvider": [
-    {
-      "key": "type",
-      "kind": "string",
-      "choices": [
-        "http",
-        "file",
-        "inline"
-      ],
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "url",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "path",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "interval",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "proxy",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "filter",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "exclude-filter",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "exclude-type",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "health-check",
-      "kind": "map",
-      "sourceType": "healthCheckSchema"
-    },
-    {
-      "key": "override",
-      "kind": "map",
-      "sourceType": "overrideSchema"
-    },
-    {
-      "key": "payload",
-      "kind": "list",
-      "sourceType": "[]map[string]any",
-      "itemKind": "map"
-    },
-    {
-      "key": "header",
-      "kind": "map",
-      "sourceType": "map[string][]string"
-    },
-    {
-      "key": "size-limit",
-      "kind": "number",
-      "sourceType": "int64"
-    },
-    {
-      "key": "dialer-proxy",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "age-secret-key",
-      "kind": "string",
-      "sourceType": "string"
-    }
-  ],
-  "AnyTLSOption": [
-    {
-      "key": "tfo",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "mptcp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "interface-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "routing-mark",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "ip-version",
-      "kind": "string",
-      "sourceType": "C.DNSPrefer",
-      "choices": [
-        "dual",
-        "ipv4",
-        "ipv6",
-        "ipv4-prefer",
-        "ipv6-prefer"
-      ]
-    },
-    {
-      "key": "dialer-proxy",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "name",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "server",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "port",
-      "kind": "number",
-      "sourceType": "int",
-      "required": true
-    },
-    {
-      "key": "password",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "alpn",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    },
-    {
-      "key": "sni",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "ech-opts",
-      "kind": "map",
-      "sourceType": "ECHOptions"
-    },
-    {
-      "key": "shadow-tls-opts",
-      "kind": "map",
-      "sourceType": "ShadowTLSOptions"
-    },
-    {
-      "key": "restls-opts",
-      "kind": "map",
-      "sourceType": "RestlsOptions"
-    },
-    {
-      "key": "jls-opts",
-      "kind": "map",
-      "sourceType": "JLSOptions"
-    },
-    {
-      "key": "client-fingerprint",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "skip-cert-verify",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "name-cert-verify",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "fingerprint",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "certificate",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "private-key",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "udp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "client-metadata",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "idle-session-check-interval",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "idle-session-timeout",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "min-idle-session",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "disable-reuse",
-      "kind": "boolean",
-      "sourceType": "bool"
-    }
-  ],
-  "BasicOption": [
-    {
-      "key": "tfo",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "mptcp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "interface-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "routing-mark",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "ip-version",
-      "kind": "string",
-      "sourceType": "C.DNSPrefer"
-    },
-    {
-      "key": "dialer-proxy",
-      "kind": "string",
-      "sourceType": "string"
-    }
-  ],
-  "DirectOption": [
-    {
-      "key": "tfo",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "mptcp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "interface-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "routing-mark",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "ip-version",
-      "kind": "string",
-      "sourceType": "C.DNSPrefer",
-      "choices": [
-        "dual",
-        "ipv4",
-        "ipv6",
-        "ipv4-prefer",
-        "ipv6-prefer"
-      ]
-    },
-    {
-      "key": "dialer-proxy",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "name",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    }
-  ],
-  "DnsOption": [
-    {
-      "key": "tfo",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "mptcp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "interface-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "routing-mark",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "ip-version",
-      "kind": "string",
-      "sourceType": "C.DNSPrefer",
-      "choices": [
-        "dual",
-        "ipv4",
-        "ipv6",
-        "ipv4-prefer",
-        "ipv6-prefer"
-      ]
-    },
-    {
-      "key": "dialer-proxy",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "name",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    }
-  ],
-  "EasyTierOption": [
-    {
-      "key": "tfo",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "mptcp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "interface-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "routing-mark",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "ip-version",
-      "kind": "string",
-      "sourceType": "C.DNSPrefer",
-      "choices": [
-        "dual",
-        "ipv4",
-        "ipv6",
-        "ipv4-prefer",
-        "ipv6-prefer"
-      ]
-    },
-    {
-      "key": "dialer-proxy",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "name",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "network-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "network-secret",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "hostname",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "ipv4",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "dhcp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "peers",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    },
-    {
-      "key": "listeners",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    },
-    {
-      "key": "no-listener",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "mapped-listeners",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    },
-    {
-      "key": "exit-nodes",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    },
-    {
-      "key": "proxy-networks",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    },
-    {
-      "key": "instance-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "state-dir",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "udp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "accept-dns",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "enable-exit-node",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "enable-encryption",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "encryption-algorithm",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "private-mode",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "latency-first",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "disable-p2p",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "enable-kcp-proxy",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "disable-kcp-input",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "enable-quic-proxy",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "disable-quic-input",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "mtu",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "tld-dns-zone",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "secure-mode",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "local-private-key",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "local-public-key",
-      "kind": "string",
-      "sourceType": "string"
-    }
-  ],
-  "ECHOptions": [
-    {
-      "key": "enable",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "config",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "query-server-name",
-      "kind": "string",
-      "sourceType": "string"
-    }
-  ],
-  "GostRelayOption": [
-    {
-      "key": "tfo",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "mptcp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "interface-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "routing-mark",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "ip-version",
-      "kind": "string",
-      "sourceType": "C.DNSPrefer",
-      "choices": [
-        "dual",
-        "ipv4",
-        "ipv6",
-        "ipv4-prefer",
-        "ipv6-prefer"
-      ]
-    },
-    {
-      "key": "dialer-proxy",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "name",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "server",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "port",
-      "kind": "number",
-      "sourceType": "int",
-      "required": true
-    },
-    {
-      "key": "forward",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "udp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "tls",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "mux",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "sni",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "username",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "password",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "skip-cert-verify",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "name-cert-verify",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "fingerprint",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "certificate",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "private-key",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "client-fingerprint",
-      "kind": "string",
-      "sourceType": "string"
-    }
-  ],
-  "HttpOption": [
-    {
-      "key": "tfo",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "mptcp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "interface-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "routing-mark",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "ip-version",
-      "kind": "string",
-      "sourceType": "C.DNSPrefer",
-      "choices": [
-        "dual",
-        "ipv4",
-        "ipv6",
-        "ipv4-prefer",
-        "ipv6-prefer"
-      ]
-    },
-    {
-      "key": "dialer-proxy",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "name",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "server",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "port",
-      "kind": "number",
-      "sourceType": "int",
-      "required": true
-    },
-    {
-      "key": "username",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "password",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "tls",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "sni",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "skip-cert-verify",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "name-cert-verify",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "fingerprint",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "certificate",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "private-key",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "headers",
-      "kind": "map",
-      "sourceType": "map[string]string"
-    }
-  ],
-  "HysteriaOption": [
-    {
-      "key": "tfo",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "mptcp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "interface-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "routing-mark",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "ip-version",
-      "kind": "string",
-      "sourceType": "C.DNSPrefer",
-      "choices": [
-        "dual",
-        "ipv4",
-        "ipv6",
-        "ipv4-prefer",
-        "ipv6-prefer"
-      ]
-    },
-    {
-      "key": "dialer-proxy",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "name",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "server",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "port",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "ports",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "protocol",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "obfs-protocol",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "up",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "up-speed",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "down",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "down-speed",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "auth",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "auth-str",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "obfs",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "sni",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "ech-opts",
-      "kind": "map",
-      "sourceType": "ECHOptions"
-    },
-    {
-      "key": "skip-cert-verify",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "name-cert-verify",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "fingerprint",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "certificate",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "private-key",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "alpn",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    },
-    {
-      "key": "recv-window-conn",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "recv-window",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "disable-mtu-discovery",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "fast-open",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "hop-interval",
-      "kind": "number",
-      "sourceType": "int"
-    }
-  ],
-  "Hysteria2Option": [
-    {
-      "key": "tfo",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "mptcp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "interface-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "routing-mark",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "ip-version",
-      "kind": "string",
-      "sourceType": "C.DNSPrefer",
-      "choices": [
-        "dual",
-        "ipv4",
-        "ipv6",
-        "ipv4-prefer",
-        "ipv6-prefer"
-      ]
-    },
-    {
-      "key": "dialer-proxy",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "name",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "server",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "port",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "ports",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "hop-interval",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "up",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "down",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "password",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "obfs",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "obfs-password",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "obfs-min-packet-size",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "obfs-max-packet-size",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "sni",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "ech-opts",
-      "kind": "map",
-      "sourceType": "ECHOptions"
-    },
-    {
-      "key": "skip-cert-verify",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "name-cert-verify",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "fingerprint",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "certificate",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "private-key",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "alpn",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    },
-    {
-      "key": "cwnd",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "bbr-profile",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "udp-mtu",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "handshake-timeout",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "realm-opts",
-      "kind": "map",
-      "sourceType": "Hysteria2RealmOption"
-    },
-    {
-      "key": "initial-stream-receive-window",
-      "kind": "number",
-      "sourceType": "uint64"
-    },
-    {
-      "key": "max-stream-receive-window",
-      "kind": "number",
-      "sourceType": "uint64"
-    },
-    {
-      "key": "initial-connection-receive-window",
-      "kind": "number",
-      "sourceType": "uint64"
-    },
-    {
-      "key": "max-connection-receive-window",
-      "kind": "number",
-      "sourceType": "uint64"
-    }
-  ],
-  "Hysteria2RealmOption": [
-    {
-      "key": "enable",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "server-url",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "token",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "realm-id",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "stun-servers",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    },
-    {
-      "key": "sni",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "skip-cert-verify",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "name-cert-verify",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "fingerprint",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "certificate",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "private-key",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "alpn",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    }
-  ],
-  "JLSOptions": [
-    {
-      "key": "username",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "password",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    }
-  ],
-  "MasqueOption": [
-    {
-      "key": "tfo",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "mptcp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "interface-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "routing-mark",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "ip-version",
-      "kind": "string",
-      "sourceType": "C.DNSPrefer",
-      "choices": [
-        "dual",
-        "ipv4",
-        "ipv6",
-        "ipv4-prefer",
-        "ipv6-prefer"
-      ]
-    },
-    {
-      "key": "dialer-proxy",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "name",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "server",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "port",
-      "kind": "number",
-      "sourceType": "int",
-      "required": true
-    },
-    {
-      "key": "private-key",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "public-key",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "ip",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "ipv6",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "uri",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "sni",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "mtu",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "udp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "handshake-timeout",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "skip-cert-verify",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "name-cert-verify",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "network",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "congestion-controller",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "cwnd",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "bbr-profile",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "ip-stack",
-      "kind": "map",
-      "sourceType": "IPStackOption"
-    },
-    {
-      "key": "remote-dns-resolve",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "dns",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    }
-  ],
-  "MieruOption": [
-    {
-      "key": "tfo",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "mptcp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "interface-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "routing-mark",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "ip-version",
-      "kind": "string",
-      "sourceType": "C.DNSPrefer",
-      "choices": [
-        "dual",
-        "ipv4",
-        "ipv6",
-        "ipv4-prefer",
-        "ipv6-prefer"
-      ]
-    },
-    {
-      "key": "dialer-proxy",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "name",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "server",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "port",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "port-range",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "transport",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "udp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "username",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "password",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "multiplexing",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "handshake-mode",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "traffic-pattern",
-      "kind": "string",
-      "sourceType": "string"
-    }
-  ],
-  "OpenVPNOption": [
-    {
-      "key": "tfo",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "mptcp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "interface-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "routing-mark",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "ip-version",
-      "kind": "string",
-      "sourceType": "C.DNSPrefer",
-      "choices": [
-        "dual",
-        "ipv4",
-        "ipv6",
-        "ipv4-prefer",
-        "ipv6-prefer"
-      ]
-    },
-    {
-      "key": "dialer-proxy",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "name",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "server",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "port",
-      "kind": "number",
-      "sourceType": "int",
-      "required": true
-    },
-    {
-      "key": "proto",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "dev",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "cipher",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "data-ciphers",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    },
-    {
-      "key": "data-ciphers-fallback",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "auth",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "comp-lzo",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "ca",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "cert",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "key",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "tls-auth",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "key-direction",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "tls-crypt",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "tls-crypt-v2",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "username",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "password",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "peer-info",
-      "kind": "map",
-      "sourceType": "map[string]string"
-    },
-    {
-      "key": "ping",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "ping-restart",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "tran-window",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "handshake-timeout",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "mtu",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "udp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "ip-stack",
-      "kind": "map",
-      "sourceType": "IPStackOption"
-    },
-    {
-      "key": "remote-dns-resolve",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "dns",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    }
-  ],
-  "RealityOptions": [
-    {
-      "key": "public-key",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "short-id",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "support-x25519mlkem768",
-      "kind": "boolean",
-      "sourceType": "bool"
-    }
-  ],
-  "RejectOption": [
-    {
-      "key": "tfo",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "mptcp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "interface-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "routing-mark",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "ip-version",
-      "kind": "string",
-      "sourceType": "C.DNSPrefer",
-      "choices": [
-        "dual",
-        "ipv4",
-        "ipv6",
-        "ipv4-prefer",
-        "ipv6-prefer"
-      ]
-    },
-    {
-      "key": "dialer-proxy",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "name",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    }
-  ],
-  "RematchOption": [
-    {
-      "key": "tfo",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "mptcp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "interface-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "routing-mark",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "ip-version",
-      "kind": "string",
-      "sourceType": "C.DNSPrefer",
-      "choices": [
-        "dual",
-        "ipv4",
-        "ipv6",
-        "ipv4-prefer",
-        "ipv6-prefer"
-      ]
-    },
-    {
-      "key": "dialer-proxy",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "name",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "target-rematch-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "target-sub-rule",
-      "kind": "string",
-      "sourceType": "string"
-    }
-  ],
-  "RestlsOptions": [
-    {
-      "key": "password",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "version-hint",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "restls-script",
-      "kind": "string",
-      "sourceType": "string"
-    }
-  ],
-  "ShadowQuicOption": [
-    {
-      "key": "tfo",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "mptcp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "interface-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "routing-mark",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "ip-version",
-      "kind": "string",
-      "sourceType": "C.DNSPrefer",
-      "choices": [
-        "dual",
-        "ipv4",
-        "ipv6",
-        "ipv4-prefer",
-        "ipv6-prefer"
-      ]
-    },
-    {
-      "key": "dialer-proxy",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "name",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "server",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "port",
-      "kind": "number",
-      "sourceType": "int",
-      "required": true
-    },
-    {
-      "key": "username",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "password",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "sni",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "alpn",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    },
-    {
-      "key": "quic-versions",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    },
-    {
-      "key": "udp-over-stream",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "zero-rtt",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "keep-alive-interval",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "congestion-controller",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "up",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "down",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "cwnd",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "bbr-profile",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "recv-window-conn",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "recv-window",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "disable-mtu-discovery",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "max-datagram-frame-size",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "max-open-streams",
-      "kind": "number",
-      "sourceType": "int"
-    }
-  ],
-  "ShadowSocksOption": [
-    {
-      "key": "tfo",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "mptcp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "interface-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "routing-mark",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "ip-version",
-      "kind": "string",
-      "sourceType": "C.DNSPrefer",
-      "choices": [
-        "dual",
-        "ipv4",
-        "ipv6",
-        "ipv4-prefer",
-        "ipv6-prefer"
-      ]
-    },
-    {
-      "key": "dialer-proxy",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "name",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "server",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "port",
-      "kind": "number",
-      "sourceType": "int",
-      "required": true
-    },
-    {
-      "key": "password",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "cipher",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "udp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "plugin",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "plugin-opts",
-      "kind": "map",
-      "sourceType": "map[string]any"
-    },
-    {
-      "key": "udp-over-tcp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "udp-over-tcp-version",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "client-fingerprint",
-      "kind": "string",
-      "sourceType": "string"
-    }
-  ],
-  "ShadowSocksROption": [
-    {
-      "key": "tfo",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "mptcp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "interface-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "routing-mark",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "ip-version",
-      "kind": "string",
-      "sourceType": "C.DNSPrefer",
-      "choices": [
-        "dual",
-        "ipv4",
-        "ipv6",
-        "ipv4-prefer",
-        "ipv6-prefer"
-      ]
-    },
-    {
-      "key": "dialer-proxy",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "name",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "server",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "port",
-      "kind": "number",
-      "sourceType": "int",
-      "required": true
-    },
-    {
-      "key": "password",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "cipher",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "obfs",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "obfs-param",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "protocol",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "protocol-param",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "udp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    }
-  ],
-  "ShadowTLSOptions": [
-    {
-      "key": "password",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "version",
-      "kind": "number",
-      "sourceType": "int"
-    }
-  ],
-  "SingMuxOption": [
-    {
-      "key": "enabled",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "protocol",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "max-connections",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "min-streams",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "max-streams",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "padding",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "statistic",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "only-tcp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "brutal-opts",
-      "kind": "map",
-      "sourceType": "BrutalOption"
-    }
-  ],
-  "BrutalOption": [
-    {
-      "key": "enabled",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "up",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "down",
-      "kind": "string",
-      "sourceType": "string"
-    }
-  ],
-  "SnellOption": [
-    {
-      "key": "tfo",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "mptcp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "interface-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "routing-mark",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "ip-version",
-      "kind": "string",
-      "sourceType": "C.DNSPrefer",
-      "choices": [
-        "dual",
-        "ipv4",
-        "ipv6",
-        "ipv4-prefer",
-        "ipv6-prefer"
-      ]
-    },
-    {
-      "key": "dialer-proxy",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "name",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "server",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "port",
-      "kind": "number",
-      "sourceType": "int",
-      "required": true
-    },
-    {
-      "key": "psk",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "udp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "version",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "reuse",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "mode",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "obfs-opts",
-      "kind": "map",
-      "sourceType": "map[string]any"
-    },
-    {
-      "key": "client-fingerprint",
-      "kind": "string",
-      "sourceType": "string"
-    }
-  ],
-  "Socks5Option": [
-    {
-      "key": "tfo",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "mptcp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "interface-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "routing-mark",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "ip-version",
-      "kind": "string",
-      "sourceType": "C.DNSPrefer",
-      "choices": [
-        "dual",
-        "ipv4",
-        "ipv6",
-        "ipv4-prefer",
-        "ipv6-prefer"
-      ]
-    },
-    {
-      "key": "dialer-proxy",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "name",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "server",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "port",
-      "kind": "number",
-      "sourceType": "int",
-      "required": true
-    },
-    {
-      "key": "username",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "password",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "tls",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "udp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "skip-cert-verify",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "name-cert-verify",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "fingerprint",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "certificate",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "private-key",
-      "kind": "string",
-      "sourceType": "string"
-    }
-  ],
-  "SshOption": [
-    {
-      "key": "tfo",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "mptcp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "interface-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "routing-mark",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "ip-version",
-      "kind": "string",
-      "sourceType": "C.DNSPrefer",
-      "choices": [
-        "dual",
-        "ipv4",
-        "ipv6",
-        "ipv4-prefer",
-        "ipv6-prefer"
-      ]
-    },
-    {
-      "key": "dialer-proxy",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "name",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "server",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "port",
-      "kind": "number",
-      "sourceType": "int",
-      "required": true
-    },
-    {
-      "key": "username",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "password",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "private-key",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "private-key-passphrase",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "host-key",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    },
-    {
-      "key": "host-key-algorithms",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    }
-  ],
-  "SudokuOption": [
-    {
-      "key": "tfo",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "mptcp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "interface-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "routing-mark",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "ip-version",
-      "kind": "string",
-      "sourceType": "C.DNSPrefer",
-      "choices": [
-        "dual",
-        "ipv4",
-        "ipv6",
-        "ipv4-prefer",
-        "ipv6-prefer"
-      ]
-    },
-    {
-      "key": "dialer-proxy",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "name",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "server",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "port",
-      "kind": "number",
-      "sourceType": "int",
-      "required": true
-    },
-    {
-      "key": "key",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "aead-method",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "padding-min",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "padding-max",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "table-type",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "enable-pure-downlink",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "http-mask",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "http-mask-mode",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "http-mask-tls",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "http-mask-host",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "path-root",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "multiplex",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "http-mask-multiplex",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "httpmask",
-      "kind": "map",
-      "sourceType": "SudokuHTTPMaskOptions"
-    },
-    {
-      "key": "custom-table",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "custom-tables",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    }
-  ],
-  "SudokuHTTPMaskOptions": [
-    {
-      "key": "disable",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "mode",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "tls",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "host",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "path-root",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "multiplex",
-      "kind": "string",
-      "sourceType": "string"
-    }
-  ],
-  "TailscaleOption": [
-    {
-      "key": "tfo",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "mptcp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "interface-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "routing-mark",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "ip-version",
-      "kind": "string",
-      "sourceType": "C.DNSPrefer",
-      "choices": [
-        "dual",
-        "ipv4",
-        "ipv6",
-        "ipv4-prefer",
-        "ipv6-prefer"
-      ]
-    },
-    {
-      "key": "dialer-proxy",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "name",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "hostname",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "auth-key",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "control-url",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "state-dir",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "ephemeral",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "udp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "accept-routes",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "exit-node",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "exit-node-allow-lan-access",
-      "kind": "boolean",
-      "sourceType": "bool"
-    }
-  ],
-  "TLSMirrorOptions": [
-    {
-      "key": "primary-key",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "explicit-nonce-ciphersuites",
-      "kind": "list",
-      "sourceType": "[]uint16",
-      "itemKind": "number"
-    },
-    {
-      "key": "defer-instance-derived-write-time",
-      "kind": "map",
-      "sourceType": "TLSMirrorTimeSpec"
-    },
-    {
-      "key": "transport-layer-padding",
-      "kind": "map",
-      "sourceType": "TLSMirrorTransportLayerPadding"
-    },
-    {
-      "key": "connection-enrolment",
-      "kind": "map",
-      "sourceType": "TLSMirrorConnectionEnrolment"
-    },
-    {
-      "key": "embedded-traffic-generator",
-      "kind": "map",
-      "sourceType": "TLSMirrorTrafficGenerator"
-    },
-    {
-      "key": "sequence-watermarking-enabled",
-      "kind": "boolean",
-      "sourceType": "bool"
-    }
-  ],
-  "TLSMirrorConnectionEnrolment": [
-    {
-      "key": "primary-ingress-outbound",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "primary-egress-outbound",
-      "kind": "string",
-      "sourceType": "string"
-    }
-  ],
-  "TLSMirrorTimeSpec": [
-    {
-      "key": "base-nanoseconds",
-      "kind": "number",
-      "sourceType": "uint64"
-    },
-    {
-      "key": "uniform-random-multiplier-nanoseconds",
-      "kind": "number",
-      "sourceType": "uint64"
-    }
-  ],
-  "TLSMirrorTransportLayerPadding": [
-    {
-      "key": "enabled",
-      "kind": "boolean",
-      "sourceType": "bool"
-    }
-  ],
-  "TLSMirrorTrafficGenerator": [
-    {
-      "key": "steps",
-      "kind": "list",
-      "sourceType": "[]TLSMirrorTrafficStep",
-      "itemKind": "map",
-      "itemSchema": "TLSMirrorTrafficStep"
-    }
-  ],
-  "TLSMirrorTrafficStep": [
-    {
-      "key": "name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "host",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "path",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "method",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "headers",
-      "kind": "list",
-      "sourceType": "[]TLSMirrorTrafficHeader",
-      "itemKind": "map",
-      "itemSchema": "TLSMirrorTrafficHeader"
-    },
-    {
-      "key": "next-step",
-      "kind": "list",
-      "sourceType": "[]TLSMirrorTrafficTransferCandidate",
-      "itemKind": "map",
-      "itemSchema": "TLSMirrorTrafficTransferCandidate"
-    },
-    {
-      "key": "connection-ready",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "connection-recall-exit",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "wait-time",
-      "kind": "map",
-      "sourceType": "TLSMirrorTimeSpec"
-    },
-    {
-      "key": "h2-do-not-wait-for-download-finish",
-      "kind": "boolean",
-      "sourceType": "bool"
-    }
-  ],
-  "TLSMirrorTrafficHeader": [
-    {
-      "key": "name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "value",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "values",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    }
-  ],
-  "TLSMirrorTrafficTransferCandidate": [
-    {
-      "key": "weight",
-      "kind": "number",
-      "sourceType": "int32"
-    },
-    {
-      "key": "goto-location",
-      "kind": "number",
-      "sourceType": "int"
-    }
-  ],
-  "TrojanOption": [
-    {
-      "key": "tfo",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "mptcp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "interface-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "routing-mark",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "ip-version",
-      "kind": "string",
-      "sourceType": "C.DNSPrefer",
-      "choices": [
-        "dual",
-        "ipv4",
-        "ipv6",
-        "ipv4-prefer",
-        "ipv6-prefer"
-      ]
-    },
-    {
-      "key": "dialer-proxy",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "name",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "server",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "port",
-      "kind": "number",
-      "sourceType": "int",
-      "required": true
-    },
-    {
-      "key": "password",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "alpn",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    },
-    {
-      "key": "sni",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "skip-cert-verify",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "name-cert-verify",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "fingerprint",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "certificate",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "private-key",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "udp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "network",
-      "kind": "string",
-      "sourceType": "string",
-      "choices": [
-        "tcp",
-        "ws",
-        "grpc",
-        "http",
-        "h2"
-      ]
-    },
-    {
-      "key": "ech-opts",
-      "kind": "map",
-      "sourceType": "ECHOptions"
-    },
-    {
-      "key": "shadow-tls-opts",
-      "kind": "map",
-      "sourceType": "ShadowTLSOptions"
-    },
-    {
-      "key": "restls-opts",
-      "kind": "map",
-      "sourceType": "RestlsOptions"
-    },
-    {
-      "key": "jls-opts",
-      "kind": "map",
-      "sourceType": "JLSOptions"
-    },
-    {
-      "key": "reality-opts",
-      "kind": "map",
-      "sourceType": "RealityOptions"
-    },
-    {
-      "key": "grpc-opts",
-      "kind": "map",
-      "sourceType": "GrpcOptions"
-    },
-    {
-      "key": "ws-opts",
-      "kind": "map",
-      "sourceType": "WSOptions"
-    },
-    {
-      "key": "ss-opts",
-      "kind": "map",
-      "sourceType": "TrojanSSOption"
-    },
-    {
-      "key": "client-fingerprint",
-      "kind": "string",
-      "sourceType": "string"
-    }
-  ],
-  "TrojanSSOption": [
-    {
-      "key": "enabled",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "method",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "password",
-      "kind": "string",
-      "sourceType": "string"
-    }
-  ],
-  "TrustTunnelOption": [
-    {
-      "key": "tfo",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "mptcp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "interface-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "routing-mark",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "ip-version",
-      "kind": "string",
-      "sourceType": "C.DNSPrefer",
-      "choices": [
-        "dual",
-        "ipv4",
-        "ipv6",
-        "ipv4-prefer",
-        "ipv6-prefer"
-      ]
-    },
-    {
-      "key": "dialer-proxy",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "name",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "server",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "port",
-      "kind": "number",
-      "sourceType": "int",
-      "required": true
-    },
-    {
-      "key": "username",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "password",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "alpn",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    },
-    {
-      "key": "sni",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "ech-opts",
-      "kind": "map",
-      "sourceType": "ECHOptions"
-    },
-    {
-      "key": "client-fingerprint",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "skip-cert-verify",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "name-cert-verify",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "fingerprint",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "certificate",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "private-key",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "udp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "health-check",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "quic",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "congestion-controller",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "cwnd",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "bbr-profile",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "max-connections",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "min-streams",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "max-streams",
-      "kind": "number",
-      "sourceType": "int"
-    }
-  ],
-  "TuicOption": [
-    {
-      "key": "tfo",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "mptcp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "interface-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "routing-mark",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "ip-version",
-      "kind": "string",
-      "sourceType": "C.DNSPrefer",
-      "choices": [
-        "dual",
-        "ipv4",
-        "ipv6",
-        "ipv4-prefer",
-        "ipv6-prefer"
-      ]
-    },
-    {
-      "key": "dialer-proxy",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "name",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "server",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "port",
-      "kind": "number",
-      "sourceType": "int",
-      "required": true
-    },
-    {
-      "key": "token",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "uuid",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "password",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "ip",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "heartbeat-interval",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "alpn",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    },
-    {
-      "key": "reduce-rtt",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "request-timeout",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "udp-relay-mode",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "congestion-controller",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "disable-sni",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "max-udp-relay-packet-size",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "fast-open",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "max-open-streams",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "cwnd",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "bbr-profile",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "skip-cert-verify",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "name-cert-verify",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "fingerprint",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "certificate",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "private-key",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "recv-window-conn",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "recv-window",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "disable-mtu-discovery",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "max-datagram-frame-size",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "sni",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "ech-opts",
-      "kind": "map",
-      "sourceType": "ECHOptions"
-    },
-    {
-      "key": "udp-over-stream",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "udp-over-stream-version",
-      "kind": "number",
-      "sourceType": "int"
-    }
-  ],
-  "VlessOption": [
-    {
-      "key": "tfo",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "mptcp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "interface-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "routing-mark",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "ip-version",
-      "kind": "string",
-      "sourceType": "C.DNSPrefer",
-      "choices": [
-        "dual",
-        "ipv4",
-        "ipv6",
-        "ipv4-prefer",
-        "ipv6-prefer"
-      ]
-    },
-    {
-      "key": "dialer-proxy",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "name",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "server",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "port",
-      "kind": "number",
-      "sourceType": "int",
-      "required": true
-    },
-    {
-      "key": "uuid",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "flow",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "tls",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "alpn",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    },
-    {
-      "key": "udp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "packet-addr",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "xudp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "packet-encoding",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "encryption",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "network",
-      "kind": "string",
-      "sourceType": "string",
-      "choices": [
-        "tcp",
-        "ws",
-        "grpc",
-        "http",
-        "h2",
-        "xhttp"
-      ]
-    },
-    {
-      "key": "ech-opts",
-      "kind": "map",
-      "sourceType": "ECHOptions"
-    },
-    {
-      "key": "shadow-tls-opts",
-      "kind": "map",
-      "sourceType": "ShadowTLSOptions"
-    },
-    {
-      "key": "restls-opts",
-      "kind": "map",
-      "sourceType": "RestlsOptions"
-    },
-    {
-      "key": "jls-opts",
-      "kind": "map",
-      "sourceType": "JLSOptions"
-    },
-    {
-      "key": "reality-opts",
-      "kind": "map",
-      "sourceType": "RealityOptions"
-    },
-    {
-      "key": "http-opts",
-      "kind": "map",
-      "sourceType": "HTTPOptions"
-    },
-    {
-      "key": "h2-opts",
-      "kind": "map",
-      "sourceType": "HTTP2Options"
-    },
-    {
-      "key": "grpc-opts",
-      "kind": "map",
-      "sourceType": "GrpcOptions"
-    },
-    {
-      "key": "ws-opts",
-      "kind": "map",
-      "sourceType": "WSOptions"
-    },
-    {
-      "key": "xhttp-opts",
-      "kind": "map",
-      "sourceType": "XHTTPOptions"
-    },
-    {
-      "key": "ws-headers",
-      "kind": "map",
-      "sourceType": "map[string]string"
-    },
-    {
-      "key": "skip-cert-verify",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "name-cert-verify",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "fingerprint",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "certificate",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "private-key",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "servername",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "client-fingerprint",
-      "kind": "string",
-      "sourceType": "string"
-    }
-  ],
-  "XHTTPOptions": [
-    {
-      "key": "path",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "host",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "mode",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "headers",
-      "kind": "map",
-      "sourceType": "map[string]string"
-    },
-    {
-      "key": "no-grpc-header",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "x-padding-bytes",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "x-padding-obfs-mode",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "x-padding-key",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "x-padding-header",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "x-padding-placement",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "x-padding-method",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "uplink-http-method",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "session-placement",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "session-key",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "session-table",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "session-length",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "seq-placement",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "seq-key",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "uplink-data-placement",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "uplink-data-key",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "uplink-chunk-size",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "sc-max-each-post-bytes",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "sc-min-posts-interval-ms",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "reuse-settings",
-      "kind": "map",
-      "sourceType": "XHTTPReuseSettings"
-    },
-    {
-      "key": "download-settings",
-      "kind": "map",
-      "sourceType": "XHTTPDownloadSettings"
-    }
-  ],
-  "XHTTPReuseSettings": [
-    {
-      "key": "max-concurrency",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "max-connections",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "c-max-reuse-times",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "h-max-request-times",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "h-max-reusable-secs",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "h-keep-alive-period",
-      "kind": "number",
-      "sourceType": "int"
-    }
-  ],
-  "XHTTPDownloadSettings": [
-    {
-      "key": "path",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "host",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "headers",
-      "kind": "map",
-      "sourceType": "map[string]string"
-    },
-    {
-      "key": "reuse-settings",
-      "kind": "map",
-      "sourceType": "XHTTPReuseSettings"
-    },
-    {
-      "key": "server",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "port",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "tls",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "alpn",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    },
-    {
-      "key": "ech-opts",
-      "kind": "map",
-      "sourceType": "ECHOptions"
-    },
-    {
-      "key": "shadow-tls-opts",
-      "kind": "map",
-      "sourceType": "ShadowTLSOptions"
-    },
-    {
-      "key": "restls-opts",
-      "kind": "map",
-      "sourceType": "RestlsOptions"
-    },
-    {
-      "key": "jls-opts",
-      "kind": "map",
-      "sourceType": "JLSOptions"
-    },
-    {
-      "key": "reality-opts",
-      "kind": "map",
-      "sourceType": "RealityOptions"
-    },
-    {
-      "key": "skip-cert-verify",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "name-cert-verify",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "fingerprint",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "certificate",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "private-key",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "servername",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "client-fingerprint",
-      "kind": "string",
-      "sourceType": "string"
-    }
-  ],
-  "VmessOption": [
-    {
-      "key": "tfo",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "mptcp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "interface-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "routing-mark",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "ip-version",
-      "kind": "string",
-      "sourceType": "C.DNSPrefer",
-      "choices": [
-        "dual",
-        "ipv4",
-        "ipv6",
-        "ipv4-prefer",
-        "ipv6-prefer"
-      ]
-    },
-    {
-      "key": "dialer-proxy",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "name",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "server",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "port",
-      "kind": "number",
-      "sourceType": "int",
-      "required": true
-    },
-    {
-      "key": "uuid",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "alterId",
-      "kind": "number",
-      "sourceType": "int",
-      "required": true
-    },
-    {
-      "key": "cipher",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "udp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "network",
-      "kind": "string",
-      "sourceType": "string",
-      "choices": [
-        "tcp",
-        "ws",
-        "grpc",
-        "http",
-        "h2"
-      ]
-    },
-    {
-      "key": "tls",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "alpn",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    },
-    {
-      "key": "skip-cert-verify",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "name-cert-verify",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "fingerprint",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "certificate",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "private-key",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "servername",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "ech-opts",
-      "kind": "map",
-      "sourceType": "ECHOptions"
-    },
-    {
-      "key": "shadow-tls-opts",
-      "kind": "map",
-      "sourceType": "ShadowTLSOptions"
-    },
-    {
-      "key": "restls-opts",
-      "kind": "map",
-      "sourceType": "RestlsOptions"
-    },
-    {
-      "key": "jls-opts",
-      "kind": "map",
-      "sourceType": "JLSOptions"
-    },
-    {
-      "key": "reality-opts",
-      "kind": "map",
-      "sourceType": "RealityOptions"
-    },
-    {
-      "key": "tlsmirror-opts",
-      "kind": "map",
-      "sourceType": "TLSMirrorOptions"
-    },
-    {
-      "key": "mekya-opts",
-      "kind": "map",
-      "sourceType": "MekyaOptions"
-    },
-    {
-      "key": "mkcp-opts",
-      "kind": "map",
-      "sourceType": "MKCPOptions"
-    },
-    {
-      "key": "http-opts",
-      "kind": "map",
-      "sourceType": "HTTPOptions"
-    },
-    {
-      "key": "h2-opts",
-      "kind": "map",
-      "sourceType": "HTTP2Options"
-    },
-    {
-      "key": "grpc-opts",
-      "kind": "map",
-      "sourceType": "GrpcOptions"
-    },
-    {
-      "key": "ws-opts",
-      "kind": "map",
-      "sourceType": "WSOptions"
-    },
-    {
-      "key": "packet-addr",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "xudp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "packet-encoding",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "global-padding",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "authenticated-length",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "client-fingerprint",
-      "kind": "string",
-      "sourceType": "string"
-    }
-  ],
-  "MKCPOptions": [
-    {
-      "key": "mtu",
-      "kind": "number",
-      "sourceType": "uint32"
-    },
-    {
-      "key": "tti",
-      "kind": "number",
-      "sourceType": "uint32"
-    },
-    {
-      "key": "uplink-capacity",
-      "kind": "number",
-      "sourceType": "uint32"
-    },
-    {
-      "key": "downlink-capacity",
-      "kind": "number",
-      "sourceType": "uint32"
-    },
-    {
-      "key": "congestion",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "write-buffer",
-      "kind": "number",
-      "sourceType": "uint32"
-    },
-    {
-      "key": "read-buffer",
-      "kind": "number",
-      "sourceType": "uint32"
-    },
-    {
-      "key": "seed",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "header",
-      "kind": "string",
-      "sourceType": "string"
-    }
-  ],
-  "MekyaOptions": [
-    {
-      "key": "url",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "h2-pool-size",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "max-write-delay",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "max-request-size",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "polling-interval-initial",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "max-write-size",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "max-write-duration-ms",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "max-simultaneous-write-connection",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "packet-writing-buffer",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "kcp",
-      "kind": "map",
-      "sourceType": "MKCPOptions"
-    }
-  ],
-  "HTTPOptions": [
-    {
-      "key": "method",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "path",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    },
-    {
-      "key": "headers",
-      "kind": "map",
-      "sourceType": "map[string][]string"
-    }
-  ],
-  "HTTP2Options": [
-    {
-      "key": "host",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    },
-    {
-      "key": "path",
-      "kind": "string",
-      "sourceType": "string"
-    }
-  ],
-  "GrpcOptions": [
-    {
-      "key": "grpc-service-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "grpc-user-agent",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "ping-interval",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "max-connections",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "min-streams",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "max-streams",
-      "kind": "number",
-      "sourceType": "int"
-    }
-  ],
-  "WSOptions": [
-    {
-      "key": "path",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "headers",
-      "kind": "map",
-      "sourceType": "map[string]string"
-    },
-    {
-      "key": "max-early-data",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "early-data-header-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "v2ray-http-upgrade",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "v2ray-http-upgrade-fast-open",
-      "kind": "boolean",
-      "sourceType": "bool"
-    }
-  ],
-  "WireGuardOption": [
-    {
-      "key": "tfo",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "mptcp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "interface-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "routing-mark",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "ip-version",
-      "kind": "string",
-      "sourceType": "C.DNSPrefer",
-      "choices": [
-        "dual",
-        "ipv4",
-        "ipv6",
-        "ipv4-prefer",
-        "ipv6-prefer"
-      ]
-    },
-    {
-      "key": "dialer-proxy",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "server",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "port",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "public-key",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "pre-shared-key",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "reserved",
-      "kind": "list",
-      "sourceType": "[]uint8",
-      "itemKind": "number"
-    },
-    {
-      "key": "allowed-ips",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    },
-    {
-      "key": "name",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "ip",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "ipv6",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "private-key",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "workers",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "mtu",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "udp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "persistent-keepalive",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "ip-stack",
-      "kind": "map",
-      "sourceType": "IPStackOption"
-    },
-    {
-      "key": "amnezia-wg-option",
-      "kind": "map",
-      "sourceType": "AmneziaWGOption"
-    },
-    {
-      "key": "peers",
-      "kind": "list",
-      "sourceType": "[]WireGuardPeerOption",
-      "itemKind": "map",
-      "itemSchema": "WireGuardPeerOption"
-    },
-    {
-      "key": "remote-dns-resolve",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "dns",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    },
-    {
-      "key": "refresh-server-ip-interval",
-      "kind": "number",
-      "sourceType": "int"
-    }
-  ],
-  "WireGuardPeerOption": [
-    {
-      "key": "server",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "port",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "public-key",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "pre-shared-key",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "reserved",
-      "kind": "list",
-      "sourceType": "[]uint8",
-      "itemKind": "number"
-    },
-    {
-      "key": "allowed-ips",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    }
-  ],
-  "AmneziaWGOption": [
-    {
-      "key": "version",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "jc",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "jmin",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "jmax",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "s1",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "s2",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "s3",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "s4",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "h1",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "h2",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "h3",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "h4",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "i1",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "i2",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "i3",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "i4",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "i5",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "j1",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "j2",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "j3",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "itime",
-      "kind": "number",
-      "sourceType": "int64"
-    },
-    {
-      "key": "header-protection-key",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "content-padding-addition",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "rekey-after-time",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "rekey-timeout",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "reject-after-time",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "keepalive-timeout",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "max-handshake-attempts",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "random-trailers",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "disable-cookies",
-      "kind": "boolean",
-      "sourceType": "bool"
-    }
-  ],
-  "IPStackOption": [
-    {
-      "key": "mode",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "congestion-controller",
-      "kind": "string",
-      "sourceType": "string"
-    }
-  ],
-  "ZeroTierOption": [
-    {
-      "key": "tfo",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "mptcp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "interface-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "routing-mark",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "ip-version",
-      "kind": "string",
-      "sourceType": "C.DNSPrefer",
-      "choices": [
-        "dual",
-        "ipv4",
-        "ipv6",
-        "ipv4-prefer",
-        "ipv6-prefer"
-      ]
-    },
-    {
-      "key": "dialer-proxy",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "name",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "network",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "state-dir",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "identity-secret",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "planet",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "mtu",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "ip-stack",
-      "kind": "map",
-      "sourceType": "IPStackOption"
-    },
-    {
-      "key": "physical-mtu",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "udp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "remote-dns-resolve",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "dns",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    },
-    {
-      "key": "low-bandwidth",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "encrypted-hello",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "primary-port",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "secondary-port",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "tcp-fallback-mode",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "tcp-fallback-relay",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "orbit",
-      "kind": "list",
-      "sourceType": "[]ZeroTierOrbitOption",
-      "itemKind": "map",
-      "itemSchema": "ZeroTierOrbitOption"
-    },
-    {
-      "key": "remote-trace-target",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "remote-trace-level",
-      "kind": "number",
-      "sourceType": "uint64"
-    }
-  ],
-  "ZeroTierOrbitOption": [
-    {
-      "key": "world",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "seed",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    }
-  ],
-  "overrideSchema": [
-    {
-      "key": "tfo",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "mptcp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "udp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "udp-over-tcp",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "up",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "down",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "dialer-proxy",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "skip-cert-verify",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "name-cert-verify",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "interface-name",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "routing-mark",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "ip-version",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "additional-prefix",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "additional-suffix",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "proxy-name",
-      "kind": "list",
-      "sourceType": "[]overrideProxyNameSchema",
-      "itemKind": "map",
-      "itemSchema": "overrideProxyNameSchema"
-    },
-    {
-      "key": "override-expr",
-      "kind": "list",
-      "sourceType": "[]OverrideExpr"
-    }
-  ],
-  "overrideProxyNameSchema": [
-    {
-      "key": "pattern",
-      "kind": "string",
-      "sourceType": "regexp2.Regexp",
-      "required": true
-    },
-    {
-      "key": "target",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    }
-  ],
-  "healthCheckSchema": [
-    {
-      "key": "enable",
-      "kind": "boolean",
-      "sourceType": "bool",
-      "required": true
-    },
-    {
-      "key": "url",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "interval",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "timeout",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "lazy",
-      "kind": "boolean",
-      "sourceType": "bool"
-    },
-    {
-      "key": "expected-status",
-      "kind": "string",
-      "sourceType": "string"
-    }
-  ],
-  "proxyProviderSchema": [
-    {
-      "key": "type",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "path",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "url",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "proxy",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "interval",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "filter",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "exclude-filter",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "exclude-type",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "dialer-proxy",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "size-limit",
-      "kind": "number",
-      "sourceType": "int64"
-    },
-    {
-      "key": "payload",
-      "kind": "list",
-      "sourceType": "[]map[string]any",
-      "itemKind": "map"
-    },
-    {
-      "key": "age-secret-key",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "health-check",
-      "kind": "map",
-      "sourceType": "healthCheckSchema"
-    },
-    {
-      "key": "override",
-      "kind": "map",
-      "sourceType": "overrideSchema"
-    },
-    {
-      "key": "header",
-      "kind": "map",
-      "sourceType": "map[string][]string"
-    }
-  ],
-  "ruleProviderSchema": [
-    {
-      "key": "type",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "behavior",
-      "kind": "string",
-      "sourceType": "string",
-      "required": true
-    },
-    {
-      "key": "path",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "url",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "proxy",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "format",
-      "kind": "string",
-      "sourceType": "string"
-    },
-    {
-      "key": "interval",
-      "kind": "number",
-      "sourceType": "int"
-    },
-    {
-      "key": "size-limit",
-      "kind": "number",
-      "sourceType": "int64"
-    },
-    {
-      "key": "payload",
-      "kind": "list",
-      "sourceType": "[]string",
-      "itemKind": "string"
-    },
-    {
-      "key": "header",
-      "kind": "map",
-      "sourceType": "map[string][]string"
-    },
-    {
-      "key": "path-in-bundle",
-      "kind": "string",
-      "sourceType": "string"
-    }
-  ]
+// Shared field descriptors are defined once; schemas retain decoder order.
+const fields: Record<string, Field> = {
+  allow_origins_list: {"key": "allow-origins", "kind": "list", "sourceType": "[]string"},
+  allow_private_network_boolean: {"key": "allow-private-network", "kind": "boolean", "sourceType": "bool"},
+  enable_boolean: {"key": "enable", "kind": "boolean", "sourceType": "bool"},
+  prefer_h3_boolean: {"key": "prefer-h3", "kind": "boolean", "sourceType": "bool"},
+  ipv6_boolean: {"key": "ipv6", "kind": "boolean", "sourceType": "bool"},
+  ipv6_timeout_number: {"key": "ipv6-timeout", "kind": "number", "sourceType": "uint"},
+  use_hosts_boolean: {"key": "use-hosts", "kind": "boolean", "sourceType": "bool"},
+  use_system_hosts_boolean: {"key": "use-system-hosts", "kind": "boolean", "sourceType": "bool"},
+  respect_rules_boolean: {"key": "respect-rules", "kind": "boolean", "sourceType": "bool"},
+  nameserver_list: {"key": "nameserver", "kind": "list", "sourceType": "[]string", "itemKind": "string"},
+  fallback_list: {"key": "fallback", "kind": "list", "sourceType": "[]string", "itemKind": "string"},
+  fallback_filter_map: {"key": "fallback-filter", "kind": "map", "sourceType": "RawFallbackFilter"},
+  fallback_lazy_query_boolean: {"key": "fallback-lazy-query", "kind": "boolean", "sourceType": "bool"},
+  listen_string: {"key": "listen", "kind": "string", "sourceType": "string"},
+  listen_routing_mark_number: {"key": "listen-routing-mark", "kind": "number", "sourceType": "int"},
+  enhanced_mode_string: {"key": "enhanced-mode", "kind": "string", "sourceType": "C.DNSMode", "choices": ["fake-ip", "redir-host"]},
+  fake_ip_range_string: {"key": "fake-ip-range", "kind": "string", "sourceType": "string"},
+  fake_ip_range6_string: {"key": "fake-ip-range6", "kind": "string", "sourceType": "string"},
+  fake_ip_filter_list: {"key": "fake-ip-filter", "kind": "list", "sourceType": "[]string", "itemKind": "string"},
+  fake_ip_filter_mode_string: {"key": "fake-ip-filter-mode", "kind": "string", "sourceType": "C.FilterMode", "choices": ["blacklist", "whitelist", "rule"]},
+  fake_ip_ttl_number: {"key": "fake-ip-ttl", "kind": "number", "sourceType": "int"},
+  default_nameserver_list: {"key": "default-nameserver", "kind": "list", "sourceType": "[]string", "itemKind": "string"},
+  cache_algorithm_string: {"key": "cache-algorithm", "kind": "string", "sourceType": "string", "choices": ["lru", "arc"]},
+  cache_max_size_number: {"key": "cache-max-size", "kind": "number", "sourceType": "int"},
+  nameserver_policy_map: {"key": "nameserver-policy", "kind": "map", "sourceType": "*orderedmap.OrderedMap[string, any]"},
+  proxy_server_nameserver_list: {"key": "proxy-server-nameserver", "kind": "list", "sourceType": "[]string", "itemKind": "string"},
+  proxy_server_nameserver_policy_map: {"key": "proxy-server-nameserver-policy", "kind": "map", "sourceType": "*orderedmap.OrderedMap[string, any]"},
+  direct_nameserver_list: {"key": "direct-nameserver", "kind": "list", "sourceType": "[]string", "itemKind": "string"},
+  direct_nameserver_follow_policy_boolean: {"key": "direct-nameserver-follow-policy", "kind": "boolean", "sourceType": "bool"},
+  geoip_boolean: {"key": "geoip", "kind": "boolean", "sourceType": "bool"},
+  geoip_code_string: {"key": "geoip-code", "kind": "string", "sourceType": "string"},
+  ipcidr_list: {"key": "ipcidr", "kind": "list", "sourceType": "[]string"},
+  domain_list: {"key": "domain", "kind": "list", "sourceType": "[]string"},
+  geosite_list: {"key": "geosite", "kind": "list", "sourceType": "[]string"},
+  append_system_dns_boolean: {"key": "append-system-dns", "kind": "boolean", "sourceType": "bool"},
+  ui_subtitle_pattern_string: {"key": "ui-subtitle-pattern", "kind": "string", "sourceType": "string"},
+  server_string: {"key": "server", "kind": "string", "sourceType": "string"},
+  port_number: {"key": "port", "kind": "number", "sourceType": "int"},
+  interval_number: {"key": "interval", "kind": "number", "sourceType": "int"},
+  dialer_proxy_string: {"key": "dialer-proxy", "kind": "string", "sourceType": "string"},
+  write_to_system_boolean: {"key": "write-to-system", "kind": "boolean", "sourceType": "bool"},
+  device_string: {"key": "device", "kind": "string", "sourceType": "string"},
+  stack_string: {"key": "stack", "kind": "string", "sourceType": "C.TUNStack", "choices": ["system", "gvisor", "mixed"]},
+  dns_mode_string: {"key": "dns-mode", "kind": "string", "sourceType": "string"},
+  dns_hijack_list: {"key": "dns-hijack", "kind": "list", "sourceType": "[]string", "itemKind": "string"},
+  auto_route_boolean: {"key": "auto-route", "kind": "boolean", "sourceType": "bool"},
+  auto_detect_interface_boolean: {"key": "auto-detect-interface", "kind": "boolean", "sourceType": "bool"},
+  mtu_number: {"key": "mtu", "kind": "number", "sourceType": "uint32"},
+  gso_boolean: {"key": "gso", "kind": "boolean", "sourceType": "bool"},
+  gso_max_size_number: {"key": "gso-max-size", "kind": "number", "sourceType": "uint32"},
+  inet4_address_list: {"key": "inet4-address", "kind": "list", "sourceType": "[]netip.Prefix"},
+  inet6_address_list: {"key": "inet6-address", "kind": "list", "sourceType": "[]netip.Prefix"},
+  iproute2_table_index_number: {"key": "iproute2-table-index", "kind": "number", "sourceType": "int"},
+  iproute2_rule_index_number: {"key": "iproute2-rule-index", "kind": "number", "sourceType": "int"},
+  auto_redirect_boolean: {"key": "auto-redirect", "kind": "boolean", "sourceType": "bool"},
+  auto_redirect_input_mark_number: {"key": "auto-redirect-input-mark", "kind": "number", "sourceType": "uint32"},
+  auto_redirect_output_mark_number: {"key": "auto-redirect-output-mark", "kind": "number", "sourceType": "uint32"},
+  auto_redirect_iproute2_fallback_rule_index_number: {"key": "auto-redirect-iproute2-fallback-rule-index", "kind": "number", "sourceType": "int"},
+  loopback_address_list: {"key": "loopback-address", "kind": "list", "sourceType": "[]netip.Addr"},
+  strict_route_boolean: {"key": "strict-route", "kind": "boolean", "sourceType": "bool"},
+  route_address_list: {"key": "route-address", "kind": "list", "sourceType": "[]netip.Prefix"},
+  route_address_set_list: {"key": "route-address-set", "kind": "list", "sourceType": "[]string"},
+  route_exclude_address_list: {"key": "route-exclude-address", "kind": "list", "sourceType": "[]netip.Prefix"},
+  route_exclude_address_set_list: {"key": "route-exclude-address-set", "kind": "list", "sourceType": "[]string"},
+  include_interface_list: {"key": "include-interface", "kind": "list", "sourceType": "[]string"},
+  exclude_interface_list: {"key": "exclude-interface", "kind": "list", "sourceType": "[]string"},
+  include_uid_list: {"key": "include-uid", "kind": "list", "sourceType": "[]uint32"},
+  include_uid_range_list: {"key": "include-uid-range", "kind": "list", "sourceType": "[]string"},
+  exclude_uid_list: {"key": "exclude-uid", "kind": "list", "sourceType": "[]uint32"},
+  exclude_uid_range_list: {"key": "exclude-uid-range", "kind": "list", "sourceType": "[]string"},
+  exclude_src_port_list: {"key": "exclude-src-port", "kind": "list", "sourceType": "[]uint16"},
+  exclude_src_port_range_list: {"key": "exclude-src-port-range", "kind": "list", "sourceType": "[]string"},
+  exclude_dst_port_list: {"key": "exclude-dst-port", "kind": "list", "sourceType": "[]uint16"},
+  exclude_dst_port_range_list: {"key": "exclude-dst-port-range", "kind": "list", "sourceType": "[]string"},
+  include_android_user_list: {"key": "include-android-user", "kind": "list", "sourceType": "[]int"},
+  include_package_list: {"key": "include-package", "kind": "list", "sourceType": "[]string"},
+  exclude_package_list: {"key": "exclude-package", "kind": "list", "sourceType": "[]string"},
+  include_mac_address_list: {"key": "include-mac-address", "kind": "list", "sourceType": "[]string"},
+  exclude_mac_address_list: {"key": "exclude-mac-address", "kind": "list", "sourceType": "[]string"},
+  endpoint_independent_nat_boolean: {"key": "endpoint-independent-nat", "kind": "boolean", "sourceType": "bool"},
+  udp_timeout_number: {"key": "udp-timeout", "kind": "number", "sourceType": "int64"},
+  icmp_timeout_number: {"key": "icmp-timeout", "kind": "number", "sourceType": "int64"},
+  disable_icmp_forwarding_boolean: {"key": "disable-icmp-forwarding", "kind": "boolean", "sourceType": "bool"},
+  congestion_controller_string: {"key": "congestion-controller", "kind": "string", "sourceType": "string"},
+  file_descriptor_number: {"key": "file-descriptor", "kind": "number", "sourceType": "int"},
+  inet4_route_address_list: {"key": "inet4-route-address", "kind": "list", "sourceType": "[]netip.Prefix"},
+  inet6_route_address_list: {"key": "inet6-route-address", "kind": "list", "sourceType": "[]netip.Prefix"},
+  inet4_route_exclude_address_list: {"key": "inet4-route-exclude-address", "kind": "list", "sourceType": "[]netip.Prefix"},
+  inet6_route_exclude_address_list: {"key": "inet6-route-exclude-address", "kind": "list", "sourceType": "[]netip.Prefix"},
+  recvmsgx_boolean: {"key": "recvmsgx", "kind": "boolean", "sourceType": "bool"},
+  sendmsgx_boolean: {"key": "sendmsgx", "kind": "boolean", "sourceType": "bool"},
+  processors_per_channel_number: {"key": "processors-per-channel", "kind": "number", "sourceType": "int"},
+  token_list: {"key": "token", "kind": "list", "sourceType": "[]string"},
+  users_map: {"key": "users", "kind": "map", "sourceType": "map[string]string"},
+  certificate_string: {"key": "certificate", "kind": "string", "sourceType": "string"},
+  private_key_string: {"key": "private-key", "kind": "string", "sourceType": "string"},
+  max_idle_time_number: {"key": "max-idle-time", "kind": "number", "sourceType": "int"},
+  authentication_timeout_number: {"key": "authentication-timeout", "kind": "number", "sourceType": "int"},
+  alpn_list: {"key": "alpn", "kind": "list", "sourceType": "[]string"},
+  max_udp_relay_packet_size_number: {"key": "max-udp-relay-packet-size", "kind": "number", "sourceType": "int"},
+  cwnd_number: {"key": "cwnd", "kind": "number", "sourceType": "int"},
+  inbound_interface_string: {"key": "inbound-interface", "kind": "string", "sourceType": "string"},
+  bypass_list: {"key": "bypass", "kind": "list", "sourceType": "[]string"},
+  dns_redirect_boolean: {"key": "dns-redirect", "kind": "boolean", "sourceType": "bool"},
+  fingerprints_list: {"key": "fingerprints", "kind": "list", "sourceType": "[]string"},
+  quic_go_disable_gso_boolean: {"key": "quic-go-disable-gso", "kind": "boolean", "sourceType": "bool"},
+  quic_go_disable_ecn_boolean: {"key": "quic-go-disable-ecn", "kind": "boolean", "sourceType": "bool"},
+  dialer_ip4p_convert_boolean: {"key": "dialer-ip4p-convert", "kind": "boolean", "sourceType": "bool"},
+  store_selected_boolean: {"key": "store-selected", "kind": "boolean", "sourceType": "bool"},
+  store_fake_ip_boolean: {"key": "store-fake-ip", "kind": "boolean", "sourceType": "bool"},
+  geoip_string: {"key": "geoip", "kind": "string", "sourceType": "string"},
+  mmdb_string: {"key": "mmdb", "kind": "string", "sourceType": "string"},
+  asn_string: {"key": "asn", "kind": "string", "sourceType": "string"},
+  geosite_string: {"key": "geosite", "kind": "string", "sourceType": "string"},
+  override_destination_boolean: {"key": "override-destination", "kind": "boolean", "sourceType": "bool"},
+  sniffing_list: {"key": "sniffing", "kind": "list", "sourceType": "[]string"},
+  force_domain_list: {"key": "force-domain", "kind": "list", "sourceType": "[]string"},
+  skip_src_address_list: {"key": "skip-src-address", "kind": "list", "sourceType": "[]string"},
+  skip_dst_address_list: {"key": "skip-dst-address", "kind": "list", "sourceType": "[]string"},
+  skip_domain_list: {"key": "skip-domain", "kind": "list", "sourceType": "[]string"},
+  port_whitelist_list: {"key": "port-whitelist", "kind": "list", "sourceType": "[]string"},
+  force_dns_mapping_boolean: {"key": "force-dns-mapping", "kind": "boolean", "sourceType": "bool"},
+  parse_pure_ip_boolean: {"key": "parse-pure-ip", "kind": "boolean", "sourceType": "bool"},
+  sniff_map: {"key": "sniff", "kind": "map", "sourceType": "map[string]RawSniffingConfig"},
+  ports_list: {"key": "ports", "kind": "list", "sourceType": "[]string"},
+  override_destination_string: {"key": "override-destination", "kind": "string", "sourceType": "*bool"},
+  client_auth_type_string: {"key": "client-auth-type", "kind": "string", "sourceType": "string"},
+  client_auth_cert_string: {"key": "client-auth-cert", "kind": "string", "sourceType": "string"},
+  ech_key_string: {"key": "ech-key", "kind": "string", "sourceType": "string"},
+  custom_certifactes_list: {"key": "custom-certifactes", "kind": "list", "sourceType": "[]string"},
+  socks_port_number: {"key": "socks-port", "kind": "number", "sourceType": "int"},
+  redir_port_number: {"key": "redir-port", "kind": "number", "sourceType": "int"},
+  tproxy_port_number: {"key": "tproxy-port", "kind": "number", "sourceType": "int"},
+  mixed_port_number: {"key": "mixed-port", "kind": "number", "sourceType": "int"},
+  ss_config_string: {"key": "ss-config", "kind": "string", "sourceType": "string"},
+  vmess_config_string: {"key": "vmess-config", "kind": "string", "sourceType": "string"},
+  inbound_tfo_boolean: {"key": "inbound-tfo", "kind": "boolean", "sourceType": "bool"},
+  inbound_mptcp_boolean: {"key": "inbound-mptcp", "kind": "boolean", "sourceType": "bool"},
+  authentication_list: {"key": "authentication", "kind": "list", "sourceType": "[]string"},
+  skip_auth_prefixes_list: {"key": "skip-auth-prefixes", "kind": "list", "sourceType": "[]netip.Prefix"},
+  lan_allowed_ips_list: {"key": "lan-allowed-ips", "kind": "list", "sourceType": "[]netip.Prefix"},
+  lan_disallowed_ips_list: {"key": "lan-disallowed-ips", "kind": "list", "sourceType": "[]netip.Prefix"},
+  allow_lan_boolean: {"key": "allow-lan", "kind": "boolean", "sourceType": "bool"},
+  bind_address_string: {"key": "bind-address", "kind": "string", "sourceType": "string"},
+  mode_string: {"key": "mode", "kind": "string", "sourceType": "T.TunnelMode", "choices": ["rule", "global", "direct"]},
+  unified_delay_boolean: {"key": "unified-delay", "kind": "boolean", "sourceType": "bool"},
+  log_level_string: {"key": "log-level", "kind": "string", "sourceType": "log.LogLevel", "choices": ["silent", "error", "warning", "info", "debug"]},
+  external_controller_string: {"key": "external-controller", "kind": "string", "sourceType": "string"},
+  external_controller_routing_mark_number: {"key": "external-controller-routing-mark", "kind": "number", "sourceType": "int"},
+  external_controller_pipe_string: {"key": "external-controller-pipe", "kind": "string", "sourceType": "string"},
+  external_controller_unix_string: {"key": "external-controller-unix", "kind": "string", "sourceType": "string"},
+  external_controller_tls_string: {"key": "external-controller-tls", "kind": "string", "sourceType": "string"},
+  external_controller_cors_map: {"key": "external-controller-cors", "kind": "map", "sourceType": "RawCors"},
+  external_ui_string: {"key": "external-ui", "kind": "string", "sourceType": "string"},
+  external_ui_url_string: {"key": "external-ui-url", "kind": "string", "sourceType": "string"},
+  external_ui_name_string: {"key": "external-ui-name", "kind": "string", "sourceType": "string"},
+  external_doh_server_string: {"key": "external-doh-server", "kind": "string", "sourceType": "string"},
+  secret_string: {"key": "secret", "kind": "string", "sourceType": "string"},
+  interface_name_string: {"key": "interface-name", "kind": "string", "sourceType": "string"},
+  routing_mark_number: {"key": "routing-mark", "kind": "number", "sourceType": "int"},
+  tunnels_list: {"key": "tunnels", "kind": "list", "sourceType": "[]LC.Tunnel"},
+  geo_auto_update_boolean: {"key": "geo-auto-update", "kind": "boolean", "sourceType": "bool"},
+  geo_update_interval_number: {"key": "geo-update-interval", "kind": "number", "sourceType": "int"},
+  geodata_mode_boolean: {"key": "geodata-mode", "kind": "boolean", "sourceType": "bool"},
+  geodata_loader_string: {"key": "geodata-loader", "kind": "string", "sourceType": "string", "choices": ["standard", "memconservative"]},
+  geosite_matcher_string: {"key": "geosite-matcher", "kind": "string", "sourceType": "string", "choices": ["succinct", "mph"]},
+  tcp_concurrent_boolean: {"key": "tcp-concurrent", "kind": "boolean", "sourceType": "bool"},
+  find_process_mode_string: {"key": "find-process-mode", "kind": "string", "sourceType": "process.FindProcessMode", "choices": ["always", "strict", "off"]},
+  global_client_fingerprint_string: {"key": "global-client-fingerprint", "kind": "string", "sourceType": "string"},
+  global_ua_string: {"key": "global-ua", "kind": "string", "sourceType": "string"},
+  etag_support_boolean: {"key": "etag-support", "kind": "boolean", "sourceType": "bool"},
+  keep_alive_idle_number: {"key": "keep-alive-idle", "kind": "number", "sourceType": "int"},
+  keep_alive_interval_number: {"key": "keep-alive-interval", "kind": "number", "sourceType": "int"},
+  disable_keep_alive_boolean: {"key": "disable-keep-alive", "kind": "boolean", "sourceType": "bool"},
+  proxy_providers_map: {"key": "proxy-providers", "kind": "map", "sourceType": "map[string]map[string]any"},
+  rule_providers_map: {"key": "rule-providers", "kind": "map", "sourceType": "map[string]map[string]any"},
+  proxies_list: {"key": "proxies", "kind": "list", "sourceType": "[]map[string]any", "itemKind": "string"},
+  proxy_groups_list: {"key": "proxy-groups", "kind": "list", "sourceType": "[]map[string]any"},
+  rules_list: {"key": "rules", "kind": "list", "sourceType": "[]string"},
+  sub_rules_map: {"key": "sub-rules", "kind": "map", "sourceType": "map[string][]string"},
+  listeners_list: {"key": "listeners", "kind": "list", "sourceType": "[]map[string]any"},
+  hosts_map: {"key": "hosts", "kind": "map", "sourceType": "map[string]any"},
+  dns_map: {"key": "dns", "kind": "map", "sourceType": "RawDNS"},
+  ntp_map: {"key": "ntp", "kind": "map", "sourceType": "RawNTP"},
+  tun_map: {"key": "tun", "kind": "map", "sourceType": "RawTun"},
+  tuic_server_map: {"key": "tuic-server", "kind": "map", "sourceType": "RawTuicServer"},
+  iptables_map: {"key": "iptables", "kind": "map", "sourceType": "RawIPTables"},
+  experimental_map: {"key": "experimental", "kind": "map", "sourceType": "RawExperimental"},
+  profile_map: {"key": "profile", "kind": "map", "sourceType": "RawProfile"},
+  geox_url_map: {"key": "geox-url", "kind": "map", "sourceType": "RawGeoXUrl"},
+  sniffer_map: {"key": "sniffer", "kind": "map", "sourceType": "RawSniffer"},
+  tls_map: {"key": "tls", "kind": "map", "sourceType": "RawTLS"},
+  clash_for_android_map: {"key": "clash-for-android", "kind": "map", "sourceType": "RawClashForAndroid"},
+  name_string: {"key": "name", "kind": "string", "sourceType": "string"},
+  type_string: {"key": "type", "kind": "string", "sourceType": "string", "choices": ["select", "url-test", "fallback", "load-balance"]},
+  proxies_list_2fb92e: {"key": "proxies", "kind": "list", "sourceType": "[]string", "itemKind": "string"},
+  use_list: {"key": "use", "kind": "list", "sourceType": "[]string", "itemKind": "string"},
+  url_string: {"key": "url", "kind": "string", "sourceType": "string"},
+  timeout_number: {"key": "timeout", "kind": "number", "sourceType": "int"},
+  max_failed_times_number: {"key": "max-failed-times", "kind": "number", "sourceType": "int"},
+  empty_fallback_string: {"key": "empty-fallback", "kind": "string", "sourceType": "string"},
+  lazy_boolean: {"key": "lazy", "kind": "boolean", "sourceType": "bool"},
+  disable_udp_boolean: {"key": "disable-udp", "kind": "boolean", "sourceType": "bool"},
+  filter_string: {"key": "filter", "kind": "string", "sourceType": "string"},
+  exclude_filter_string: {"key": "exclude-filter", "kind": "string", "sourceType": "string"},
+  exclude_type_string: {"key": "exclude-type", "kind": "string", "sourceType": "string"},
+  expected_status_string: {"key": "expected-status", "kind": "string", "sourceType": "string"},
+  include_all_boolean: {"key": "include-all", "kind": "boolean", "sourceType": "bool"},
+  include_all_proxies_boolean: {"key": "include-all-proxies", "kind": "boolean", "sourceType": "bool"},
+  include_all_providers_boolean: {"key": "include-all-providers", "kind": "boolean", "sourceType": "bool"},
+  hidden_boolean: {"key": "hidden", "kind": "boolean", "sourceType": "bool"},
+  icon_string: {"key": "icon", "kind": "string", "sourceType": "string"},
+  tolerance_number: {"key": "tolerance", "kind": "number", "sourceType": "int"},
+  strategy_string: {"key": "strategy", "kind": "string", "sourceType": "string", "choices": ["consistent-hashing", "round-robin", "sticky-sessions"]},
+  type_string_67407e: {"key": "type", "kind": "string", "choices": ["http", "file", "inline"], "sourceType": "string", "required": true},
+  behavior_string: {"key": "behavior", "kind": "string", "choices": ["domain", "ipcidr", "classical"], "sourceType": "string", "required": true},
+  format_string: {"key": "format", "kind": "string", "choices": ["yaml", "text", "mrs"], "sourceType": "string"},
+  path_string: {"key": "path", "kind": "string", "sourceType": "string"},
+  proxy_string: {"key": "proxy", "kind": "string", "sourceType": "string"},
+  size_limit_number: {"key": "size-limit", "kind": "number", "sourceType": "int64"},
+  payload_list: {"key": "payload", "kind": "list", "sourceType": "[]string", "itemKind": "string"},
+  header_map: {"key": "header", "kind": "map", "sourceType": "map[string][]string"},
+  path_in_bundle_string: {"key": "path-in-bundle", "kind": "string", "sourceType": "string"},
+  health_check_map: {"key": "health-check", "kind": "map", "sourceType": "healthCheckSchema"},
+  override_map: {"key": "override", "kind": "map", "sourceType": "overrideSchema"},
+  payload_list_65f51a: {"key": "payload", "kind": "list", "sourceType": "[]map[string]any", "itemKind": "map"},
+  age_secret_key_string: {"key": "age-secret-key", "kind": "string", "sourceType": "string"},
+  tfo_boolean: {"key": "tfo", "kind": "boolean", "sourceType": "bool"},
+  mptcp_boolean: {"key": "mptcp", "kind": "boolean", "sourceType": "bool"},
+  ip_version_string: {"key": "ip-version", "kind": "string", "sourceType": "C.DNSPrefer", "choices": ["dual", "ipv4", "ipv6", "ipv4-prefer", "ipv6-prefer"]},
+  name_string_8ca643: {"key": "name", "kind": "string", "sourceType": "string", "required": true},
+  server_string_6be15c: {"key": "server", "kind": "string", "sourceType": "string", "required": true},
+  port_number_a44972: {"key": "port", "kind": "number", "sourceType": "int", "required": true},
+  password_string: {"key": "password", "kind": "string", "sourceType": "string", "required": true},
+  alpn_list_c8ee2b: {"key": "alpn", "kind": "list", "sourceType": "[]string", "itemKind": "string"},
+  sni_string: {"key": "sni", "kind": "string", "sourceType": "string"},
+  ech_opts_map: {"key": "ech-opts", "kind": "map", "sourceType": "ECHOptions"},
+  shadow_tls_opts_map: {"key": "shadow-tls-opts", "kind": "map", "sourceType": "ShadowTLSOptions"},
+  restls_opts_map: {"key": "restls-opts", "kind": "map", "sourceType": "RestlsOptions"},
+  jls_opts_map: {"key": "jls-opts", "kind": "map", "sourceType": "JLSOptions"},
+  client_fingerprint_string: {"key": "client-fingerprint", "kind": "string", "sourceType": "string"},
+  skip_cert_verify_boolean: {"key": "skip-cert-verify", "kind": "boolean", "sourceType": "bool"},
+  name_cert_verify_string: {"key": "name-cert-verify", "kind": "string", "sourceType": "string"},
+  fingerprint_string: {"key": "fingerprint", "kind": "string", "sourceType": "string"},
+  udp_boolean: {"key": "udp", "kind": "boolean", "sourceType": "bool"},
+  client_metadata_string: {"key": "client-metadata", "kind": "string", "sourceType": "string"},
+  idle_session_check_interval_number: {"key": "idle-session-check-interval", "kind": "number", "sourceType": "int"},
+  idle_session_timeout_number: {"key": "idle-session-timeout", "kind": "number", "sourceType": "int"},
+  min_idle_session_number: {"key": "min-idle-session", "kind": "number", "sourceType": "int"},
+  disable_reuse_boolean: {"key": "disable-reuse", "kind": "boolean", "sourceType": "bool"},
+  ip_version_string_a366cb: {"key": "ip-version", "kind": "string", "sourceType": "C.DNSPrefer"},
+  network_name_string: {"key": "network-name", "kind": "string", "sourceType": "string"},
+  network_secret_string: {"key": "network-secret", "kind": "string", "sourceType": "string"},
+  hostname_string: {"key": "hostname", "kind": "string", "sourceType": "string"},
+  ipv4_string: {"key": "ipv4", "kind": "string", "sourceType": "string"},
+  dhcp_boolean: {"key": "dhcp", "kind": "boolean", "sourceType": "bool"},
+  peers_list: {"key": "peers", "kind": "list", "sourceType": "[]string", "itemKind": "string"},
+  listeners_list_1437da: {"key": "listeners", "kind": "list", "sourceType": "[]string", "itemKind": "string"},
+  no_listener_boolean: {"key": "no-listener", "kind": "boolean", "sourceType": "bool"},
+  mapped_listeners_list: {"key": "mapped-listeners", "kind": "list", "sourceType": "[]string", "itemKind": "string"},
+  exit_nodes_list: {"key": "exit-nodes", "kind": "list", "sourceType": "[]string", "itemKind": "string"},
+  proxy_networks_list: {"key": "proxy-networks", "kind": "list", "sourceType": "[]string", "itemKind": "string"},
+  instance_name_string: {"key": "instance-name", "kind": "string", "sourceType": "string"},
+  state_dir_string: {"key": "state-dir", "kind": "string", "sourceType": "string"},
+  accept_dns_boolean: {"key": "accept-dns", "kind": "boolean", "sourceType": "bool"},
+  enable_exit_node_boolean: {"key": "enable-exit-node", "kind": "boolean", "sourceType": "bool"},
+  enable_encryption_boolean: {"key": "enable-encryption", "kind": "boolean", "sourceType": "bool"},
+  encryption_algorithm_string: {"key": "encryption-algorithm", "kind": "string", "sourceType": "string"},
+  private_mode_boolean: {"key": "private-mode", "kind": "boolean", "sourceType": "bool"},
+  latency_first_boolean: {"key": "latency-first", "kind": "boolean", "sourceType": "bool"},
+  disable_p2p_boolean: {"key": "disable-p2p", "kind": "boolean", "sourceType": "bool"},
+  enable_kcp_proxy_boolean: {"key": "enable-kcp-proxy", "kind": "boolean", "sourceType": "bool"},
+  disable_kcp_input_boolean: {"key": "disable-kcp-input", "kind": "boolean", "sourceType": "bool"},
+  enable_quic_proxy_boolean: {"key": "enable-quic-proxy", "kind": "boolean", "sourceType": "bool"},
+  disable_quic_input_boolean: {"key": "disable-quic-input", "kind": "boolean", "sourceType": "bool"},
+  mtu_number_6b173d: {"key": "mtu", "kind": "number", "sourceType": "int"},
+  tld_dns_zone_string: {"key": "tld-dns-zone", "kind": "string", "sourceType": "string"},
+  secure_mode_boolean: {"key": "secure-mode", "kind": "boolean", "sourceType": "bool"},
+  local_private_key_string: {"key": "local-private-key", "kind": "string", "sourceType": "string"},
+  local_public_key_string: {"key": "local-public-key", "kind": "string", "sourceType": "string"},
+  config_string: {"key": "config", "kind": "string", "sourceType": "string"},
+  query_server_name_string: {"key": "query-server-name", "kind": "string", "sourceType": "string"},
+  forward_boolean: {"key": "forward", "kind": "boolean", "sourceType": "bool"},
+  tls_boolean: {"key": "tls", "kind": "boolean", "sourceType": "bool"},
+  mux_boolean: {"key": "mux", "kind": "boolean", "sourceType": "bool"},
+  username_string: {"key": "username", "kind": "string", "sourceType": "string"},
+  password_string_f90f55: {"key": "password", "kind": "string", "sourceType": "string"},
+  headers_map: {"key": "headers", "kind": "map", "sourceType": "map[string]string"},
+  ports_string: {"key": "ports", "kind": "string", "sourceType": "string"},
+  protocol_string: {"key": "protocol", "kind": "string", "sourceType": "string"},
+  obfs_protocol_string: {"key": "obfs-protocol", "kind": "string", "sourceType": "string"},
+  up_string: {"key": "up", "kind": "string", "sourceType": "string", "required": true},
+  up_speed_number: {"key": "up-speed", "kind": "number", "sourceType": "int"},
+  down_string: {"key": "down", "kind": "string", "sourceType": "string", "required": true},
+  down_speed_number: {"key": "down-speed", "kind": "number", "sourceType": "int"},
+  auth_string: {"key": "auth", "kind": "string", "sourceType": "string"},
+  auth_str_string: {"key": "auth-str", "kind": "string", "sourceType": "string"},
+  obfs_string: {"key": "obfs", "kind": "string", "sourceType": "string"},
+  recv_window_conn_number: {"key": "recv-window-conn", "kind": "number", "sourceType": "int"},
+  recv_window_number: {"key": "recv-window", "kind": "number", "sourceType": "int"},
+  disable_mtu_discovery_boolean: {"key": "disable-mtu-discovery", "kind": "boolean", "sourceType": "bool"},
+  fast_open_boolean: {"key": "fast-open", "kind": "boolean", "sourceType": "bool"},
+  hop_interval_number: {"key": "hop-interval", "kind": "number", "sourceType": "int"},
+  hop_interval_string: {"key": "hop-interval", "kind": "string", "sourceType": "string"},
+  up_string_20f98d: {"key": "up", "kind": "string", "sourceType": "string"},
+  down_string_e07647: {"key": "down", "kind": "string", "sourceType": "string"},
+  obfs_password_string: {"key": "obfs-password", "kind": "string", "sourceType": "string"},
+  obfs_min_packet_size_number: {"key": "obfs-min-packet-size", "kind": "number", "sourceType": "int"},
+  obfs_max_packet_size_number: {"key": "obfs-max-packet-size", "kind": "number", "sourceType": "int"},
+  bbr_profile_string: {"key": "bbr-profile", "kind": "string", "sourceType": "string"},
+  udp_mtu_number: {"key": "udp-mtu", "kind": "number", "sourceType": "int"},
+  handshake_timeout_number: {"key": "handshake-timeout", "kind": "number", "sourceType": "int"},
+  realm_opts_map: {"key": "realm-opts", "kind": "map", "sourceType": "Hysteria2RealmOption"},
+  initial_stream_receive_window_number: {"key": "initial-stream-receive-window", "kind": "number", "sourceType": "uint64"},
+  max_stream_receive_window_number: {"key": "max-stream-receive-window", "kind": "number", "sourceType": "uint64"},
+  initial_connection_receive_window_number: {"key": "initial-connection-receive-window", "kind": "number", "sourceType": "uint64"},
+  max_connection_receive_window_number: {"key": "max-connection-receive-window", "kind": "number", "sourceType": "uint64"},
+  server_url_string: {"key": "server-url", "kind": "string", "sourceType": "string"},
+  token_string: {"key": "token", "kind": "string", "sourceType": "string"},
+  realm_id_string: {"key": "realm-id", "kind": "string", "sourceType": "string"},
+  stun_servers_list: {"key": "stun-servers", "kind": "list", "sourceType": "[]string", "itemKind": "string"},
+  username_string_115ccf: {"key": "username", "kind": "string", "sourceType": "string", "required": true},
+  private_key_string_4d80a5: {"key": "private-key", "kind": "string", "sourceType": "string", "required": true},
+  public_key_string: {"key": "public-key", "kind": "string", "sourceType": "string", "required": true},
+  ip_string: {"key": "ip", "kind": "string", "sourceType": "string"},
+  ipv6_string: {"key": "ipv6", "kind": "string", "sourceType": "string"},
+  uri_string: {"key": "uri", "kind": "string", "sourceType": "string"},
+  network_string: {"key": "network", "kind": "string", "sourceType": "string"},
+  ip_stack_map: {"key": "ip-stack", "kind": "map", "sourceType": "IPStackOption"},
+  remote_dns_resolve_boolean: {"key": "remote-dns-resolve", "kind": "boolean", "sourceType": "bool"},
+  dns_list: {"key": "dns", "kind": "list", "sourceType": "[]string", "itemKind": "string"},
+  port_range_string: {"key": "port-range", "kind": "string", "sourceType": "string"},
+  transport_string: {"key": "transport", "kind": "string", "sourceType": "string", "required": true},
+  multiplexing_string: {"key": "multiplexing", "kind": "string", "sourceType": "string"},
+  handshake_mode_string: {"key": "handshake-mode", "kind": "string", "sourceType": "string"},
+  traffic_pattern_string: {"key": "traffic-pattern", "kind": "string", "sourceType": "string"},
+  proto_string: {"key": "proto", "kind": "string", "sourceType": "string"},
+  dev_string: {"key": "dev", "kind": "string", "sourceType": "string"},
+  cipher_string: {"key": "cipher", "kind": "string", "sourceType": "string"},
+  data_ciphers_list: {"key": "data-ciphers", "kind": "list", "sourceType": "[]string", "itemKind": "string"},
+  data_ciphers_fallback_string: {"key": "data-ciphers-fallback", "kind": "string", "sourceType": "string"},
+  comp_lzo_string: {"key": "comp-lzo", "kind": "string", "sourceType": "string"},
+  ca_string: {"key": "ca", "kind": "string", "sourceType": "string", "required": true},
+  cert_string: {"key": "cert", "kind": "string", "sourceType": "string"},
+  key_string: {"key": "key", "kind": "string", "sourceType": "string"},
+  tls_auth_string: {"key": "tls-auth", "kind": "string", "sourceType": "string"},
+  key_direction_string: {"key": "key-direction", "kind": "string", "sourceType": "string"},
+  tls_crypt_string: {"key": "tls-crypt", "kind": "string", "sourceType": "string"},
+  tls_crypt_v2_string: {"key": "tls-crypt-v2", "kind": "string", "sourceType": "string"},
+  peer_info_map: {"key": "peer-info", "kind": "map", "sourceType": "map[string]string"},
+  ping_number: {"key": "ping", "kind": "number", "sourceType": "int"},
+  ping_restart_number: {"key": "ping-restart", "kind": "number", "sourceType": "int"},
+  tran_window_number: {"key": "tran-window", "kind": "number", "sourceType": "int"},
+  short_id_string: {"key": "short-id", "kind": "string", "sourceType": "string"},
+  support_x25519mlkem768_boolean: {"key": "support-x25519mlkem768", "kind": "boolean", "sourceType": "bool"},
+  target_rematch_name_string: {"key": "target-rematch-name", "kind": "string", "sourceType": "string"},
+  target_sub_rule_string: {"key": "target-sub-rule", "kind": "string", "sourceType": "string"},
+  version_hint_string: {"key": "version-hint", "kind": "string", "sourceType": "string"},
+  restls_script_string: {"key": "restls-script", "kind": "string", "sourceType": "string"},
+  quic_versions_list: {"key": "quic-versions", "kind": "list", "sourceType": "[]string", "itemKind": "string"},
+  udp_over_stream_boolean: {"key": "udp-over-stream", "kind": "boolean", "sourceType": "bool"},
+  zero_rtt_boolean: {"key": "zero-rtt", "kind": "boolean", "sourceType": "bool"},
+  max_datagram_frame_size_number: {"key": "max-datagram-frame-size", "kind": "number", "sourceType": "int"},
+  max_open_streams_number: {"key": "max-open-streams", "kind": "number", "sourceType": "int"},
+  cipher_string_516884: {"key": "cipher", "kind": "string", "sourceType": "string", "required": true},
+  plugin_string: {"key": "plugin", "kind": "string", "sourceType": "string"},
+  plugin_opts_map: {"key": "plugin-opts", "kind": "map", "sourceType": "map[string]any"},
+  udp_over_tcp_boolean: {"key": "udp-over-tcp", "kind": "boolean", "sourceType": "bool"},
+  udp_over_tcp_version_number: {"key": "udp-over-tcp-version", "kind": "number", "sourceType": "int"},
+  obfs_string_229a72: {"key": "obfs", "kind": "string", "sourceType": "string", "required": true},
+  obfs_param_string: {"key": "obfs-param", "kind": "string", "sourceType": "string"},
+  protocol_string_6ca798: {"key": "protocol", "kind": "string", "sourceType": "string", "required": true},
+  protocol_param_string: {"key": "protocol-param", "kind": "string", "sourceType": "string"},
+  version_number: {"key": "version", "kind": "number", "sourceType": "int"},
+  enabled_boolean: {"key": "enabled", "kind": "boolean", "sourceType": "bool"},
+  max_connections_number: {"key": "max-connections", "kind": "number", "sourceType": "int"},
+  min_streams_number: {"key": "min-streams", "kind": "number", "sourceType": "int"},
+  max_streams_number: {"key": "max-streams", "kind": "number", "sourceType": "int"},
+  padding_boolean: {"key": "padding", "kind": "boolean", "sourceType": "bool"},
+  statistic_boolean: {"key": "statistic", "kind": "boolean", "sourceType": "bool"},
+  only_tcp_boolean: {"key": "only-tcp", "kind": "boolean", "sourceType": "bool"},
+  brutal_opts_map: {"key": "brutal-opts", "kind": "map", "sourceType": "BrutalOption"},
+  psk_string: {"key": "psk", "kind": "string", "sourceType": "string", "required": true},
+  reuse_boolean: {"key": "reuse", "kind": "boolean", "sourceType": "bool"},
+  mode_string_b2774a: {"key": "mode", "kind": "string", "sourceType": "string"},
+  obfs_opts_map: {"key": "obfs-opts", "kind": "map", "sourceType": "map[string]any"},
+  private_key_passphrase_string: {"key": "private-key-passphrase", "kind": "string", "sourceType": "string"},
+  host_key_list: {"key": "host-key", "kind": "list", "sourceType": "[]string", "itemKind": "string"},
+  host_key_algorithms_list: {"key": "host-key-algorithms", "kind": "list", "sourceType": "[]string", "itemKind": "string"},
+  key_string_5154e5: {"key": "key", "kind": "string", "sourceType": "string", "required": true},
+  aead_method_string: {"key": "aead-method", "kind": "string", "sourceType": "string"},
+  padding_min_number: {"key": "padding-min", "kind": "number", "sourceType": "int"},
+  padding_max_number: {"key": "padding-max", "kind": "number", "sourceType": "int"},
+  table_type_string: {"key": "table-type", "kind": "string", "sourceType": "string"},
+  enable_pure_downlink_boolean: {"key": "enable-pure-downlink", "kind": "boolean", "sourceType": "bool"},
+  http_mask_boolean: {"key": "http-mask", "kind": "boolean", "sourceType": "bool"},
+  http_mask_mode_string: {"key": "http-mask-mode", "kind": "string", "sourceType": "string"},
+  http_mask_tls_boolean: {"key": "http-mask-tls", "kind": "boolean", "sourceType": "bool"},
+  http_mask_host_string: {"key": "http-mask-host", "kind": "string", "sourceType": "string"},
+  path_root_string: {"key": "path-root", "kind": "string", "sourceType": "string"},
+  multiplex_string: {"key": "multiplex", "kind": "string", "sourceType": "string"},
+  http_mask_multiplex_string: {"key": "http-mask-multiplex", "kind": "string", "sourceType": "string"},
+  httpmask_map: {"key": "httpmask", "kind": "map", "sourceType": "SudokuHTTPMaskOptions"},
+  custom_table_string: {"key": "custom-table", "kind": "string", "sourceType": "string"},
+  custom_tables_list: {"key": "custom-tables", "kind": "list", "sourceType": "[]string", "itemKind": "string"},
+  disable_boolean: {"key": "disable", "kind": "boolean", "sourceType": "bool"},
+  host_string: {"key": "host", "kind": "string", "sourceType": "string"},
+  auth_key_string: {"key": "auth-key", "kind": "string", "sourceType": "string"},
+  control_url_string: {"key": "control-url", "kind": "string", "sourceType": "string"},
+  ephemeral_boolean: {"key": "ephemeral", "kind": "boolean", "sourceType": "bool"},
+  accept_routes_boolean: {"key": "accept-routes", "kind": "boolean", "sourceType": "bool"},
+  exit_node_string: {"key": "exit-node", "kind": "string", "sourceType": "string"},
+  exit_node_allow_lan_access_boolean: {"key": "exit-node-allow-lan-access", "kind": "boolean", "sourceType": "bool"},
+  primary_key_string: {"key": "primary-key", "kind": "string", "sourceType": "string"},
+  explicit_nonce_ciphersuites_list: {"key": "explicit-nonce-ciphersuites", "kind": "list", "sourceType": "[]uint16", "itemKind": "number"},
+  defer_instance_derived_write_time_map: {"key": "defer-instance-derived-write-time", "kind": "map", "sourceType": "TLSMirrorTimeSpec"},
+  transport_layer_padding_map: {"key": "transport-layer-padding", "kind": "map", "sourceType": "TLSMirrorTransportLayerPadding"},
+  connection_enrolment_map: {"key": "connection-enrolment", "kind": "map", "sourceType": "TLSMirrorConnectionEnrolment"},
+  embedded_traffic_generator_map: {"key": "embedded-traffic-generator", "kind": "map", "sourceType": "TLSMirrorTrafficGenerator"},
+  sequence_watermarking_enabled_boolean: {"key": "sequence-watermarking-enabled", "kind": "boolean", "sourceType": "bool"},
+  primary_ingress_outbound_string: {"key": "primary-ingress-outbound", "kind": "string", "sourceType": "string"},
+  primary_egress_outbound_string: {"key": "primary-egress-outbound", "kind": "string", "sourceType": "string"},
+  base_nanoseconds_number: {"key": "base-nanoseconds", "kind": "number", "sourceType": "uint64"},
+  uniform_random_multiplier_nanoseconds_number: {"key": "uniform-random-multiplier-nanoseconds", "kind": "number", "sourceType": "uint64"},
+  steps_list: {"key": "steps", "kind": "list", "sourceType": "[]TLSMirrorTrafficStep", "itemKind": "map", "itemSchema": "TLSMirrorTrafficStep"},
+  method_string: {"key": "method", "kind": "string", "sourceType": "string"},
+  headers_list: {"key": "headers", "kind": "list", "sourceType": "[]TLSMirrorTrafficHeader", "itemKind": "map", "itemSchema": "TLSMirrorTrafficHeader"},
+  next_step_list: {"key": "next-step", "kind": "list", "sourceType": "[]TLSMirrorTrafficTransferCandidate", "itemKind": "map", "itemSchema": "TLSMirrorTrafficTransferCandidate"},
+  connection_ready_boolean: {"key": "connection-ready", "kind": "boolean", "sourceType": "bool"},
+  connection_recall_exit_boolean: {"key": "connection-recall-exit", "kind": "boolean", "sourceType": "bool"},
+  wait_time_map: {"key": "wait-time", "kind": "map", "sourceType": "TLSMirrorTimeSpec"},
+  h2_do_not_wait_for_download_finish_boolean: {"key": "h2-do-not-wait-for-download-finish", "kind": "boolean", "sourceType": "bool"},
+  value_string: {"key": "value", "kind": "string", "sourceType": "string"},
+  values_list: {"key": "values", "kind": "list", "sourceType": "[]string", "itemKind": "string"},
+  weight_number: {"key": "weight", "kind": "number", "sourceType": "int32"},
+  goto_location_number: {"key": "goto-location", "kind": "number", "sourceType": "int"},
+  network_string_2e97da: {"key": "network", "kind": "string", "sourceType": "string", "choices": ["tcp", "ws", "grpc", "http", "h2"]},
+  reality_opts_map: {"key": "reality-opts", "kind": "map", "sourceType": "RealityOptions"},
+  grpc_opts_map: {"key": "grpc-opts", "kind": "map", "sourceType": "GrpcOptions"},
+  ws_opts_map: {"key": "ws-opts", "kind": "map", "sourceType": "WSOptions"},
+  ss_opts_map: {"key": "ss-opts", "kind": "map", "sourceType": "TrojanSSOption"},
+  health_check_boolean: {"key": "health-check", "kind": "boolean", "sourceType": "bool"},
+  quic_boolean: {"key": "quic", "kind": "boolean", "sourceType": "bool"},
+  uuid_string: {"key": "uuid", "kind": "string", "sourceType": "string"},
+  heartbeat_interval_number: {"key": "heartbeat-interval", "kind": "number", "sourceType": "int"},
+  reduce_rtt_boolean: {"key": "reduce-rtt", "kind": "boolean", "sourceType": "bool"},
+  request_timeout_number: {"key": "request-timeout", "kind": "number", "sourceType": "int"},
+  udp_relay_mode_string: {"key": "udp-relay-mode", "kind": "string", "sourceType": "string"},
+  disable_sni_boolean: {"key": "disable-sni", "kind": "boolean", "sourceType": "bool"},
+  udp_over_stream_version_number: {"key": "udp-over-stream-version", "kind": "number", "sourceType": "int"},
+  uuid_string_16c6e3: {"key": "uuid", "kind": "string", "sourceType": "string", "required": true},
+  flow_string: {"key": "flow", "kind": "string", "sourceType": "string"},
+  packet_addr_boolean: {"key": "packet-addr", "kind": "boolean", "sourceType": "bool"},
+  xudp_boolean: {"key": "xudp", "kind": "boolean", "sourceType": "bool"},
+  packet_encoding_string: {"key": "packet-encoding", "kind": "string", "sourceType": "string"},
+  encryption_string: {"key": "encryption", "kind": "string", "sourceType": "string"},
+  network_string_c9454b: {"key": "network", "kind": "string", "sourceType": "string", "choices": ["tcp", "ws", "grpc", "http", "h2", "xhttp"]},
+  http_opts_map: {"key": "http-opts", "kind": "map", "sourceType": "HTTPOptions"},
+  h2_opts_map: {"key": "h2-opts", "kind": "map", "sourceType": "HTTP2Options"},
+  xhttp_opts_map: {"key": "xhttp-opts", "kind": "map", "sourceType": "XHTTPOptions"},
+  ws_headers_map: {"key": "ws-headers", "kind": "map", "sourceType": "map[string]string"},
+  servername_string: {"key": "servername", "kind": "string", "sourceType": "string"},
+  no_grpc_header_boolean: {"key": "no-grpc-header", "kind": "boolean", "sourceType": "bool"},
+  x_padding_bytes_string: {"key": "x-padding-bytes", "kind": "string", "sourceType": "string"},
+  x_padding_obfs_mode_boolean: {"key": "x-padding-obfs-mode", "kind": "boolean", "sourceType": "bool"},
+  x_padding_key_string: {"key": "x-padding-key", "kind": "string", "sourceType": "string"},
+  x_padding_header_string: {"key": "x-padding-header", "kind": "string", "sourceType": "string"},
+  x_padding_placement_string: {"key": "x-padding-placement", "kind": "string", "sourceType": "string"},
+  x_padding_method_string: {"key": "x-padding-method", "kind": "string", "sourceType": "string"},
+  uplink_http_method_string: {"key": "uplink-http-method", "kind": "string", "sourceType": "string"},
+  session_placement_string: {"key": "session-placement", "kind": "string", "sourceType": "string"},
+  session_key_string: {"key": "session-key", "kind": "string", "sourceType": "string"},
+  session_table_string: {"key": "session-table", "kind": "string", "sourceType": "string"},
+  session_length_string: {"key": "session-length", "kind": "string", "sourceType": "string"},
+  seq_placement_string: {"key": "seq-placement", "kind": "string", "sourceType": "string"},
+  seq_key_string: {"key": "seq-key", "kind": "string", "sourceType": "string"},
+  uplink_data_placement_string: {"key": "uplink-data-placement", "kind": "string", "sourceType": "string"},
+  uplink_data_key_string: {"key": "uplink-data-key", "kind": "string", "sourceType": "string"},
+  uplink_chunk_size_string: {"key": "uplink-chunk-size", "kind": "string", "sourceType": "string"},
+  sc_max_each_post_bytes_string: {"key": "sc-max-each-post-bytes", "kind": "string", "sourceType": "string"},
+  sc_min_posts_interval_ms_string: {"key": "sc-min-posts-interval-ms", "kind": "string", "sourceType": "string"},
+  reuse_settings_map: {"key": "reuse-settings", "kind": "map", "sourceType": "XHTTPReuseSettings"},
+  download_settings_map: {"key": "download-settings", "kind": "map", "sourceType": "XHTTPDownloadSettings"},
+  max_concurrency_string: {"key": "max-concurrency", "kind": "string", "sourceType": "string"},
+  max_connections_string: {"key": "max-connections", "kind": "string", "sourceType": "string"},
+  c_max_reuse_times_string: {"key": "c-max-reuse-times", "kind": "string", "sourceType": "string"},
+  h_max_request_times_string: {"key": "h-max-request-times", "kind": "string", "sourceType": "string"},
+  h_max_reusable_secs_string: {"key": "h-max-reusable-secs", "kind": "string", "sourceType": "string"},
+  h_keep_alive_period_number: {"key": "h-keep-alive-period", "kind": "number", "sourceType": "int"},
+  alterId_number: {"key": "alterId", "kind": "number", "sourceType": "int", "required": true},
+  tlsmirror_opts_map: {"key": "tlsmirror-opts", "kind": "map", "sourceType": "TLSMirrorOptions"},
+  mekya_opts_map: {"key": "mekya-opts", "kind": "map", "sourceType": "MekyaOptions"},
+  mkcp_opts_map: {"key": "mkcp-opts", "kind": "map", "sourceType": "MKCPOptions"},
+  global_padding_boolean: {"key": "global-padding", "kind": "boolean", "sourceType": "bool"},
+  authenticated_length_boolean: {"key": "authenticated-length", "kind": "boolean", "sourceType": "bool"},
+  tti_number: {"key": "tti", "kind": "number", "sourceType": "uint32"},
+  uplink_capacity_number: {"key": "uplink-capacity", "kind": "number", "sourceType": "uint32"},
+  downlink_capacity_number: {"key": "downlink-capacity", "kind": "number", "sourceType": "uint32"},
+  congestion_boolean: {"key": "congestion", "kind": "boolean", "sourceType": "bool"},
+  write_buffer_number: {"key": "write-buffer", "kind": "number", "sourceType": "uint32"},
+  read_buffer_number: {"key": "read-buffer", "kind": "number", "sourceType": "uint32"},
+  seed_string: {"key": "seed", "kind": "string", "sourceType": "string"},
+  header_string: {"key": "header", "kind": "string", "sourceType": "string"},
+  h2_pool_size_number: {"key": "h2-pool-size", "kind": "number", "sourceType": "int"},
+  max_write_delay_number: {"key": "max-write-delay", "kind": "number", "sourceType": "int"},
+  max_request_size_number: {"key": "max-request-size", "kind": "number", "sourceType": "int"},
+  polling_interval_initial_number: {"key": "polling-interval-initial", "kind": "number", "sourceType": "int"},
+  max_write_size_number: {"key": "max-write-size", "kind": "number", "sourceType": "int"},
+  max_write_duration_ms_number: {"key": "max-write-duration-ms", "kind": "number", "sourceType": "int"},
+  max_simultaneous_write_connection_number: {"key": "max-simultaneous-write-connection", "kind": "number", "sourceType": "int"},
+  packet_writing_buffer_number: {"key": "packet-writing-buffer", "kind": "number", "sourceType": "int"},
+  kcp_map: {"key": "kcp", "kind": "map", "sourceType": "MKCPOptions"},
+  path_list: {"key": "path", "kind": "list", "sourceType": "[]string", "itemKind": "string"},
+  headers_map_31cd12: {"key": "headers", "kind": "map", "sourceType": "map[string][]string"},
+  host_list: {"key": "host", "kind": "list", "sourceType": "[]string", "itemKind": "string"},
+  grpc_service_name_string: {"key": "grpc-service-name", "kind": "string", "sourceType": "string"},
+  grpc_user_agent_string: {"key": "grpc-user-agent", "kind": "string", "sourceType": "string"},
+  ping_interval_number: {"key": "ping-interval", "kind": "number", "sourceType": "int"},
+  max_early_data_number: {"key": "max-early-data", "kind": "number", "sourceType": "int"},
+  early_data_header_name_string: {"key": "early-data-header-name", "kind": "string", "sourceType": "string"},
+  v2ray_http_upgrade_boolean: {"key": "v2ray-http-upgrade", "kind": "boolean", "sourceType": "bool"},
+  v2ray_http_upgrade_fast_open_boolean: {"key": "v2ray-http-upgrade-fast-open", "kind": "boolean", "sourceType": "bool"},
+  public_key_string_ea9dfb: {"key": "public-key", "kind": "string", "sourceType": "string"},
+  pre_shared_key_string: {"key": "pre-shared-key", "kind": "string", "sourceType": "string"},
+  reserved_list: {"key": "reserved", "kind": "list", "sourceType": "[]uint8", "itemKind": "number"},
+  allowed_ips_list: {"key": "allowed-ips", "kind": "list", "sourceType": "[]string", "itemKind": "string"},
+  workers_number: {"key": "workers", "kind": "number", "sourceType": "int"},
+  persistent_keepalive_number: {"key": "persistent-keepalive", "kind": "number", "sourceType": "int"},
+  amnezia_wg_option_map: {"key": "amnezia-wg-option", "kind": "map", "sourceType": "AmneziaWGOption"},
+  peers_list_c271ba: {"key": "peers", "kind": "list", "sourceType": "[]WireGuardPeerOption", "itemKind": "map", "itemSchema": "WireGuardPeerOption"},
+  refresh_server_ip_interval_number: {"key": "refresh-server-ip-interval", "kind": "number", "sourceType": "int"},
+  jc_number: {"key": "jc", "kind": "number", "sourceType": "int"},
+  jmin_number: {"key": "jmin", "kind": "number", "sourceType": "int"},
+  jmax_number: {"key": "jmax", "kind": "number", "sourceType": "int"},
+  s1_number: {"key": "s1", "kind": "number", "sourceType": "int"},
+  s2_number: {"key": "s2", "kind": "number", "sourceType": "int"},
+  s3_number: {"key": "s3", "kind": "number", "sourceType": "int"},
+  s4_number: {"key": "s4", "kind": "number", "sourceType": "int"},
+  h1_string: {"key": "h1", "kind": "string", "sourceType": "string"},
+  h2_string: {"key": "h2", "kind": "string", "sourceType": "string"},
+  h3_string: {"key": "h3", "kind": "string", "sourceType": "string"},
+  h4_string: {"key": "h4", "kind": "string", "sourceType": "string"},
+  i1_string: {"key": "i1", "kind": "string", "sourceType": "string"},
+  i2_string: {"key": "i2", "kind": "string", "sourceType": "string"},
+  i3_string: {"key": "i3", "kind": "string", "sourceType": "string"},
+  i4_string: {"key": "i4", "kind": "string", "sourceType": "string"},
+  i5_string: {"key": "i5", "kind": "string", "sourceType": "string"},
+  j1_string: {"key": "j1", "kind": "string", "sourceType": "string"},
+  j2_string: {"key": "j2", "kind": "string", "sourceType": "string"},
+  j3_string: {"key": "j3", "kind": "string", "sourceType": "string"},
+  itime_number: {"key": "itime", "kind": "number", "sourceType": "int64"},
+  header_protection_key_string: {"key": "header-protection-key", "kind": "string", "sourceType": "string"},
+  content_padding_addition_string: {"key": "content-padding-addition", "kind": "string", "sourceType": "string"},
+  rekey_after_time_string: {"key": "rekey-after-time", "kind": "string", "sourceType": "string"},
+  rekey_timeout_string: {"key": "rekey-timeout", "kind": "string", "sourceType": "string"},
+  reject_after_time_string: {"key": "reject-after-time", "kind": "string", "sourceType": "string"},
+  keepalive_timeout_string: {"key": "keepalive-timeout", "kind": "string", "sourceType": "string"},
+  max_handshake_attempts_string: {"key": "max-handshake-attempts", "kind": "string", "sourceType": "string"},
+  random_trailers_boolean: {"key": "random-trailers", "kind": "boolean", "sourceType": "bool"},
+  disable_cookies_boolean: {"key": "disable-cookies", "kind": "boolean", "sourceType": "bool"},
+  network_string_ce4a07: {"key": "network", "kind": "string", "sourceType": "string", "required": true},
+  identity_secret_string: {"key": "identity-secret", "kind": "string", "sourceType": "string"},
+  planet_string: {"key": "planet", "kind": "string", "sourceType": "string"},
+  physical_mtu_number: {"key": "physical-mtu", "kind": "number", "sourceType": "int"},
+  low_bandwidth_boolean: {"key": "low-bandwidth", "kind": "boolean", "sourceType": "bool"},
+  encrypted_hello_boolean: {"key": "encrypted-hello", "kind": "boolean", "sourceType": "bool"},
+  primary_port_number: {"key": "primary-port", "kind": "number", "sourceType": "int"},
+  secondary_port_number: {"key": "secondary-port", "kind": "number", "sourceType": "int"},
+  tcp_fallback_mode_string: {"key": "tcp-fallback-mode", "kind": "string", "sourceType": "string"},
+  tcp_fallback_relay_string: {"key": "tcp-fallback-relay", "kind": "string", "sourceType": "string"},
+  orbit_list: {"key": "orbit", "kind": "list", "sourceType": "[]ZeroTierOrbitOption", "itemKind": "map", "itemSchema": "ZeroTierOrbitOption"},
+  remote_trace_target_string: {"key": "remote-trace-target", "kind": "string", "sourceType": "string"},
+  remote_trace_level_number: {"key": "remote-trace-level", "kind": "number", "sourceType": "uint64"},
+  world_string: {"key": "world", "kind": "string", "sourceType": "string", "required": true},
+  seed_string_600ded: {"key": "seed", "kind": "string", "sourceType": "string", "required": true},
+  ip_version_string_072f87: {"key": "ip-version", "kind": "string", "sourceType": "string"},
+  additional_prefix_string: {"key": "additional-prefix", "kind": "string", "sourceType": "string"},
+  additional_suffix_string: {"key": "additional-suffix", "kind": "string", "sourceType": "string"},
+  proxy_name_list: {"key": "proxy-name", "kind": "list", "sourceType": "[]overrideProxyNameSchema", "itemKind": "map", "itemSchema": "overrideProxyNameSchema"},
+  override_expr_list: {"key": "override-expr", "kind": "list", "sourceType": "[]OverrideExpr"},
+  pattern_string: {"key": "pattern", "kind": "string", "sourceType": "regexp2.Regexp", "required": true},
+  target_string: {"key": "target", "kind": "string", "sourceType": "string", "required": true},
+  enable_boolean_ea7caf: {"key": "enable", "kind": "boolean", "sourceType": "bool", "required": true},
+  type_string_d90d4b: {"key": "type", "kind": "string", "sourceType": "string", "required": true},
+  behavior_string_4d61d6: {"key": "behavior", "kind": "string", "sourceType": "string", "required": true},
+  format_string_c14ab7: {"key": "format", "kind": "string", "sourceType": "string"},
 }
+export const schema: Record<string, Field[]> = {
+  RawCors: [
+    fields.allow_origins_list!, fields.allow_private_network_boolean!,
+  ],
+  RawDNS: [
+    fields.enable_boolean!, fields.prefer_h3_boolean!, fields.ipv6_boolean!, fields.ipv6_timeout_number!, fields.use_hosts_boolean!, fields.use_system_hosts_boolean!,
+    fields.respect_rules_boolean!, fields.nameserver_list!, fields.fallback_list!, fields.fallback_filter_map!, fields.fallback_lazy_query_boolean!, fields.listen_string!,
+    fields.listen_routing_mark_number!, fields.enhanced_mode_string!, fields.fake_ip_range_string!, fields.fake_ip_range6_string!, fields.fake_ip_filter_list!, fields.fake_ip_filter_mode_string!,
+    fields.fake_ip_ttl_number!, fields.default_nameserver_list!, fields.cache_algorithm_string!, fields.cache_max_size_number!, fields.nameserver_policy_map!, fields.proxy_server_nameserver_list!,
+    fields.proxy_server_nameserver_policy_map!, fields.direct_nameserver_list!, fields.direct_nameserver_follow_policy_boolean!,
+  ],
+  RawFallbackFilter: [
+    fields.geoip_boolean!, fields.geoip_code_string!, fields.ipcidr_list!, fields.domain_list!, fields.geosite_list!,
+  ],
+  RawClashForAndroid: [
+    fields.append_system_dns_boolean!, fields.ui_subtitle_pattern_string!,
+  ],
+  RawNTP: [
+    fields.enable_boolean!, fields.server_string!, fields.port_number!, fields.interval_number!, fields.dialer_proxy_string!, fields.write_to_system_boolean!,
+  ],
+  RawTun: [
+    fields.enable_boolean!, fields.device_string!, fields.stack_string!, fields.dns_mode_string!, fields.dns_hijack_list!, fields.auto_route_boolean!,
+    fields.auto_detect_interface_boolean!, fields.mtu_number!, fields.gso_boolean!, fields.gso_max_size_number!, fields.inet4_address_list!, fields.inet6_address_list!,
+    fields.iproute2_table_index_number!, fields.iproute2_rule_index_number!, fields.auto_redirect_boolean!, fields.auto_redirect_input_mark_number!, fields.auto_redirect_output_mark_number!, fields.auto_redirect_iproute2_fallback_rule_index_number!,
+    fields.loopback_address_list!, fields.strict_route_boolean!, fields.route_address_list!, fields.route_address_set_list!, fields.route_exclude_address_list!, fields.route_exclude_address_set_list!,
+    fields.include_interface_list!, fields.exclude_interface_list!, fields.include_uid_list!, fields.include_uid_range_list!, fields.exclude_uid_list!, fields.exclude_uid_range_list!,
+    fields.exclude_src_port_list!, fields.exclude_src_port_range_list!, fields.exclude_dst_port_list!, fields.exclude_dst_port_range_list!, fields.include_android_user_list!, fields.include_package_list!,
+    fields.exclude_package_list!, fields.include_mac_address_list!, fields.exclude_mac_address_list!, fields.endpoint_independent_nat_boolean!, fields.udp_timeout_number!, fields.icmp_timeout_number!,
+    fields.disable_icmp_forwarding_boolean!, fields.congestion_controller_string!, fields.file_descriptor_number!, fields.inet4_route_address_list!, fields.inet6_route_address_list!, fields.inet4_route_exclude_address_list!,
+    fields.inet6_route_exclude_address_list!, fields.recvmsgx_boolean!, fields.sendmsgx_boolean!, fields.processors_per_channel_number!,
+  ],
+  RawTuicServer: [
+    fields.enable_boolean!, fields.listen_string!, fields.token_list!, fields.users_map!, fields.certificate_string!, fields.private_key_string!,
+    fields.congestion_controller_string!, fields.max_idle_time_number!, fields.authentication_timeout_number!, fields.alpn_list!, fields.max_udp_relay_packet_size_number!, fields.cwnd_number!,
+  ],
+  RawIPTables: [
+    fields.enable_boolean!, fields.inbound_interface_string!, fields.bypass_list!, fields.dns_redirect_boolean!,
+  ],
+  RawExperimental: [
+    fields.fingerprints_list!, fields.quic_go_disable_gso_boolean!, fields.quic_go_disable_ecn_boolean!, fields.dialer_ip4p_convert_boolean!,
+  ],
+  RawProfile: [
+    fields.store_selected_boolean!, fields.store_fake_ip_boolean!,
+  ],
+  RawGeoXUrl: [
+    fields.geoip_string!, fields.mmdb_string!, fields.asn_string!, fields.geosite_string!,
+  ],
+  RawSniffer: [
+    fields.enable_boolean!, fields.override_destination_boolean!, fields.sniffing_list!, fields.force_domain_list!, fields.skip_src_address_list!, fields.skip_dst_address_list!,
+    fields.skip_domain_list!, fields.port_whitelist_list!, fields.force_dns_mapping_boolean!, fields.parse_pure_ip_boolean!, fields.sniff_map!,
+  ],
+  RawSniffingConfig: [
+    fields.ports_list!, fields.override_destination_string!,
+  ],
+  RawTLS: [
+    fields.certificate_string!, fields.private_key_string!, fields.client_auth_type_string!, fields.client_auth_cert_string!, fields.ech_key_string!, fields.custom_certifactes_list!,
+  ],
+  RawConfig: [
+    fields.port_number!, fields.socks_port_number!, fields.redir_port_number!, fields.tproxy_port_number!, fields.mixed_port_number!, fields.ss_config_string!,
+    fields.vmess_config_string!, fields.inbound_tfo_boolean!, fields.inbound_mptcp_boolean!, fields.authentication_list!, fields.skip_auth_prefixes_list!, fields.lan_allowed_ips_list!,
+    fields.lan_disallowed_ips_list!, fields.allow_lan_boolean!, fields.bind_address_string!, fields.mode_string!, fields.unified_delay_boolean!, fields.log_level_string!,
+    fields.ipv6_boolean!, fields.external_controller_string!, fields.external_controller_routing_mark_number!, fields.external_controller_pipe_string!, fields.external_controller_unix_string!, fields.external_controller_tls_string!,
+    fields.external_controller_cors_map!, fields.external_ui_string!, fields.external_ui_url_string!, fields.external_ui_name_string!, fields.external_doh_server_string!, fields.secret_string!,
+    fields.interface_name_string!, fields.routing_mark_number!, fields.tunnels_list!, fields.geo_auto_update_boolean!, fields.geo_update_interval_number!, fields.geodata_mode_boolean!,
+    fields.geodata_loader_string!, fields.geosite_matcher_string!, fields.tcp_concurrent_boolean!, fields.find_process_mode_string!, fields.global_client_fingerprint_string!, fields.global_ua_string!,
+    fields.etag_support_boolean!, fields.keep_alive_idle_number!, fields.keep_alive_interval_number!, fields.disable_keep_alive_boolean!, fields.proxy_providers_map!, fields.rule_providers_map!,
+    fields.proxies_list!, fields.proxy_groups_list!, fields.rules_list!, fields.sub_rules_map!, fields.listeners_list!, fields.hosts_map!,
+    fields.dns_map!, fields.ntp_map!, fields.tun_map!, fields.tuic_server_map!, fields.iptables_map!, fields.experimental_map!,
+    fields.profile_map!, fields.geox_url_map!, fields.sniffer_map!, fields.tls_map!, fields.clash_for_android_map!,
+  ],
+  Group: [
+    fields.name_string!, fields.type_string!, fields.proxies_list_2fb92e!, fields.use_list!, fields.url_string!, fields.interval_number!,
+    fields.timeout_number!, fields.max_failed_times_number!, fields.empty_fallback_string!, fields.lazy_boolean!, fields.disable_udp_boolean!, fields.filter_string!,
+    fields.exclude_filter_string!, fields.exclude_type_string!, fields.expected_status_string!, fields.include_all_boolean!, fields.include_all_proxies_boolean!, fields.include_all_providers_boolean!,
+    fields.hidden_boolean!, fields.icon_string!, fields.tolerance_number!, fields.strategy_string!,
+  ],
+  RuleProvider: [
+    fields.type_string_67407e!, fields.behavior_string!, fields.format_string!, fields.url_string!, fields.path_string!, fields.interval_number!,
+    fields.proxy_string!, fields.size_limit_number!, fields.payload_list!, fields.header_map!, fields.path_in_bundle_string!,
+  ],
+  ProxyProvider: [
+    fields.type_string_67407e!, fields.url_string!, fields.path_string!, fields.interval_number!, fields.proxy_string!, fields.filter_string!,
+    fields.exclude_filter_string!, fields.exclude_type_string!, fields.health_check_map!, fields.override_map!, fields.payload_list_65f51a!, fields.header_map!,
+    fields.size_limit_number!, fields.dialer_proxy_string!, fields.age_secret_key_string!,
+  ],
+  AnyTLSOption: [
+    fields.tfo_boolean!, fields.mptcp_boolean!, fields.interface_name_string!, fields.routing_mark_number!, fields.ip_version_string!, fields.dialer_proxy_string!,
+    fields.name_string_8ca643!, fields.server_string_6be15c!, fields.port_number_a44972!, fields.password_string!, fields.alpn_list_c8ee2b!, fields.sni_string!,
+    fields.ech_opts_map!, fields.shadow_tls_opts_map!, fields.restls_opts_map!, fields.jls_opts_map!, fields.client_fingerprint_string!, fields.skip_cert_verify_boolean!,
+    fields.name_cert_verify_string!, fields.fingerprint_string!, fields.certificate_string!, fields.private_key_string!, fields.udp_boolean!, fields.client_metadata_string!,
+    fields.idle_session_check_interval_number!, fields.idle_session_timeout_number!, fields.min_idle_session_number!, fields.disable_reuse_boolean!,
+  ],
+  BasicOption: [
+    fields.tfo_boolean!, fields.mptcp_boolean!, fields.interface_name_string!, fields.routing_mark_number!, fields.ip_version_string_a366cb!, fields.dialer_proxy_string!,
+  ],
+  DirectOption: [
+    fields.tfo_boolean!, fields.mptcp_boolean!, fields.interface_name_string!, fields.routing_mark_number!, fields.ip_version_string!, fields.dialer_proxy_string!,
+    fields.name_string_8ca643!,
+  ],
+  DnsOption: [
+    fields.tfo_boolean!, fields.mptcp_boolean!, fields.interface_name_string!, fields.routing_mark_number!, fields.ip_version_string!, fields.dialer_proxy_string!,
+    fields.name_string_8ca643!,
+  ],
+  EasyTierOption: [
+    fields.tfo_boolean!, fields.mptcp_boolean!, fields.interface_name_string!, fields.routing_mark_number!, fields.ip_version_string!, fields.dialer_proxy_string!,
+    fields.name_string_8ca643!, fields.network_name_string!, fields.network_secret_string!, fields.hostname_string!, fields.ipv4_string!, fields.dhcp_boolean!,
+    fields.peers_list!, fields.listeners_list_1437da!, fields.no_listener_boolean!, fields.mapped_listeners_list!, fields.exit_nodes_list!, fields.proxy_networks_list!,
+    fields.instance_name_string!, fields.state_dir_string!, fields.udp_boolean!, fields.accept_dns_boolean!, fields.enable_exit_node_boolean!, fields.enable_encryption_boolean!,
+    fields.encryption_algorithm_string!, fields.private_mode_boolean!, fields.latency_first_boolean!, fields.disable_p2p_boolean!, fields.enable_kcp_proxy_boolean!, fields.disable_kcp_input_boolean!,
+    fields.enable_quic_proxy_boolean!, fields.disable_quic_input_boolean!, fields.mtu_number_6b173d!, fields.tld_dns_zone_string!, fields.secure_mode_boolean!, fields.local_private_key_string!,
+    fields.local_public_key_string!,
+  ],
+  ECHOptions: [
+    fields.enable_boolean!, fields.config_string!, fields.query_server_name_string!,
+  ],
+  GostRelayOption: [
+    fields.tfo_boolean!, fields.mptcp_boolean!, fields.interface_name_string!, fields.routing_mark_number!, fields.ip_version_string!, fields.dialer_proxy_string!,
+    fields.name_string_8ca643!, fields.server_string_6be15c!, fields.port_number_a44972!, fields.forward_boolean!, fields.udp_boolean!, fields.tls_boolean!,
+    fields.mux_boolean!, fields.sni_string!, fields.username_string!, fields.password_string_f90f55!, fields.skip_cert_verify_boolean!, fields.name_cert_verify_string!,
+    fields.fingerprint_string!, fields.certificate_string!, fields.private_key_string!, fields.client_fingerprint_string!,
+  ],
+  HttpOption: [
+    fields.tfo_boolean!, fields.mptcp_boolean!, fields.interface_name_string!, fields.routing_mark_number!, fields.ip_version_string!, fields.dialer_proxy_string!,
+    fields.name_string_8ca643!, fields.server_string_6be15c!, fields.port_number_a44972!, fields.username_string!, fields.password_string_f90f55!, fields.tls_boolean!,
+    fields.sni_string!, fields.skip_cert_verify_boolean!, fields.name_cert_verify_string!, fields.fingerprint_string!, fields.certificate_string!, fields.private_key_string!,
+    fields.headers_map!,
+  ],
+  HysteriaOption: [
+    fields.tfo_boolean!, fields.mptcp_boolean!, fields.interface_name_string!, fields.routing_mark_number!, fields.ip_version_string!, fields.dialer_proxy_string!,
+    fields.name_string_8ca643!, fields.server_string_6be15c!, fields.port_number!, fields.ports_string!, fields.protocol_string!, fields.obfs_protocol_string!,
+    fields.up_string!, fields.up_speed_number!, fields.down_string!, fields.down_speed_number!, fields.auth_string!, fields.auth_str_string!,
+    fields.obfs_string!, fields.sni_string!, fields.ech_opts_map!, fields.skip_cert_verify_boolean!, fields.name_cert_verify_string!, fields.fingerprint_string!,
+    fields.certificate_string!, fields.private_key_string!, fields.alpn_list_c8ee2b!, fields.recv_window_conn_number!, fields.recv_window_number!, fields.disable_mtu_discovery_boolean!,
+    fields.fast_open_boolean!, fields.hop_interval_number!,
+  ],
+  Hysteria2Option: [
+    fields.tfo_boolean!, fields.mptcp_boolean!, fields.interface_name_string!, fields.routing_mark_number!, fields.ip_version_string!, fields.dialer_proxy_string!,
+    fields.name_string_8ca643!, fields.server_string_6be15c!, fields.port_number!, fields.ports_string!, fields.hop_interval_string!, fields.up_string_20f98d!,
+    fields.down_string_e07647!, fields.password_string_f90f55!, fields.obfs_string!, fields.obfs_password_string!, fields.obfs_min_packet_size_number!, fields.obfs_max_packet_size_number!,
+    fields.sni_string!, fields.ech_opts_map!, fields.skip_cert_verify_boolean!, fields.name_cert_verify_string!, fields.fingerprint_string!, fields.certificate_string!,
+    fields.private_key_string!, fields.alpn_list_c8ee2b!, fields.cwnd_number!, fields.bbr_profile_string!, fields.udp_mtu_number!, fields.handshake_timeout_number!,
+    fields.realm_opts_map!, fields.initial_stream_receive_window_number!, fields.max_stream_receive_window_number!, fields.initial_connection_receive_window_number!, fields.max_connection_receive_window_number!,
+  ],
+  Hysteria2RealmOption: [
+    fields.enable_boolean!, fields.server_url_string!, fields.token_string!, fields.realm_id_string!, fields.stun_servers_list!, fields.sni_string!,
+    fields.skip_cert_verify_boolean!, fields.name_cert_verify_string!, fields.fingerprint_string!, fields.certificate_string!, fields.private_key_string!, fields.alpn_list_c8ee2b!,
+  ],
+  JLSOptions: [
+    fields.username_string_115ccf!, fields.password_string!,
+  ],
+  MasqueOption: [
+    fields.tfo_boolean!, fields.mptcp_boolean!, fields.interface_name_string!, fields.routing_mark_number!, fields.ip_version_string!, fields.dialer_proxy_string!,
+    fields.name_string_8ca643!, fields.server_string_6be15c!, fields.port_number_a44972!, fields.private_key_string_4d80a5!, fields.public_key_string!, fields.ip_string!,
+    fields.ipv6_string!, fields.uri_string!, fields.sni_string!, fields.mtu_number_6b173d!, fields.udp_boolean!, fields.handshake_timeout_number!,
+    fields.skip_cert_verify_boolean!, fields.name_cert_verify_string!, fields.network_string!, fields.congestion_controller_string!, fields.cwnd_number!, fields.bbr_profile_string!,
+    fields.ip_stack_map!, fields.remote_dns_resolve_boolean!, fields.dns_list!,
+  ],
+  MieruOption: [
+    fields.tfo_boolean!, fields.mptcp_boolean!, fields.interface_name_string!, fields.routing_mark_number!, fields.ip_version_string!, fields.dialer_proxy_string!,
+    fields.name_string_8ca643!, fields.server_string_6be15c!, fields.port_number!, fields.port_range_string!, fields.transport_string!, fields.udp_boolean!,
+    fields.username_string_115ccf!, fields.password_string!, fields.multiplexing_string!, fields.handshake_mode_string!, fields.traffic_pattern_string!,
+  ],
+  OpenVPNOption: [
+    fields.tfo_boolean!, fields.mptcp_boolean!, fields.interface_name_string!, fields.routing_mark_number!, fields.ip_version_string!, fields.dialer_proxy_string!,
+    fields.name_string_8ca643!, fields.server_string_6be15c!, fields.port_number_a44972!, fields.proto_string!, fields.dev_string!, fields.cipher_string!,
+    fields.data_ciphers_list!, fields.data_ciphers_fallback_string!, fields.auth_string!, fields.comp_lzo_string!, fields.ca_string!, fields.cert_string!,
+    fields.key_string!, fields.tls_auth_string!, fields.key_direction_string!, fields.tls_crypt_string!, fields.tls_crypt_v2_string!, fields.username_string!,
+    fields.password_string_f90f55!, fields.peer_info_map!, fields.ping_number!, fields.ping_restart_number!, fields.tran_window_number!, fields.handshake_timeout_number!,
+    fields.mtu_number_6b173d!, fields.udp_boolean!, fields.ip_stack_map!, fields.remote_dns_resolve_boolean!, fields.dns_list!,
+  ],
+  RealityOptions: [
+    fields.public_key_string!, fields.short_id_string!, fields.support_x25519mlkem768_boolean!,
+  ],
+  RejectOption: [
+    fields.tfo_boolean!, fields.mptcp_boolean!, fields.interface_name_string!, fields.routing_mark_number!, fields.ip_version_string!, fields.dialer_proxy_string!,
+    fields.name_string_8ca643!,
+  ],
+  RematchOption: [
+    fields.tfo_boolean!, fields.mptcp_boolean!, fields.interface_name_string!, fields.routing_mark_number!, fields.ip_version_string!, fields.dialer_proxy_string!,
+    fields.name_string_8ca643!, fields.target_rematch_name_string!, fields.target_sub_rule_string!,
+  ],
+  RestlsOptions: [
+    fields.password_string_f90f55!, fields.version_hint_string!, fields.restls_script_string!,
+  ],
+  ShadowQuicOption: [
+    fields.tfo_boolean!, fields.mptcp_boolean!, fields.interface_name_string!, fields.routing_mark_number!, fields.ip_version_string!, fields.dialer_proxy_string!,
+    fields.name_string_8ca643!, fields.server_string_6be15c!, fields.port_number_a44972!, fields.username_string!, fields.password_string_f90f55!, fields.sni_string!,
+    fields.alpn_list_c8ee2b!, fields.quic_versions_list!, fields.udp_over_stream_boolean!, fields.zero_rtt_boolean!, fields.keep_alive_interval_number!, fields.congestion_controller_string!,
+    fields.up_string_20f98d!, fields.down_string_e07647!, fields.cwnd_number!, fields.bbr_profile_string!, fields.recv_window_conn_number!, fields.recv_window_number!,
+    fields.disable_mtu_discovery_boolean!, fields.max_datagram_frame_size_number!, fields.max_open_streams_number!,
+  ],
+  ShadowSocksOption: [
+    fields.tfo_boolean!, fields.mptcp_boolean!, fields.interface_name_string!, fields.routing_mark_number!, fields.ip_version_string!, fields.dialer_proxy_string!,
+    fields.name_string_8ca643!, fields.server_string_6be15c!, fields.port_number_a44972!, fields.password_string!, fields.cipher_string_516884!, fields.udp_boolean!,
+    fields.plugin_string!, fields.plugin_opts_map!, fields.udp_over_tcp_boolean!, fields.udp_over_tcp_version_number!, fields.client_fingerprint_string!,
+  ],
+  ShadowSocksROption: [
+    fields.tfo_boolean!, fields.mptcp_boolean!, fields.interface_name_string!, fields.routing_mark_number!, fields.ip_version_string!, fields.dialer_proxy_string!,
+    fields.name_string_8ca643!, fields.server_string_6be15c!, fields.port_number_a44972!, fields.password_string!, fields.cipher_string_516884!, fields.obfs_string_229a72!,
+    fields.obfs_param_string!, fields.protocol_string_6ca798!, fields.protocol_param_string!, fields.udp_boolean!,
+  ],
+  ShadowTLSOptions: [
+    fields.password_string_f90f55!, fields.version_number!,
+  ],
+  SingMuxOption: [
+    fields.enabled_boolean!, fields.protocol_string!, fields.max_connections_number!, fields.min_streams_number!, fields.max_streams_number!, fields.padding_boolean!,
+    fields.statistic_boolean!, fields.only_tcp_boolean!, fields.brutal_opts_map!,
+  ],
+  BrutalOption: [
+    fields.enabled_boolean!, fields.up_string_20f98d!, fields.down_string_e07647!,
+  ],
+  SnellOption: [
+    fields.tfo_boolean!, fields.mptcp_boolean!, fields.interface_name_string!, fields.routing_mark_number!, fields.ip_version_string!, fields.dialer_proxy_string!,
+    fields.name_string_8ca643!, fields.server_string_6be15c!, fields.port_number_a44972!, fields.psk_string!, fields.udp_boolean!, fields.version_number!,
+    fields.reuse_boolean!, fields.mode_string_b2774a!, fields.obfs_opts_map!, fields.client_fingerprint_string!,
+  ],
+  Socks5Option: [
+    fields.tfo_boolean!, fields.mptcp_boolean!, fields.interface_name_string!, fields.routing_mark_number!, fields.ip_version_string!, fields.dialer_proxy_string!,
+    fields.name_string_8ca643!, fields.server_string_6be15c!, fields.port_number_a44972!, fields.username_string!, fields.password_string_f90f55!, fields.tls_boolean!,
+    fields.udp_boolean!, fields.skip_cert_verify_boolean!, fields.name_cert_verify_string!, fields.fingerprint_string!, fields.certificate_string!, fields.private_key_string!,
+  ],
+  SshOption: [
+    fields.tfo_boolean!, fields.mptcp_boolean!, fields.interface_name_string!, fields.routing_mark_number!, fields.ip_version_string!, fields.dialer_proxy_string!,
+    fields.name_string_8ca643!, fields.server_string_6be15c!, fields.port_number_a44972!, fields.username_string_115ccf!, fields.password_string_f90f55!, fields.private_key_string!,
+    fields.private_key_passphrase_string!, fields.host_key_list!, fields.host_key_algorithms_list!,
+  ],
+  SudokuOption: [
+    fields.tfo_boolean!, fields.mptcp_boolean!, fields.interface_name_string!, fields.routing_mark_number!, fields.ip_version_string!, fields.dialer_proxy_string!,
+    fields.name_string_8ca643!, fields.server_string_6be15c!, fields.port_number_a44972!, fields.key_string_5154e5!, fields.aead_method_string!, fields.padding_min_number!,
+    fields.padding_max_number!, fields.table_type_string!, fields.enable_pure_downlink_boolean!, fields.http_mask_boolean!, fields.http_mask_mode_string!, fields.http_mask_tls_boolean!,
+    fields.http_mask_host_string!, fields.path_root_string!, fields.multiplex_string!, fields.http_mask_multiplex_string!, fields.httpmask_map!, fields.custom_table_string!,
+    fields.custom_tables_list!,
+  ],
+  SudokuHTTPMaskOptions: [
+    fields.disable_boolean!, fields.mode_string_b2774a!, fields.tls_boolean!, fields.host_string!, fields.path_root_string!, fields.multiplex_string!,
+  ],
+  TailscaleOption: [
+    fields.tfo_boolean!, fields.mptcp_boolean!, fields.interface_name_string!, fields.routing_mark_number!, fields.ip_version_string!, fields.dialer_proxy_string!,
+    fields.name_string_8ca643!, fields.hostname_string!, fields.auth_key_string!, fields.control_url_string!, fields.state_dir_string!, fields.ephemeral_boolean!,
+    fields.udp_boolean!, fields.accept_routes_boolean!, fields.exit_node_string!, fields.exit_node_allow_lan_access_boolean!,
+  ],
+  TLSMirrorOptions: [
+    fields.primary_key_string!, fields.explicit_nonce_ciphersuites_list!, fields.defer_instance_derived_write_time_map!, fields.transport_layer_padding_map!, fields.connection_enrolment_map!, fields.embedded_traffic_generator_map!,
+    fields.sequence_watermarking_enabled_boolean!,
+  ],
+  TLSMirrorConnectionEnrolment: [
+    fields.primary_ingress_outbound_string!, fields.primary_egress_outbound_string!,
+  ],
+  TLSMirrorTimeSpec: [
+    fields.base_nanoseconds_number!, fields.uniform_random_multiplier_nanoseconds_number!,
+  ],
+  TLSMirrorTransportLayerPadding: [
+    fields.enabled_boolean!,
+  ],
+  TLSMirrorTrafficGenerator: [
+    fields.steps_list!,
+  ],
+  TLSMirrorTrafficStep: [
+    fields.name_string!, fields.host_string!, fields.path_string!, fields.method_string!, fields.headers_list!, fields.next_step_list!,
+    fields.connection_ready_boolean!, fields.connection_recall_exit_boolean!, fields.wait_time_map!, fields.h2_do_not_wait_for_download_finish_boolean!,
+  ],
+  TLSMirrorTrafficHeader: [
+    fields.name_string!, fields.value_string!, fields.values_list!,
+  ],
+  TLSMirrorTrafficTransferCandidate: [
+    fields.weight_number!, fields.goto_location_number!,
+  ],
+  TrojanOption: [
+    fields.tfo_boolean!, fields.mptcp_boolean!, fields.interface_name_string!, fields.routing_mark_number!, fields.ip_version_string!, fields.dialer_proxy_string!,
+    fields.name_string_8ca643!, fields.server_string_6be15c!, fields.port_number_a44972!, fields.password_string!, fields.alpn_list_c8ee2b!, fields.sni_string!,
+    fields.skip_cert_verify_boolean!, fields.name_cert_verify_string!, fields.fingerprint_string!, fields.certificate_string!, fields.private_key_string!, fields.udp_boolean!,
+    fields.network_string_2e97da!, fields.ech_opts_map!, fields.shadow_tls_opts_map!, fields.restls_opts_map!, fields.jls_opts_map!, fields.reality_opts_map!,
+    fields.grpc_opts_map!, fields.ws_opts_map!, fields.ss_opts_map!, fields.client_fingerprint_string!,
+  ],
+  TrojanSSOption: [
+    fields.enabled_boolean!, fields.method_string!, fields.password_string_f90f55!,
+  ],
+  TrustTunnelOption: [
+    fields.tfo_boolean!, fields.mptcp_boolean!, fields.interface_name_string!, fields.routing_mark_number!, fields.ip_version_string!, fields.dialer_proxy_string!,
+    fields.name_string_8ca643!, fields.server_string_6be15c!, fields.port_number_a44972!, fields.username_string!, fields.password_string_f90f55!, fields.alpn_list_c8ee2b!,
+    fields.sni_string!, fields.ech_opts_map!, fields.client_fingerprint_string!, fields.skip_cert_verify_boolean!, fields.name_cert_verify_string!, fields.fingerprint_string!,
+    fields.certificate_string!, fields.private_key_string!, fields.udp_boolean!, fields.health_check_boolean!, fields.quic_boolean!, fields.congestion_controller_string!,
+    fields.cwnd_number!, fields.bbr_profile_string!, fields.max_connections_number!, fields.min_streams_number!, fields.max_streams_number!,
+  ],
+  TuicOption: [
+    fields.tfo_boolean!, fields.mptcp_boolean!, fields.interface_name_string!, fields.routing_mark_number!, fields.ip_version_string!, fields.dialer_proxy_string!,
+    fields.name_string_8ca643!, fields.server_string_6be15c!, fields.port_number_a44972!, fields.token_string!, fields.uuid_string!, fields.password_string_f90f55!,
+    fields.ip_string!, fields.heartbeat_interval_number!, fields.alpn_list_c8ee2b!, fields.reduce_rtt_boolean!, fields.request_timeout_number!, fields.udp_relay_mode_string!,
+    fields.congestion_controller_string!, fields.disable_sni_boolean!, fields.max_udp_relay_packet_size_number!, fields.fast_open_boolean!, fields.max_open_streams_number!, fields.cwnd_number!,
+    fields.bbr_profile_string!, fields.skip_cert_verify_boolean!, fields.name_cert_verify_string!, fields.fingerprint_string!, fields.certificate_string!, fields.private_key_string!,
+    fields.recv_window_conn_number!, fields.recv_window_number!, fields.disable_mtu_discovery_boolean!, fields.max_datagram_frame_size_number!, fields.sni_string!, fields.ech_opts_map!,
+    fields.udp_over_stream_boolean!, fields.udp_over_stream_version_number!,
+  ],
+  VlessOption: [
+    fields.tfo_boolean!, fields.mptcp_boolean!, fields.interface_name_string!, fields.routing_mark_number!, fields.ip_version_string!, fields.dialer_proxy_string!,
+    fields.name_string_8ca643!, fields.server_string_6be15c!, fields.port_number_a44972!, fields.uuid_string_16c6e3!, fields.flow_string!, fields.tls_boolean!,
+    fields.alpn_list_c8ee2b!, fields.udp_boolean!, fields.packet_addr_boolean!, fields.xudp_boolean!, fields.packet_encoding_string!, fields.encryption_string!,
+    fields.network_string_c9454b!, fields.ech_opts_map!, fields.shadow_tls_opts_map!, fields.restls_opts_map!, fields.jls_opts_map!, fields.reality_opts_map!,
+    fields.http_opts_map!, fields.h2_opts_map!, fields.grpc_opts_map!, fields.ws_opts_map!, fields.xhttp_opts_map!, fields.ws_headers_map!,
+    fields.skip_cert_verify_boolean!, fields.name_cert_verify_string!, fields.fingerprint_string!, fields.certificate_string!, fields.private_key_string!, fields.servername_string!,
+    fields.client_fingerprint_string!,
+  ],
+  XHTTPOptions: [
+    fields.path_string!, fields.host_string!, fields.mode_string_b2774a!, fields.headers_map!, fields.no_grpc_header_boolean!, fields.x_padding_bytes_string!,
+    fields.x_padding_obfs_mode_boolean!, fields.x_padding_key_string!, fields.x_padding_header_string!, fields.x_padding_placement_string!, fields.x_padding_method_string!, fields.uplink_http_method_string!,
+    fields.session_placement_string!, fields.session_key_string!, fields.session_table_string!, fields.session_length_string!, fields.seq_placement_string!, fields.seq_key_string!,
+    fields.uplink_data_placement_string!, fields.uplink_data_key_string!, fields.uplink_chunk_size_string!, fields.sc_max_each_post_bytes_string!, fields.sc_min_posts_interval_ms_string!, fields.reuse_settings_map!,
+    fields.download_settings_map!,
+  ],
+  XHTTPReuseSettings: [
+    fields.max_concurrency_string!, fields.max_connections_string!, fields.c_max_reuse_times_string!, fields.h_max_request_times_string!, fields.h_max_reusable_secs_string!, fields.h_keep_alive_period_number!,
+  ],
+  XHTTPDownloadSettings: [
+    fields.path_string!, fields.host_string!, fields.headers_map!, fields.reuse_settings_map!, fields.server_string!, fields.port_number!,
+    fields.tls_boolean!, fields.alpn_list_c8ee2b!, fields.ech_opts_map!, fields.shadow_tls_opts_map!, fields.restls_opts_map!, fields.jls_opts_map!,
+    fields.reality_opts_map!, fields.skip_cert_verify_boolean!, fields.name_cert_verify_string!, fields.fingerprint_string!, fields.certificate_string!, fields.private_key_string!,
+    fields.servername_string!, fields.client_fingerprint_string!,
+  ],
+  VmessOption: [
+    fields.tfo_boolean!, fields.mptcp_boolean!, fields.interface_name_string!, fields.routing_mark_number!, fields.ip_version_string!, fields.dialer_proxy_string!,
+    fields.name_string_8ca643!, fields.server_string_6be15c!, fields.port_number_a44972!, fields.uuid_string_16c6e3!, fields.alterId_number!, fields.cipher_string_516884!,
+    fields.udp_boolean!, fields.network_string_2e97da!, fields.tls_boolean!, fields.alpn_list_c8ee2b!, fields.skip_cert_verify_boolean!, fields.name_cert_verify_string!,
+    fields.fingerprint_string!, fields.certificate_string!, fields.private_key_string!, fields.servername_string!, fields.ech_opts_map!, fields.shadow_tls_opts_map!,
+    fields.restls_opts_map!, fields.jls_opts_map!, fields.reality_opts_map!, fields.tlsmirror_opts_map!, fields.mekya_opts_map!, fields.mkcp_opts_map!,
+    fields.http_opts_map!, fields.h2_opts_map!, fields.grpc_opts_map!, fields.ws_opts_map!, fields.packet_addr_boolean!, fields.xudp_boolean!,
+    fields.packet_encoding_string!, fields.global_padding_boolean!, fields.authenticated_length_boolean!, fields.client_fingerprint_string!,
+  ],
+  MKCPOptions: [
+    fields.mtu_number!, fields.tti_number!, fields.uplink_capacity_number!, fields.downlink_capacity_number!, fields.congestion_boolean!, fields.write_buffer_number!,
+    fields.read_buffer_number!, fields.seed_string!, fields.header_string!,
+  ],
+  MekyaOptions: [
+    fields.url_string!, fields.h2_pool_size_number!, fields.max_write_delay_number!, fields.max_request_size_number!, fields.polling_interval_initial_number!, fields.max_write_size_number!,
+    fields.max_write_duration_ms_number!, fields.max_simultaneous_write_connection_number!, fields.packet_writing_buffer_number!, fields.kcp_map!,
+  ],
+  HTTPOptions: [
+    fields.method_string!, fields.path_list!, fields.headers_map_31cd12!,
+  ],
+  HTTP2Options: [
+    fields.host_list!, fields.path_string!,
+  ],
+  GrpcOptions: [
+    fields.grpc_service_name_string!, fields.grpc_user_agent_string!, fields.ping_interval_number!, fields.max_connections_number!, fields.min_streams_number!, fields.max_streams_number!,
+  ],
+  WSOptions: [
+    fields.path_string!, fields.headers_map!, fields.max_early_data_number!, fields.early_data_header_name_string!, fields.v2ray_http_upgrade_boolean!, fields.v2ray_http_upgrade_fast_open_boolean!,
+  ],
+  WireGuardOption: [
+    fields.tfo_boolean!, fields.mptcp_boolean!, fields.interface_name_string!, fields.routing_mark_number!, fields.ip_version_string!, fields.dialer_proxy_string!,
+    fields.server_string!, fields.port_number!, fields.public_key_string_ea9dfb!, fields.pre_shared_key_string!, fields.reserved_list!, fields.allowed_ips_list!,
+    fields.name_string_8ca643!, fields.ip_string!, fields.ipv6_string!, fields.private_key_string_4d80a5!, fields.workers_number!, fields.mtu_number_6b173d!,
+    fields.udp_boolean!, fields.persistent_keepalive_number!, fields.ip_stack_map!, fields.amnezia_wg_option_map!, fields.peers_list_c271ba!, fields.remote_dns_resolve_boolean!,
+    fields.dns_list!, fields.refresh_server_ip_interval_number!,
+  ],
+  WireGuardPeerOption: [
+    fields.server_string!, fields.port_number!, fields.public_key_string_ea9dfb!, fields.pre_shared_key_string!, fields.reserved_list!, fields.allowed_ips_list!,
+  ],
+  AmneziaWGOption: [
+    fields.version_number!, fields.jc_number!, fields.jmin_number!, fields.jmax_number!, fields.s1_number!, fields.s2_number!,
+    fields.s3_number!, fields.s4_number!, fields.h1_string!, fields.h2_string!, fields.h3_string!, fields.h4_string!,
+    fields.i1_string!, fields.i2_string!, fields.i3_string!, fields.i4_string!, fields.i5_string!, fields.j1_string!,
+    fields.j2_string!, fields.j3_string!, fields.itime_number!, fields.header_protection_key_string!, fields.content_padding_addition_string!, fields.rekey_after_time_string!,
+    fields.rekey_timeout_string!, fields.reject_after_time_string!, fields.keepalive_timeout_string!, fields.max_handshake_attempts_string!, fields.random_trailers_boolean!, fields.disable_cookies_boolean!,
+  ],
+  IPStackOption: [
+    fields.mode_string_b2774a!, fields.congestion_controller_string!,
+  ],
+  ZeroTierOption: [
+    fields.tfo_boolean!, fields.mptcp_boolean!, fields.interface_name_string!, fields.routing_mark_number!, fields.ip_version_string!, fields.dialer_proxy_string!,
+    fields.name_string_8ca643!, fields.network_string_ce4a07!, fields.state_dir_string!, fields.identity_secret_string!, fields.planet_string!, fields.mtu_number_6b173d!,
+    fields.ip_stack_map!, fields.physical_mtu_number!, fields.udp_boolean!, fields.remote_dns_resolve_boolean!, fields.dns_list!, fields.low_bandwidth_boolean!,
+    fields.encrypted_hello_boolean!, fields.primary_port_number!, fields.secondary_port_number!, fields.tcp_fallback_mode_string!, fields.tcp_fallback_relay_string!, fields.orbit_list!,
+    fields.remote_trace_target_string!, fields.remote_trace_level_number!,
+  ],
+  ZeroTierOrbitOption: [
+    fields.world_string!, fields.seed_string_600ded!,
+  ],
+  overrideSchema: [
+    fields.tfo_boolean!, fields.mptcp_boolean!, fields.udp_boolean!, fields.udp_over_tcp_boolean!, fields.up_string_20f98d!, fields.down_string_e07647!,
+    fields.dialer_proxy_string!, fields.skip_cert_verify_boolean!, fields.name_cert_verify_string!, fields.interface_name_string!, fields.routing_mark_number!, fields.ip_version_string_072f87!,
+    fields.additional_prefix_string!, fields.additional_suffix_string!, fields.proxy_name_list!, fields.override_expr_list!,
+  ],
+  overrideProxyNameSchema: [
+    fields.pattern_string!, fields.target_string!,
+  ],
+  healthCheckSchema: [
+    fields.enable_boolean_ea7caf!, fields.url_string!, fields.interval_number!, fields.timeout_number!, fields.lazy_boolean!, fields.expected_status_string!,
+  ],
+  proxyProviderSchema: [
+    fields.type_string_d90d4b!, fields.path_string!, fields.url_string!, fields.proxy_string!, fields.interval_number!, fields.filter_string!,
+    fields.exclude_filter_string!, fields.exclude_type_string!, fields.dialer_proxy_string!, fields.size_limit_number!, fields.payload_list_65f51a!, fields.age_secret_key_string!,
+    fields.health_check_map!, fields.override_map!, fields.header_map!,
+  ],
+  ruleProviderSchema: [
+    fields.type_string_d90d4b!, fields.behavior_string_4d61d6!, fields.path_string!, fields.url_string!, fields.proxy_string!, fields.format_string_c14ab7!,
+    fields.interval_number!, fields.size_limit_number!, fields.payload_list!, fields.header_map!, fields.path_in_bundle_string!,
+  ],
+}
+
 export const protocolSchemas: Record<string,string> = {
   "ss": "ShadowSocksOption",
   "ssr": "ShadowSocksROption",
