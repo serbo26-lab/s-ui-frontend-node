@@ -1,4 +1,8 @@
 <template>
+  <ClashConstructorDialog
+    v-model="constructorOpen"
+    v-model:settings="model"
+  />
   <Editor
     v-model="enableEditor"
     :data="model.subClashExt"
@@ -162,6 +166,13 @@
       <v-spacer />
       <v-btn
         variant="outlined"
+        prepend-icon="mdi-tune-variant"
+        @click="constructorOpen = true"
+      >
+        {{ clashText('constructor') }}
+      </v-btn>
+      <v-btn
+        variant="outlined"
         hide-details
         @click="openEditor"
       >
@@ -244,6 +255,8 @@ import { push } from 'notivue'
 import Editor from './Editor.vue'
 import yaml from 'yaml'
 import { i18n } from '@/locales'
+import ClashConstructorDialog from '@/features/clash/ClashConstructorDialog.vue'
+import { useClashText } from '@/features/clash/messages'
 
 // Only the settings rows this form touches. The parent owns the whole
 // settings object and keeps the rest of it.
@@ -253,6 +266,8 @@ interface ClashSettings {
   subClashSprtAll: string
   subClashUdp: string
 }
+const constructorOpen = ref(false)
+const clashText = useClashText()
 
 // The clash config the editor round-trips, parsed out of the stored YAML.
 // Its values are whatever the operator typed, so every read asserts the
