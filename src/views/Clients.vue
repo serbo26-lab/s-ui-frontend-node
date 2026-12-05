@@ -241,6 +241,15 @@
         </template>
       </v-btn>
     </v-col>
+    <v-col
+      v-if="isNodes"
+      cols="auto"
+    >
+      <ClientViewToggle
+        :model-value="clientView"
+        @update:model-value="setClientView"
+      />
+    </v-col>
   </v-row>
   <v-row :class="{ 'client-roster-wrap': isNodes }">
     <v-col cols="12">
@@ -250,18 +259,18 @@
         :hide-default-footer="filterSettings.enabled ? filterSettings.filteredClients.length<=10 : clients.length<=10"
         :items-per-page="itemPerPage"
         hide-no-data
-        :fixed-header="!isNodes"
+        :fixed-header="!clientTiles"
         item-value="name"
         :mobile="isNodes ? false : smAndDown"
         :cell-props="isNodes ? ({ column }) => ({ 'data-field': column.key, 'data-label': column.title, 'aria-label': column.title }) : undefined"
         :mobile-breakpoint="isNodes ? 0 : 'sm'"
         width="100%"
         class="elevation-3 rounded"
-        :class="{ 'client-roster': isNodes }"
+        :class="{ 'client-roster': clientTiles, 'client-rows': isNodes && !clientTiles }"
         @update:items-per-page="setItemPerPage($event)"
       >
         <template
-          v-if="isNodes"
+          v-if="clientTiles"
           #headers="table"
         >
           <tr>
@@ -470,6 +479,8 @@
 </template>
 <script lang="ts" setup>
 import TableSortMenu from '@/themes/nodes/components/TableSortMenu.vue'
+import ClientViewToggle from '@/themes/nodes/components/ClientViewToggle.vue'
+import { useClientView } from '@/themes/nodes/clientView'
 import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
 import IPControlDialog from '@/features/antiabuse/components/IPControlDialog.vue'
 import Data from '@/store/modules/data'
@@ -544,6 +555,8 @@ const filterItems = [
 ]
 
 const { isNodes } = useThemeSwitcher()
+const { clientView, setClientView } = useClientView()
+const clientTiles = computed(() => isNodes.value && clientView.value === 'tiles')
 
 const headers = [
   { title: i18n.global.t('client.name'), key: 'name' },
@@ -565,7 +578,7 @@ const headers = [
 
 const nodesHeaderWidths: Record<string, number> = { name: 150, actions: 124, volume: 148 }
 const displayHeaders = computed(() => {
-  if (!isNodes.value) return headers
+  if (!clientTiles.value) return headers
   return headers.map(header => {
     const minWidth = nodesHeaderWidths[header.key]
     return minWidth === undefined ? { ...header } : { ...header, minWidth }

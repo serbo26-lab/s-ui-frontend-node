@@ -6,6 +6,12 @@ Fresh browser profiles use NODES by default. A saved Light, Dark, System or
 NODES preference takes priority; installing or updating the panel does not
 overwrite that choice.
 
+In NODES, the client toolbar offers Tiles and Rows. Tiles remain the default;
+the choice is saved in browser storage under `sui.nodes.clients.view.v1`.
+Both layouts use the same table, filters, sorting, pagination and client actions.
+Rows use the standard column headers with the NODES palette. The shared themes
+retain their standard client table and do not show this theme-specific control.
+
 ## Integration boundaries
 
 - `src/composables/useThemeSwitcher.ts` selects the Vuetify theme.
