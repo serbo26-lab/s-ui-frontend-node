@@ -101,33 +101,14 @@
                 </div>
               </v-col>
             </v-row>
-            <v-row>
+            <v-row
+              v-for="entry in scanOnlyLinks"
+              :key="entry.label"
+            >
               <v-col style="text-align: center;">
-                <v-chip>SING-BOX (scan only)</v-chip><br>
+                <v-chip>{{ entry.label }} (scan only)</v-chip><br>
                 <QrcodeVue
-                  :value="singbox"
-                  :size="size"
-                  :margin="1"
-                  style="border-radius: .8rem; cursor: not-allowed;"
-                />
-              </v-col>
-            </v-row>
-            <v-row>
-              <v-col style="text-align: center;">
-                <v-chip>HAPP (scan only)</v-chip><br>
-                <QrcodeVue
-                  :value="happ"
-                  :size="size"
-                  :margin="1"
-                  style="border-radius: .8rem; cursor: not-allowed;"
-                />
-              </v-col>
-            </v-row>
-            <v-row>
-              <v-col style="text-align: center;">
-                <v-chip>GHOSTLANE (scan only)</v-chip><br>
-                <QrcodeVue
-                  :value="ghostlane"
+                  :value="entry.value"
                   :size="size"
                   :margin="1"
                   style="border-radius: .8rem; cursor: not-allowed;"
@@ -203,6 +184,13 @@ export default {
     // Ghostlane takes the subscription URL the same way and reads the plain links.
     ghostlane() {
       return "ghostlane://add/" + this.clientSub
+    },
+    scanOnlyLinks() {
+      return [
+        { label: 'SING-BOX', value: this.singbox },
+        { label: 'HAPP', value: this.happ },
+        { label: 'GHOSTLANE', value: this.ghostlane },
+      ]
     },
     clientLinks() {
       return this.client.links?? []

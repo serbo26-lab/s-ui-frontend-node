@@ -40,7 +40,8 @@ export async function waitForPanel(
   { timeoutMs = 60_000, intervalMs = 1_000, fetchFn = fetch }: { timeoutMs?: number, intervalMs?: number, fetchFn?: typeof fetch } = {},
 ): Promise<boolean> {
   const deadline = Date.now() + timeoutMs
-  while (Date.now() < deadline) {
+  async function probe(): Promise<boolean> {
+    if (Date.now() >= deadline) return false
     try {
       await fetchFn(url, { cache: 'no-store', redirect: 'manual' })
       return true
@@ -48,6 +49,7 @@ export async function waitForPanel(
       // Not listening yet.
     }
     await sleep(intervalMs)
+    return probe()
   }
-  return false
+  return probe()
 }
