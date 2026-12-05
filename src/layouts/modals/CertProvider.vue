@@ -4,11 +4,11 @@
     width="800"
   >
     <v-card class="rounded-lg">
-      <v-card-title class="d-flex align-center">
+      <v-card-title class="d-flex align-center flex-wrap ga-2 text-wrap">
         {{ $t('actions.' + title) + " " + $t('tls.provider.title') }}
         <span
           v-if="contextName"
-          class="ms-2 text-body-2"
+          class="text-body-2 text-break"
         >{{ contextName }}</span>
         <v-spacer />
         <DocLink section="tls" />

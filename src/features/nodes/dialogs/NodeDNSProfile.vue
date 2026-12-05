@@ -13,65 +13,77 @@
     >
       <v-card-title>{{ $t(value ? 'nodeUI.dnsProfile' : 'nodeUI.addProfile') }}</v-card-title>
       <v-divider />
-      <v-card-text class="py-0 px-4">
-        <v-container>
-          <v-row>
-            <v-col
-              cols="12"
-              sm="6"
-            >
-              <v-text-field
-                v-model="form.name"
-                :label="$t('client.name')"
-              />
-            </v-col>
-            <v-col
-              cols="12"
-              sm="6"
-            >
-              <v-select
-                v-model="form.auth_type"
-                :disabled="discovering||busy"
-                :label="$t('nodeUI.authentication')"
-                :items="[{title:$t('nodeUI.apiToken'),value:'token'},{title:$t('nodeUI.globalAPIKey'),value:'global_key'}]"
-              />
-            </v-col>
-          </v-row>
-          <v-text-field
-            v-if="form.auth_type==='global_key'"
-            v-model="form.email"
-            :disabled="discovering||busy"
-            :label="$t('nodeUI.cloudflareEmail')"
-          />
-          <v-text-field
-            v-model="secret"
-            :disabled="discovering||busy"
-            type="password"
-            autocomplete="new-password"
-            :label="$t(form.auth_type==='token'?'nodeUI.apiToken':'nodeUI.globalAPIKey')"
-            :placeholder="value?.secret_configured ? $t('nodeUI.secretConfigured') : undefined"
-          />
-          <v-btn
-            class="my-3"
-            variant="tonal"
-            :loading="discovering"
-            :disabled="!secret&&!value?.secret_configured"
-            @click="discover"
+      <v-card-text class="pa-4">
+        <v-container class="pa-0">
+          <v-card
+            elevation="0"
+            class="border mb-4"
           >
-            {{ $t('nodeUI.getZones') }}
-          </v-btn>
-          <v-select
-            v-if="available.length"
-            v-model="selected"
-            :items="available.map(z=>({title:z.name,value:z.id}))"
-            :label="$t('nodeUI.allowedZones')"
-            multiple
-            chips
-            @update:model-value="syncZones"
-          />
+            <v-card-text>
+              <v-row>
+                <v-col
+                  cols="12"
+                  sm="6"
+                >
+                  <v-text-field
+                    v-model="form.name"
+                    :label="$t('client.name')"
+                  />
+                </v-col>
+                <v-col
+                  cols="12"
+                  sm="6"
+                >
+                  <v-select
+                    v-model="form.auth_type"
+                    :disabled="discovering||busy"
+                    :label="$t('nodeUI.authentication')"
+                    :items="[{title:$t('nodeUI.apiToken'),value:'token'},{title:$t('nodeUI.globalAPIKey'),value:'global_key'}]"
+                  />
+                </v-col>
+              </v-row>
+              <v-text-field
+                v-if="form.auth_type==='global_key'"
+                v-model="form.email"
+                :disabled="discovering||busy"
+                :label="$t('nodeUI.cloudflareEmail')"
+              />
+              <v-text-field
+                v-model="secret"
+                :disabled="discovering||busy"
+                type="password"
+                autocomplete="new-password"
+                :label="$t(form.auth_type==='token'?'nodeUI.apiToken':'nodeUI.globalAPIKey')"
+                :placeholder="value?.secret_configured ? $t('nodeUI.secretConfigured') : undefined"
+              />
+              <v-btn
+                class="my-3"
+                variant="tonal"
+                :loading="discovering"
+                :disabled="!secret&&!value?.secret_configured"
+                @click="discover"
+              >
+                {{ $t('nodeUI.getZones') }}
+              </v-btn>
+              <v-select
+                v-if="available.length"
+                v-model="selected"
+                :items="available.map(z=>({title:z.name,value:z.id}))"
+                :label="$t('nodeUI.allowedZones')"
+                multiple
+                chips
+                @update:model-value="syncZones"
+              />
+            </v-card-text>
+          </v-card>
           <v-expansion-panels>
-            <v-expansion-panel :title="$t('nodeUI.manualZone')">
-              <v-expansion-panel-text>
+            <v-expansion-panel
+              class="border rounded-lg"
+              elevation="0"
+              :title="$t('nodeUI.manualZone')"
+            >
+              <v-expansion-panel-text class="pt-3">
+                <v-divider class="mb-3" />
                 <div
                   v-for="(zone,index) in form.zones"
                   :key="index"
@@ -104,7 +116,8 @@
           </v-alert>
         </v-container>
       </v-card-text>
-      <v-card-actions class="pt-0">
+      <v-divider />
+      <v-card-actions>
         <v-spacer />
         <v-btn
           color="primary"

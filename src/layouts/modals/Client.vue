@@ -235,6 +235,7 @@
                   cols="12"
                   sm="6"
                   md="4"
+                  class="d-flex align-center"
                 >
                   <ClientIPCount
                     :client-id="id"

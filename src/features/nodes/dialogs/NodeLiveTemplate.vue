@@ -16,10 +16,13 @@
       class="mt-3"
     >
       <v-expansion-panel
+        class="border rounded-lg"
+        elevation="0"
         :title="$t('nodeUI.history')"
         @group:selected="loadHistory"
       >
-        <v-expansion-panel-text>
+        <v-expansion-panel-text class="pt-3">
+          <v-divider class="mb-3" />
           <v-select
             v-model="restoreVersion"
             :items="history.filter(row => row.version !== value?.version).map(row => ({

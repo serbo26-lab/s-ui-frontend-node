@@ -1,5 +1,6 @@
 <template>
   <v-dialog
+    class="node-configuration-dialog"
     :model-value="visible"
     :persistent="saving"
     width="800"
@@ -11,7 +12,9 @@
       class="rounded-lg"
       :loading="saving || (!base && desiredLoading) || (tab === 'actual' && !live && liveLoading)"
     >
-      <v-card-title>{{ $t('nodeUI.configuration.title') }} - {{ node.name }}</v-card-title>
+      <v-card-title class="text-wrap text-break">
+        {{ $t('nodeUI.configuration.title') }} - {{ node.name }}
+      </v-card-title>
       <v-divider />
       <v-tabs
         v-model="tab"
@@ -27,7 +30,10 @@
           {{ $t('nodeUI.configuration.actual') }}
         </v-tab>
       </v-tabs>
-      <v-card-text style="padding: 0 16px; overflow-y: scroll;">
+      <v-card-text
+        class="pa-4"
+        style="overflow-y: auto;"
+      >
         <v-row
           v-if="latest"
           no-gutters
@@ -138,6 +144,7 @@
           />
         </div>
       </v-card-text>
+      <v-divider />
       <v-card-actions>
         <v-btn
           v-if="desiredError || liveError"

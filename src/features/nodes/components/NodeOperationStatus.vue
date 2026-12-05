@@ -1,33 +1,41 @@
 <template>
-  <v-list
-    density="compact"
-    class="pa-0"
+  <v-card
+    :subtitle="$t('nodes.status')"
+    elevation="0"
+    class="border my-3"
   >
-    <v-list-item
-      v-for="row in rows"
-      :key="row.title"
-      class="px-0"
-    >
-      <v-row
-        no-gutters
-        class="text-body-2"
+    <v-card-text>
+      <v-list
+        density="compact"
+        class="pa-0"
       >
-        <v-col
-          cols="12"
-          sm="5"
+        <v-list-item
+          v-for="row in rows"
+          :key="row.title"
+          class="px-0"
         >
-          {{ row.title }}
-        </v-col>
-        <v-col>
-          <span>{{ row.state }}</span>
-          <span
-            v-if="row.detail"
-            class="ms-2 text-medium-emphasis"
-          >{{ row.detail }}</span>
-        </v-col>
-      </v-row>
-    </v-list-item>
-  </v-list>
+          <v-row
+            no-gutters
+            class="text-body-2"
+          >
+            <v-col
+              cols="12"
+              sm="5"
+            >
+              {{ row.title }}
+            </v-col>
+            <v-col>
+              <span>{{ row.state }}</span>
+              <span
+                v-if="row.detail"
+                class="ms-2 text-medium-emphasis"
+              >{{ row.detail }}</span>
+            </v-col>
+          </v-row>
+        </v-list-item>
+      </v-list>
+    </v-card-text>
+  </v-card>
 </template>
 
 <script setup lang="ts">
