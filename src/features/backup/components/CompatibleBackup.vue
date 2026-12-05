@@ -115,7 +115,7 @@ async function download() {
       params: { format: 'sui', exclude: reviewedExclude, confirm: report.value.confirmation },
       responseType: 'blob',
     })
-    if (response.headers['content-type']?.includes('application/json')) {
+    if (String(response.headers['content-type'] ?? '').includes('application/json')) {
       const result = JSON.parse(await response.data.text()) as Msg<CompatibilityReport>
       if (result.success && result.obj) report.value = result.obj
       push.error({ message: i18n.global.t('backupCompatibility.changed') })
