@@ -17,10 +17,10 @@
           > *</span></span>
           <v-spacer />
           <v-btn
+            v-tooltip="tr('remove') + ' ' + entry.key"
             icon="mdi-delete-outline"
             size="x-small"
             variant="text"
-            v-tooltip="tr('remove') + ' ' + entry.key"
             :aria-label="tr('remove') + ' ' + entry.key"
             @click="emit('remove', [...path, entry.key])"
           />
@@ -76,9 +76,9 @@
           hide-details
         />
         <v-btn
+          v-tooltip="tr('addField')"
           variant="tonal"
           :disabled="!canAdd"
-          v-tooltip="tr('addField')"
           :aria-label="tr('addField')"
           @click="addField"
         >
@@ -96,28 +96,28 @@
           <span class="text-caption">{{ index + 1 }}</span>
           <v-spacer />
           <v-btn
+            v-tooltip="tr('up') + ' ' + (index + 1)"
             icon="mdi-chevron-up"
             size="x-small"
             variant="text"
-            v-tooltip="tr('up') + ' ' + (index + 1)"
             :aria-label="tr('up') + ' ' + (index + 1)"
             :disabled="index === 0"
             @click="emit('move', path, index, index - 1)"
           />
           <v-btn
+            v-tooltip="tr('down') + ' ' + (index + 1)"
             icon="mdi-chevron-down"
             size="x-small"
             variant="text"
-            v-tooltip="tr('down') + ' ' + (index + 1)"
             :aria-label="tr('down') + ' ' + (index + 1)"
             :disabled="index === value.length - 1"
             @click="emit('move', path, index, index + 1)"
           />
           <v-btn
+            v-tooltip="tr('remove') + ' ' + (index + 1)"
             icon="mdi-delete-outline"
             size="x-small"
             variant="text"
-            v-tooltip="tr('remove') + ' ' + (index + 1)"
             :aria-label="tr('remove') + ' ' + (index + 1)"
             @click="emit('remove', [...path, index])"
           />

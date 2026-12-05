@@ -481,27 +481,27 @@
         </div>
         <v-spacer />
         <v-btn
+          v-tooltip="tr('history')"
           icon="mdi-history"
           size="small"
           variant="text"
-          v-tooltip="tr('history')"
           :aria-label="tr('history')"
           @click="historyOpen=true"
         />
         <v-btn
+          v-tooltip="tr('undo')"
           icon="mdi-undo"
           variant="text"
           size="small"
-          v-tooltip="tr('undo')"
           :aria-label="tr('undo')"
           :disabled="!undoStack.length"
           @click="undo"
         />
         <v-btn
+          v-tooltip="tr('redo')"
           icon="mdi-redo"
           variant="text"
           size="small"
-          v-tooltip="tr('redo')"
           :aria-label="tr('redo')"
           :disabled="!redoStack.length"
           @click="redo"
@@ -722,45 +722,45 @@
             </v-expansion-panels>
             <div class="clash-tile-actions">
               <v-btn
+                v-tooltip="tr('up')"
                 icon="mdi-chevron-up"
                 size="small"
                 variant="text"
-                v-tooltip="tr('up')"
                 :aria-label="tr('up')"
                 :disabled="index === 0"
                 @click="move(['proxy-groups'],index,index-1)"
               />
               <v-btn
+                v-tooltip="tr('down')"
                 icon="mdi-chevron-down"
                 size="small"
                 variant="text"
-                v-tooltip="tr('down')"
                 :aria-label="tr('down')"
                 :disabled="index === groups.length-1"
                 @click="move(['proxy-groups'],index,index+1)"
               />
               <v-spacer />
               <v-btn
+                v-tooltip="tr('duplicate')"
                 icon="mdi-content-copy"
                 size="small"
                 variant="text"
-                v-tooltip="tr('duplicate')"
                 :aria-label="tr('duplicate')"
                 @click="cloneGroup(index)"
               />
               <v-btn
+                v-tooltip="tr('edit') + ' ' + String(asMap(item).name)"
                 icon="mdi-pencil-outline"
                 size="small"
                 variant="text"
-                v-tooltip="tr('edit') + ' ' + String(asMap(item).name)"
                 :aria-label="tr('edit') + ' ' + String(asMap(item).name)"
                 @click="openInspect(['proxy-groups',index],schema.Group,tr('groups'))"
               />
               <v-btn
+                v-tooltip="tr('remove') + ' ' + String(asMap(item).name)"
                 icon="mdi-delete-outline"
                 size="small"
                 variant="text"
-                v-tooltip="tr('remove') + ' ' + String(asMap(item).name)"
                 :aria-label="tr('remove') + ' ' + String(asMap(item).name)"
                 @click="remove(['proxy-groups',index])"
               />
@@ -827,9 +827,9 @@
             </v-btn>
             <v-btn
               v-if="subSelection"
+              v-tooltip="tr('remove')"
               icon="mdi-delete-outline"
               variant="text"
-              v-tooltip="tr('remove')"
               :aria-label="tr('remove')"
               @click="removeSub"
             />
@@ -957,44 +957,44 @@
             </div>
             <div class="clash-tile-actions">
               <v-btn
+                v-tooltip="tr('up') + ' ' + (index+1)"
                 icon="mdi-chevron-up"
                 size="x-small"
                 variant="text"
-                v-tooltip="tr('up') + ' ' + (index+1)"
                 :aria-label="tr('up') + ' ' + (index+1)"
                 :disabled="index===0"
                 @click="move(rulePath,index,index-1)"
               />
               <v-btn
+                v-tooltip="tr('down') + ' ' + (index+1)"
                 icon="mdi-chevron-down"
                 size="x-small"
                 variant="text"
-                v-tooltip="tr('down') + ' ' + (index+1)"
                 :aria-label="tr('down') + ' ' + (index+1)"
                 :disabled="index===rules.length-1"
                 @click="move(rulePath,index,index+1)"
               />
               <v-btn
+                v-tooltip="tr('duplicate') + ' ' + (index+1)"
                 icon="mdi-content-copy"
                 size="x-small"
                 variant="text"
-                v-tooltip="tr('duplicate') + ' ' + (index+1)"
                 :aria-label="tr('duplicate') + ' ' + (index+1)"
                 @click="insert(rulePath,index+1,item)"
               />
               <v-btn
+                v-tooltip="tr('edit') + ' ' + (index+1)"
                 icon="mdi-pencil-outline"
                 size="x-small"
                 variant="text"
-                v-tooltip="tr('edit') + ' ' + (index+1)"
                 :aria-label="tr('edit') + ' ' + (index+1)"
                 @click="openRule(index)"
               />
               <v-btn
+                v-tooltip="tr('remove') + ' ' + (index+1)"
                 icon="mdi-delete-outline"
                 size="x-small"
                 variant="text"
-                v-tooltip="tr('remove') + ' ' + (index+1)"
                 :aria-label="tr('remove') + ' ' + (index+1)"
                 @click="remove([...rulePath,index])"
               />
@@ -1060,18 +1060,18 @@
             <div class="clash-tile-actions">
               <v-spacer />
               <v-btn
+                v-tooltip="tr('edit') + ' ' + name"
                 icon="mdi-pencil-outline"
                 variant="text"
                 size="small"
-                v-tooltip="tr('edit') + ' ' + name"
                 :aria-label="tr('edit') + ' ' + name"
                 @click="openInspect([providerKey,name],providerFields,tr(section),true)"
               />
               <v-btn
+                v-tooltip="tr('remove') + ' ' + name"
                 icon="mdi-delete-outline"
                 variant="text"
                 size="small"
-                v-tooltip="tr('remove') + ' ' + name"
                 :aria-label="tr('remove') + ' ' + name"
                 @click="remove([providerKey,name])"
               />
@@ -1106,18 +1106,18 @@
                 </v-chip>
                 <v-spacer />
                 <v-btn
+                  v-tooltip="tr('edit') + ' ' + String(asMap(proxy).name)"
                   icon="mdi-pencil-outline"
                   size="small"
                   variant="text"
-                  v-tooltip="tr('edit') + ' ' + String(asMap(proxy).name)"
                   :aria-label="tr('edit') + ' ' + String(asMap(proxy).name)"
                   @click="openInspect(['proxies',index],[],tr('sources'))"
                 />
                 <v-btn
+                  v-tooltip="tr('remove') + ' ' + String(asMap(proxy).name)"
                   icon="mdi-delete-outline"
                   size="small"
                   variant="text"
-                  v-tooltip="tr('remove') + ' ' + String(asMap(proxy).name)"
                   :aria-label="tr('remove') + ' ' + String(asMap(proxy).name)"
                   @click="remove(['proxies',index])"
                 />
