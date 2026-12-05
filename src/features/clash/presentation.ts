@@ -74,22 +74,113 @@ export function useIssueText(){
   const {locale}=useI18n()
   return (issue:Issue)=>localizeIssue(issue,locale.value)
 }
-const hints:Record<string,[string,string]> = {
-  'include-all':['Include all proxies and providers; core performs final expansion.','Включает прокси и источники; итоговое наполнение выполняет ядро.'],
-  'include-all-proxies':['Include all proxies from the subscription.','Включает все прокси подписки.'],
-  'include-all-providers':['Include all configured proxy providers.','Включает все настроенные источники прокси.'],
-  'filter':['S-UI and Mihomo may apply this expression differently; use generated preview.','S-UI и Mihomo могут обрабатывать выражение по-разному; проверяйте итоговую подписку.'],
-  'exclude-filter':['Exclude matching candidates during core group expansion.','Исключает совпадающие варианты при наполнении группы ядром.'],
-  'exclude-type':['Exclude the specified proxy types from dynamic membership.','Исключает заданные типы прокси при динамическом наполнении.'],
-  'dialer-proxy':['Route this proxy connection through another policy; avoid dependency cycles.','Соединяет этот прокси через другую политику; избегайте циклических зависимостей.'],
-  'empty-fallback':['Fallback policy for an empty group, not another proxy group.','Резервная политика для пустой группы, не другая группа прокси.'],
-  'tolerance':['Delay difference tolerance for url-test, in milliseconds.','Допустимая разница задержки для url-test, в миллисекундах.'],
-  'respect-rules':['Use routing rules for DNS requests; configure proxy-server-nameserver to avoid dependency loops.','DNS-запросы учитывают правила маршрутизации; задайте proxy-server-nameserver во избежание циклов.'],
-  'proxy-server-nameserver':['Resolve proxy server hostnames independently from ordinary DNS queries.','Разрешает имена серверов прокси отдельно от обычных DNS-запросов.'],
-  'fake-ip-filter':['Domain or rule-set exceptions for Fake-IP mode.','Исключения доменов или наборов правил для режима Fake-IP.'],
-  'skip-cert-verify':['Disables certificate verification; weakens TLS security.','Отключает проверку сертификата; снижает безопасность TLS.'],
+const hints: Record<string, readonly [string, string, string, string, string, string]> = {
+  "include-all": [
+    "Include all proxies and providers; core performs final expansion.",
+    "Включает прокси и источники; итоговое наполнение выполняет ядро.",
+    "همه پراکسی‌ها و منابع را در بر می‌گیرد؛ توسعه نهایی با هسته است.",
+    "Bao gồm mọi proxy và nguồn; lõi mở rộng danh sách cuối.",
+    "包含所有代理和集合，由核心完成最终展开。",
+    "包含所有代理與集合，由核心完成最終展開。"
+  ],
+  "include-all-proxies": [
+    "Include all proxies from the subscription.",
+    "Включает все прокси подписки.",
+    "همه پراکسی‌های اشتراک را در بر می‌گیرد.",
+    "Bao gồm mọi proxy của đăng ký.",
+    "包含订阅中的所有代理。",
+    "包含訂閱中的所有代理。"
+  ],
+  "include-all-providers": [
+    "Include all configured proxy providers.",
+    "Включает все настроенные источники прокси.",
+    "همه منابع پراکسی تنظیم‌شده را در بر می‌گیرد.",
+    "Bao gồm mọi nguồn proxy đã cấu hình.",
+    "包含所有已配置的代理集合。",
+    "包含所有已設定的代理集合。"
+  ],
+  "filter": [
+    "S-UI and Mihomo may apply this expression differently; use generated preview.",
+    "S-UI и Mihomo могут обрабатывать выражение по-разному; проверяйте итоговую подписку.",
+    "ممکن است S-UI و Mihomo این عبارت را متفاوت اعمال کنند؛ پیش‌نمایش خروجی را بررسی کنید.",
+    "S-UI và Mihomo có thể áp dụng biểu thức khác nhau; xem bản tạo cuối.",
+    "S-UI 和 Mihomo 对表达式的处理可能不同，请查看生成预览。",
+    "S-UI 與 Mihomo 對運算式的處理可能不同，請查看產生預覽。"
+  ],
+  "exclude-filter": [
+    "Exclude matching candidates during core group expansion.",
+    "Исключает совпадающие варианты при наполнении группы ядром.",
+    "هنگام تشکیل گروه، گزینه‌های مطابق را حذف می‌کند.",
+    "Loại ứng viên khớp khi lõi mở rộng nhóm.",
+    "核心展开组时排除匹配项。",
+    "核心展開群組時排除符合項目。"
+  ],
+  "exclude-type": [
+    "Exclude the specified proxy types from dynamic membership.",
+    "Исключает заданные типы прокси при динамическом наполнении.",
+    "نوع پراکسی تعیین‌شده را از اعضا حذف می‌کند.",
+    "Loại các loại proxy đã chọn khỏi thành viên.",
+    "从组成员中排除指定代理类型。",
+    "從群組成員中排除指定代理類型。"
+  ],
+  "dialer-proxy": [
+    "Route this proxy connection through another policy; avoid dependency cycles.",
+    "Соединяет этот прокси через другую политику; избегайте циклических зависимостей.",
+    "اتصال پراکسی را از سیاست دیگری عبور می‌دهد؛ از وابستگی دوری پرهیز کنید.",
+    "Kết nối proxy qua chính sách khác; tránh vòng lặp phụ thuộc.",
+    "通过另一策略连接此代理，请避免依赖循环。",
+    "透過另一策略連線此代理，請避免相依循環。"
+  ],
+  "empty-fallback": [
+    "Fallback policy for an empty group, not another proxy group.",
+    "Резервная политика для пустой группы, не другая группа прокси.",
+    "سیاست جایگزین گروه خالی؛ نباید گروه پراکسی دیگری باشد.",
+    "Chính sách dự phòng cho nhóm rỗng; không phải nhóm proxy khác.",
+    "空组的回退策略，不能是另一个代理组。",
+    "空群組的後備策略，不能是另一個代理群組。"
+  ],
+  "tolerance": [
+    "Delay difference tolerance for url-test, in milliseconds.",
+    "Допустимая разница задержки для url-test, в миллисекундах.",
+    "اختلاف مجاز تأخیر برای url-test بر حسب میلی‌ثانیه.",
+    "Chênh lệch độ trễ chấp nhận cho url-test, tính bằng mili giây.",
+    "url-test 允许的延迟差，单位为毫秒。",
+    "url-test 允許的延遲差，單位為毫秒。"
+  ],
+  "respect-rules": [
+    "Use routing rules for DNS requests; configure proxy-server-nameserver to avoid dependency loops.",
+    "DNS-запросы учитывают правила маршрутизации; задайте proxy-server-nameserver во избежание циклов.",
+    "قواعد مسیریابی برای DNS اعمال می‌شوند؛ برای جلوگیری از حلقه proxy-server-nameserver را تنظیم کنید.",
+    "Dùng quy tắc định tuyến cho DNS; đặt proxy-server-nameserver để tránh vòng lặp.",
+    "DNS 请求遵循路由规则，请配置 proxy-server-nameserver 以避免循环。",
+    "DNS 請求遵循路由規則，請設定 proxy-server-nameserver 以避免循環。"
+  ],
+  "proxy-server-nameserver": [
+    "Resolve proxy server hostnames independently from ordinary DNS queries.",
+    "Разрешает имена серверов прокси отдельно от обычных DNS-запросов.",
+    "نام سرورهای پراکسی را مستقل از DNS عادی حل می‌کند.",
+    "Phân giải tên máy chủ proxy độc lập với DNS thông thường.",
+    "独立于普通 DNS 请求解析代理服务器域名。",
+    "獨立於一般 DNS 請求解析代理伺服器網域。"
+  ],
+  "fake-ip-filter": [
+    "Domain or rule-set exceptions for Fake-IP mode.",
+    "Исключения доменов или наборов правил для режима Fake-IP.",
+    "استثناهای دامنه یا مجموعه قواعد برای حالت Fake-IP.",
+    "Ngoại lệ miền hoặc bộ quy tắc cho chế độ Fake-IP.",
+    "Fake-IP 模式的域名或规则集例外。",
+    "Fake-IP 模式的網域或規則集例外。"
+  ],
+  "skip-cert-verify": [
+    "Disables certificate verification; weakens TLS security.",
+    "Отключает проверку сертификата; снижает безопасность TLS.",
+    "اعتبارسنجی گواهی را غیرفعال می‌کند و امنیت TLS را کاهش می‌دهد.",
+    "Tắt xác minh chứng chỉ, làm giảm bảo mật TLS.",
+    "禁用证书验证会降低 TLS 安全性。",
+    "停用憑證驗證會降低 TLS 安全性。"
+  ]
 }
 export function useFieldHint(){
   const {locale}=useI18n()
-  return (key:string)=>hints[key]?.[locale.value==='ru'?1:0]??''
+  return (key:string)=>hints[key]?.[Math.max(0,['en','ru','fa','vi','zhHans','zhHant'].indexOf(locale.value))]??''
 }

@@ -1163,7 +1163,7 @@
               :path="[]"
               :value="advancedConfig"
               :fields="advancedFields"
-              :blocked-keys="reservedKeys"
+              :blocked-keys="[...reservedKeys]"
               :targets="targets"
               @set="set"
               @remove="remove"

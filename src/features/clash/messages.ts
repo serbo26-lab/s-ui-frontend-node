@@ -120,14 +120,20 @@ const terms = {
   emptyDefault: ['Use S-UI default','Использовать стандарт S-UI','پیش‌فرض S-UI','Dùng mặc định S-UI','使用 S-UI 默认','使用 S-UI 預設'],
 } as const
 export type Term = keyof typeof terms
-const sharedTerms: Partial<Record<Term, string>> = {
-  add: 'actions.add', edit: 'actions.edit', remove: 'actions.del', close: 'actions.close',
-  apply: 'actions.apply', type: 'type', name: 'client.name', copy: 'actions.copy',
-}
+const sharedTerms = new Map<Term, string>([
+  ['add', 'actions.add'],
+  ['edit', 'actions.edit'],
+  ['remove', 'actions.del'],
+  ['close', 'actions.close'],
+  ['apply', 'actions.apply'],
+  ['type', 'type'],
+  ['name', 'client.name'],
+  ['copy', 'actions.copy'],
+])
 export function useClashText() {
   const { locale, t, te } = useI18n()
   return (key: Term): string => {
-    const shared = sharedTerms[key]
+    const shared = sharedTerms.get(key)
     if (shared && te(shared)) return t(shared)
     const index = ['en','ru','fa','vi','zhHans','zhHant'].indexOf(locale.value)
     return terms[key][Math.max(0,index)] ?? terms[key][0]
