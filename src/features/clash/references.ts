@@ -18,63 +18,106 @@ function rewriteCondition(c:Condition,old:string,next:string):Condition {
   }
   return {...c,children:c.children.map(child=>rewriteCondition(child,old,next))}
 }
-function ruleReference(raw:string,entity:Entity,old:string,next:string):string|undefined{
-  const r=parseRule(raw)
-  if(!r.structured)return
-  let changed=false
-  if((entity==='proxy-groups'||entity==='proxies')&&r.type!=='SUB-RULE'&&r.target===old){r.target=next;changed=true}
-  if(entity==='sub-rules'&&r.type==='SUB-RULE'&&r.target===old){r.target=next;changed=true}
-  if(entity==='rule-providers'){
-    if(r.type==='RULE-SET'&&r.value===old){r.value=next;changed=true}
-    else if(logicalTypes.includes(r.type)){
-      const children=parseChildren(r.value)
-      if(children){const v=formatChildren(children.map(c=>rewriteCondition(c,old,next)));if(v!==formatChildren(children)){r.value=v;changed=true}}
-    }else if(r.type==='SUB-RULE'){
-      const c=parseCondition(r.value)
-      if(c){const v=formatCondition(rewriteCondition(c,old,next));if(v!==formatCondition(c)){r.value=v;changed=true}}
+function providerRuleValue(rule: ReturnType<typeof parseRule>, old: string, next: string): string {
+  if (rule.type === 'RULE-SET' && rule.value === old) return next
+  if (logicalTypes.includes(rule.type)) {
+    const children = parseChildren(rule.value)
+    if (children) {
+      const rewritten = formatChildren(children.map(c => rewriteCondition(c, old, next)))
+      return rewritten === formatChildren(children) ? rule.value : rewritten
     }
   }
-  return changed?formatRule(r):undefined
+  if (rule.type === 'SUB-RULE') {
+    const condition = parseCondition(rule.value)
+    if (condition) {
+      const rewritten = formatCondition(rewriteCondition(condition, old, next))
+      return rewritten === formatCondition(condition) ? rule.value : rewritten
+    }
+  }
+  return rule.value
 }
-// Only rewrite references whose semantics are known. Opaque extension keys and raw rules are not guessed.
-export function references(config:Mapping,entity:Entity,old:string,next=old):Reference[]{
-  const refs:Reference[]=[]
-  const scalar=(path:Path)=>{if(getValue(config,path)===old)refs.push({path,replacement:next})}
-  const seq=(path:Path)=>asList(getValue(config,path)).forEach((v,i)=>{if(v===old)refs.push({path:[...path,i],replacement:next})})
-  const target=entity==='proxy-groups'||entity==='proxies'
-  for(const [i] of asList(config['proxy-groups']).entries()){
-    const path:Path=['proxy-groups',i]
-    if(target){seq([...path,'proxies']);scalar([...path,'empty-fallback']);scalar([...path,'dialer-proxy'])}
-    if(entity==='proxy-providers')seq([...path,'use'])
+function ruleReference(raw: string, entity: Entity, old: string, next: string): string | undefined {
+  const rule = parseRule(raw)
+  if (!rule.structured) return
+  const before = formatRule(rule)
+  const target = entity === 'proxy-groups' || entity === 'proxies'
+  if (target && rule.type !== 'SUB-RULE' && rule.target === old) rule.target = next
+  if (entity === 'sub-rules' && rule.type === 'SUB-RULE' && rule.target === old) rule.target = next
+  if (entity === 'rule-providers') rule.value = providerRuleValue(rule, old, next)
+  const after = formatRule(rule)
+  if (before !== after) return after
+}
+class References {
+  readonly values: Reference[] = []
+  constructor(readonly config: Mapping, readonly old: string, readonly next: string) {}
+  scalar(path: Path) {
+    if (getValue(this.config, path) === this.old) this.values.push({ path, replacement: this.next })
   }
-  if(target){
-    for(const [i] of asList(config.proxies).entries())scalar(['proxies',i,'dialer-proxy'])
-    for(const key of ['proxy-providers','rule-providers'])for(const name of Object.keys(asMap(config[key]))){
-      scalar([key,name,'proxy'])
-      if(key==='proxy-providers')scalar([key,name,'override','dialer-proxy'])
+  sequence(path: Path) {
+    asList(getValue(this.config, path)).forEach((value, i) => {
+      if (value === this.old) this.values.push({ path: [...path, i], replacement: this.next })
+    })
+  }
+  groupFields(entity: Entity, target: boolean) {
+    for (const [i] of asList(this.config['proxy-groups']).entries()) {
+      const path: Path = ['proxy-groups', i]
+      if (target) { this.sequence([...path, 'proxies']); this.scalar([...path, 'empty-fallback']); this.scalar([...path, 'dialer-proxy']) }
+      if (entity === 'proxy-providers') this.sequence([...path, 'use'])
     }
-    for(const [i] of asList(config.listeners).entries())scalar(['listeners',i,'proxy'])
   }
-  if(entity==='sub-rules')for(const [i] of asList(config.listeners).entries())scalar(['listeners',i,'rule'])
-  for(const {path,rules} of ruleLists(config))for(const [i,v] of rules.entries()){
-    if(typeof v!=='string')continue
-    // A distinct placeholder detects references even in a deletion query.
-    const replacement=ruleReference(v,entity,old,next===old?old+'__reference_probe__':next)
-    if(replacement!==undefined)refs.push({path:[...path,i],replacement:next===old?v:replacement})
-  }
-  if(entity==='rule-providers'){
-    // DNS policy map keys and fake-ip-filter rule-set entries use documented prefixes.
-    for(const section of ['nameserver-policy','proxy-server-nameserver-policy']){
-      const path:Path=['dns',section]
-      for(const key of Object.keys(asMap(getValue(config,path)))){
-        if(key==='rule-set:'+old)refs.push({path:[...path,key],replacement:'rule-set:'+next,keyRename:true})
+  policyFields() {
+    for (const [i] of asList(this.config.proxies).entries()) this.scalar(['proxies', i, 'dialer-proxy'])
+    for (const key of ['proxy-providers', 'rule-providers']) {
+      for (const name of Object.keys(asMap(this.config[key]))) {
+        this.scalar([key, name, 'proxy'])
+        if (key === 'proxy-providers') this.scalar([key, name, 'override', 'dialer-proxy'])
       }
     }
-    for(const [i,v] of asList(asMap(config.dns)['fake-ip-filter']).entries()){
-      if(v==='rule-set:'+old)refs.push({path:['dns','fake-ip-filter',i],replacement:'rule-set:'+next})
+    this.listener('proxy')
+  }
+  listener(key: string) {
+    for (const [i] of asList(this.config.listeners).entries()) this.scalar(['listeners', i, key])
+  }
+  ruleList(entity: Entity, path: Path, rules: unknown[]) {
+    for (const [i, value] of rules.entries()) {
+      if (typeof value !== 'string') continue
+      const name = this.next === this.old ? this.old + '__reference_probe__' : this.next
+      const replacement = ruleReference(value, entity, this.old, name)
+      if (replacement !== undefined) this.values.push({ path: [...path, i], replacement: this.next === this.old ? value : replacement })
     }
   }
-  return refs
+  dnsName(value: string): string | undefined {
+    if (!value.startsWith('rule-set:')) return
+    const parts = value.slice(9).split(',')
+    if (!parts.some(part => part.trim() === this.old)) return
+    return 'rule-set:' + parts.map(part => part.trim() === this.old ? part.replace(this.old, this.next) : part).join(',')
+  }
+  dnsPolicy(section: string) {
+    const path: Path = ['dns', section]
+    for (const key of Object.keys(asMap(getValue(this.config, path)))) {
+      const replacement = this.dnsName(key)
+      if (replacement !== undefined) this.values.push({ path: [...path, key], replacement, keyRename: true })
+    }
+  }
+  dnsFields() {
+    for (const section of ['nameserver-policy', 'proxy-server-nameserver-policy']) this.dnsPolicy(section)
+    for (const [i, value] of asList(asMap(this.config.dns)['fake-ip-filter']).entries()) {
+      if (typeof value !== 'string') continue
+      const replacement = this.dnsName(value)
+      if (replacement !== undefined) this.values.push({ path: ['dns', 'fake-ip-filter', i], replacement })
+    }
+  }
+}
+// Only documented references are rewritten. Opaque extension data is retained.
+export function references(config: Mapping, entity: Entity, old: string, next = old): Reference[] {
+  const refs = new References(config, old, next)
+  const target = entity === 'proxy-groups' || entity === 'proxies'
+  refs.groupFields(entity, target)
+  if (target) refs.policyFields()
+  if (entity === 'sub-rules') refs.listener('rule')
+  for (const { path, rules } of ruleLists(config)) refs.ruleList(entity, path, rules)
+  if (entity === 'rule-providers') refs.dnsFields()
+  return refs.values
 }
 function renameMapKey(doc:Document,path:Path,next:string){
   checkEditablePath(doc,path)
@@ -87,6 +130,14 @@ function renameMapKey(doc:Document,path:Path,next:string){
   if(!pair?.key)throw new Error('Key not found')
   pair.key.value=next
 }
+function assertUniquePolicy(config: Mapping, path: Path, old: string, next: string) {
+  if (builtins.includes(old) || builtins.includes(next)) throw new Error('Reserved policy name')
+  for (const key of ['proxy-groups', 'proxies']) {
+    for (const [i, item] of asList(config[key]).entries()) {
+      if (!samePath([key, i], path) && asMap(item).name === next) throw new Error('Name already exists: ' + next)
+    }
+  }
+}
 export function renameEntity(source:string,path:Path,next:string,previousName?:string):string {
   const config=readConfig(source)
   const entity=path[0] as Entity
@@ -95,10 +146,7 @@ export function renameEntity(source:string,path:Path,next:string,previousName?:s
   if(old===next)return source
   const target=entity==='proxy-groups'||entity==='proxies'
   if(target){
-    if(builtins.includes(old)||builtins.includes(next))throw new Error('Reserved policy name')
-    for(const key of ['proxy-groups','proxies'])for(const [i,item] of asList(config[key]).entries()){
-      if(!samePath([key,i],path)&&asMap(item).name===next)throw new Error('Name already exists: '+next)
-    }
+    assertUniquePolicy(config,path,old,next)
   }else if(Object.hasOwn(asMap(config[entity]),next))throw new Error('Name already exists: '+next)
   const refs=references(config,entity,old,next)
   return edit(source,doc=>{

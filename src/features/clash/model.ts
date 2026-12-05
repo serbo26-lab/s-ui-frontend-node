@@ -139,10 +139,14 @@ export function parseRule(raw: string): Rule {
   const value = match ? '' : parts[1] ?? ''
   const target = parts[match ? 1 : 2] ?? ''
   const options = parts.slice(match ? 2 : 3)
-  const logicalOK = !logicalTypes.includes(type) || !!parseChildren(value)
-  const subOK = type !== 'SUB-RULE' || !!parseCondition(value)
-  const structured = ruleTypes.includes(type) && !!target && (match || !!value) && logicalOK && subOK && options.every(x => ['no-resolve','src'].includes(x.toLowerCase()))
+  const logicalOK = structuredCondition(type,value)
+  const structured = ruleTypes.includes(type) && !!target && (match || !!value) && logicalOK && options.every(x => ['no-resolve','src'].includes(x.toLowerCase()))
   return { type, value, target, options, raw, structured }
+}
+function structuredCondition(type: string, value: string): boolean {
+  if (logicalTypes.includes(type)) return !!parseChildren(value)
+  if (type === 'SUB-RULE') return !!parseCondition(value)
+  return true
 }
 export function formatRule(rule: Pick<Rule, 'type' | 'value' | 'target' | 'options'>): string {
   if (!rule.type.trim() || !rule.target.trim() || (rule.type !== 'MATCH' && !rule.value.trim())) throw new Error('Rule requires a condition and target')
@@ -179,87 +183,6 @@ export function names(config: Mapping, noDefault: boolean) {
   const known = [...builtins, ...groups.map(x=>x.name), ...proxies.map(x=>x.name)]
   if (!noDefault) known.push('Proxy','Auto')
   return [...new Set(known.filter((x):x is string=>typeof x==='string' && !!x))]
-}
-export function validate(config: Mapping, noDefault: boolean, clashMi = false): Issue[] {
-  const issues: Issue[] = []
-  const report = (level: Issue['level'], path: string, message: string) => issues.push({level,path,message})
-  for (const key of ['rules','proxy-groups','proxies','listeners']) {
-    if (Object.hasOwn(config,key) && !Array.isArray(config[key])) report('error',key,'Expected a sequence')
-  }
-  for (const key of ['dns','tun','rule-providers','proxy-providers','sub-rules','hosts']) {
-    if (Object.hasOwn(config,key) && !mapping(config[key])) report('error',key,'Expected a mapping')
-  }
-  const groups = asList(config['proxy-groups']).map(asMap)
-  const proxyProviders = asMap(config['proxy-providers'])
-  const providers = asMap(config['rule-providers'])
-  const sub = asMap(config['sub-rules'])
-  const known = names(config,noDefault)
-  const groupMap = new Map<string,Mapping>()
-  for (const [i,g] of groups.entries()) {
-    const path = 'proxy-groups[' + i + ']'
-    const name = typeof g.name === 'string' ? g.name : ''
-    if (!name) report('error',path,'Missing group name')
-    else if (groupMap.has(name)) report('error',path,'Duplicate group name: '+name)
-    else groupMap.set(name,g)
-    if (!g.type) report('error',path,'Missing group type')
-    else if (!groupTypes.includes(String(g.type))) report('warning',path,'Group type not covered by this catalog')
-    if (!noDefault && ['Proxy','Auto'].includes(name)) report('warning',path,'S-UI merges this name with a default group; existing default fields take priority')
-    if (!strings(g.proxies).length && !strings(g.use).length && !g['include-all'] && !g['include-all-proxies'] && !g['include-all-providers'] && !g.filter) report('warning',path,'No explicit or dynamic group members')
-    for (const n of strings(g.use)) if (!Object.hasOwn(proxyProviders,n)) report('error',path,'Unknown proxy provider: '+n)
-    for (const n of strings(g.proxies)) if (n !== 'all' && !known.includes(n)) report('warning',path,'Member may be generated for a client: '+n)
-    if (typeof g['empty-fallback']==='string' && groups.some(x=>x.name===g['empty-fallback'])) report('error',path,'Empty fallback cannot be a proxy group')
-    if (g.type==='relay') report('error',path,'Relay was removed in the cataloged Mihomo revision; use dialer-proxy')
-  }
-  const done = new Set<string>(), active = new Set<string>()
-  function visit(name: string) {
-    if (active.has(name)) { report('error','proxy-groups','Group dependency cycle: '+name); return }
-    if (done.has(name)) return
-    active.add(name)
-    for (const p of strings(groupMap.get(name)?.proxies)) if (groupMap.has(p)) visit(p)
-    active.delete(name);done.add(name)
-  }
-  for (const n of groupMap.keys()) visit(n)
-  for (const [name,p] of Object.entries(providers)) {
-    const x = asMap(p), path = 'rule-providers.'+name
-    if (!['http','file','inline'].includes(String(x.type))) report('warning',path,'Missing or unknown provider type')
-    if (x.type==='http' && !x.url) report('error',path,'HTTP provider requires URL')
-    if (x.type==='file' && !x.path) report('error',path,'File provider requires path')
-    if (x.format==='mrs' && x.behavior==='classical') report('error',path,'MRS does not support classical behavior')
-  }
-  for (const {path,rules} of ruleLists(config)) {
-    let matched = false
-    const seen = new Set<string>()
-    for (const [i,v] of rules.entries()) {
-      const loc = path.join('.')+'['+i+']'
-      if (typeof v !== 'string') {report('error',loc,'Rule must be a string');continue}
-      const r = parseRule(v)
-      if (!r.structured) report('warning',loc,'Rule needs raw/core validation')
-      if (matched) report('warning',loc,'Rule follows MATCH and can be unreachable')
-      if (seen.has(v)) report('warning',loc,'Duplicate rule')
-      seen.add(v)
-      if (r.type==='MATCH') matched = true
-      if (r.type==='RULE-SET' && !Object.hasOwn(providers,r.value)) report('error',loc,'Unknown rule provider: '+r.value)
-      if (r.type==='SUB-RULE' && !Object.hasOwn(sub,r.target)) report('error',loc,'Unknown sub-rule: '+r.target)
-      else if (r.type!=='SUB-RULE' && r.target && !known.includes(r.target)) report('warning',loc,'Target may be generated for a client: '+r.target)
-      if (clashMi && /IP-ASN|PROCESS-/.test(r.type)) report('warning',loc,'Platform limitation: check Clash Mi, especially iOS')
-    }
-  }
-  const subActive = new Set<string>(), subDone = new Set<string>()
-  function visitSub(name:string) {
-    if(subActive.has(name)){report('error','sub-rules','Sub-rule dependency cycle: '+name);return}
-    if(subDone.has(name))return
-    subActive.add(name)
-    for(const text of strings(sub[name])){
-      const r=parseRule(text)
-      if(r.type==='SUB-RULE' && Object.hasOwn(sub,r.target))visitSub(r.target)
-    }
-    subActive.delete(name);subDone.add(name)
-  }
-  for(const name of Object.keys(sub))visitSub(name)
-  const dns = asMap(config.dns)
-  if (dns['respect-rules']===true && !strings(dns['proxy-server-nameserver']).length) report('warning','dns','respect-rules should have proxy-server-nameserver to avoid DNS dependency loops')
-  if (clashMi) report('warning','client','Clash Mi overrides may replace or prepend subscription settings, groups and rules')
-  return issues
 }
 export function groupPreview(config: Mapping, group: Mapping, all: boolean, generated: string[] = []): {members:string[]; uncertain:boolean} {
   const explicit = strings(group.proxies)

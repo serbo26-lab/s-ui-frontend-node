@@ -21,6 +21,8 @@ describe('constructor settings boundary', () => {
     expect(() => readDocument(recursive)).toThrow()
     expect(() => checkRawYaml('')).not.toThrow()
     expect(() => checkRawYaml('# comment-only\n')).not.toThrow()
+    expect(() => checkRawYaml('custom: 9007199254740993')).not.toThrow()
+    expect(() => readDocument('custom: 9007199254740993')).toThrow()
   })
 
   it.each(['rules: [', '[]', 'true', 'mode: rule\nmode: global'])('rejects invalid or non-mapping source %s', input => {

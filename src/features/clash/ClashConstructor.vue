@@ -1403,6 +1403,9 @@ import ClashRuleEditor from './ClashRuleEditor.vue'
 import { useClashText, type Term } from './messages'
 import { schema, proxyFields, type Field } from './schema'
 import { defaultConfig } from './defaults'
+import { scalarText } from './validationUtils'
+import { validate } from './validation'
+import { validate } from './validation'
 import { checkRawYaml, type ClashSettings } from './settings'
 import { entityName, entityReferences, renameEntity } from './references'
 import { detailedValidation } from './diagnostics'
@@ -1411,7 +1414,7 @@ import { retargetRules, transferRules, parseImport, importRules } from './ruleOp
 import { simulatePacket, groupGraph, extraDiagnostics, geoSiteCategories } from './analysis'
 import {
   asList, asMap, strings, readConfig, readDocument, getValue, setValue, deleteValue, insertValue, moveValue,
-  parseRule, names, validate, groupPreview, moveSelected, deleteSelected,
+  parseRule, names, groupPreview, moveSelected, deleteSelected,
   type Mapping, type Path, type Value,
 } from './model'
 
@@ -1495,10 +1498,11 @@ const flags=[
   {key:'subClashUdp',label:'setting.clashUdp'},
 ] as const
 const generalKeys=['mixed-port','port','socks-port','redir-port','tproxy-port','allow-lan','bind-address','mode','log-level','ipv6','unified-delay','tcp-concurrent','find-process-mode','external-controller','secret','geo-auto-update','geo-update-interval','geodata-mode','geodata-loader','geosite-matcher','global-ua','profile','geox-url']
-const reservedKeys=[...generalKeys,'tun','dns','hosts','rules','sub-rules','proxy-groups','proxy-providers','rule-providers','proxies']
-const generalFields=schema.RawConfig!.filter(f=>generalKeys.includes(f.key))
-const advancedFields=schema.RawConfig!.filter(f=>!reservedKeys.includes(f.key))
-const advancedConfig=computed(()=>Object.fromEntries(Object.entries(config.value).filter(([k])=>!reservedKeys.includes(k))) as Mapping)
+const generalKeySet=new Set(generalKeys)
+const reservedKeys=new Set([...generalKeys,'tun','dns','hosts','rules','sub-rules','proxy-groups','proxy-providers','rule-providers','proxies'])
+const generalFields=schema.RawConfig!.filter(f=>generalKeySet.has(f.key))
+const advancedFields=schema.RawConfig!.filter(f=>!reservedKeys.has(f.key))
+const advancedConfig=computed(()=>Object.fromEntries(Object.entries(config.value).filter(([k])=>!reservedKeys.has(k))) as Mapping)
 const query=ref('')
 const groups=computed(()=>asList(config.value['proxy-groups']))
 const staticProxies=computed(()=>asList(config.value.proxies))
@@ -1592,7 +1596,24 @@ async function lookupGeo(){
   finally{if(serial===geoSerial)geoBusy.value=false}
 }
 const canLookupGeo=computed(()=>client.value==='Mihomo' && (config.value['geodata-mode']===undefined || config.value['geodata-mode']===false))
-const simulation=computed(()=>simulatePacket(config.value,{domain:testDomain.value,network:testNetwork.value,ip:testIP.value,unresolvedIP:testUnresolved.value&&!testIP.value,geoIP:testGeoKnown.value?testGeoCodes.value.split(',').map(x=>x.trim()).filter(Boolean):canLookupGeo.value?geoResult.value?.ipCodes:undefined,sourceGeoIP:canLookupGeo.value?geoResult.value?.sourceIPCodes:undefined,siteMatches:canLookupGeo.value?geoResult.value?.sites:undefined,geoSite:testGeoSiteKnown.value?testGeoSites.value.split(',').map(x=>x.trim()).filter(Boolean):undefined,sourceIP:testSourceIP.value,port:testPort.value===''?undefined:Number(testPort.value),sourcePort:testSourcePort.value===''?undefined:Number(testSourcePort.value),inPort:testInPort.value===''?undefined:Number(testInPort.value)}))
+const destinationGeoCodes = computed(() => {
+  if (testGeoKnown.value) return testGeoCodes.value.split(',').map(x => x.trim()).filter(Boolean)
+  if (canLookupGeo.value) return geoResult.value?.ipCodes
+})
+const destinationGeoSites = computed(() => {
+  if (testGeoSiteKnown.value) return testGeoSites.value.split(',').map(x => x.trim()).filter(Boolean)
+})
+const simulation = computed(() => simulatePacket(config.value, {
+  domain: testDomain.value, network: testNetwork.value, ip: testIP.value,
+  unresolvedIP: testUnresolved.value && !testIP.value,
+  geoIP: destinationGeoCodes.value, geoSite: destinationGeoSites.value,
+  sourceGeoIP: canLookupGeo.value ? geoResult.value?.sourceIPCodes : undefined,
+  siteMatches: canLookupGeo.value ? geoResult.value?.sites : undefined,
+  sourceIP: testSourceIP.value,
+  port: testPort.value === '' ? undefined : Number(testPort.value),
+  sourcePort: testSourcePort.value === '' ? undefined : Number(testSourcePort.value),
+  inPort: testInPort.value === '' ? undefined : Number(testInPort.value),
+}))
 const graph=computed(()=>groupGraph(config.value))
 const bulkOpen=ref(false)
 const bulkAction=ref('target')
@@ -1613,7 +1634,8 @@ const historyChanges=computed(()=>{
 })
 function applyBulk(){
   try{
-    const next=bulkAction.value==='target'?retargetRules(source.value,rulePath.value,selected.value,bulkTarget.value):transferRules(source.value,rulePath.value,bulkList.value?['sub-rules',bulkList.value]:['rules'],selected.value,bulkAction.value==='copy')
+    const destination: Path = bulkList.value ? ['sub-rules', bulkList.value] : ['rules']
+    const next=bulkAction.value==='target'?retargetRules(source.value,rulePath.value,selected.value,bulkTarget.value):transferRules(source.value,rulePath.value,destination,selected.value,bulkAction.value==='copy')
     commit(next);bulkOpen.value=false
   }catch(e){notify(e)}
 }
@@ -1721,7 +1743,7 @@ function newGroup(){
 }
 function cloneGroup(index:number){
   const g=asMap(groups.value[index])
-  const name=uniqueName(String(g.name??'Group')+' copy',targets.value)
+  const name=uniqueName(scalarText(g.name,'Group')+' copy',targets.value)
   insert(['proxy-groups'],index+1,{...g,name})
 }
 function newProvider(){
@@ -1751,7 +1773,10 @@ function openRule(index:number){
   ruleBaseline.value=source.value
   ruleIndex.value=index
   const match=rules.value.findIndex(x=>typeof x==='string'&&parseRule(x).type==='MATCH')
-  rulePosition.value=index>=0?index+1:match>=0?match+1:rules.value.length+1
+  let position=rules.value.length+1
+  if(match>=0) position=match+1
+  if(index>=0) position=index+1
+  rulePosition.value=position
   ruleRaw.value=index>=0?String(rules.value[index]):'DOMAIN-SUFFIX,example.invalid,DIRECT'
   ruleOpen.value=true
 }
@@ -1770,7 +1795,10 @@ function applyRule(raw:string,position:number){
 function selectRule(index:number,value:boolean){selected.value=value?[...new Set([...selected.value,index])]:selected.value.filter(i=>i!==index)}
 function bulkRemove(){mutate(s=>deleteSelected(s,rulePath.value,selected.value))}
 function bulkMove(){mutate(s=>moveSelected(s,rulePath.value,selected.value,Number(bulkPosition.value)-1))}
-function dropRule(index:number){if(dragIndex.value>=0)move(rulePath.value,dragIndex.value,index);dragIndex.value=-1}
+function dropRule(index:number){
+  if(dragIndex.value>=0) move(rulePath.value,dragIndex.value,index)
+  dragIndex.value=-1
+}
 </script>
 
 <style scoped>

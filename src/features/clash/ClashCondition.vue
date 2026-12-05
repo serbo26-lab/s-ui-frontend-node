@@ -50,13 +50,14 @@
 <script setup lang="ts">
 import { logicalTypes, ruleTypes, type Condition } from './model'
 import { useClashText } from './messages'
+import { scalarText } from './validationUtils'
 const props = defineProps<{condition:Condition}>()
 const emit = defineEmits<{update:[condition:Condition]}>()
 const tr = useClashText()
 const types = ruleTypes.filter(t=>!['MATCH','SUB-RULE'].includes(t))
 const initial = ():Condition=>({type:'DOMAIN-SUFFIX',value:'example.invalid',children:[]})
 function changeType(value:unknown) {
-  const type = String(value ?? '')
+  const type = scalarText(value)
   emit('update', {...props.condition,type,children:logicalTypes.includes(type)?[initial()]:[]})
 }
 function replaceChild(index:number,child:Condition) {

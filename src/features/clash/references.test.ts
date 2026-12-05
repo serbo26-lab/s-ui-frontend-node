@@ -40,7 +40,7 @@ describe('reference updates',()=>{
     expect(s).toContain('MATCH,New choice')
     expect(s).toContain('RULE-SET,Domains,New choice')
     expect(s).toContain('dialer-proxy: New choice')
-    expect(entityReferences(c,['proxy-groups',0]).length).toBe(7)
+    expect(entityReferences(c,['proxy-groups',0])).toHaveLength(7)
   })
   it('renames a group whose draft already has a new name',()=>{
     const s=setValue(original,['proxy-groups',0,'name'],'Updated')
@@ -94,4 +94,14 @@ describe('catalog and diagnostics',()=>{
     expect(issues.some(i=>i.path==='proxies[0].port')).toBe(true)
     expect(issues.some(i=>i.message.includes('Unknown nested rule provider'))).toBe(true)
   })
+})
+
+
+it('renames composite DNS rule-set references without touching unrelated lists', () => {
+  const raw = "rule-providers: {old: {type: inline}, other: {type: inline}}\ndns:\n  nameserver-policy: {'rule-set:old, other': [system]}\n  fake-ip-filter: ['rule-set:other,old']\nrules: ['AND,((DOMAIN, example.invalid),(NETWORK, tcp)),DIRECT']\n"
+  const next = renameEntity(raw, ['rule-providers', 'old'], 'new')
+  const config = readConfig(next)
+  expect(asMap(asMap(config.dns)['nameserver-policy'])['rule-set:new, other']).toEqual(['system'])
+  expect(asMap(config.dns)['fake-ip-filter']).toEqual(['rule-set:other,new'])
+  expect(config.rules).toEqual(readConfig(raw).rules)
 })

@@ -209,6 +209,7 @@ import { asMap, mapping, type Path, type Value } from './model'
 import { schema, type Field, type Kind } from './schema'
 import { useClashText } from './messages'
 import { useFieldHint } from './presentation'
+import { recommendedFields } from './recommendations'
 
 // A union that contains Boolean before String casts an empty string prop to true.
 // The YAML value is intentionally uncoerced, including '', null, false and zero.
@@ -240,29 +241,7 @@ const present = computed(() => Object.keys(object.value)
   .filter(key=>!props.onlyFields || fieldMap.value.has(key))
   .map(key=>fieldMap.value.get(key) ?? {key,kind:kindOf(object.value[key])}))
 const available = computed(() => props.fields.filter(f=>!Object.hasOwn(object.value,f.key)))
-const recommendations = computed(()=>{
-  const v=object.value
-  const keys:string[]=[]
-  if(props.path[0]==='proxies'&&props.path.length===2){
-    keys.push('server','port')
-    if(['vless','vmess'].includes(String(v.type)))keys.push('uuid')
-    if(['trojan','hysteria2','anytls','ss'].includes(String(v.type)))keys.push('password')
-    const transports:Record<string,string>={ws:'ws-opts',grpc:'grpc-opts',http:'http-opts',h2:'h2-opts',xhttp:'xhttp-opts'}
-    if(typeof v.network==='string'&&Object.hasOwn(transports,v.network))keys.push(transports[v.network]!)
-  }
-  if(props.path[0]==='proxy-groups'&&props.path.length===2){
-    keys.push('proxies','use','include-all-proxies')
-    if(['url-test','fallback','load-balance'].includes(String(v.type)))keys.push('url','interval')
-    if(v.type==='url-test')keys.push('tolerance')
-    if(v.type==='load-balance')keys.push('strategy')
-  }
-  if(['rule-providers','proxy-providers'].includes(String(props.path[0]))&&props.path.length===2){
-    if(v.type==='http')keys.push('url','interval')
-    if(v.type==='file')keys.push('path')
-    if(v.type==='inline')keys.push('payload')
-  }
-  return keys.filter(k=>available.value.some(f=>f.key===k))
-})
+const recommendations = computed(() => recommendedFields(props.path, object.value).filter(key => available.value.some(field => field.key === key)))
 const knownField = computed(() => newKey.value ? fieldMap.value.get(newKey.value) : undefined)
 const canAdd = computed(() => !!newKey.value?.trim() && !Object.hasOwn(object.value,newKey.value.trim()) && !props.blockedKeys.includes(newKey.value.trim()) && (!props.onlyFields || !!knownField.value))
 const targetField = computed(() => ['empty-fallback','proxy','dialer-proxy'].includes(String(props.path.at(-1))) || (typeof props.path.at(-1) === 'number' && props.path.at(-2) === 'proxies'))

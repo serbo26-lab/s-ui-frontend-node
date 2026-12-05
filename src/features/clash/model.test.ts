@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { defaultConfig } from './defaults'
+import { validate } from './validation'
 import { renameEntity } from './references'
 import { simulatePacket } from './analysis'
 import {
   deleteSelected, deleteValue, formatChildren, formatRule, groupPreview, insertValue, moveSelected, moveValue, parseChildren,
-  parseRule, readConfig, readDocument, setValue, validate,
+  parseRule, readConfig, readDocument, setValue,
 } from './model'
 
 const original = '# user template\ncustom: &custom {flag: true, n: 9}\nproxy-groups:\n  - name: Choice # keep this\n    type: select\n    proxies: [DIRECT, REJECT]\n    unknown: *custom\nrules:\n  - DOMAIN-SUFFIX,example.com,Choice # first\n  - MATCH,Choice\nextra-section:\n  enabled: true\n  nested: {foo: [a, b]}\n'

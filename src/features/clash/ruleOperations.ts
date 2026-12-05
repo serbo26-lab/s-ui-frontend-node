@@ -60,7 +60,9 @@ export function importRules(source:string,path:Path,rules:string[],deduplicate:b
   if(rules.some(r=>!parseRule(r).structured||/[\r\n]/.test(r)))throw new Error('Invalid rule import')
   const existing=asList(getValue(readConfig(source),path))
   const seen=new Set(existing)
-  const added=rules.filter(r=>{if(deduplicate&&seen.has(r))return false;seen.add(r);return true})
+  const added=rules.filter(r=>{if(deduplicate&&seen.has(r))return false;
+    seen.add(r)
+    return true})
   if(!added.length)return source
   // Preserve user order. Do not silently add or remove MATCH rules.
   return edit(source,doc=>{
