@@ -1,0 +1,35 @@
+{
+  "backupCompatibility": {
+    "export": "Экспорт для S-UI",
+    "title": "S-UI {version}",
+    "omitted": "Эти данные не включаются в бекап для S-UI.",
+    "warnings": "Внешние файлы необходимо перенести отдельно.",
+    "errors": "Исправьте эти проблемы перед экспортом.",
+    "changed": "Отчёт изменился. Проверьте его перед скачиванием.",
+    "failed": "Не удалось экспортировать бекап.",
+    "codes": {
+      "extension": "Данные форка",
+      "client_protocol": "Неподдерживаемый протокол клиента",
+      "invalid_json": "Некорректный JSON",
+      "duplicate_setting": "Повторяющаяся настройка",
+      "core_version": "Неподдерживаемая версия ядра",
+      "unsupported_config": "Неподдерживаемая конфигурация",
+      "missing_tls": "Шаблон TLS не найден",
+      "missing_inbound": "Входящее подключение не найдено",
+      "external_file": "Внешний файл"
+    },
+    "tables": {
+      "nodes": "@:nodes.title",
+      "ip_control": "@:ipControl.title",
+      "clients": "@:pages.clients",
+      "tls": "@:pages.tls",
+      "inbounds": "@:pages.inbounds",
+      "outbounds": "@:pages.outbounds",
+      "services": "@:pages.services",
+      "endpoints": "@:pages.endpoints",
+      "settings": "@:pages.settings",
+      "stats": "@:main.stats.title",
+      "changes": "@:admin.changes"
+    }
+  }
+}

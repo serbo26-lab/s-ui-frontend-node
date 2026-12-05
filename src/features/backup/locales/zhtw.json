@@ -1,0 +1,35 @@
+{
+  "backupCompatibility": {
+    "export": "匯出為 S-UI 備份",
+    "title": "S-UI {version}",
+    "omitted": "以下資料不會包含在 S-UI 備份中。",
+    "warnings": "外部檔案需要個別遷移。",
+    "errors": "請先解決以下問題再匯出。",
+    "changed": "報告已變更，請在下載前重新檢查。",
+    "failed": "無法匯出備份。",
+    "codes": {
+      "extension": "分支擴充資料",
+      "client_protocol": "不支援的用戶端協定",
+      "invalid_json": "JSON 格式無效",
+      "duplicate_setting": "重複的設定",
+      "core_version": "不支援的核心版本",
+      "unsupported_config": "不支援的設定",
+      "missing_tls": "找不到 TLS 範本",
+      "missing_inbound": "找不到入站",
+      "external_file": "外部檔案"
+    },
+    "tables": {
+      "nodes": "@:nodes.title",
+      "ip_control": "@:ipControl.title",
+      "clients": "@:pages.clients",
+      "tls": "@:pages.tls",
+      "inbounds": "@:pages.inbounds",
+      "outbounds": "@:pages.outbounds",
+      "services": "@:pages.services",
+      "endpoints": "@:pages.endpoints",
+      "settings": "@:pages.settings",
+      "stats": "@:main.stats.title",
+      "changes": "@:admin.changes"
+    }
+  }
+}

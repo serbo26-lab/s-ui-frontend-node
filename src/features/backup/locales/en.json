@@ -1,0 +1,35 @@
+{
+  "backupCompatibility": {
+    "export": "Export for S-UI",
+    "title": "S-UI {version}",
+    "omitted": "These data are not included in the S-UI backup.",
+    "warnings": "External files must be transferred separately.",
+    "errors": "Resolve these issues before exporting.",
+    "changed": "The report has changed. Review it before downloading.",
+    "failed": "Unable to export the backup.",
+    "codes": {
+      "extension": "Fork data",
+      "client_protocol": "Unsupported client protocol",
+      "invalid_json": "Invalid JSON",
+      "duplicate_setting": "Duplicate setting",
+      "core_version": "Unsupported core version",
+      "unsupported_config": "Unsupported configuration",
+      "missing_tls": "TLS template not found",
+      "missing_inbound": "Inbound not found",
+      "external_file": "External file"
+    },
+    "tables": {
+      "nodes": "@:nodes.title",
+      "ip_control": "@:ipControl.title",
+      "clients": "@:pages.clients",
+      "tls": "@:pages.tls",
+      "inbounds": "@:pages.inbounds",
+      "outbounds": "@:pages.outbounds",
+      "services": "@:pages.services",
+      "endpoints": "@:pages.endpoints",
+      "settings": "@:pages.settings",
+      "stats": "@:main.stats.title",
+      "changes": "@:admin.changes"
+    }
+  }
+}

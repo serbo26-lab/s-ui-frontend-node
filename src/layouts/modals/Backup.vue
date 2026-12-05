@@ -84,6 +84,15 @@
             cols="auto"
             align-self="center"
           >
+            <CompatibleBackup
+              :exclude="exclude"
+              :disabled="restoreState === 'uploading' || restoreState === 'restarting'"
+            />
+          </v-col>
+          <v-col
+            cols="auto"
+            align-self="center"
+          >
             <v-btn
               color="primary"
               hide-details
@@ -154,6 +163,7 @@ import { ref, watch } from 'vue'
 import HttpUtils from '@/plugins/httputil'
 import { i18n } from '@/locales'
 import { panelURL, waitForPanel, type ImportResult } from '@/plugins/panelRestart'
+import CompatibleBackup from '@/features/backup/components/CompatibleBackup.vue'
 
 // The dialog handle the parent owns and this modal closes.
 interface ModalControl {
