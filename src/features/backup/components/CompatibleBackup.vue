@@ -118,7 +118,7 @@ async function download() {
     if (String(response.headers['content-type'] ?? '').includes('application/json')) {
       const result = JSON.parse(await response.data.text()) as Msg<CompatibilityReport>
       if (result.success && result.obj) report.value = result.obj
-      push.error({ message: i18n.global.t('backupCompatibility.changed') })
+      push.error({ message: i18n.global.t(result.success ? 'backupCompatibility.changed' : 'backupCompatibility.failed') })
       return
     }
     const url = URL.createObjectURL(response.data)

@@ -28,8 +28,8 @@
       "services": "@:pages.services",
       "endpoints": "@:pages.endpoints",
       "settings": "@:pages.settings",
-      "stats": "@:main.backup.exclStats",
-      "changes": "@:main.backup.exclChanges"
+      "stats": "@:main.stats.title",
+      "changes": "@:admin.changes"
     }
   }
 }
