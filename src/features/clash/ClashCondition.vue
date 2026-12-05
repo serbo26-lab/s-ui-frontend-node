@@ -22,6 +22,7 @@
           icon="mdi-delete-outline"
           size="x-small"
           variant="text"
+          v-tooltip="tr('remove')"
           :aria-label="tr('remove')"
           :disabled="condition.children.length <= 1"
           @click="emit('update',{...condition,children:condition.children.filter((_,i)=>i!==index)})"
