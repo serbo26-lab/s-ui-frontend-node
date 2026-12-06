@@ -30,7 +30,7 @@ it('offers group methods and provider names in separate controls, with loop-safe
   const lists = wrapper.findAllComponents({ name: 'VCombobox' })
   expect(lists[0]!.props('items')).toEqual(['DIRECT'])
   expect(lists[1]!.props('items')).toEqual(['Source'])
-  expect(wrapper.findComponent({ name: 'VAutocomplete' }).props('items')).toEqual([])
+  expect(wrapper.findComponent({ name: 'VAutocomplete' }).exists()).toBe(false)
   await select.vm.$emit('update:modelValue', 'url-test')
   expect(wrapper.emitted('set')).toEqual([
     [[...path, 'type'], 'url-test'], [[...path, 'url'], 'https://www.gstatic.com/generate_204'], [[...path, 'interval'], 300],
