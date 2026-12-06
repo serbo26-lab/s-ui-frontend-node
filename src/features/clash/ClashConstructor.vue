@@ -1946,7 +1946,7 @@ function dropRule(index:number){
 </script>
 
 <style scoped>
-.clash-constructor { display: grid; gap: 12px; min-width: 0; }
+.clash-constructor { display: grid; grid-template-columns:minmax(0,1fr); gap: 12px; min-width: 0; }
 .clash-head,.clash-panel,.clash-tile,.clash-rule { min-width:0; overflow:hidden; }
 .clash-toolbar { display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:10px; min-width:0; }
 .clash-heading { flex:1 1 155px; }
@@ -1964,7 +1964,9 @@ function dropRule(index:number){
 .clash-tile-actions { display:flex; align-items:center; flex-wrap:wrap; gap:2px; min-width:0; }
 .clash-navigation { display:flex; align-items:center; gap:4px; flex-wrap:wrap; }
 .clash-navigation .clash-tabs { flex:1 1 200px; min-width:0; border-top:0; }
-.clash-rule-table { max-width:100%; }
+.clash-navigation > :deep(.v-btn) { max-width:100%; height:auto; min-height:36px; }
+.clash-navigation :deep(.v-btn__content) { white-space:normal; }
+.clash-rule-table { width:100%; max-width:100%; min-width:0; }
 .clash-rule-table :deep(table) { min-width:780px; }
 .clash-rule-index { display:flex; align-items:center; gap:4px; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .clash-rule-index :deep([draggable=true]) { cursor:grab; }
