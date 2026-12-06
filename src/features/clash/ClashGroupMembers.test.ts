@@ -24,6 +24,8 @@ it('loads real client names only on request and keeps actions outside the connec
   expect(lists[1]!.props('items')).toEqual([{ value: 'Example edge', title: 'Example edge (vless)' }])
   expect(wrapper.emitted('catalog')?.at(-1)).toEqual([[{ name: 'Example edge', type: 'vless' }]])
   expect(JSON.stringify(wrapper.emitted())).not.toContain('private-fixture')
+  await wrapper.setProps({ context: { 'proxy-groups': [{ name: 'Pool', type: 'select', proxies: ['Example edge'] }] }, template: 'proxy-groups: [{name: Pool, type: select, proxies: [Example edge]}]\n' })
+  expect(lists[1]!.props('items')).toEqual([{ value: 'Example edge', title: 'Example edge (vless)' }])
   await wrapper.findComponent({ name: 'VSelect' }).vm.$emit('update:modelValue', 'action')
   expect(lists[1]!.props('items').map((item: { value: string }) => item.value)).toContain('REJECT')
   expect(lists[1]!.props('items').map((item: { value: string }) => item.value)).not.toContain('Example edge')

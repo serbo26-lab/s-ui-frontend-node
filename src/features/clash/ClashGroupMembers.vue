@@ -160,7 +160,7 @@ const choices = computed(() => allowed.value.filter(member => member.kind === ki
 const members = computed(() => strings(props.value.proxies))
 const stale = computed(() => snapshot.value !== props.template)
 watch(kind, () => { selected.value = null })
-watch(() => [client.value, JSON.stringify(props.context.proxies), props.noDefault, props.supportAll, props.defaultUdp], () => {
+watch([() => client.value, () => JSON.stringify(props.context.proxies), () => props.noDefault, () => props.supportAll, () => props.defaultUdp], () => {
   serial++; selected.value = null; busy.value = false; error.value = ''; generated.value = []; loaded.value = false; inspection.value = null
   emit('catalog', []); emit('effective', [])
 })
