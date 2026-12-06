@@ -53,7 +53,7 @@ const translations = {
   expected_a_cidr_range: ["Expected a CIDR range", "محدوده CIDR لازم است", "Cần dải CIDR", "应为 CIDR 范围", "應為 CIDR 範圍"],
   unknown_dns_rule_provider: ["Unknown DNS rule provider: ", "منبع قواعد DNS ناشناخته: ", "Nguồn quy tắc DNS không rõ: ", "未知 DNS 规则集合：", "未知 DNS 規則集合："],
   port_must_be_0_65535: ["Port must be 0–65535", "پورت باید بین 0 و 65535 باشد", "Cổng phải từ 0 đến 65535", "端口必须为 0–65535", "連接埠必須為 0–65535"],
-  domain_condition_is_covered_by_earlier_rule: ["Domain condition is covered by earlier rule #", "شرط دامنه توسط قاعده قبلی پوشش داده شده، شماره ", "Điều kiện miền bị quy tắc trước bao phủ, số #", "域名条件已被先前规则覆盖 #", "網域條件已被先前規則涵蓋 #"],
+  domain_condition_is_covered_by_earlier_rule: ["Domain condition may be covered by earlier rule #", "ممکن است شرط دامنه توسط قاعده قبلی پوشش داده شود، شماره ", "Điều kiện miền có thể bị quy tắc trước bao phủ, số #", "域名条件可能被先前规则覆盖 #", "網域條件可能被先前規則涵蓋 #"],
   clash_mi_ios_asn_rules_may_be_ignored_by_the_studied_fork: ["Clash Mi iOS: ASN rules may be ignored by the studied fork", "ممکن است قواعد ASN در نسخه Clash Mi iOS نادیده گرفته شوند", "Quy tắc ASN có thể bị bỏ qua trong Clash Mi iOS", "Clash Mi iOS 中可能忽略 ASN 规则", "Clash Mi iOS 中可能忽略 ASN 規則"],
   no_known_reference_found_check_raw_rules_and_client_overrides: ["No known reference found; check raw rules and client overrides", "ارجاع شناخته‌شده یافت نشد؛ قواعد خام و تنظیمات کلاینت را بررسی کنید", "Chưa thấy tham chiếu đã biết; kiểm tra quy tắc gốc và ghi đè ứng dụng", "未找到已知引用，请检查原始规则和客户端覆写", "未找到已知引用，請檢查原始規則與用戶端覆寫"],
 } as const satisfies Record<string, readonly [string, string, string, string, string]>

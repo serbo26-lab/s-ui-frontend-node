@@ -4,7 +4,7 @@ import { validate } from './validation'
 import { renameEntity } from './references'
 import { simulatePacket } from './analysis'
 import {
-  deleteSelected, deleteValue, formatChildren, formatRule, groupPreview, insertValue, moveSelected, moveValue, parseChildren,
+  deleteSelected, deleteValue, formatChildren, formatRule,  insertValue, moveSelected, moveValue, parseChildren,
   parseRule, readConfig, readDocument, setValue,
 } from './model'
 
@@ -108,8 +108,5 @@ describe('static validation',()=>{
     expect(issues.some(i=>i.message.includes('MRS'))).toBe(true)
     expect(issues.some(i=>i.message.includes('Platform limitation'))).toBe(true)
   })
-  it('expands legacy all placeholders only when enabled',()=>{
-    expect(groupPreview({}, {proxies:['all','DIRECT']},true,['A','B']).members).toEqual(['A','B','DIRECT'])
-    expect(groupPreview({}, {proxies:['all','DIRECT']},false,['A','B']).members).toEqual(['all','DIRECT'])
-  })
+
 })

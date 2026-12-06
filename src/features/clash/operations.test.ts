@@ -1,9 +1,24 @@
 import { describe,expect,it } from 'vitest'
-import { retargetRules,transferRules,importRules,parseImport } from './ruleOperations'
+import { retargetRules,transferRules,importRules,parseImport,countImportedRules } from './ruleOperations'
 import { readConfig,asMap } from './model'
 import { cidrMatch,simulatePacket,groupGraph,extraDiagnostics } from './analysis'
 const raw="rules:\n  - DOMAIN,a.invalid,Proxy # comment\n  - MATCH,Proxy\nsub-rules:\n  local: ['MATCH,DIRECT']\nunknown: {keep: true}\n"
 describe('bulk rule operations',()=>{
+  it('previews exactly how many pasted rules will be added after deduplication',()=>{
+    const existing=['DOMAIN,a.example.test,DIRECT']
+    const pasted=[existing[0]!,existing[0]!,'DOMAIN,b.example.test,DIRECT','DOMAIN,b.example.test,DIRECT']
+    expect(countImportedRules(existing,pasted,true)).toBe(1)
+    expect(countImportedRules(existing,pasted,false)).toBe(4)
+    expect(countImportedRules(existing,[existing[0]!],true)).toBe(0)
+    const result=readConfig(importRules('rules: ["DOMAIN,a.example.test,DIRECT"]', ['rules'], pasted,true))
+    expect(countImportedRules(result.rules as unknown[],pasted,true)).toBe(0)
+  })
+  it('creates a missing destination list before importing rules',()=>{
+    const source='# keep\ncustom: {count: 0}\n'
+    const next=importRules(source,['rules'],['DOMAIN,example.test,DIRECT'],true)
+    expect(readConfig(next)).toEqual({custom:{count:0},rules:['DOMAIN,example.test,DIRECT']})
+    expect(next).toContain('# keep')
+  })
   it('updates selected nodes in one document and retains comments',()=>{
     const s=retargetRules(raw,['rules'],[0],'DIRECT')
     expect(s).toContain('DOMAIN,a.invalid,DIRECT # comment')

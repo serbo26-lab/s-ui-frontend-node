@@ -1,5 +1,6 @@
 import { asList, asMap, strings, parseRule, parseCondition, parseChildren, logicalTypes, ruleLists, type Mapping, type Condition, type Issue, type Rule } from './model'
 import { scalarText } from './validationUtils'
+import { passTarget } from './ruleTargets'
 export { cidrMatch } from './address'
 export { simulatePacket } from './simulation'
 
@@ -41,22 +42,22 @@ function coveringSuffix(domain: string, suffixes: Map<string, number>, previous:
   }
   return earlier
 }
-function coverage(rule: Rule, i: number, path: string, suffixes: Map<string, number>, domains: Map<string, number>, issues: Issue[]) {
+function coverage(rule: Rule, i: number, path: string, suffixes: Map<string, number>, domains: Map<string, number>, issues: Issue[], config: Mapping) {
   if (!['DOMAIN', 'DOMAIN-SUFFIX'].includes(rule.type) || rule.options.length) return
   const domain = rule.value.toLowerCase()
   const previous = rule.type === 'DOMAIN' ? domains.get(domain) : undefined
   const earlier = coveringSuffix(domain, suffixes, previous)
-  if (earlier !== undefined) issues.push({ level: 'warning', path, message: 'Domain condition is covered by earlier rule #' + (earlier + 1) })
+  if (earlier !== undefined) issues.push({ level: 'warning', path, message: 'Domain condition may be covered by earlier rule #' + (earlier + 1) })
   const map = rule.type === 'DOMAIN' ? domains : suffixes
-  if (rule.target !== 'PASS' && !map.has(domain)) map.set(domain, i)
+  if (!passTarget(rule.target,config) && !map.has(domain)) map.set(domain, i)
 }
-function listDiagnostics(path: string, values: unknown[], platform: string, issues: Issue[]) {
+function listDiagnostics(path: string, values: unknown[], platform: string, issues: Issue[], config: Mapping) {
   const suffixes = new Map<string, number>(), domains = new Map<string, number>()
   for (const [i, value] of values.entries()) {
     if (typeof value !== 'string') continue
     const rule = parseRule(value), location = path + '[' + i + ']'
     if (!rule.structured) continue
-    coverage(rule, i, location, suffixes, domains, issues)
+    coverage(rule, i, location, suffixes, domains, issues,config)
     if (platform === 'Clash Mi iOS' && /^(SRC-)?IP-ASN$/.test(rule.type)) issues.push({ level: 'warning', path: location, message: 'Clash Mi iOS: ASN rules may be ignored by the studied fork' })
   }
 }
@@ -84,7 +85,7 @@ function unusedProviders(config: Mapping, issues: Issue[]) {
 }
 export function extraDiagnostics(config: Mapping, platform: string): Issue[] {
   const issues: Issue[] = []
-  for (const { path, rules } of ruleLists(config)) listDiagnostics(path.join('.'), rules, platform, issues)
+  for (const { path, rules } of ruleLists(config)) listDiagnostics(path.join('.'), rules, platform, issues,config)
   unusedProviders(config, issues)
   return issues
 }

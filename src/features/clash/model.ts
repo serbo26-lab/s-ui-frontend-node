@@ -95,7 +95,7 @@ export function insertValue(source: string, path: Path, index: number, value: Va
   checkPath(path)
   return edit(source, doc => {
     checkEditablePath(doc,path)
-    if (!doc.hasIn(path)) doc.setIn(path, [])
+    if (!doc.hasIn(path)) doc.setIn(path, doc.createNode([]))
     checkEditablePath(doc,path)
     const seq = doc.getIn(path, true)
     if (!isSeq(seq) || index < 0 || index > seq.items.length) throw new Error('Expected a sequence')
@@ -190,26 +190,6 @@ export function names(config: Mapping, noDefault: boolean) {
   if (!noDefault) known.push('Proxy','Auto')
   return [...new Set(known.filter((x):x is string=>typeof x==='string' && !!x))]
 }
-export function groupPreview(config: Mapping, group: Mapping, all: boolean, generated: string[] = []): {members:string[]; uncertain:boolean} {
-  const explicit = strings(group.proxies)
-  const staticNames = asList(config.proxies).map(asMap).map(x=>x.name).filter((x):x is string=>typeof x==='string')
-  const candidates = [...new Set([...staticNames,...generated])]
-  let uncertain = false
-  const members = explicit.flatMap(x=>all && x.toLowerCase()==='all'?generated:[x])
-  if (group['include-all'] || group['include-all-proxies']) members.push(...candidates)
-  if (typeof group.filter==='string' && group.filter) {
-    const insensitive=group.filter.startsWith('(?i)')
-    const pattern=group.filter.replace(/^\(\?i\)/,'')
-    const terms=pattern.split('|')
-    if(terms.length<=64 && terms.every(t=>/^[\p{L}\p{N} _.-]+$/u.test(t) && !t.includes('.'))) {
-      members.push(...generated.filter(n=>terms.some(t=>insensitive?n.toLowerCase().includes(t.toLowerCase()):n.includes(t))))
-    }
-    uncertain=true
-  }
-  if (group['exclude-filter'] || group['exclude-type'] || strings(group.use).length || group['include-all-providers'] || group['include-all']) uncertain = true
-  return {members:[...new Set(members)],uncertain}
-}
-
 export function moveSelected(source:string,path:Path,indices:number[],to:number):string {
   checkPath(path)
   return edit(source,doc=>{

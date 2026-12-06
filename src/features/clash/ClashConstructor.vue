@@ -1,4 +1,18 @@
 <template>
+  <ClashSubscriptionSettings
+    v-model="settingsOpen"
+    v-model:settings="model"
+    :config="config"
+    :targets="targets"
+    :error="settingsError"
+    @set="set"
+    @remove="remove"
+    @insert="insert"
+    @move="move"
+    @inspect="openInspect"
+    @add-provider="newProvider"
+    @add-proxy="newProxy"
+  />
   <Editor
     v-model="editorOpen"
     :data="model.subClashExt"
@@ -117,6 +131,12 @@
         >
           {{ tr('generate') }}
         </v-btn>
+        <div
+          v-if="!previewClients.length"
+          class="text-caption mt-2"
+        >
+          {{ tr('previewNeedsClient') }}
+        </div>
         <v-alert
           v-if="previewError"
           type="error"
@@ -133,7 +153,7 @@
             variant="accordion"
             class="mt-2"
           >
-            <v-expansion-panel :title="tr('dependencies')">
+            <v-expansion-panel :title="tr('previewMembership')">
               <v-expansion-panel-text>
                 <v-alert
                   type="info"
@@ -396,6 +416,7 @@
         <v-textarea
           v-model="importText"
           :label="tr('ruleLines')"
+          placeholder="DOMAIN,example.test,DIRECT"
           rows="8"
         />
         <v-checkbox
@@ -403,7 +424,12 @@
           :label="tr('skipDuplicates')"
           hide-details
         />
-        <div>{{ tr('rules') }}: {{ importPreview.rules.length }}</div>
+        <div aria-live="polite">
+          {{ tr('rulesToInsert') }}: {{ importedCount }}
+        </div>
+        <div class="text-caption">
+          {{ tr('importPlacement') }}
+        </div>
         <v-alert
           v-if="importPreview.invalid.length"
           type="error"
@@ -424,7 +450,7 @@
           {{ tr('close') }}
         </v-btn><v-btn
           color="primary"
-          :disabled="!!importPreview.invalid.length || !importPreview.rules.length"
+          :disabled="!!importPreview.invalid.length || !importedCount"
           @click="applyImport"
         >
           {{ tr('apply') }}
@@ -560,28 +586,15 @@
             {{ tab === 'rules' ? $t('pages.rules') : tr('groupTab') }}
           </v-tab>
         </v-tabs>
-        <v-menu v-model="configMenu">
-          <template #activator="{ props }">
-            <v-btn
-              v-bind="props"
-              variant="text"
-              prepend-icon="mdi-cog-outline"
-              append-icon="mdi-menu-down"
-              :color="extraTabs.includes(section) ? 'primary' : undefined"
-            >
-              {{ tr(extraTabs.includes(section) ? section : 'clientSettings') }}
-            </v-btn>
-          </template>
-          <v-list density="compact">
-            <v-list-item
-              v-for="tab in extraTabs"
-              :key="tab"
-              :title="tr(tab)"
-              :active="section === tab"
-              @click="selectSection(tab)"
-            />
-          </v-list>
-        </v-menu>
+        <v-btn
+          v-tooltip="tr('subscriptionSettingsScope')"
+          variant="text"
+          prepend-icon="mdi-cog-outline"
+          :disabled="!!parseError"
+          @click="settingsOpen=true"
+        >
+          {{ tr('clientSettings') }}
+        </v-btn>
         <v-btn
           v-tooltip="tr('validation')"
           icon="mdi-check-decagram-outline"
@@ -609,65 +622,7 @@
       >
         {{ tr('defaultTemplate') }}
       </v-alert>
-      <template v-if="section === 'general'">
-        <v-card
-          variant="outlined"
-          class="clash-panel"
-        >
-          <v-card-title>{{ tr('sUiFlags') }}</v-card-title>
-          <v-card-text class="clash-grid">
-            <v-switch
-              v-for="flag in flags"
-              :key="flag.key"
-              :label="$t(flag.label)"
-              :model-value="model[flag.key] === 'true'"
-              hide-details
-              density="compact"
-              @update:model-value="model[flag.key] = $event ? 'true' : 'false'"
-            />
-          </v-card-text>
-        </v-card>
-        <v-card
-          variant="outlined"
-          class="clash-panel"
-        >
-          <v-card-title>{{ tr('general') }}</v-card-title>
-          <v-card-text>
-            <ClashTree
-              :path="[]"
-              :value="config"
-              :fields="generalFields"
-              only-fields
-              :targets="targets"
-              :context="config"
-              @set="set"
-              @remove="remove"
-              @insert="insert"
-              @move="move"
-            />
-          </v-card-text>
-        </v-card>
-        <v-card
-          variant="outlined"
-          class="clash-panel"
-        >
-          <v-card-title>TUN</v-card-title>
-          <v-card-text>
-            <ClashTree
-              :path="['tun']"
-              :value="config.tun ?? {}"
-              :fields="schema.RawTun"
-              :targets="targets"
-              :context="config"
-              @set="set"
-              @remove="remove"
-              @insert="insert"
-              @move="move"
-            />
-          </v-card-text>
-        </v-card>
-      </template>
-      <template v-else-if="section === 'groups'">
+      <template v-if="section === 'groups'">
         <div class="clash-toolbar">
           <v-text-field
             v-model="query"
@@ -716,23 +671,6 @@
                 <span>{{ tr('nameFilter') }}</span><div>{{ asMap(item).filter }}</div>
               </div>
             </div>
-            <v-expansion-panels variant="accordion">
-              <v-expansion-panel :title="tr('preview')">
-                <v-expansion-panel-text>
-                  <v-chip
-                    v-for="member in previewGroup(item).members"
-                    :key="member"
-                    class="ma-1"
-                    size="small"
-                  >
-                    {{ member }}
-                  </v-chip>
-                  <div class="text-caption">
-                    {{ tr('approximate') }}
-                  </div>
-                </v-expansion-panel-text>
-              </v-expansion-panel>
-            </v-expansion-panels>
             <div class="clash-tile-actions">
               <v-btn
                 v-tooltip="tr('up')"
@@ -780,42 +718,6 @@
             </div>
           </v-card>
         </div>
-        <v-expansion-panels variant="accordion">
-          <v-expansion-panel :title="tr('preview')">
-            <v-expansion-panel-text>
-              <v-textarea
-                v-model="sampleNames"
-                :label="tr('sampleNames')"
-                rows="3"
-                hide-details
-              />
-              <div class="text-caption mt-2">
-                {{ tr('approximate') }}
-              </div>
-            </v-expansion-panel-text>
-          </v-expansion-panel>
-        </v-expansion-panels>
-        <v-expansion-panels variant="accordion">
-          <v-expansion-panel :title="tr('dependencies')">
-            <v-expansion-panel-text>
-              <div
-                v-for="group in graph"
-                :key="group.name"
-                class="clash-toolbar"
-              >
-                <strong>{{ group.name }}</strong><span>→</span>
-                <v-chip
-                  v-for="child in group.children"
-                  :key="child"
-                  size="small"
-                >
-                  {{ child }}
-                </v-chip>
-                <span class="text-caption">{{ group.members.length }} · {{ tr('sources') }} · {{ group.providers.length }} {{ group.dynamic ? ' + dynamic' : '' }}</span>
-              </div>
-            </v-expansion-panel-text>
-          </v-expansion-panel>
-        </v-expansion-panels>
         <v-alert
           v-if="!visibleGroups.length"
           variant="tonal"
@@ -942,10 +844,12 @@
               <v-btn
                 v-tooltip="tr('ruleTools')"
                 v-bind="props"
-                icon="mdi-tools"
+                prepend-icon="mdi-dots-horizontal"
                 variant="text"
                 :aria-label="tr('ruleTools')"
-              />
+              >
+                {{ tr('ruleTools') }}
+              </v-btn>
             </template>
             <v-list density="compact">
               <v-list-item
@@ -963,7 +867,7 @@
             :disabled="!filteredRules.length"
             @click="selectFiltered"
           >
-            {{ tr('selectFiltered') }}
+            {{ tr(query ? 'selectFiltered' : 'selectAllRules') }} ({{ filteredRules.length }})
           </v-btn>
           <v-btn
             v-if="selected.length"
@@ -1138,181 +1042,6 @@
           density="compact"
         />
       </template>
-      <template v-else-if="section === 'providers' || section === 'sources'">
-        <div class="clash-toolbar">
-          <v-text-field
-            v-model="query"
-            :label="tr('search')"
-            prepend-inner-icon="mdi-magnify"
-            density="compact"
-            hide-details
-            clearable
-          />
-          <v-btn
-            color="primary"
-            variant="tonal"
-            prepend-icon="mdi-plus"
-            @click="newProvider"
-          >
-            {{ tr('add') }}
-          </v-btn>
-        </div>
-        <div class="clash-cards">
-          <v-card
-            v-for="[name,value] in visibleProviders"
-            :key="name"
-            variant="outlined"
-            class="clash-tile"
-          >
-            <div class="clash-tile-title">
-              <strong>{{ name }}</strong>
-              <v-chip size="small">
-                {{ asMap(value).type ?? '—' }}
-              </v-chip>
-            </div>
-            <div class="clash-facts">
-              <div
-                v-for="key in ['behavior','format','interval','path']"
-                v-show="asMap(value)[key] !== undefined"
-                :key="key"
-              >
-                <small>{{ key }}</small><span>{{ asMap(value)[key] }}</span>
-              </div>
-            </div>
-            <div class="clash-tile-actions">
-              <v-spacer />
-              <v-btn
-                v-tooltip="tr('edit') + ' ' + name"
-                icon="mdi-pencil-outline"
-                variant="text"
-                size="small"
-                :aria-label="tr('edit') + ' ' + name"
-                @click="openInspect([providerKey,name],providerFields,tr(section),true)"
-              />
-              <v-btn
-                v-tooltip="tr('remove') + ' ' + name"
-                icon="mdi-delete-outline"
-                variant="text"
-                size="small"
-                :aria-label="tr('remove') + ' ' + name"
-                @click="remove([providerKey,name])"
-              />
-            </div>
-          </v-card>
-        </div>
-        <v-alert
-          v-if="!visibleProviders.length"
-          variant="tonal"
-          density="compact"
-        >
-          {{ tr('noItems') }}
-        </v-alert>
-        <template v-if="section === 'sources'">
-          <v-card
-            variant="outlined"
-            class="clash-panel"
-          >
-            <v-card-title>{{ tr('sources') }}</v-card-title>
-            <v-card-text>
-              <div
-                v-for="(proxy,index) in staticProxies"
-                :key="index"
-                class="clash-toolbar clash-proxy"
-              >
-                <strong>{{ asMap(proxy).name ?? index + 1 }}</strong>
-                <v-chip size="small">
-                  {{ asMap(proxy).type }}
-                </v-chip>
-                <v-spacer />
-                <v-btn
-                  v-tooltip="tr('edit') + ' ' + String(asMap(proxy).name)"
-                  icon="mdi-pencil-outline"
-                  size="small"
-                  variant="text"
-                  :aria-label="tr('edit') + ' ' + String(asMap(proxy).name)"
-                  @click="openInspect(['proxies',index],[],tr('sources'))"
-                />
-                <v-btn
-                  v-tooltip="tr('remove') + ' ' + String(asMap(proxy).name)"
-                  icon="mdi-delete-outline"
-                  size="small"
-                  variant="text"
-                  :aria-label="tr('remove') + ' ' + String(asMap(proxy).name)"
-                  @click="remove(['proxies',index])"
-                />
-              </div>
-              <v-btn
-                variant="tonal"
-                prepend-icon="mdi-plus"
-                @click="newProxy"
-              >
-                {{ tr('add') }}
-              </v-btn>
-            </v-card-text>
-          </v-card>
-        </template>
-      </template>
-      <template v-else-if="section === 'dns'">
-        <v-card
-          variant="outlined"
-          class="clash-panel"
-        >
-          <v-card-title>DNS</v-card-title>
-          <v-card-text>
-            <ClashTree
-              :path="['dns']"
-              :value="config.dns ?? {}"
-              :fields="schema.RawDNS"
-              :targets="targets"
-              :context="config"
-              @set="set"
-              @remove="remove"
-              @insert="insert"
-              @move="move"
-            />
-          </v-card-text>
-        </v-card>
-        <v-card
-          variant="outlined"
-          class="clash-panel"
-        >
-          <v-card-title>hosts</v-card-title>
-          <v-card-text>
-            <ClashTree
-              :path="['hosts']"
-              :value="config.hosts ?? {}"
-              :targets="targets"
-              :context="config"
-              @set="set"
-              @remove="remove"
-              @insert="insert"
-              @move="move"
-            />
-          </v-card-text>
-        </v-card>
-      </template>
-      <template v-else-if="section === 'advanced'">
-        <v-card
-          variant="outlined"
-          class="clash-panel"
-        >
-          <v-card-title>{{ tr('advanced') }}</v-card-title>
-          <v-card-text>
-            <ClashTree
-              :path="[]"
-              :value="advancedConfig"
-              :fields="advancedFields"
-              :blocked-keys="[...reservedKeys]"
-              :targets="targets"
-              :context="config"
-              @set="set"
-              @remove="remove"
-              @insert="insert"
-              @move="move"
-            />
-          </v-card-text>
-        </v-card>
-      </template>
       <template v-else>
         <v-card
           variant="outlined"
@@ -1320,6 +1049,9 @@
         >
           <v-card-title>{{ tr('validation') }}</v-card-title>
           <v-card-text>
+            <div class="text-caption mb-3">
+              {{ tr('validationScope') }}
+            </div>
             <v-select
               v-model="client"
               :items="['Mihomo','Clash Mi','Clash Mi iOS','Clash Mi Android']"
@@ -1540,6 +1272,7 @@ import { push } from 'notivue'
 import Editor from '@/components/Editor.vue'
 import ClashTree from './ClashTree.vue'
 import ClashGroupForm from './ClashGroupForm.vue'
+import ClashSubscriptionSettings from './ClashSubscriptionSettings.vue'
 import { newGroupValue, setGroupMembers, supportsGroupForm } from './groupForm'
 import ClashRuleEditor from './ClashRuleEditor.vue'
 import { choiceTerm, ruleChoiceTerm } from './workflow'
@@ -1552,11 +1285,11 @@ import { checkRawYaml, type ClashSettings } from './settings'
 import { entityName, entityReferences, renameEntity } from './references'
 import { detailedValidation } from './diagnostics'
 import { useIssueText } from './presentation'
-import { retargetRules, transferRules, parseImport, importRules } from './ruleOperations'
+import { retargetRules, transferRules, parseImport, importRules, countImportedRules } from './ruleOperations'
 import { simulatePacket, groupGraph, extraDiagnostics, geoSiteCategories } from './analysis'
 import {
   asList, asMap, strings, readConfig, readDocument, getValue, setValue, deleteValue, insertValue, moveValue,
-  parseRule, names, groupPreview, moveSelected, deleteSelected,
+  parseRule, names, moveSelected, deleteSelected,
   type Mapping, type Path, type Value,
 } from './model'
 
@@ -1566,11 +1299,12 @@ const issueText=useIssueText()
 function ruleTitle(value:string){const term=ruleChoiceTerm(value);return term ? tr(term) : value}
 function groupTitle(value:string){const term=choiceTerm(['proxy-groups'],'type',value);return term ? tr(term) : value}
 const tabs=new Set<Term>(['rules','groups'])
-const extraTabs:Term[]=['general','dns','providers','sources','advanced']
 const section=ref<Term>('rules')
-const configMenu=ref(false)
+const settingsOpen=ref(false)
+const settingsError=ref('')
+watch(settingsOpen,()=>{settingsError.value=''})
 const toolsMenu=ref(false)
-function selectSection(value:Term){configMenu.value=false;toolsMenu.value=false;section.value=value}
+function selectSection(value:Term){toolsMenu.value=false;section.value=value}
 const mainTab=computed({get:()=>tabs.has(section.value)?section.value:null,set:(value:Term|null)=>{if(value)selectSection(value)}})
 const subRulesOpen=ref(false)
 const presetsOpen=ref(false)
@@ -1643,26 +1377,10 @@ const displayedIssues=computed(()=>issues.value.slice((issuePage.value-1)*30,iss
 watch(issuePages,n=>issuePage.value=Math.min(issuePage.value,n))
 const undoStack=ref<string[]>([])
 const redoStack=ref<string[]>([])
-const flags=[
-  {key:'subClashNoDefGrp',label:'setting.clashNoDefGrp'},
-  {key:'subClashSprtAll',label:'setting.clashSprtAll'},
-  {key:'subClashUdp',label:'setting.clashUdp'},
-] as const
-const generalKeys=['mixed-port','port','socks-port','redir-port','tproxy-port','allow-lan','bind-address','mode','log-level','ipv6','unified-delay','tcp-concurrent','find-process-mode','external-controller','secret','geo-auto-update','geo-update-interval','geodata-mode','geodata-loader','geosite-matcher','global-ua','profile','geox-url']
-const generalKeySet=new Set(generalKeys)
-const reservedKeys=new Set([...generalKeys,'tun','dns','hosts','rules','sub-rules','proxy-groups','proxy-providers','rule-providers','proxies'])
-const generalFields=schema.RawConfig!.filter(f=>generalKeySet.has(f.key))
-const advancedFields=schema.RawConfig!.filter(f=>!reservedKeys.has(f.key))
-const advancedConfig=computed(()=>Object.fromEntries(Object.entries(config.value).filter(([k])=>!reservedKeys.has(k))) as Mapping)
 const query=ref('')
 const groups=computed(()=>asList(config.value['proxy-groups']))
-const staticProxies=computed(()=>asList(config.value.proxies))
 const ruleProviders=computed(()=>asMap(config.value['rule-providers']))
-const providerKey=computed(()=>section.value==='providers'?'rule-providers':'proxy-providers')
-const providerFields=computed(()=>section.value==='providers'?schema.RuleProvider!:schema.ProxyProvider!)
-const visibleProviders=computed(()=>Object.entries(asMap(config.value[providerKey.value])).filter(([k,v])=>contains(k+' '+JSON.stringify(v))))
 const visibleGroups=computed(()=>groups.value.map((item,index)=>({item,index})).filter(x=>contains(JSON.stringify(x.item))))
-const sampleNames=ref('')
 const subSelection=ref('')
 const newSub=ref('')
 const subNames=computed(()=>Object.keys(asMap(config.value['sub-rules'])))
@@ -1768,7 +1486,6 @@ const simulation = computed(() => simulatePacket(config.value, {
   sourcePort: testSourcePort.value === '' ? undefined : Number(testSourcePort.value),
   inPort: testInPort.value === '' ? undefined : Number(testInPort.value),
 }))
-const graph=computed(()=>groupGraph(config.value))
 const bulkOpen=ref(false)
 const bulkAction=ref('target')
 const bulkTarget=ref('')
@@ -1777,6 +1494,7 @@ const importOpen=ref(false)
 const importText=ref('')
 const importUnique=ref(true)
 const importPreview=computed(()=>parseImport(importText.value))
+const importedCount=computed(()=>countImportedRules(rules.value,importPreview.value.rules,importUnique.value))
 const otherLists=computed(()=>subOptions.value.filter(x=>x.value!==subSelection.value))
 const historyOpen=ref(false)
 const historyBaseline=ref(source.value)
@@ -1809,7 +1527,10 @@ watch([query,subSelection],()=>{selected.value=[];page.value=1})
 watch(pageCount,x=>{page.value=Math.min(page.value,x)})
 watch(subNames,list=>{if(subSelection.value&&!list.includes(subSelection.value))subSelection.value=''})
 function message(e:unknown){return e instanceof Error?e.message:String(e)}
-function notify(e:unknown){push.error({message:message(e),duration:5000})}
+function notify(e:unknown){
+  if(settingsOpen.value)settingsError.value=issueText({level:'error',path:'',message:message(e)})
+  else push.error({message:message(e),duration:5000})
+}
 function contains(text:string){return text.toLowerCase().includes(String(query.value??'').toLowerCase())}
 function commit(next:string) {
   if(next===source.value)return
@@ -1819,7 +1540,7 @@ function commit(next:string) {
   model.value.subClashExt=next
   selected.value=[]
 }
-function mutate(op:(s:string)=>string) {try{commit(op(source.value))}catch(e){notify(e)}}
+function mutate(op:(s:string)=>string) {try{commit(op(source.value));settingsError.value=''}catch(e){notify(e)}}
 function set(path:Path,value:Value){mutate(s=>setValue(s,path,value))}
 function remove(path:Path){
   if(entityName(config.value,path)!==undefined && entityReferences(config.value,path).length){deletePath.value=path;return}
@@ -1855,10 +1576,10 @@ function uniqueName(base:string,existing:string[]){
   while(existing.includes(base+' '+i))i++
   return base+' '+i
 }
-function previewGroup(item:Value){return groupPreview(config.value,asMap(item),model.value.subClashSprtAll==='true',sampleNames.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean))}
 const parsedVisible=computed(()=>new Map(pagedRules.value.map(({item})=>[item,parseRule(typeof item==='string'?item:'')])))
 function parsed(item:Value){return parsedVisible.value.get(item)??parseRule(typeof item==='string'?item:'')}
 function openInspect(path:Path,fields:Field[]|undefined,title:string,map=false,draft=source.value){
+  settingsError.value=''
   inspectSerial.value++
   inspectBaseline.value=source.value
   inspectOriginalName.value=entityName(readConfig(draft),path)
@@ -1906,18 +1627,18 @@ function cloneGroup(index:number){
   const name=uniqueName(scalarText(g.name,'Group')+' copy',targets.value)
   insert(['proxy-groups'],index+1,{...g,name})
 }
-function newProvider(){
+function newProvider(key:string){
+  if(!['rule-providers','proxy-providers'].includes(key))return
   try{
-    const key=providerKey.value
     const name=uniqueName('provider',Object.keys(asMap(config.value[key])))
     const value:Mapping=key==='rule-providers'?{type:'http',behavior:'domain',format:'mrs',url:'',interval:86400}:{type:'http',url:'',interval:3600}
     const draft=setValue(source.value,[key,name],value)
-    openInspect([key,name],providerFields.value,tr(section.value),true,draft)
+    openInspect([key,name],key==='rule-providers'?schema.RuleProvider:schema.ProxyProvider,tr(key==='rule-providers'?'providers':'sources'),true,draft)
   }catch(e){notify(e)}
 }
 function newProxy(){
   try{
-    const i=staticProxies.value.length
+    const i=asList(config.value.proxies).length
     const draft=insertValue(source.value,['proxies'],i,{name:uniqueName('proxy',targets.value),type:'socks5',server:'',port:1080})
     openInspect(['proxies',i],[],tr('sources'),false,draft)
   }catch(e){notify(e)}

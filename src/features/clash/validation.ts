@@ -1,5 +1,6 @@
 import { asList, asMap, groupTypes, mapping, names, parseRule, ruleLists, strings, type Issue, type Mapping, type Rule } from './model'
 import { dependencyCycles, scalarText, type Report } from './validationUtils'
+import { passTarget } from './ruleTargets'
 
 function containers(config: Mapping, report: Report) {
   for (const key of ['rules', 'proxy-groups', 'proxies', 'listeners']) {
@@ -76,7 +77,7 @@ function ruleList(config: Mapping, known: Set<string>, clashMi: boolean, report:
     if (matched) report('warning', path, 'Rule follows MATCH and can be unreachable')
     if (seen.has(raw)) report('warning', path, 'Duplicate rule')
     seen.add(raw)
-    matched ||= rule.type === 'MATCH'
+    matched ||= rule.structured && rule.type === 'MATCH' && !passTarget(rule.target,config)
     ruleReferences(rule, config, known, path, report)
     if (clashMi && /IP-ASN|PROCESS-/.test(rule.type)) report('warning', path, 'Platform limitation: check Clash Mi, especially iOS')
   }
