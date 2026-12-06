@@ -1,6 +1,7 @@
 import { asList, asMap, strings, type Mapping, type Path } from './model'
 import type { Term } from './messages'
 import type { Field, Kind } from './schema'
+import { scalarText } from './validationUtils'
 
 const fieldTerms: Record<string, Term> = {
   name: 'name', type: 'type', proxies: 'members', use: 'providerMembers',
@@ -27,15 +28,19 @@ export const kindOptions: Kind[] = ['string', 'boolean', 'number', 'list', 'map'
 
 function providerPath(path: Path): boolean { return ['rule-providers', 'proxy-providers'].includes(String(path[0])) }
 
+function contextualFields(path: Path): Record<string, Term> {
+  if (path[0] === 'proxy-groups') return { url: 'probeUrl', interval: 'checkInterval' }
+  if (providerPath(path)) return { url: 'sourceUrl', interval: 'updateInterval', path: 'filePath', proxy: 'downloadVia' }
+  return {}
+}
+
 export function fieldTerm(path: Path, key: string): Term | undefined {
   if (key === 'type') {
     if (path[0] === 'proxy-groups') return 'groupType'
     if (providerPath(path)) return 'providerType'
     if (path[0] === 'proxies') return 'proxyProtocol'
   }
-  const contextual: Record<string, Term> = path[0] === 'proxy-groups'
-    ? { url: 'probeUrl', interval: 'checkInterval' }
-    : providerPath(path) ? { url: 'sourceUrl', interval: 'updateInterval', path: 'filePath', proxy: 'downloadVia' } : {}
+  const contextual = contextualFields(path)
   if (key === 'mode' && path.length === 0) return 'routingMode'
   if (contextual[key]) return contextual[key]
   return fieldTerms[key]
@@ -65,14 +70,14 @@ export function applicableFields(path: Path, fields: Field[], value: Mapping): F
   })
   if (!providerPath(path)) return fields
   const types: Record<string, string[]> = { url: ['http'], interval: ['http'], path: ['http', 'file'], payload: ['inline'] }
-  return fields.filter(field => !types[field.key] || types[field.key]!.includes(String(value.type)))
+  return fields.filter(field => !types[field.key] || types[field.key]!.includes(scalarText(value.type)))
 }
 
 function ancestors(groups: Mapping[], owner: string): Set<string> {
   const parents = new Map<string, string[]>()
   for (const group of groups) for (const child of strings(group.proxies)) {
     const list = parents.get(child) ?? []
-    list.push(String(group.name))
+    list.push(scalarText(group.name))
     parents.set(child, list)
   }
   const pending = [owner], seen = new Set<string>()
@@ -90,7 +95,7 @@ export function referenceOptions(path: Path, config: Mapping, targets: string[])
   const groups = asList(config['proxy-groups']).map(asMap)
   if (path[0] === 'proxy-groups' && parent === 'use') return Object.keys(asMap(config['proxy-providers']))
   if (path[0] === 'proxy-groups' && parent === 'proxies') {
-    const owner = String(asMap(asList(config['proxy-groups'])[Number(path[1])]).name ?? '')
+    const owner = scalarText(asMap(asList(config['proxy-groups'])[Number(path[1])]).name)
     const blocked = ancestors(groups, owner)
     return targets.filter(name => !blocked.has(name))
   }

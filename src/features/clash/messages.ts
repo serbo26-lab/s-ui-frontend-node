@@ -181,6 +181,7 @@ const terms = {
   directRouting: ["All directly", "Всё напрямую", "همه مستقیم", "Tất cả trực tiếp", "全部直连", "全部直連"],
   noResolve: ["Without DNS resolution", "Без DNS-разрешения", "بدون تفکیک DNS", "Không phân giải DNS", "不解析 DNS", "不解析 DNS"],
   matchSource: ["Match source IP", "Проверять исходный IP", "تطبیق IP مبدأ", "Kiểm tra IP nguồn", "匹配源 IP", "比對來源 IP"],
+  actionsLabel: ["Actions","Действия","عملیات","Thao tác","操作","操作"],
 } as const
 export type Term = keyof typeof terms
 const sharedTerms = new Map<Term, string>([

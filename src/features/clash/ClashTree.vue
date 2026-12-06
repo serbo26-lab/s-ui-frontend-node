@@ -162,7 +162,8 @@
     <v-switch
       v-else-if="typeof value === 'boolean'"
       :model-value="value"
-      :label="inputLabel"
+      :label="field ? undefined : inputLabel"
+      :aria-label="inputLabel"
       density="compact"
       hide-details
       @update:model-value="emit('set', path, Boolean($event))"
@@ -172,7 +173,8 @@
       :model-value="String(value ?? '')"
       :items="choiceItems"
       :return-object="false"
-      :label="inputLabel"
+      :label="field ? undefined : inputLabel"
+      :aria-label="inputLabel"
       density="compact"
       hide-details
       @update:model-value="emit('set', path, String($event ?? ''))"
@@ -180,7 +182,8 @@
     <v-text-field
       v-else-if="typeof value === 'number'"
       :model-value="value"
-      :label="inputLabel"
+      :label="field ? undefined : inputLabel"
+      :aria-label="inputLabel"
       type="number"
       density="compact"
       hide-details
@@ -189,7 +192,8 @@
     <v-text-field
       v-else-if="value !== null"
       :model-value="String(value)"
-      :label="inputLabel"
+      :label="field ? undefined : inputLabel"
+      :aria-label="inputLabel"
       :type="secretField ? 'password' : 'text'"
       density="compact"
       hide-details

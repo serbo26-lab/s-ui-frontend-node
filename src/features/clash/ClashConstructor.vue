@@ -1013,7 +1013,21 @@
           class="clash-rule-table"
           density="compact"
         >
-          <thead><tr><th>#</th><th>{{ tr('type') }}</th><th>{{ tr('condition') }}</th><th>{{ tr('target') }}</th><th /></tr></thead>
+          <thead>
+            <tr>
+              <th scope="col">
+                #
+              </th><th scope="col">
+                {{ tr('type') }}
+              </th><th scope="col">
+                {{ tr('condition') }}
+              </th><th scope="col">
+                {{ tr('target') }}
+              </th><th scope="col">
+                {{ tr('actionsLabel') }}
+              </th>
+            </tr>
+          </thead>
           <tbody>
             <tr
               v-for="{item,index} in pagedRules"
@@ -1545,10 +1559,10 @@ const tr=useClashText()
 const issueText=useIssueText()
 function ruleTitle(value:string){const term=ruleChoiceTerm(value);return term ? tr(term) : value}
 function groupTitle(value:string){const term=choiceTerm(['proxy-groups'],'type',value);return term ? tr(term) : value}
-const tabs:Term[]=['rules','groups']
+const tabs=new Set<Term>(['rules','groups'])
 const extraTabs:Term[]=['general','dns','providers','sources','advanced']
 const section=ref<Term>('rules')
-const mainTab=computed({get:()=>tabs.includes(section.value)?section.value:null,set:(value:Term|null)=>{if(value)section.value=value}})
+const mainTab=computed({get:()=>tabs.has(section.value)?section.value:null,set:(value:Term|null)=>{if(value)section.value=value}})
 const subRulesOpen=ref(false)
 const presetsOpen=ref(false)
 const editorOpen=ref(false)
