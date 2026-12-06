@@ -199,6 +199,9 @@ const terms = {
   checkSeconds: ['Check interval (seconds)','Интервал проверки (секунды)','فاصله بررسی (ثانیه)','Chu kỳ kiểm tra (giây)','检查间隔（秒）','檢查間隔（秒）'],
   toleranceMs: ['Latency tolerance (ms)','Допустимая разница задержки (мс)','اختلاف تأخیر مجاز (میلی‌ثانیه)','Dung sai độ trễ (ms)','延迟容差（毫秒）','延遲容差（毫秒）'],
   memberOrder: ['Member order','Порядок участников','ترتیب اعضا','Thứ tự thành viên','成员顺序','成員順序'],
+  consistentAssignment: ['Consistent assignment','Постоянное распределение','تخصیص ثابت','Phân bổ nhất quán','一致性分配','一致性分配'],
+  roundRobin: ['Round robin','По очереди','گردشی','Luân phiên','轮询','輪詢'],
+  stickySessions: ['Sticky sessions','Закрепление сессий','نشست‌های پایدار','Cố định phiên','会话保持','工作階段保持'],
 } as const
 export type Term = keyof typeof terms
 const sharedTerms = new Map<Term, string>([

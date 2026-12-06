@@ -195,7 +195,11 @@ const emit = defineEmits<{
 }>()
 const tr = useClashText()
 const typeItems = computed(() => groupTypes.map(value => ({ value, title: tr(choiceTerm(props.path, 'type', value)!) })))
-const strategies = ['consistent-hashing', 'round-robin', 'sticky-sessions']
+const strategies = computed(() => [
+  { value: 'consistent-hashing', title: tr('consistentAssignment') },
+  { value: 'round-robin', title: tr('roundRobin') },
+  { value: 'sticky-sessions', title: tr('stickySessions') },
+])
 const editable = (key: string) => editableGroupField(key, props.value[key])
 const members = computed(() => strings(props.value.proxies))
 const providers = computed(() => strings(props.value.use))
