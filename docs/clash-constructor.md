@@ -5,6 +5,23 @@ Constructor opens a separate draft. Close discards the draft; Apply copies it
 back to the settings form. Save in Settings persists it through the existing API.
 The constructor adds no settings keys and performs no automatic migration.
 
+Routing rules open first as a compact ordered table with search, editing,
+selection and import. Proxy groups are the second main tab. Client parameters,
+DNS, rule providers, additional YAML proxies and other settings are available
+from Client configuration; validation has its own toolbar action. Rule tools
+contain presets and sub-rule list management. These are one document and one
+draft, without separate basic/advanced copies.
+
+Forms label selection methods, source types and rule matchers in the panel's
+six languages while retaining their technical identifiers. Field suggestions
+follow the current entity. Group member suggestions exclude known self/cyclic
+references; provider selections list providers, not groups. Existing fields,
+unknown names and raw YAML remain editable without silent deletion.
+
+Save in a rule or nested settings form updates the constructor draft. Apply to
+settings copies that draft to the parent form; the existing Settings Save is
+still the only operation that persists it.
+
 The module is in `src/features/clash/`. It edits the existing `subClashExt` YAML
 and three generation flags. Its general, group, rule, provider, DNS, proxy and
 advanced forms share the same document. Ordered rules, comments, unknown keys

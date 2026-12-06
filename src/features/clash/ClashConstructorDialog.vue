@@ -33,12 +33,13 @@
           {{ $t('actions.close') }}
         </v-btn>
         <v-btn
+          v-tooltip="tr('applySettingsHint')"
           variant="tonal"
           color="primary"
           :disabled="stale"
           @click="apply"
         >
-          {{ tr('apply') }}
+          {{ tr('applySettings') }}
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -70,3 +71,9 @@ function apply() {
   visible.value = false
 }
 </script>
+
+<style scoped>
+:deep(.v-card-actions) { flex-wrap:wrap; }
+:deep(.v-card-actions .v-btn) { max-width:100%; height:auto; min-height:36px; }
+:deep(.v-card-actions .v-btn__content) { white-space:normal; }
+</style>

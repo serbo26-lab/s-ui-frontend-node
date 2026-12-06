@@ -2,7 +2,8 @@
   <div class="clash-condition">
     <v-combobox
       :model-value="condition.type"
-      :items="types"
+      :items="typeItems"
+      :return-object="false"
       :label="tr('type')"
       density="compact"
       hide-details
@@ -49,13 +50,16 @@
   </div>
 </template>
 <script setup lang="ts">
+import { computed } from 'vue'
 import { logicalTypes, ruleTypes, type Condition } from './model'
+import { ruleChoiceTerm } from './workflow'
 import { useClashText } from './messages'
 import { scalarText } from './validationUtils'
 const props = defineProps<{condition:Condition}>()
 const emit = defineEmits<{update:[condition:Condition]}>()
 const tr = useClashText()
 const types = ruleTypes.filter(t=>!['MATCH','SUB-RULE'].includes(t))
+const typeItems = computed(()=>types.map(value=>{const key=ruleChoiceTerm(value);return {value,title:key ? tr(key)+' ('+value+')' : value}}))
 const initial = ():Condition=>({type:'DOMAIN-SUFFIX',value:'example.invalid',children:[]})
 function changeType(value:unknown) {
   const type = scalarText(value)
