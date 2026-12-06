@@ -556,7 +556,7 @@
             </v-chip>
           </v-tab>
         </v-tabs>
-        <v-menu>
+        <v-menu v-model="configMenu">
           <template #activator="{ props }">
             <v-btn
               v-bind="props"
@@ -574,7 +574,7 @@
               :key="tab"
               :title="tr(tab)"
               :active="section === tab"
-              @click="section=tab"
+              @click="selectSection(tab)"
             />
           </v-list>
         </v-menu>
@@ -933,7 +933,7 @@
           </v-btn>
         </div>
         <div class="clash-toolbar">
-          <v-menu>
+          <v-menu v-model="toolsMenu">
             <template #activator="{ props }">
               <v-btn
                 v-tooltip="tr('ruleTools')"
@@ -946,11 +946,11 @@
             <v-list density="compact">
               <v-list-item
                 :title="tr('quickRules')"
-                @click="presetsOpen=true"
+                @click="toolsMenu=false; presetsOpen=true"
               />
               <v-list-item
                 :title="tr('subRules')"
-                @click="subRulesOpen=true"
+                @click="toolsMenu=false; subRulesOpen=true"
               />
             </v-list>
           </v-menu>
@@ -1562,7 +1562,10 @@ function groupTitle(value:string){const term=choiceTerm(['proxy-groups'],'type',
 const tabs=new Set<Term>(['rules','groups'])
 const extraTabs:Term[]=['general','dns','providers','sources','advanced']
 const section=ref<Term>('rules')
-const mainTab=computed({get:()=>tabs.has(section.value)?section.value:null,set:(value:Term|null)=>{if(value)section.value=value}})
+const configMenu=ref(false)
+const toolsMenu=ref(false)
+function selectSection(value:Term){configMenu.value=false;toolsMenu.value=false;section.value=value}
+const mainTab=computed({get:()=>tabs.has(section.value)?section.value:null,set:(value:Term|null)=>{if(value)selectSection(value)}})
 const subRulesOpen=ref(false)
 const presetsOpen=ref(false)
 const editorOpen=ref(false)
