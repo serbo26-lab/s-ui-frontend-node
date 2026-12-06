@@ -190,6 +190,18 @@ const terms = {
   fakeIpMode: ["Synthetic DNS addresses", "Подменные адреса DNS", "نشانی‌های ساختگی DNS", "Địa chỉ DNS tổng hợp", "合成 DNS 地址", "合成 DNS 位址"],
   realIpMode: ["Real DNS addresses", "Настоящие адреса DNS", "نشانی‌های واقعی DNS", "Địa chỉ DNS thật", "真实 DNS 地址", "真實 DNS 位址"],
   groupTab: ["Groups","Группы","گروه‌ها","Nhóm","分组","群組"],
+  addGroup: ['Add group','Добавить группу','افزودن گروه','Thêm nhóm','添加分组','新增群組'],
+  editGroup: ['Edit group','Редактировать группу','ویرایش گروه','Sửa nhóm','编辑分组','編輯群組'],
+  groupMembers: ['Group members','Состав группы','اعضای گروه','Thành viên nhóm','分组成员','群組成員'],
+  groupRoutingHint: ['Choose this group as the target of a routing rule.','Выберите эту группу в качестве назначения нужного правила.','این گروه را به‌عنوان مقصد قاعده مسیریابی انتخاب کنید.','Chọn nhóm này làm đích của quy tắc định tuyến.','在路由规则中选择此分组作为目标。','在路由規則中選擇此群組作為目標。'],
+  allConnections: ['All proxies','Все подключения','همه پراکسی‌ها','Tất cả proxy','所有代理','所有代理'],
+  connectionsAndGroups: ['Proxies and groups','Подключения и группы','پراکسی‌ها و گروه‌ها','Proxy và nhóm','代理和分组','代理與群組'],
+  checkSeconds: ['Check interval (seconds)','Интервал проверки (секунды)','فاصله بررسی (ثانیه)','Chu kỳ kiểm tra (giây)','检查间隔（秒）','檢查間隔（秒）'],
+  toleranceMs: ['Latency tolerance (ms)','Допустимая разница задержки (мс)','اختلاف تأخیر مجاز (میلی‌ثانیه)','Dung sai độ trễ (ms)','延迟容差（毫秒）','延遲容差（毫秒）'],
+  memberOrder: ['Member order','Порядок участников','ترتیب اعضا','Thứ tự thành viên','成员顺序','成員順序'],
+  consistentAssignment: ['Consistent assignment','Постоянное распределение','تخصیص ثابت','Phân bổ nhất quán','一致性分配','一致性分配'],
+  roundRobin: ['Round robin','По очереди','گردشی','Luân phiên','轮询','輪詢'],
+  stickySessions: ['Sticky sessions','Закрепление сессий','نشست‌های پایدار','Cố định phiên','会话保持','工作階段保持'],
 } as const
 export type Term = keyof typeof terms
 const sharedTerms = new Map<Term, string>([
