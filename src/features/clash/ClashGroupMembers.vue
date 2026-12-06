@@ -97,9 +97,13 @@
     </v-alert>
     <v-expansion-panels
       v-if="loaded"
+      v-model="resultOpen"
       variant="accordion"
     >
-      <v-expansion-panel :title="tr('previewMembership')">
+      <v-expansion-panel
+        value="membership"
+        :title="tr('previewMembership')"
+      >
         <v-expansion-panel-text>
           <div
             v-if="stale"
@@ -151,6 +155,7 @@ const clients = computed(() => Data().clients.filter(c => c.enable).map(c => c.n
 const kind = ref<MemberKind>('connection'), selected = ref<string | null>(null)
 const generated = ref<ProxySummary[]>([]), busy = ref(false), error = ref(''), snapshot = ref('')
 const inspection = ref<Inspection | null>(null), loaded = ref(false)
+const resultOpen = ref<string | undefined>()
 let serial = 0
 const terms = { connection: 'connectionMember', group: 'groupMember', action: 'actionMember', unresolved: 'unresolvedMember' } as const
 const kinds = computed(() => (['connection', 'group', 'action'] as const).map(value => ({ value, title: tr(terms[value]) })))
@@ -187,7 +192,7 @@ async function load() {
     // Retain names and types only; generated credentials never enter the form draft.
     generated.value = proxySummaries(readConfig(res.obj.yaml))
     inspection.value = res.obj.inspectionAvailable ? res.obj.groups?.find(group => group.name === props.value.name) ?? null : null
-    snapshot.value = template; loaded.value = true
+    snapshot.value = template; loaded.value = true; resultOpen.value = 'membership'
     emit('catalog', generated.value); emit('effective', inspection.value?.effective ?? [])
   } catch { if (request === serial) error.value = tr('previewUnavailable') }
   finally { if (request === serial) busy.value = false }
