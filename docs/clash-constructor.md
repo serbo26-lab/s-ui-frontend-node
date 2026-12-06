@@ -28,6 +28,22 @@ additional settings. Existing values, comments and unknown fields are retained;
 unsupported group types keep the generic editor. Choose the saved group as a
 rule target to route traffic through it.
 
+The form separates individual proxies from included groups. Editing either
+picker preserves the other members and their order. Filters support literal
+name text or a regular expression; literal text is escaped for the existing
+YAML field. Complex expressions retain their original text. Excluded protocols
+are selected by name instead of typing a separator-delimited string.
+
+Behavior settings include the initial selection for manual groups, the proxy
+used when a group is empty, client visibility, UDP and an icon. Check settings
+include interval and timeout with units, expected HTTP status, failure count,
+background checking and latency tolerance. These controls do not insert default
+values when opened. Initial selections participate in reference updates when
+a group or proxy is renamed. Unknown or differently typed extensions retain
+the generic editor under Other fields. The initial selection follows the
+catalog revision's separate `SelectorOption`, without changing the catalog
+snapshot or the server API.
+
 Save in a rule or nested settings form updates the constructor draft. Apply to
 settings copies that draft to the parent form; the existing Settings Save is
 still the only operation that persists it.

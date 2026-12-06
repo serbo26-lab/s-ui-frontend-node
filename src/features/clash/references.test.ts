@@ -32,6 +32,12 @@ rules:
 unknown: {Choice: Choice}
 `
 describe('reference updates',()=>{
+  it('updates the default member when a referenced group is renamed',()=>{
+    const source='proxy-groups:\n  - {name: Pool, type: select, proxies: [DIRECT]}\n  - {name: Choice, type: select, proxies: [Pool], default-selected: Pool}\n'
+    const changed=renameEntity(source,['proxy-groups',0],'Renamed')
+    expect(asMap((readConfig(changed)['proxy-groups'] as unknown[])[1])['default-selected']).toBe('Renamed')
+    expect(entityReferences(readConfig(source),['proxy-groups',0])).toHaveLength(2)
+  })
   it('renames a group including nested rule lists and proxy dialers',()=>{
     const s=renameEntity(original,['proxy-groups',0],'New choice')
     const c=readConfig(s)
