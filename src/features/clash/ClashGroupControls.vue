@@ -55,7 +55,8 @@
         type="number"
         min="0"
         :max="field.key === 'tolerance' ? 65535 : undefined"
-        hide-details
+        :error-messages="invalid.includes(field.key) ? tr('invalidFieldNumber') : []"
+        hide-details="auto"
         @update:model-value="number(field.key, $event)"
       />
       <v-text-field
@@ -71,7 +72,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useClashText } from './messages'
 import { scalarText } from './validationUtils'
 import { applicableControl, protocolChoices, supportedControl, type GroupControl } from './groupControls'
@@ -81,6 +82,7 @@ import { exclusionKind, replaceExclusions } from './domain'
 const props = withDefaults(defineProps<{ value: Mapping; path: Path; fields: GroupControl[]; options?: Record<string, (string | {value:string;title:string})[]> }>(), { options: () => ({}) })
 const emit = defineEmits<{ set: [path: Path, value: Value]; remove: [path: Path] }>()
 const tr = useClashText()
+const invalid = ref<string[]>([])
 const visible = computed(() => props.fields.filter(field => applicableControl(field, props.value) && supportedControl(field, props.value[field.key])))
 function set(key: string, value: Value) { emit('set', [...props.path, key], value) }
 function text(key: string, value: unknown) {
@@ -89,8 +91,10 @@ function text(key: string, value: unknown) {
   else set(key, next)
 }
 function number(key: string, value: unknown) {
+  invalid.value = invalid.value.filter(item => item !== key)
   if (value === '' || value === null) emit('remove', [...props.path, key])
   else if (Number.isSafeInteger(Number(value)) && Number(value) >= 0 && (key !== 'tolerance' || Number(value) <= 65535)) set(key, Number(value))
+  else invalid.value.push(key)
 }
 function switchValue(field: GroupControl): boolean {
   const value = typeof props.value[field.key] === 'boolean' ? props.value[field.key] : field.default ?? false

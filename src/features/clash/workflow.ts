@@ -29,13 +29,13 @@ export const kindOptions: Kind[] = ['string', 'boolean', 'number', 'list', 'map'
 function providerPath(path: Path): boolean { return ['rule-providers', 'proxy-providers'].includes(String(path[0])) }
 
 function contextualFields(path: Path): Record<string, Term> {
-  if (path[0] === 'proxy-groups') return { url: 'probeUrl', interval: 'checkInterval' }
-  if (providerPath(path)) return { url: 'sourceUrl', interval: 'updateInterval', path: 'filePath', proxy: 'downloadVia' }
+  if ((path[0] === 'proxy-groups' && path.length === 2) || (path[0] === 'proxy-providers' && path.length === 3 && path[2] === 'health-check')) return { url: 'probeUrl', interval: 'checkInterval', timeout: 'checkTimeout' }
+  if (providerPath(path) && path.length === 2) return { url: 'sourceUrl', interval: 'updateInterval', path: 'filePath', proxy: 'downloadVia' }
   return {}
 }
 
 export function fieldTerm(path: Path, key: string): Term | undefined {
-  if (key === 'type') {
+  if (key === 'type' && path.length === 2) {
     if (path[0] === 'proxy-groups') return 'groupType'
     if (providerPath(path)) return 'providerType'
     if (path[0] === 'proxies') return 'proxyProtocol'
@@ -47,8 +47,8 @@ export function fieldTerm(path: Path, key: string): Term | undefined {
 }
 
 export function choiceTerm(path: Path, key: string, value: string): Term | undefined {
-  if (key === 'type' && path[0] === 'proxy-groups') return groupChoices[value]
-  if (key === 'type' && providerPath(path)) return providerChoices[value]
+  if (key === 'type' && path[0] === 'proxy-groups' && path.length === 2) return groupChoices[value]
+  if (key === 'type' && providerPath(path) && path.length === 2) return providerChoices[value]
   if (key === 'mode' && path.length === 0) return ({ rule: 'rules', global: 'globalRouting', direct: 'directRouting' } as Record<string, Term>)[value]
   if (key === 'behavior' && path[0] === 'rule-providers') return ({ domain: 'domainEntries', ipcidr: 'ipEntries', classical: 'classicalEntries' } as Record<string, Term>)[value]
   if (key === 'enhanced-mode' && path[0] === 'dns') return ({ 'fake-ip': 'fakeIpMode', 'redir-host': 'realIpMode' } as Record<string, Term>)[value]

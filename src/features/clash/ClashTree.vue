@@ -187,7 +187,7 @@
       :aria-label="inputLabel"
       type="number"
       density="compact"
-      hide-details
+      hide-details="auto"
       :error-messages="numberError ? tr('invalidFieldNumber') : []"
       @update:model-value="setNumber"
     />
