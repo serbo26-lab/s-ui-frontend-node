@@ -55,14 +55,22 @@ export function parseImport(text:string):{rules:string[];invalid:number[]}{
   }
   return {rules,invalid}
 }
+function uniqueImports(existing:unknown[],rules:string[],deduplicate:boolean):string[]{
+  const seen=new Set(existing)
+  return rules.filter(rule=>{
+    if(deduplicate&&seen.has(rule))return false
+    seen.add(rule)
+    return true
+  })
+}
+export function countImportedRules(existing:unknown[],rules:string[],deduplicate:boolean):number{
+  return uniqueImports(existing,rules,deduplicate).length
+}
 export function importRules(source:string,path:Path,rules:string[],deduplicate:boolean):string{
   if(!rules.length)return source
   if(rules.some(r=>!parseRule(r).structured||/[\r\n]/.test(r)))throw new Error('Invalid rule import')
   const existing=asList(getValue(readConfig(source),path))
-  const seen=new Set(existing)
-  const added=rules.filter(r=>{if(deduplicate&&seen.has(r))return false;
-    seen.add(r)
-    return true})
+  const added=uniqueImports(existing,rules,deduplicate)
   if(!added.length)return source
   // Preserve user order. Do not silently add or remove MATCH rules.
   return edit(source,doc=>{

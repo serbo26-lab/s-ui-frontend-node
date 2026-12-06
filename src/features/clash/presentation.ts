@@ -58,7 +58,7 @@ const ru: Record<string,string> = {
   'Expected a CIDR range':'Ожидается диапазон CIDR',
   'Unknown DNS rule provider: ':'Неизвестный набор правил DNS: ',
   'Port must be 0–65535':'Порт должен быть от 0 до 65535',
-  'Domain condition is covered by earlier rule #':'Доменное условие перекрывается более ранним правилом №',
+  'Domain condition may be covered by earlier rule #':'Доменное условие может перекрываться более ранним правилом №',
   'Clash Mi iOS: ASN rules may be ignored by the studied fork':'В изученном форке Clash Mi для iOS правила ASN могут пропускаться',
   'No known reference found; check raw rules and client overrides':'Не найдены известные ссылки; проверьте исходные правила и переопределения клиента',
 }

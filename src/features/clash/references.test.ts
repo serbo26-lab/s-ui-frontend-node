@@ -1,6 +1,6 @@
 import { describe,expect,it } from 'vitest'
 import { renameEntity, entityReferences } from './references'
-import { readConfig,readDocument,setValue,moveSelected,groupPreview,asMap } from './model'
+import { readConfig,readDocument,setValue,moveSelected,asMap } from './model'
 import { detailedValidation } from './diagnostics'
 import { proxyFields,protocolSchemas } from './schema'
 
@@ -79,9 +79,7 @@ describe('safe editing',()=>{
   it('rejects fractional bulk positions',()=>{
     expect(()=>moveSelected('rules: [a,b,c]',['rules'],[0],0.5)).toThrow()
   })
-  it('does not execute arbitrary user regexps in the browser',()=>{
-    expect(groupPreview({}, {filter:'(a+)+$'},true,['a'.repeat(10000)+'!'])).toEqual({members:[],uncertain:true})
-  })
+
 })
 describe('catalog and diagnostics',()=>{
   it('covers all cataloged adapter types',()=>{

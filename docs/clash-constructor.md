@@ -75,6 +75,25 @@ YAML are not fetched. Closing or changing the draft clears the displayed preview
 Generated YAML can contain client credentials; it stays inside the authenticated
 dialog and is copied only by the explicit copy action.
 
+Subscription settings opens a separate dialog for application parameters, DNS,
+rule providers, additional proxies and advanced fields. These values belong to
+the Clash/Mihomo subscription, not the panel or node server configuration. Its
+changes remain in the same constructor draft. Subscription preview selects an
+enabled client and generates its complete subscription from that draft. Actual
+group membership remains there; approximate sample-name and dependency panels
+have been removed from the group list.
+
+Select all rules and Select matching rules display the affected count. Paste
+rule list accepts complete rule lines, previews the number to add after exact
+deduplication and inserts before MATCH without replacing existing rules. A full
+YAML template still uses Edit YAML. More actions contains common-rule insertion
+and nested rule lists.
+
+Overlap diagnostics are warnings, not proofs that a rule can never run. Mihomo
+can continue after PASS (including known PASS-only groups) or an unsupported UDP
+target. Runtime group choices, external rule-set contents, application overrides
+and other client cores are not executed by the static checker.
+
 Optional local geodata lookup uses administrator-installed files on the backend;
 see its `docs/clash-preview.md`. No downloads or DNS requests are performed by
 that lookup. Other profiles and unavailable data require manual metadata and

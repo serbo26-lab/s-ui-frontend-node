@@ -1,6 +1,7 @@
 import { asList, asMap, parseRule, parseCondition, parseChildren, logicalTypes, type Mapping, type Rule } from './model'
 import { matchCondition, type Packet } from './conditions'
 import type { Truth } from './address'
+import { passTarget } from './ruleTargets'
 
 export interface Trace { status: 'match' | 'unknown' | 'none'; index?: number; raw?: string; target?: string; list?: string }
 const ipTypes = new Set(['IP-CIDR', 'IP-CIDR6', 'SRC-IP-CIDR', 'GEOIP', 'SRC-GEOIP'])
@@ -23,7 +24,7 @@ function subRuleMatch(rule: Rule, packet: Packet, sub: Mapping, visit: (name: st
   if (child.status !== 'none') return child
 }
 
-function visitRules(values: unknown[], packet: Packet, sub: Mapping, visit: (name: string) => Trace, list: string): Trace {
+function visitRules(values: unknown[], packet: Packet, sub: Mapping, visit: (name: string) => Trace, list: string, config: Mapping): Trace {
   for (const [index, raw] of values.entries()) {
     const row = { index, list }
     if (typeof raw !== 'string') return { status: 'unknown', ...row }
@@ -36,7 +37,7 @@ function visitRules(values: unknown[], packet: Packet, sub: Mapping, visit: (nam
     }
     const match = ruleMatch(rule, packet)
     if (match === undefined) return { status: 'unknown', ...location }
-    if (match && rule.target !== 'PASS') return { status: 'match', ...location, target: rule.target }
+    if (match && !passTarget(rule.target,config)) return { status: 'match', ...location, target: rule.target }
   }
   return { status: 'none' }
 }
@@ -46,7 +47,7 @@ export function simulatePacket(config: Mapping, packet: Packet): Trace {
   function visit(list: string): Trace {
     if (active.has(list) || active.size >= 64) return { status: 'unknown', list }
     active.add(list)
-    try { return visitRules(asList(list === '' ? config.rules : sub[list]), packet, sub, visit, list) }
+    try { return visitRules(asList(list === '' ? config.rules : sub[list]), packet, sub, visit, list,config) }
     finally { active.delete(list) }
   }
   return visit('')
