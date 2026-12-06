@@ -313,7 +313,6 @@ function forwardMove(path:Path,from:number,to:number) { emit('move',path,from,to
 .clash-field, .clash-array-item { border: 1px solid rgba(var(--v-border-color),var(--v-border-opacity)); border-radius: 7px; padding: 8px; min-width: 0; }
 .clash-field-heading, .clash-array-controls, .clash-add-field { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; }
 .clash-field-heading { margin-bottom: 4px; }
-.clash-field-hint { opacity:.78; margin-block-end:6px; overflow-wrap:anywhere; }
 .clash-key { font-family: monospace; overflow-wrap: anywhere; font-weight: 500; font-size: .83rem; }
 .clash-add-field > :deep(.v-input) { min-width: 110px; flex: 1 1 160px; }
 .clash-field > .clash-tree:has(.clash-field), .clash-array-item > .clash-tree:has(.clash-field) { padding-inline-start: 4px; }

@@ -546,14 +546,6 @@
             :value="tab"
           >
             {{ tab === 'rules' ? $t('pages.rules') : tr('groupTab') }}
-            <v-chip
-              v-if="tab === 'validation' && issues.length"
-              size="x-small"
-              class="ms-2"
-              :color="errorCount ? 'error' : 'warning'"
-            >
-              {{ issues.length }}
-            </v-chip>
           </v-tab>
         </v-tabs>
         <v-menu v-model="configMenu">
