@@ -18,6 +18,16 @@ follow the current entity. Group member suggestions exclude known self/cyclic
 references; provider selections list providers, not groups. Existing fields,
 unknown names and raw YAML remain editable without silent deletion.
 
+Groups use one creation/edit form with a name, selection method and membership.
+New groups include all generated subscription and additional YAML proxies instead
+of defaulting to DIRECT. Explicit members can also reference other groups;
+providers are selected separately. Member order remains editable. Automatic
+selection methods expose their check URL and interval in seconds; changing the
+method fills only missing check settings. Filters and other fields are under
+additional settings. Existing values, comments and unknown fields are retained;
+unsupported group types keep the generic editor. Choose the saved group as a
+rule target to route traffic through it.
+
 Save in a rule or nested settings form updates the constructor draft. Apply to
 settings copies that draft to the parent form; the existing Settings Save is
 still the only operation that persists it.

@@ -34,8 +34,19 @@
           :label="tr('name')"
           hide-details
         />
+        <ClashGroupForm
+          v-if="inspectPath[0] === 'proxy-groups' && inspectValue !== undefined && supportsGroupForm(inspectValue)"
+          :path="inspectPath"
+          :value="asMap(inspectValue)"
+          :targets="draftTargets"
+          :context="draftConfig"
+          @set="draftSet"
+          @remove="draftRemove"
+          @insert="draftInsert"
+          @move="draftMove"
+        />
         <ClashTree
-          v-if="inspectValue !== undefined"
+          v-else-if="inspectValue !== undefined"
           :path="inspectPath"
           :value="inspectValue"
           :fields="effectiveInspectFields"
@@ -755,7 +766,7 @@
                 size="small"
                 variant="text"
                 :aria-label="tr('edit') + ' ' + String(asMap(item).name)"
-                @click="openInspect(['proxy-groups',index],schema.Group,tr('groups'))"
+                @click="openInspect(['proxy-groups',index],schema.Group,tr('editGroup'))"
               />
               <v-btn
                 v-tooltip="tr('remove') + ' ' + String(asMap(item).name)"
@@ -1527,6 +1538,8 @@ import HttpUtils from '@/plugins/httputil'
 import { push } from 'notivue'
 import Editor from '@/components/Editor.vue'
 import ClashTree from './ClashTree.vue'
+import ClashGroupForm from './ClashGroupForm.vue'
+import { newGroupValue, supportsGroupForm } from './groupForm'
 import ClashRuleEditor from './ClashRuleEditor.vue'
 import { choiceTerm, ruleChoiceTerm } from './workflow'
 import { useClashText, type Term } from './messages'
@@ -1876,8 +1889,8 @@ function newGroup(){
   try{
     const index=groups.value.length
     const name=uniqueName('Group',targets.value)
-    const draft=insertValue(source.value,['proxy-groups'],index,{name,type:'select',proxies:['DIRECT']})
-    openInspect(['proxy-groups',index],schema.Group,tr('groups'),false,draft)
+    const draft=insertValue(source.value,['proxy-groups'],index,newGroupValue(name))
+    openInspect(['proxy-groups',index],schema.Group,tr('addGroup'),false,draft)
   }catch(e){notify(e)}
 }
 function cloneGroup(index:number){
