@@ -15,7 +15,7 @@ export const ruleTypes = [
   'PROCESS-PATH-WILDCARD', 'NETWORK', 'UID', 'IN-TYPE', 'IN-USER', 'IN-NAME', 'REMATCH-NAME',
   'RULE-SET', 'AND', 'OR', 'NOT', 'SUB-RULE', 'MATCH',
 ]
-export const builtins = ['DIRECT', 'REJECT', 'REJECT-DROP', 'PASS', 'COMPATIBLE', 'GLOBAL']
+export const builtins = ['DIRECT', 'REJECT', 'REJECT-DROP', 'PASS', 'PASS-RULE', 'COMPATIBLE', 'GLOBAL']
 export const groupTypes = ['select', 'url-test', 'fallback', 'load-balance']
 const blocked = new Set(['__proto__', 'prototype', 'constructor'])
 const unsafePath = (path: Path) => path.some(x => typeof x === 'string' && blocked.has(x))

@@ -29,13 +29,13 @@ export const kindOptions: Kind[] = ['string', 'boolean', 'number', 'list', 'map'
 function providerPath(path: Path): boolean { return ['rule-providers', 'proxy-providers'].includes(String(path[0])) }
 
 function contextualFields(path: Path): Record<string, Term> {
-  if (path[0] === 'proxy-groups') return { url: 'probeUrl', interval: 'checkInterval' }
-  if (providerPath(path)) return { url: 'sourceUrl', interval: 'updateInterval', path: 'filePath', proxy: 'downloadVia' }
+  if ((path[0] === 'proxy-groups' && path.length === 2) || (path[0] === 'proxy-providers' && path.length === 3 && path[2] === 'health-check')) return { url: 'probeUrl', interval: 'checkInterval', timeout: 'checkTimeout' }
+  if (providerPath(path) && path.length === 2) return { url: 'sourceUrl', interval: 'updateInterval', path: 'filePath', proxy: 'downloadVia' }
   return {}
 }
 
 export function fieldTerm(path: Path, key: string): Term | undefined {
-  if (key === 'type') {
+  if (key === 'type' && path.length === 2) {
     if (path[0] === 'proxy-groups') return 'groupType'
     if (providerPath(path)) return 'providerType'
     if (path[0] === 'proxies') return 'proxyProtocol'
@@ -47,8 +47,8 @@ export function fieldTerm(path: Path, key: string): Term | undefined {
 }
 
 export function choiceTerm(path: Path, key: string, value: string): Term | undefined {
-  if (key === 'type' && path[0] === 'proxy-groups') return groupChoices[value]
-  if (key === 'type' && providerPath(path)) return providerChoices[value]
+  if (key === 'type' && path[0] === 'proxy-groups' && path.length === 2) return groupChoices[value]
+  if (key === 'type' && providerPath(path) && path.length === 2) return providerChoices[value]
   if (key === 'mode' && path.length === 0) return ({ rule: 'rules', global: 'globalRouting', direct: 'directRouting' } as Record<string, Term>)[value]
   if (key === 'behavior' && path[0] === 'rule-providers') return ({ domain: 'domainEntries', ipcidr: 'ipEntries', classical: 'classicalEntries' } as Record<string, Term>)[value]
   if (key === 'enhanced-mode' && path[0] === 'dns') return ({ 'fake-ip': 'fakeIpMode', 'redir-host': 'realIpMode' } as Record<string, Term>)[value]
@@ -77,8 +77,17 @@ export function applicableFields(path: Path, fields: Field[], value: Mapping): F
   if (path[0] === 'proxy-groups') return fields.filter(field => {
     if (field.key === 'tolerance') return value.type === 'url-test'
     if (field.key === 'strategy') return value.type === 'load-balance'
+    if (field.key === 'hash-key') return value.type === 'load-balance' && value.strategy !== 'round-robin'
+    if (field.key === 'default-selected') return value.type === 'select'
     return true
   })
+  if (path[0] === 'proxies') {
+    const transportFields: Record<string, string[]> = {
+      'ws-opts': ['ws'], 'http-opts': ['http'], 'h2-opts': ['h2'], 'grpc-opts': ['grpc'],
+      'mkcp-opts': ['mkcp', 'kcp'], 'mekya-opts': ['mekya'], 'xhttp-opts': ['xhttp'],
+    }
+    return fields.filter(field => !transportFields[field.key] || transportFields[field.key]!.includes(scalarText(value.network)))
+  }
   if (!providerPath(path)) return fields
   const types: Record<string, string[]> = { url: ['http'], interval: ['http'], path: ['http', 'file'], payload: ['inline'] }
   return fields.filter(field => !types[field.key] || types[field.key]!.includes(scalarText(value.type)))
@@ -108,9 +117,9 @@ export function referenceOptions(path: Path, config: Mapping, targets: string[])
   if (path[0] === 'proxy-groups' && parent === 'proxies') {
     const owner = scalarText(asMap(asList(config['proxy-groups'])[Number(path[1])]).name)
     const blocked = ancestors(groups, owner)
-    return targets.filter(name => !blocked.has(name))
+    return targets.filter(name => !blocked.has(name) && (name !== 'GLOBAL' || groups.some(group => group.name === name)))
   }
-  if (key === 'empty-fallback') return targets.filter(name => !['Proxy', 'Auto', 'GLOBAL'].includes(name) && !groups.some(group => group.name === name))
+  if (key === 'empty-fallback') return targets.filter(name => !groups.some(group => group.name === name) && (!['Proxy', 'Auto', 'GLOBAL'].includes(name) || asList(config.proxies).map(asMap).some(proxy => proxy.name === name)))
   if (!['proxy', 'dialer-proxy'].includes(key)) return undefined
   const owner = path[0] === 'proxies' ? asMap(asList(config.proxies)[Number(path[1])]).name : undefined
   return targets.filter(name => name !== owner)

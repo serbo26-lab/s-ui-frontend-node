@@ -132,7 +132,8 @@
         <ClashTree
           :path="[...path, index]"
           :value="item"
-          :fields="field?.itemSchema ? schema[field.itemSchema] : []"
+          :field="collectionField(field, String(index))"
+          :fields="listFields"
           :targets="targets"
           :context="context"
           @set="forwardSet"
@@ -143,9 +144,9 @@
       </div>
       <div class="clash-add-field">
         <v-select
-          v-if="!field?.itemKind"
+          v-if="!elementKind"
           v-model="itemKind"
-          :items="kindItems"
+          :items="listKindItems"
           :label="tr('valueKind')"
           density="compact"
           hide-details
@@ -153,7 +154,7 @@
         <v-btn
           variant="tonal"
           prepend-icon="mdi-plus"
-          @click="emit('insert', path, value.length, initial(field?.itemKind ?? itemKind))"
+          @click="emit('insert', path, value.length, initial(elementKind ?? itemKind))"
         >
           {{ tr('add') }}
         </v-btn>
@@ -186,7 +187,8 @@
       :aria-label="inputLabel"
       type="number"
       density="compact"
-      hide-details
+      hide-details="auto"
+      :error-messages="numberError ? tr('invalidFieldNumber') : []"
       @update:model-value="setNumber"
     />
     <v-text-field
@@ -225,6 +227,8 @@
 import { computed, ref, type PropType } from 'vue'
 import { asMap, mapping, type Mapping, type Path, type Value } from './model'
 import { schema, type Field, type Kind } from './schema'
+import { serviceTypes } from './domain'
+import { numberValue, collectionField, itemKinds } from './fieldValues'
 import { useClashText } from './messages'
 import { useFieldHint } from './presentation'
 import { recommendedFields } from './recommendations'
@@ -251,20 +255,24 @@ const emit = defineEmits<{
 const tr = useClashText()
 const fieldHint = useFieldHint()
 const kindItems = computed(() => kindOptions.map(value => ({ value, title: tr(kindTerm(value)) })))
+const listKindItems = computed(() => itemKinds(props.field, kindOptions).map(value => ({ value, title: tr(kindTerm(value)) })))
 const newKey = ref<string | null>(null)
 const newKind = ref<Kind>('string')
 const itemKind = ref<Kind>('string')
+const numberError = ref(false)
+const elementKind = computed(() => props.field?.itemKind ?? collectionField(props.field, '')?.kind)
+const listFields = computed(() => schema[props.field?.itemSchema ?? (props.field?.sourceType ?? '').replace(/^\[\]/, '')] ?? [])
 const object = computed(() => asMap(props.value))
 const isObject = computed(() => mapping(props.value))
 const fieldMap = computed(() => new Map(props.fields.map(f=>[f.key,f])))
 const present = computed(() => Object.keys(object.value)
   .filter(key=>!props.onlyFields || fieldMap.value.has(key))
-  .map(key=>fieldMap.value.get(key) ?? {key,kind:kindOf(object.value[key])}))
+  .map(key=>fieldMap.value.get(key) ?? collectionField(props.field, key) ?? {key,kind:kindOf(object.value[key])}))
 const available = computed(() => applicableFields(props.path, props.fields, object.value).filter(f=>!Object.hasOwn(object.value,f.key)))
 const recommendations = computed(() => recommendedFields(props.path, object.value).filter(key => available.value.some(field => field.key === key)))
-const knownField = computed(() => newKey.value ? fieldMap.value.get(newKey.value) : undefined)
+const knownField = computed(() => newKey.value ? fieldMap.value.get(newKey.value) ?? collectionField(props.field, newKey.value) : undefined)
 const canAdd = computed(() => !!newKey.value?.trim() && !Object.hasOwn(object.value,newKey.value.trim()) && !props.blockedKeys.includes(newKey.value.trim()) && (!props.onlyFields || !!knownField.value))
-function label(key: string, path: Path = props.path): string { const term=fieldTerm(path,key); return term ? tr(term) : key }
+function label(key: string, path: Path = props.path): string { const term = key === 'type' && path[0] === 'proxies' && serviceTypes.includes(String(object.value.type)) ? 'actionMember' : fieldTerm(path,key); return term ? tr(term) : key }
 const inputLabel = computed(() => typeof props.path.at(-1) === 'number' ? label(String(props.path.at(-2)),props.path.slice(0,-2)) : label(props.field?.key ?? String(props.path.at(-1)),props.path.slice(0,-1)))
 const referenceChoices = computed(() => referenceOptions(props.path,props.context,props.targets))
 const choiceItems = computed(() => (props.field?.choices ? fieldChoices(props.path,props.field,props.context) : referenceChoices.value ?? []).map(value => {
@@ -291,14 +299,15 @@ function nestedFields(field: Field): Field[] {
 }
 function addField() {
   if (!canAdd.value || !newKey.value) return
-  const field = knownField.value
+  const field = knownField.value ?? collectionField(props.field, newKey.value.trim())
   emit('set', [...props.path,newKey.value.trim()], field?.choices?.[0] ?? initial(field?.kind ?? newKind.value))
   newKey.value = null
 }
 function setNumber(value: unknown) {
   if (value === '' || value === null || value === undefined) return
-  const num = Number(value)
-  if (Number.isFinite(num)) emit('set',props.path,num)
+  const num = numberValue(props.field, value)
+  numberError.value = num === undefined
+  if (num !== undefined) emit('set',props.path,num)
 }
 function forwardSet(path:Path,value:Value) { emit('set',path,value) }
 function forwardInsert(path:Path,index:number,value:Value) { emit('insert',path,index,value) }

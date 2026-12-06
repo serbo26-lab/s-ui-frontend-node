@@ -28,11 +28,23 @@ additional settings. Existing values, comments and unknown fields are retained;
 unsupported group types keep the generic editor. Choose the saved group as a
 rule target to route traffic through it.
 
-The form separates individual proxies from included groups. Editing either
-picker preserves the other members and their order. Filters support literal
-name text or a regular expression; literal text is escaped for the existing
-YAML field. Complex expressions retain their original text. Excluded protocols
-are selected by name instead of typing a separator-delimited string.
+The group form uses one ordered member list. Add selects a connection, another
+group or a routing action; providers remain a separate source. Choose an enabled
+client and Load connections to obtain actual generated connection names and types.
+Only this metadata is retained by the member form; credentials never become
+template fields. Lookup is explicit, and stale responses are discarded. The
+membership estimate is marked stale after editing and incomplete for unavailable
+external providers or unsupported filter syntax.
+
+Protocol exclusions contain network adapter types only. Service and group adapter
+exclusions have a separate control over the same YAML field. Editing either keeps
+the other category, ordering and existing spelling. Additional proxies likewise
+separate network protocols from service outbounds. GLOBAL is a group, not a
+connection or routing action; implicit GLOBAL cannot be a configured group member.
+
+Filters support literal name text or a regular expression. Positive filter applies
+to automatic/provider sources, while exclusion filters apply to the expanded
+members. Explicit additions and their ordering are retained.
 
 Behavior settings include the initial selection for manual groups, the proxy
 used when a group is empty, client visibility, UDP and an icon. Check settings
@@ -41,8 +53,8 @@ background checking and latency tolerance. These controls do not insert default
 values when opened. Initial selections participate in reference updates when
 a group or proxy is renamed. Unknown or differently typed extensions retain
 the generic editor under Other fields. The initial selection follows the
-catalog revision's separate `SelectorOption`, without changing the catalog
-snapshot or the server API.
+catalog revision's separate `SelectorOption`. Load-balance also supports
+`hash-key: in-user`, except with round-robin. Neither adds a server API.
 
 Save in a rule or nested settings form updates the constructor draft. Apply to
 settings copies that draft to the parent form; the existing Settings Save is
@@ -99,3 +111,12 @@ see its `docs/clash-preview.md`. No downloads or DNS requests are performed by
 that lookup. Other profiles and unavailable data require manual metadata and
 are reported as unknown. NODES and the shared themes use the same component;
 labels and diagnostic templates support all six panel languages.
+
+The field review corrects Trojan transports to TCP/WS/gRPC and includes VMess
+MKCP/KCP/Mekya. Optional sniffing override-destination is boolean; url-test
+tolerance is uint16 milliseconds. Numeric inputs respect integer width and visual
+precision, and list/dictionary controls retain decoder element types. Removed or
+nonpublic fields are not suggested; existing YAML is preserved by the generic/raw
+editors. The catalog is source-based, not a guarantee of application/platform or
+server connectivity compatibility. These changes do not replace sing-box on the
+panel or nodes.

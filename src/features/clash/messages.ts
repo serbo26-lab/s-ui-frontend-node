@@ -1,5 +1,19 @@
 import { useI18n } from 'vue-i18n'
 const terms = {
+  loadConnections: ["Load connections", "Загрузить подключения", "بارگیری اتصال‌ها", "Tải kết nối", "加载连接", "載入連線"],
+  memberKind: ["Member kind", "Вид участника", "نوع عضو", "Loại thành viên", "成员类别", "成員類別"],
+  member: ["Member", "Участник", "عضو", "Thành viên", "成员", "成員"],
+  connectionMember: ["Connection", "Подключение", "اتصال", "Kết nối", "连接", "連線"],
+  groupMember: ["Proxy group", "Группа прокси", "گروه پراکسی", "Nhóm proxy", "代理组", "代理組"],
+  actionMember: ["Routing action", "Действие маршрутизации", "عمل مسیریابی", "Hành động định tuyến", "路由动作", "路由動作"],
+  unresolvedMember: ["Unresolved reference", "Неопределённая ссылка", "ارجاع نامشخص", "Tham chiếu chưa xác định", "未解析引用", "未解析引用"],
+  chooseClientConnections: ["Choose a client and load their subscription connections.", "Выберите клиента и загрузите подключения его подписки.", "کاربر را انتخاب و اتصال‌های اشتراک را بارگیری کنید.", "Chọn khách hàng và tải kết nối đăng ký.", "请选择用户并加载其订阅连接。", "請選擇用戶並載入其訂閱連線。"],
+  refreshMembership: ["The group has changed. Load again to update membership.", "Группа изменена. Загрузите снова для обновления состава.", "گروه تغییر کرده؛ دوباره بارگیری کنید.", "Nhóm đã thay đổi. Tải lại để cập nhật thành viên.", "组已更改，请重新加载以更新成员。", "群組已變更，請重新載入以更新成員。"],
+  excludedAdapters: ["Exclude service and group types", "Исключить типы действий и групп", "حذف نوع عمل و گروه", "Loại kiểu hành động và nhóm", "排除动作和组类型", "排除動作與群組類型"],
+  outboundKind: ["Outbound kind", "Вид исходящего подключения", "نوع خروجی", "Loại outbound", "出站类别", "出站類別"],
+  invalidFieldNumber: ["Enter an integer within the field range.", "Введите целое число в допустимом диапазоне поля.", "عدد صحیح در محدوده مجاز وارد کنید.", "Nhập số nguyên trong phạm vi cho phép.", "请输入字段范围内的整数。", "請輸入欄位範圍內的整數。"],
+  hashKey: ["Hash key", "Ключ хеширования", "کلید هش", "Khóa băm", "哈希键", "雜湊鍵"],
+
   constructor: ['Constructor', 'Конструктор', 'سازنده', 'Trình tạo', '构建器', '建構器'],
   settingsChanged: ['Settings changed. Close and reopen the constructor.', 'Настройки изменились. Закройте и откройте конструктор заново.', 'تنظیمات تغییر کرد. سازنده را دوباره باز کنید.', 'Cài đặt đã thay đổi. Đóng và mở lại trình tạo.', '设置已更改。请关闭并重新打开构建器。', '設定已變更。請關閉並重新開啟建構器。'],
   draftChanged: ['The template changed. Reopen this entry before applying.', 'Шаблон изменился. Откройте элемент заново перед применением.', 'الگو تغییر کرد. این مورد را دوباره باز کنید.', 'Mẫu đã thay đổi. Mở lại mục trước khi áp dụng.', '模板已更改，请重新打开此项后再应用。', '範本已變更，請重新開啟此項再套用。'],
