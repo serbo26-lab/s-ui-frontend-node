@@ -1,4 +1,4 @@
-import { asList, asMap, strings, type Mapping, type Path } from './model'
+import { asList, asMap, getValue, strings, type Mapping, type Path } from './model'
 import type { Term } from './messages'
 import type { Field, Kind } from './schema'
 import { scalarText } from './validationUtils'
@@ -16,7 +16,7 @@ const fieldTerms: Record<string, Term> = {
 const groupChoices: Record<string, Term> = { select: 'manualSelection', 'url-test': 'lowestLatency', fallback: 'failover', 'load-balance': 'loadBalancing' }
 const providerChoices: Record<string, Term> = { http: 'urlSource', file: 'fileSource', inline: 'inlineSource' }
 const ruleChoices: Record<string, Term> = {
-  DOMAIN: 'exactDomain', 'DOMAIN-SUFFIX': 'domainSuffix', 'DOMAIN-KEYWORD': 'domainKeyword',
+  DOMAIN: 'exactDomain', 'DOMAIN-SUFFIX': 'domainSuffix', 'DOMAIN-KEYWORD': 'domainKeyword', GEOIP: 'countryRule', GEOSITE: 'categoryRule',
   'DOMAIN-REGEX': 'domainRegex', 'DOMAIN-WILDCARD': 'domainWildcard',
   'IP-CIDR': 'destinationIP', 'IP-CIDR6': 'destinationIP', 'SRC-IP-CIDR': 'sourceIP',
   'DST-PORT': 'destinationPort', 'SRC-PORT': 'sourcePort', NETWORK: 'network',
@@ -50,7 +50,18 @@ export function choiceTerm(path: Path, key: string, value: string): Term | undef
   if (key === 'type' && path[0] === 'proxy-groups') return groupChoices[value]
   if (key === 'type' && providerPath(path)) return providerChoices[value]
   if (key === 'mode' && path.length === 0) return ({ rule: 'rules', global: 'globalRouting', direct: 'directRouting' } as Record<string, Term>)[value]
+  if (key === 'behavior' && path[0] === 'rule-providers') return ({ domain: 'domainEntries', ipcidr: 'ipEntries', classical: 'classicalEntries' } as Record<string, Term>)[value]
+  if (key === 'enhanced-mode' && path[0] === 'dns') return ({ 'fake-ip': 'fakeIpMode', 'redir-host': 'realIpMode' } as Record<string, Term>)[value]
   return undefined
+}
+
+export function fieldChoices(path: Path, field: Field, config: Mapping): string[] {
+  const choices = field.choices ?? []
+  if (path[0] !== 'rule-providers') return choices
+  const entity = asMap(getValue(config,path.slice(0,-1)))
+  if (field.key === 'behavior' && entity.format === 'mrs') return choices.filter(value => value !== 'classical')
+  if (field.key === 'format' && entity.behavior === 'classical') return choices.filter(value => value !== 'mrs')
+  return choices
 }
 
 export function ruleChoiceTerm(value: string): Term | undefined { return ruleChoices[value] }

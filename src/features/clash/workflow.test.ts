@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { applicableFields, choiceTerm, fieldTerm, referenceOptions } from './workflow'
+import { applicableFields, choiceTerm, fieldChoices, fieldTerm, referenceOptions } from './workflow'
 import { schema } from './schema'
 
 it('keeps reference suggestions within their entity and excludes group loops', () => {
@@ -9,6 +9,15 @@ it('keeps reference suggestions within their entity and excludes group loops', (
   expect(referenceOptions(['proxy-groups', 0, 'use', 0], config, targets)).toEqual(['source'])
   expect(referenceOptions(['proxy-groups', 0, 'empty-fallback'], config, targets)).toEqual(['DIRECT', 'Leaf'])
   expect(referenceOptions(['dns', 'nameserver', 0], config, targets)).toBeUndefined()
+})
+
+it('does not suggest incompatible provider encodings or reuse group labels for rule content', () => {
+  const field = { key: 'behavior', kind: 'string' as const, choices: ['domain', 'ipcidr', 'classical'] }
+  const config = { 'rule-providers': { source: { format: 'mrs', behavior: 'classical' } } }
+  expect(fieldChoices(['rule-providers','source','behavior'],field,config)).toEqual(['domain','ipcidr'])
+  expect(config['rule-providers'].source.behavior).toBe('classical')
+  expect(choiceTerm(['rule-providers','source'],'behavior','domain')).toBe('domainEntries')
+  expect(choiceTerm(['proxy-groups',0],'type','domain')).toBeUndefined()
 })
 
 it('uses distinct labels and options for groups, providers and protocols', () => {

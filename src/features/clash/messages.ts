@@ -182,6 +182,13 @@ const terms = {
   noResolve: ["Without DNS resolution", "Без DNS-разрешения", "بدون تفکیک DNS", "Không phân giải DNS", "不解析 DNS", "不解析 DNS"],
   matchSource: ["Match source IP", "Проверять исходный IP", "تطبیق IP مبدأ", "Kiểm tra IP nguồn", "匹配源 IP", "比對來源 IP"],
   actionsLabel: ["Actions","Действия","عملیات","Thao tác","操作","操作"],
+  countryRule: ["Country or IP category", "Страна или категория IP", "کشور یا دسته IP", "Quốc gia hoặc nhóm IP", "国家或 IP 分类", "國家或 IP 分類"],
+  categoryRule: ["Domain category", "Категория доменов", "دسته دامنه", "Danh mục tên miền", "域名分类", "網域分類"],
+  domainEntries: ["Domains", "Домены", "دامنه‌ها", "Tên miền", "域名", "網域"],
+  ipEntries: ["IP networks", "IP-сети", "شبکه‌های IP", "Mạng IP", "IP 网段", "IP 網段"],
+  classicalEntries: ["Rule expressions", "Условия правил", "عبارت‌های قواعد", "Biểu thức quy tắc", "规则表达式", "規則運算式"],
+  fakeIpMode: ["Synthetic DNS addresses", "Подменные адреса DNS", "نشانی‌های ساختگی DNS", "Địa chỉ DNS tổng hợp", "合成 DNS 地址", "合成 DNS 位址"],
+  realIpMode: ["Real DNS addresses", "Настоящие адреса DNS", "نشانی‌های واقعی DNS", "Địa chỉ DNS thật", "真实 DNS 地址", "真實 DNS 位址"],
 } as const
 export type Term = keyof typeof terms
 const sharedTerms = new Map<Term, string>([

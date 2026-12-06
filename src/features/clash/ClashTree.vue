@@ -228,7 +228,7 @@ import { schema, type Field, type Kind } from './schema'
 import { useClashText } from './messages'
 import { useFieldHint } from './presentation'
 import { recommendedFields } from './recommendations'
-import { applicableFields, choiceTerm, fieldTerm, kindOptions, kindTerm, referenceOptions } from './workflow'
+import { applicableFields, choiceTerm, fieldChoices, fieldTerm, kindOptions, kindTerm, referenceOptions } from './workflow'
 
 // A union that contains Boolean before String casts an empty string prop to true.
 // The YAML value is intentionally uncoerced, including '', null, false and zero.
@@ -267,7 +267,7 @@ const canAdd = computed(() => !!newKey.value?.trim() && !Object.hasOwn(object.va
 function label(key: string, path: Path = props.path): string { const term=fieldTerm(path,key); return term ? tr(term) : key }
 const inputLabel = computed(() => typeof props.path.at(-1) === 'number' ? label(String(props.path.at(-2)),props.path.slice(0,-2)) : label(props.field?.key ?? String(props.path.at(-1)),props.path.slice(0,-1)))
 const referenceChoices = computed(() => referenceOptions(props.path,props.context,props.targets))
-const choiceItems = computed(() => (props.field?.choices ?? referenceChoices.value ?? []).map(value => {
+const choiceItems = computed(() => (props.field?.choices ? fieldChoices(props.path,props.field,props.context) : referenceChoices.value ?? []).map(value => {
   const term=choiceTerm(props.path.slice(0,-1),props.field?.key ?? String(props.path.at(-1)),value)
   return {value,title:term ? tr(term) + ' (' + value + ')' : value}
 }))
