@@ -6,10 +6,10 @@
         :model-value="value.name"
         :label="tr('name')"
         hide-details
-        @update:model-value="set('name', String($event))"
+        @update:model-value="set('name', String($event ?? ''))"
       />
       <v-select
-        :model-value="value.type"
+        :model-value="scalarText(value.type)"
         :items="typeItems"
         :label="tr('groupType')"
         hide-details
@@ -81,7 +81,7 @@
         :model-value="value.url"
         :label="tr('probeUrl')"
         hide-details
-        @update:model-value="set('url', String($event))"
+        @update:model-value="set('url', String($event ?? ''))"
       />
       <v-text-field
         v-if="editable('interval')"
@@ -103,7 +103,7 @@
       />
       <v-select
         v-if="value.type === 'load-balance' && editable('strategy')"
-        :model-value="value.strategy"
+        :model-value="scalarText(value.strategy)"
         :items="strategies"
         :label="tr('balanceStrategy')"
         hide-details
@@ -155,7 +155,7 @@
               :model-value="value[key]"
               :label="tr(key === 'filter' ? 'nameFilter' : 'excludeFilter')"
               hide-details
-              @update:model-value="set(key, String($event))"
+              @update:model-value="set(key, String($event ?? ''))"
             />
           </div>
           <ClashTree
@@ -184,6 +184,7 @@ import { schema } from './schema'
 import { useClashText } from './messages'
 import { choiceTerm, referenceOptions } from './workflow'
 import { editableGroupField, groupInclusionPatch, groupTypeDefaults } from './groupForm'
+import { scalarText } from './validationUtils'
 
 const props = defineProps<{ value: Mapping; path: Path; targets: string[]; context: Mapping }>()
 const emit = defineEmits<{
