@@ -3,7 +3,7 @@ import { edit, checkEditablePath, parseRule, formatRule, readConfig, asList, get
 
 function sequence(doc:Document,path:Path,create=false) {
   checkEditablePath(doc,path)
-  if(create&&!doc.hasIn(path))doc.setIn(path,[])
+  if(create&&!doc.hasIn(path))doc.setIn(path,doc.createNode([]))
   const seq=doc.getIn(path,true)
   if(!isSeq(seq))throw new Error('Expected a rule sequence')
   return seq

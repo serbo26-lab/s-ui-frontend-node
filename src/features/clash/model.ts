@@ -95,7 +95,7 @@ export function insertValue(source: string, path: Path, index: number, value: Va
   checkPath(path)
   return edit(source, doc => {
     checkEditablePath(doc,path)
-    if (!doc.hasIn(path)) doc.setIn(path, [])
+    if (!doc.hasIn(path)) doc.setIn(path, doc.createNode([]))
     checkEditablePath(doc,path)
     const seq = doc.getIn(path, true)
     if (!isSeq(seq) || index < 0 || index > seq.items.length) throw new Error('Expected a sequence')

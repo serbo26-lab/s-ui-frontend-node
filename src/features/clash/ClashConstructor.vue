@@ -4,6 +4,7 @@
     v-model:settings="model"
     :config="config"
     :targets="targets"
+    :error="settingsError"
     @set="set"
     @remove="remove"
     @insert="insert"
@@ -1300,6 +1301,8 @@ function groupTitle(value:string){const term=choiceTerm(['proxy-groups'],'type',
 const tabs=new Set<Term>(['rules','groups'])
 const section=ref<Term>('rules')
 const settingsOpen=ref(false)
+const settingsError=ref('')
+watch(settingsOpen,()=>{settingsError.value=''})
 const toolsMenu=ref(false)
 function selectSection(value:Term){toolsMenu.value=false;section.value=value}
 const mainTab=computed({get:()=>tabs.has(section.value)?section.value:null,set:(value:Term|null)=>{if(value)selectSection(value)}})
@@ -1524,7 +1527,10 @@ watch([query,subSelection],()=>{selected.value=[];page.value=1})
 watch(pageCount,x=>{page.value=Math.min(page.value,x)})
 watch(subNames,list=>{if(subSelection.value&&!list.includes(subSelection.value))subSelection.value=''})
 function message(e:unknown){return e instanceof Error?e.message:String(e)}
-function notify(e:unknown){push.error({message:message(e),duration:5000})}
+function notify(e:unknown){
+  if(settingsOpen.value)settingsError.value=issueText({level:'error',path:'',message:message(e)})
+  else push.error({message:message(e),duration:5000})
+}
 function contains(text:string){return text.toLowerCase().includes(String(query.value??'').toLowerCase())}
 function commit(next:string) {
   if(next===source.value)return
@@ -1534,7 +1540,7 @@ function commit(next:string) {
   model.value.subClashExt=next
   selected.value=[]
 }
-function mutate(op:(s:string)=>string) {try{commit(op(source.value))}catch(e){notify(e)}}
+function mutate(op:(s:string)=>string) {try{commit(op(source.value));settingsError.value=''}catch(e){notify(e)}}
 function set(path:Path,value:Value){mutate(s=>setValue(s,path,value))}
 function remove(path:Path){
   if(entityName(config.value,path)!==undefined && entityReferences(config.value,path).length){deletePath.value=path;return}
@@ -1573,6 +1579,7 @@ function uniqueName(base:string,existing:string[]){
 const parsedVisible=computed(()=>new Map(pagedRules.value.map(({item})=>[item,parseRule(typeof item==='string'?item:'')])))
 function parsed(item:Value){return parsedVisible.value.get(item)??parseRule(typeof item==='string'?item:'')}
 function openInspect(path:Path,fields:Field[]|undefined,title:string,map=false,draft=source.value){
+  settingsError.value=''
   inspectSerial.value++
   inspectBaseline.value=source.value
   inspectOriginalName.value=entityName(readConfig(draft),path)

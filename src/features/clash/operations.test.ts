@@ -13,6 +13,12 @@ describe('bulk rule operations',()=>{
     const result=readConfig(importRules('rules: ["DOMAIN,a.example.test,DIRECT"]', ['rules'], pasted,true))
     expect(countImportedRules(result.rules as unknown[],pasted,true)).toBe(0)
   })
+  it('creates a missing destination list before importing rules',()=>{
+    const source='# keep\ncustom: {count: 0}\n'
+    const next=importRules(source,['rules'],['DOMAIN,example.test,DIRECT'],true)
+    expect(readConfig(next)).toEqual({custom:{count:0},rules:['DOMAIN,example.test,DIRECT']})
+    expect(next).toContain('# keep')
+  })
   it('updates selected nodes in one document and retains comments',()=>{
     const s=retargetRules(raw,['rules'],[0],'DIRECT')
     expect(s).toContain('DOMAIN,a.invalid,DIRECT # comment')

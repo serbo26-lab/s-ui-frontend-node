@@ -21,6 +21,15 @@
         </v-tab>
       </v-tabs>
       <v-card-text :key="section">
+        <v-alert
+          v-if="error"
+          type="error"
+          variant="tonal"
+          density="compact"
+          class="mb-3"
+        >
+          {{ error }}
+        </v-alert>
         <div class="text-caption mb-3">
           {{ tr('subscriptionSettingsScope') }}
         </div>
@@ -281,7 +290,7 @@ import type { ClashSettings } from './settings'
 
 const visible=defineModel<boolean>({required:true})
 const model=defineModel<ClashSettings>('settings',{required:true})
-const props=defineProps<{config:Mapping;targets:string[]}>()
+const props=defineProps<{config:Mapping;targets:string[];error:string}>()
 const emit=defineEmits<{
   set:[path:Path,value:Value]; remove:[path:Path]; insert:[path:Path,index:number,value:Value]; move:[path:Path,from:number,to:number];
   inspect:[path:Path,fields:Field[],title:string,map:boolean]; addProvider:[key:string]; addProxy:[];
