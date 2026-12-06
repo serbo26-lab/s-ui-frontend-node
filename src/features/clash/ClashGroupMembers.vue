@@ -204,4 +204,5 @@ async function load() {
 .clash-member-lookup, .clash-member-add { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
 .clash-member-lookup :deep(.v-input), .clash-member-add :deep(.v-input) { min-width:170px; flex:1 1 200px; }
 .clash-member-composer :deep(.v-list-item-title) { white-space:normal; overflow-wrap:anywhere; }
+.clash-member-composer :deep(.v-list-item-subtitle) { white-space:normal; overflow-wrap:anywhere; -webkit-line-clamp:unset; }
 </style>
