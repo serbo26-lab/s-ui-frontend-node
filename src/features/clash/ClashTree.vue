@@ -11,11 +11,22 @@
         :class="{ 'clash-field-wide': entry.kind === 'map' || entry.kind === 'list' }"
       >
         <div class="clash-field-heading">
-          <span class="clash-key">{{ entry.key }}<span
+          <span
+            class="clash-key"
+            :title="entry.key"
+          >{{ label(entry.key) }}<span
             v-if="entry.required && path[0]==='proxies' && path.length===2"
             class="text-error"
           > *</span></span>
           <v-spacer />
+          <v-icon
+            v-if="fieldHint(entry.key)"
+            v-tooltip="fieldHint(entry.key)"
+            icon="mdi-information-outline"
+            size="small"
+            tabindex="0"
+            :aria-label="fieldHint(entry.key)"
+          />
           <v-btn
             v-tooltip="tr('remove') + ' ' + entry.key"
             icon="mdi-delete-outline"
@@ -25,18 +36,13 @@
             @click="emit('remove', [...path, entry.key])"
           />
         </div>
-        <div
-          v-if="fieldHint(entry.key)"
-          class="text-caption clash-field-hint"
-        >
-          {{ fieldHint(entry.key) }}
-        </div>
         <ClashTree
           :path="[...path, entry.key]"
           :value="object[entry.key]!"
           :field="entry"
           :fields="nestedFields(entry)"
           :targets="targets"
+          :context="context"
           @set="forwardSet"
           @remove="emit('remove', $event)"
           @insert="forwardInsert"
@@ -55,13 +61,14 @@
           variant="tonal"
           @click="newKey=key;addField()"
         >
-          {{ key }} +
+          {{ label(key) }} +
         </v-chip>
       </div>
       <div class="clash-add-field">
         <v-combobox
           v-model="newKey"
-          :items="available.map(f => f.key)"
+          :items="available.map(f => ({value:f.key,title:label(f.key) + ' (' + f.key + ')'}))"
+          :return-object="false"
           :label="tr('addField')"
           density="compact"
           hide-details
@@ -70,8 +77,8 @@
         <v-select
           v-if="newKey && !knownField"
           v-model="newKind"
-          :items="kinds"
-          :label="tr('type')"
+          :items="kindItems"
+          :label="tr('valueKind')"
           density="compact"
           hide-details
         />
@@ -127,6 +134,7 @@
           :value="item"
           :fields="field?.itemSchema ? schema[field.itemSchema] : []"
           :targets="targets"
+          :context="context"
           @set="forwardSet"
           @remove="emit('remove', $event)"
           @insert="forwardInsert"
@@ -137,8 +145,8 @@
         <v-select
           v-if="!field?.itemKind"
           v-model="itemKind"
-          :items="kinds"
-          :label="tr('type')"
+          :items="kindItems"
+          :label="tr('valueKind')"
           density="compact"
           hide-details
         />
@@ -154,16 +162,17 @@
     <v-switch
       v-else-if="typeof value === 'boolean'"
       :model-value="value"
-      :label="field?.key ?? String(path.at(-1))"
+      :label="inputLabel"
       density="compact"
       hide-details
       @update:model-value="emit('set', path, Boolean($event))"
     />
     <v-combobox
-      v-else-if="field?.choices?.length || targetField"
+      v-else-if="field?.choices?.length || referenceChoices !== undefined"
       :model-value="String(value ?? '')"
-      :items="field?.choices ?? targets"
-      :label="field?.key ?? tr('value')"
+      :items="choiceItems"
+      :return-object="false"
+      :label="inputLabel"
       density="compact"
       hide-details
       @update:model-value="emit('set', path, String($event ?? ''))"
@@ -171,7 +180,7 @@
     <v-text-field
       v-else-if="typeof value === 'number'"
       :model-value="value"
-      :label="field?.key ?? tr('value')"
+      :label="inputLabel"
       type="number"
       density="compact"
       hide-details
@@ -180,7 +189,7 @@
     <v-text-field
       v-else-if="value !== null"
       :model-value="String(value)"
-      :label="field?.key ?? tr('value')"
+      :label="inputLabel"
       :type="secretField ? 'password' : 'text'"
       density="compact"
       hide-details
@@ -193,8 +202,8 @@
       <span class="text-caption">null</span>
       <v-select
         v-model="newKind"
-        :items="kinds"
-        :label="tr('type')"
+        :items="kindItems"
+        :label="tr('valueKind')"
         density="compact"
         hide-details
       />
@@ -210,11 +219,12 @@
 
 <script setup lang="ts">
 import { computed, ref, type PropType } from 'vue'
-import { asMap, mapping, type Path, type Value } from './model'
+import { asMap, mapping, type Mapping, type Path, type Value } from './model'
 import { schema, type Field, type Kind } from './schema'
 import { useClashText } from './messages'
 import { useFieldHint } from './presentation'
 import { recommendedFields } from './recommendations'
+import { applicableFields, choiceTerm, fieldTerm, kindOptions, kindTerm, referenceOptions } from './workflow'
 
 // A union that contains Boolean before String casts an empty string prop to true.
 // The YAML value is intentionally uncoerced, including '', null, false and zero.
@@ -224,6 +234,7 @@ const props = defineProps({
   field: { type: Object as PropType<Field>, default: undefined },
   fields: { type: Array as PropType<Field[]>, default: () => [] },
   targets: { type: Array as PropType<string[]>, default: () => [] },
+  context: { type: Object as PropType<Mapping>, default: () => ({}) },
   onlyFields: { type: Boolean, default: false },
   blockedKeys: { type: Array as PropType<string[]>, default: () => [] },
 })
@@ -235,7 +246,7 @@ const emit = defineEmits<{
 }>()
 const tr = useClashText()
 const fieldHint = useFieldHint()
-const kinds: Kind[] = ['string','boolean','number','list','map','null']
+const kindItems = computed(() => kindOptions.map(value => ({ value, title: tr(kindTerm(value)) })))
 const newKey = ref<string | null>(null)
 const newKind = ref<Kind>('string')
 const itemKind = ref<Kind>('string')
@@ -245,11 +256,17 @@ const fieldMap = computed(() => new Map(props.fields.map(f=>[f.key,f])))
 const present = computed(() => Object.keys(object.value)
   .filter(key=>!props.onlyFields || fieldMap.value.has(key))
   .map(key=>fieldMap.value.get(key) ?? {key,kind:kindOf(object.value[key])}))
-const available = computed(() => props.fields.filter(f=>!Object.hasOwn(object.value,f.key)))
+const available = computed(() => applicableFields(props.path, props.fields, object.value).filter(f=>!Object.hasOwn(object.value,f.key)))
 const recommendations = computed(() => recommendedFields(props.path, object.value).filter(key => available.value.some(field => field.key === key)))
 const knownField = computed(() => newKey.value ? fieldMap.value.get(newKey.value) : undefined)
 const canAdd = computed(() => !!newKey.value?.trim() && !Object.hasOwn(object.value,newKey.value.trim()) && !props.blockedKeys.includes(newKey.value.trim()) && (!props.onlyFields || !!knownField.value))
-const targetField = computed(() => ['empty-fallback','proxy','dialer-proxy'].includes(String(props.path.at(-1))) || (typeof props.path.at(-1) === 'number' && props.path.at(-2) === 'proxies'))
+function label(key: string, path: Path = props.path): string { const term=fieldTerm(path,key); return term ? tr(term) : key }
+const inputLabel = computed(() => typeof props.path.at(-1) === 'number' ? label(String(props.path.at(-2)),props.path.slice(0,-2)) : label(props.field?.key ?? String(props.path.at(-1)),props.path.slice(0,-1)))
+const referenceChoices = computed(() => referenceOptions(props.path,props.context,props.targets))
+const choiceItems = computed(() => (props.field?.choices ?? referenceChoices.value ?? []).map(value => {
+  const term=choiceTerm(props.path.slice(0,-1),props.field?.key ?? String(props.path.at(-1)),value)
+  return {value,title:term ? tr(term) + ' (' + value + ')' : value}
+}))
 const secretField = computed(() => /password|secret|private-key|token/i.test(String(props.path.at(-1))))
 function kindOf(value: Value | undefined): Kind {
   if (value === null || value === undefined) return 'null'

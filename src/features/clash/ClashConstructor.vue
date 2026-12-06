@@ -9,6 +9,7 @@
   />
   <ClashRuleEditor
     :visible="ruleOpen"
+    :title="tr(ruleIndex < 0 ? 'addRule' : 'editRule')"
     :raw="ruleRaw"
     :position="rulePosition"
     :max-position="rules.length + (ruleIndex === -1 ? 1 : 0)"
@@ -39,6 +40,7 @@
           :value="inspectValue"
           :fields="effectiveInspectFields"
           :targets="draftTargets"
+          :context="draftConfig"
           @set="draftSet"
           @remove="draftRemove"
           @insert="draftInsert"
@@ -67,7 +69,7 @@
           color="primary"
           @click="applyInspect"
         >
-          {{ tr('apply') }}
+          {{ $t('actions.save') }}
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -530,28 +532,61 @@
           {{ $t('editor') }} · YAML
         </v-btn>
       </div>
-      <v-tabs
-        v-model="section"
-        show-arrows
-        color="primary"
-        class="clash-tabs"
-      >
-        <v-tab
-          v-for="tab in tabs"
-          :key="tab"
-          :value="tab"
+      <div class="clash-navigation">
+        <v-tabs
+          v-model="mainTab"
+          :mandatory="false"
+          show-arrows
+          color="primary"
+          class="clash-tabs"
         >
-          {{ tr(tab) }}
-          <v-chip
-            v-if="tab === 'validation' && issues.length"
-            size="x-small"
-            class="ms-2"
-            :color="errorCount ? 'error' : 'warning'"
+          <v-tab
+            v-for="tab in tabs"
+            :key="tab"
+            :value="tab"
           >
-            {{ issues.length }}
-          </v-chip>
-        </v-tab>
-      </v-tabs>
+            {{ tr(tab) }}
+            <v-chip
+              v-if="tab === 'validation' && issues.length"
+              size="x-small"
+              class="ms-2"
+              :color="errorCount ? 'error' : 'warning'"
+            >
+              {{ issues.length }}
+            </v-chip>
+          </v-tab>
+        </v-tabs>
+        <v-menu>
+          <template #activator="{ props }">
+            <v-btn
+              v-bind="props"
+              variant="text"
+              prepend-icon="mdi-cog-outline"
+              append-icon="mdi-menu-down"
+              :color="extraTabs.includes(section) ? 'primary' : undefined"
+            >
+              {{ tr(extraTabs.includes(section) ? section : 'clientSettings') }}
+            </v-btn>
+          </template>
+          <v-list density="compact">
+            <v-list-item
+              v-for="tab in extraTabs"
+              :key="tab"
+              :title="tr(tab)"
+              :active="section === tab"
+              @click="section=tab"
+            />
+          </v-list>
+        </v-menu>
+        <v-btn
+          v-tooltip="tr('validation')"
+          icon="mdi-check-decagram-outline"
+          variant="text"
+          :aria-label="tr('validation')"
+          :color="errorCount ? 'error' : undefined"
+          @click="section='validation'"
+        />
+      </div>
     </v-card>
     <v-alert
       v-if="parseError"
@@ -600,6 +635,7 @@
               :fields="generalFields"
               only-fields
               :targets="targets"
+              :context="config"
               @set="set"
               @remove="remove"
               @insert="insert"
@@ -618,6 +654,7 @@
               :value="config.tun ?? {}"
               :fields="schema.RawTun"
               :targets="targets"
+              :context="config"
               @set="set"
               @remove="remove"
               @insert="insert"
@@ -645,42 +682,6 @@
             {{ tr('add') }}
           </v-btn>
         </div>
-        <v-expansion-panels variant="accordion">
-          <v-expansion-panel :title="tr('preview')">
-            <v-expansion-panel-text>
-              <v-textarea
-                v-model="sampleNames"
-                :label="tr('sampleNames')"
-                rows="3"
-                hide-details
-              />
-              <div class="text-caption mt-2">
-                {{ tr('approximate') }}
-              </div>
-            </v-expansion-panel-text>
-          </v-expansion-panel>
-        </v-expansion-panels>
-        <v-expansion-panels variant="accordion">
-          <v-expansion-panel :title="tr('dependencies')">
-            <v-expansion-panel-text>
-              <div
-                v-for="group in graph"
-                :key="group.name"
-                class="clash-toolbar"
-              >
-                <strong>{{ group.name }}</strong><span>→</span>
-                <v-chip
-                  v-for="child in group.children"
-                  :key="child"
-                  size="small"
-                >
-                  {{ child }}
-                </v-chip>
-                <span class="text-caption">{{ group.members.length }} · {{ tr('sources') }} · {{ group.providers.length }} {{ group.dynamic ? ' + dynamic' : '' }}</span>
-              </div>
-            </v-expansion-panel-text>
-          </v-expansion-panel>
-        </v-expansion-panels>
         <div class="clash-cards">
           <v-card
             v-for="{item,index} in visibleGroups"
@@ -694,14 +695,22 @@
                 size="small"
                 variant="tonal"
               >
-                {{ asMap(item).type }}
+                {{ groupTitle(String(asMap(item).type)) }}
               </v-chip>
             </div>
-            <div class="clash-facts">
-              <div><small>proxies</small><span>{{ strings(asMap(item).proxies).length }}</span></div>
-              <div><small>use</small><span>{{ strings(asMap(item).use).length }}</span></div>
-              <div><small>include-all</small><span>{{ asMap(item)['include-all'] ?? false }}</span></div>
-              <div><small>filter</small><span>{{ asMap(item).filter ?? '—' }}</span></div>
+            <div class="clash-group-members">
+              <div v-if="strings(asMap(item).proxies).length">
+                <span>{{ tr('members') }}</span><div>{{ strings(asMap(item).proxies).join(', ') }}</div>
+              </div>
+              <div v-if="strings(asMap(item).use).length">
+                <span>{{ tr('providerMembers') }}</span><div>{{ strings(asMap(item).use).join(', ') }}</div>
+              </div>
+              <div v-if="asMap(item)['include-all'] || asMap(item)['include-all-proxies']">
+                {{ tr('includeAll') }}
+              </div>
+              <div v-if="asMap(item).filter">
+                <span>{{ tr('nameFilter') }}</span><div>{{ asMap(item).filter }}</div>
+              </div>
             </div>
             <v-expansion-panels variant="accordion">
               <v-expansion-panel :title="tr('preview')">
@@ -767,6 +776,42 @@
             </div>
           </v-card>
         </div>
+        <v-expansion-panels variant="accordion">
+          <v-expansion-panel :title="tr('preview')">
+            <v-expansion-panel-text>
+              <v-textarea
+                v-model="sampleNames"
+                :label="tr('sampleNames')"
+                rows="3"
+                hide-details
+              />
+              <div class="text-caption mt-2">
+                {{ tr('approximate') }}
+              </div>
+            </v-expansion-panel-text>
+          </v-expansion-panel>
+        </v-expansion-panels>
+        <v-expansion-panels variant="accordion">
+          <v-expansion-panel :title="tr('dependencies')">
+            <v-expansion-panel-text>
+              <div
+                v-for="group in graph"
+                :key="group.name"
+                class="clash-toolbar"
+              >
+                <strong>{{ group.name }}</strong><span>→</span>
+                <v-chip
+                  v-for="child in group.children"
+                  :key="child"
+                  size="small"
+                >
+                  {{ child }}
+                </v-chip>
+                <span class="text-caption">{{ group.members.length }} · {{ tr('sources') }} · {{ group.providers.length }} {{ group.dynamic ? ' + dynamic' : '' }}</span>
+              </div>
+            </v-expansion-panel-text>
+          </v-expansion-panel>
+        </v-expansion-panels>
         <v-alert
           v-if="!visibleGroups.length"
           variant="tonal"
@@ -776,9 +821,15 @@
         </v-alert>
       </template>
       <template v-else-if="section === 'rules'">
-        <v-expansion-panels variant="accordion">
-          <v-expansion-panel :title="tr('quickRules')">
-            <v-expansion-panel-text>
+        <v-dialog
+          v-model="presetsOpen"
+          width="760"
+          scrollable
+        >
+          <v-card class="rounded-lg">
+            <v-card-title>{{ tr('quickRules') }}</v-card-title>
+            <v-divider />
+            <v-card-text>
               <v-select
                 v-model="presetSelection"
                 :items="presets"
@@ -793,48 +844,73 @@
                 color="primary"
                 variant="tonal"
                 :disabled="!presetSelection.length"
-                @click="addPresets"
+                @click="addPresets(); presetsOpen=false"
               >
                 {{ tr('add') }}
               </v-btn>
-            </v-expansion-panel-text>
-          </v-expansion-panel>
-        </v-expansion-panels>
-        <v-card
-          variant="outlined"
-          class="clash-panel"
+            </v-card-text>
+            <v-card-actions>
+              <v-spacer /><v-btn @click="presetsOpen=false">
+                {{ tr('close') }}
+              </v-btn>
+            </v-card-actions>
+          </v-card>
+        </v-dialog>
+        <v-dialog
+          v-model="subRulesOpen"
+          width="760"
+          scrollable
         >
-          <div class="clash-toolbar">
-            <v-select
-              v-model="subSelection"
-              :items="subOptions"
-              :label="tr('subRules')"
-              density="compact"
-              hide-details
-            />
-            <v-text-field
-              v-model="newSub"
-              :label="tr('name')"
-              density="compact"
-              hide-details
-            />
-            <v-btn
-              variant="outlined"
-              :disabled="!newSub.trim() || subNames.includes(newSub.trim())"
-              @click="addSub"
-            >
-              {{ tr('add') }}
-            </v-btn>
-            <v-btn
-              v-if="subSelection"
-              v-tooltip="tr('remove')"
-              icon="mdi-delete-outline"
-              variant="text"
-              :aria-label="tr('remove')"
-              @click="removeSub"
-            />
-          </div>
-        </v-card>
+          <v-card class="rounded-lg">
+            <v-card-title>{{ tr('subRules') }}</v-card-title>
+            <v-divider />
+            <v-card-text>
+              <div class="clash-toolbar">
+                <v-select
+                  v-model="subSelection"
+                  :items="subOptions"
+                  :label="tr('subRules')"
+                  density="compact"
+                  hide-details
+                />
+                <v-text-field
+                  v-model="newSub"
+                  :label="tr('name')"
+                  density="compact"
+                  hide-details
+                />
+                <v-btn
+                  variant="outlined"
+                  :disabled="!newSub.trim() || subNames.includes(newSub.trim())"
+                  @click="addSub"
+                >
+                  {{ tr('add') }}
+                </v-btn>
+                <v-btn
+                  v-if="subSelection"
+                  v-tooltip="tr('remove')"
+                  icon="mdi-delete-outline"
+                  variant="text"
+                  :aria-label="tr('remove')"
+                  @click="removeSub"
+                />
+              </div>
+            </v-card-text>
+            <v-card-actions>
+              <v-spacer /><v-btn @click="subRulesOpen=false">
+                {{ tr('close') }}
+              </v-btn>
+            </v-card-actions>
+          </v-card>
+        </v-dialog>
+        <v-select
+          v-if="subNames.length"
+          v-model="subSelection"
+          :items="subOptions"
+          :label="tr('subRules')"
+          density="compact"
+          hide-details
+        />
         <div class="clash-toolbar">
           <v-text-field
             v-model="query"
@@ -857,6 +933,27 @@
           </v-btn>
         </div>
         <div class="clash-toolbar">
+          <v-menu>
+            <template #activator="{ props }">
+              <v-btn
+                v-tooltip="tr('ruleTools')"
+                v-bind="props"
+                icon="mdi-tools"
+                variant="text"
+                :aria-label="tr('ruleTools')"
+              />
+            </template>
+            <v-list density="compact">
+              <v-list-item
+                :title="tr('quickRules')"
+                @click="presetsOpen=true"
+              />
+              <v-list-item
+                :title="tr('subRules')"
+                @click="subRulesOpen=true"
+              />
+            </v-list>
+          </v-menu>
           <v-btn
             variant="outlined"
             :disabled="!filteredRules.length"
@@ -912,95 +1009,102 @@
             {{ tr('moveSelected') }}
           </v-btn>
         </div>
-        <div class="clash-rule-list">
-          <v-card
-            v-for="{item,index} in pagedRules"
-            :key="index"
-            class="clash-rule"
-            variant="outlined"
-            @dragover.prevent
-            @drop.prevent="dropRule(index)"
-          >
-            <div class="clash-rule-index">
-              <v-icon
-                icon="mdi-drag-vertical"
-                size="small"
-                draggable="true"
-                @dragstart="dragIndex = index"
-                @dragend="dragIndex = -1"
-              />
-              <span>{{ index + 1 }}</span>
-              <v-checkbox-btn
-                :model-value="selected.includes(index)"
-                :aria-label="tr('selected') + ' ' + (index+1)"
-                density="compact"
-                @update:model-value="selectRule(index,Boolean($event))"
-              />
-            </div>
-            <div class="clash-rule-detail">
-              <div class="clash-rule-type">
-                {{ parsed(item).type || tr('raw') }}
-              </div>
-              <div class="clash-rule-value">
-                {{ parsed(item).structured ? parsed(item).value || 'MATCH' : String(item) }}
-              </div>
-              <div
-                v-if="parsed(item).options.length"
-                class="text-caption"
+        <v-table
+          class="clash-rule-table"
+          density="compact"
+        >
+          <thead><tr><th>#</th><th>{{ tr('type') }}</th><th>{{ tr('condition') }}</th><th>{{ tr('target') }}</th><th /></tr></thead>
+          <tbody>
+            <tr
+              v-for="{item,index} in pagedRules"
+              :key="index"
+              class="clash-rule"
+              @dragover.prevent
+              @drop.prevent="dropRule(index)"
+            >
+              <td>
+                <div class="clash-rule-index">
+                  <v-icon
+                    icon="mdi-drag-vertical"
+                    size="small"
+                    draggable="true"
+                    @dragstart="dragIndex=index"
+                    @dragend="dragIndex=-1"
+                  />
+                  <span>{{ index + 1 }}</span>
+                  <v-checkbox-btn
+                    :model-value="selected.includes(index)"
+                    :aria-label="tr('selected') + ' ' + (index+1)"
+                    density="compact"
+                    @update:model-value="selectRule(index,Boolean($event))"
+                  />
+                </div>
+              </td>
+              <td
+                class="clash-rule-type"
+                :title="parsed(item).type"
               >
-                {{ parsed(item).options.join(', ') }}
-              </div>
-            </div>
-            <div class="clash-rule-target">
-              <small>{{ tr('target') }}</small>
-              <strong>{{ parsed(item).target || '—' }}</strong>
-            </div>
-            <div class="clash-tile-actions">
-              <v-btn
-                v-tooltip="tr('up') + ' ' + (index+1)"
-                icon="mdi-chevron-up"
-                size="x-small"
-                variant="text"
-                :aria-label="tr('up') + ' ' + (index+1)"
-                :disabled="index===0"
-                @click="move(rulePath,index,index-1)"
-              />
-              <v-btn
-                v-tooltip="tr('down') + ' ' + (index+1)"
-                icon="mdi-chevron-down"
-                size="x-small"
-                variant="text"
-                :aria-label="tr('down') + ' ' + (index+1)"
-                :disabled="index===rules.length-1"
-                @click="move(rulePath,index,index+1)"
-              />
-              <v-btn
-                v-tooltip="tr('duplicate') + ' ' + (index+1)"
-                icon="mdi-content-copy"
-                size="x-small"
-                variant="text"
-                :aria-label="tr('duplicate') + ' ' + (index+1)"
-                @click="insert(rulePath,index+1,item)"
-              />
-              <v-btn
-                v-tooltip="tr('edit') + ' ' + (index+1)"
-                icon="mdi-pencil-outline"
-                size="x-small"
-                variant="text"
-                :aria-label="tr('edit') + ' ' + (index+1)"
-                @click="openRule(index)"
-              />
-              <v-btn
-                v-tooltip="tr('remove') + ' ' + (index+1)"
-                icon="mdi-delete-outline"
-                size="x-small"
-                variant="text"
-                :aria-label="tr('remove') + ' ' + (index+1)"
-                @click="remove([...rulePath,index])"
-              />
-            </div>
-          </v-card>
-        </div>
+                {{ ruleTitle(parsed(item).type) }}
+              </td>
+              <td class="clash-rule-value">
+                {{ parsed(item).structured ? parsed(item).value || '—' : String(item) }}
+                <span
+                  v-if="parsed(item).options.length"
+                  class="text-caption"
+                >{{ parsed(item).options.join(', ') }}</span>
+              </td>
+              <td class="clash-rule-target">
+                {{ parsed(item).target || '—' }}
+              </td>
+              <td>
+                <div class="clash-tile-actions">
+                  <v-btn
+                    v-tooltip="tr('up') + ' ' + (index+1)"
+                    icon="mdi-chevron-up"
+                    size="x-small"
+                    variant="text"
+                    :aria-label="tr('up') + ' ' + (index+1)"
+                    :disabled="index===0"
+                    @click="move(rulePath,index,index-1)"
+                  />
+                  <v-btn
+                    v-tooltip="tr('down') + ' ' + (index+1)"
+                    icon="mdi-chevron-down"
+                    size="x-small"
+                    variant="text"
+                    :aria-label="tr('down') + ' ' + (index+1)"
+                    :disabled="index===rules.length-1"
+                    @click="move(rulePath,index,index+1)"
+                  />
+                  <v-btn
+                    v-tooltip="tr('duplicate') + ' ' + (index+1)"
+                    icon="mdi-content-copy"
+                    size="x-small"
+                    variant="text"
+                    :aria-label="tr('duplicate') + ' ' + (index+1)"
+                    @click="insert(rulePath,index+1,item)"
+                  />
+                  <v-btn
+                    v-tooltip="tr('edit') + ' ' + (index+1)"
+                    icon="mdi-pencil-outline"
+                    size="x-small"
+                    variant="text"
+                    :aria-label="tr('edit') + ' ' + (index+1)"
+                    @click="openRule(index)"
+                  />
+                  <v-btn
+                    v-tooltip="tr('remove') + ' ' + (index+1)"
+                    icon="mdi-delete-outline"
+                    size="x-small"
+                    variant="text"
+                    :aria-label="tr('remove') + ' ' + (index+1)"
+                    @click="remove([...rulePath,index])"
+                  />
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </v-table>
         <v-alert
           v-if="!pagedRules.length"
           variant="tonal"
@@ -1090,11 +1194,8 @@
             variant="outlined"
             class="clash-panel"
           >
-            <v-card-title>proxies</v-card-title>
+            <v-card-title>{{ tr('sources') }}</v-card-title>
             <v-card-text>
-              <div class="text-caption mb-3">
-                S-UI: local inbounds + Nodes + External Links + YAML proxies
-              </div>
               <div
                 v-for="(proxy,index) in staticProxies"
                 :key="index"
@@ -1145,6 +1246,7 @@
               :value="config.dns ?? {}"
               :fields="schema.RawDNS"
               :targets="targets"
+              :context="config"
               @set="set"
               @remove="remove"
               @insert="insert"
@@ -1162,6 +1264,7 @@
               :path="['hosts']"
               :value="config.hosts ?? {}"
               :targets="targets"
+              :context="config"
               @set="set"
               @remove="remove"
               @insert="insert"
@@ -1183,6 +1286,7 @@
               :fields="advancedFields"
               :blocked-keys="[...reservedKeys]"
               :targets="targets"
+              :context="config"
               @set="set"
               @remove="remove"
               @insert="insert"
@@ -1418,6 +1522,7 @@ import { push } from 'notivue'
 import Editor from '@/components/Editor.vue'
 import ClashTree from './ClashTree.vue'
 import ClashRuleEditor from './ClashRuleEditor.vue'
+import { choiceTerm, ruleChoiceTerm } from './workflow'
 import { useClashText, type Term } from './messages'
 import { schema, proxyFields, type Field } from './schema'
 import { defaultConfig } from './defaults'
@@ -1438,8 +1543,14 @@ import {
 const model = defineModel<ClashSettings>('settings',{required:true})
 const tr=useClashText()
 const issueText=useIssueText()
-const tabs:Term[]=['general','groups','rules','providers','dns','sources','advanced','validation']
-const section=ref<Term>('general')
+function ruleTitle(value:string){const term=ruleChoiceTerm(value);return term ? tr(term) : value}
+function groupTitle(value:string){const term=choiceTerm(['proxy-groups'],'type',value);return term ? tr(term) : value}
+const tabs:Term[]=['rules','groups']
+const extraTabs:Term[]=['general','dns','providers','sources','advanced']
+const section=ref<Term>('rules')
+const mainTab=computed({get:()=>tabs.includes(section.value)?section.value:null,set:(value:Term|null)=>{if(value)section.value=value}})
+const subRulesOpen=ref(false)
+const presetsOpen=ref(false)
 const editorOpen=ref(false)
 const previewOpen=ref(false)
 const previewClient=ref<string|null>(null)
@@ -1551,7 +1662,7 @@ const rulePath=computed<Path>(()=>subSelection.value?['sub-rules',subSelection.v
 const rules=computed(()=>asList(getValue(config.value,rulePath.value)))
 const filteredRules=computed(()=>rules.value.map((item,index)=>({item,index})).filter(x=>contains(String(x.item))))
 const page=ref(1)
-const pageSize=30
+const pageSize=50
 const pageCount=computed(()=>Math.max(1,Math.ceil(filteredRules.value.length/pageSize)))
 const pagedRules=computed(()=>filteredRules.value.slice((page.value-1)*pageSize,page.value*pageSize))
 const selected=ref<number[]>([])
@@ -1834,27 +1945,27 @@ function dropRule(index:number){
 .clash-tile { padding:12px; display:grid; gap:9px; align-content:start; }
 .clash-tile-title { display:flex; align-items:center; flex-wrap:wrap; gap:8px; overflow-wrap:anywhere; }
 .clash-facts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
-.clash-facts > div,.clash-rule-target { padding:8px; border-radius:6px; background:rgba(var(--v-theme-on-surface),.045); min-width:0; display:grid; gap:4px; overflow-wrap:anywhere; }
-.clash-facts small,.clash-rule-target small { opacity:.65; font-size:.72rem; }
+.clash-facts > div { padding:8px; border-radius:6px; background:rgba(var(--v-theme-on-surface),.045); min-width:0; display:grid; gap:4px; overflow-wrap:anywhere; }
+.clash-facts small { opacity:.65; font-size:.72rem; }
 .clash-tile-actions { display:flex; align-items:center; flex-wrap:wrap; gap:2px; min-width:0; }
-.clash-rule-list { display:grid; gap:8px; }
-.clash-rule { display:grid; grid-template-columns:auto minmax(0,1fr) minmax(90px,150px) auto; align-items:center; gap:10px; padding:9px; }
-.clash-rule-index { display:flex; align-items:center; gap:4px; font-variant-numeric:tabular-nums; color:rgb(var(--v-theme-primary)); }
+.clash-navigation { display:flex; align-items:center; gap:4px; flex-wrap:wrap; }
+.clash-navigation .clash-tabs { flex:1 1 200px; min-width:0; border-top:0; }
+.clash-rule-table { max-width:100%; }
+.clash-rule-table :deep(table) { min-width:780px; }
+.clash-rule-index { display:flex; align-items:center; gap:4px; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .clash-rule-index :deep([draggable=true]) { cursor:grab; }
-.clash-rule-type { font-weight:600; font-size:.84rem; }
-.clash-rule-value { font-family:monospace; white-space:pre-wrap; overflow-wrap:anywhere; font-size:.85rem; }
-.clash-rule-target strong { font-size:.88rem; overflow-wrap:anywhere; }
+.clash-rule-type { min-width:115px; }
+.clash-rule-value { min-width:220px; max-width:460px; overflow-wrap:anywhere; font-family:monospace; }
+.clash-rule-value .text-caption { display:block; }
+.clash-rule-target { min-width:120px; max-width:200px; overflow-wrap:anywhere; }
+.clash-rule-table .clash-tile-actions { flex-wrap:nowrap; }
+.clash-group-members { display:grid; gap:8px; overflow-wrap:anywhere; }
+.clash-group-members span { opacity:.65; font-size:.8rem; }
 .clash-proxy { border-bottom:1px solid rgba(var(--v-border-color),var(--v-border-opacity)); margin-bottom:5px; }
 .clash-inspector { padding:16px; display:grid; gap:12px; }
-html[data-sui-nodes] .clash-tile,html[data-sui-nodes] .clash-rule { border-inline-start:3px solid var(--nodes-accent); border-radius:5px 12px 12px 5px; }
-html[data-sui-nodes] .clash-facts > div,html[data-sui-nodes] .clash-rule-target { background:var(--nodes-bg); }
-@media(max-width:850px) {
-  .clash-rule { grid-template-columns:auto minmax(0,1fr) minmax(75px,120px); }
-  .clash-rule .clash-tile-actions { grid-column:2/-1; justify-content:flex-end; }
-}
+html[data-sui-nodes] .clash-tile { border-inline-start:3px solid var(--nodes-accent); border-radius:5px 12px 12px 5px; }
+html[data-sui-nodes] .clash-facts > div { background:var(--nodes-bg); }
 @media(max-width:480px) {
-  .clash-rule { grid-template-columns:auto minmax(0,1fr); gap:6px; }
-  .clash-rule-target { grid-column:2; }
   .clash-toolbar { padding:8px 0; }
   .clash-head .clash-toolbar { padding:8px; }
 }

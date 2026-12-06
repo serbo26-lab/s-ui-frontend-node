@@ -6,7 +6,7 @@
     @update:model-value="!$event && emit('close')"
   >
     <v-card class="rounded-lg">
-      <v-card-title>{{ tr('rules') }}</v-card-title>
+      <v-card-title>{{ title ?? tr('rules') }}</v-card-title>
       <v-divider />
       <v-card-text class="clash-rule-form">
         <v-btn-toggle
@@ -26,7 +26,7 @@
         <template v-if="mode === 'visual'">
           <v-select
             v-model="draft.type"
-            :items="ruleTypes"
+            :items="typeItems"
             :label="tr('type')"
             hide-details
             @update:model-value="changeType"
@@ -46,13 +46,13 @@
             v-else-if="draft.type === 'RULE-SET' || draft.type === 'NETWORK'"
             v-model="draft.value"
             :items="draft.type === 'RULE-SET' ? providers : ['tcp','udp']"
-            :label="tr('condition')"
+            :label="tr(conditionTerm(draft.type))"
             hide-details
           />
           <v-text-field
             v-else-if="draft.type !== 'MATCH'"
             v-model="draft.value"
-            :label="tr('condition')"
+            :label="tr(conditionTerm(draft.type))"
             hide-details
           />
           <v-combobox
@@ -64,7 +64,7 @@
           <v-select
             v-if="['IP-CIDR','IP-CIDR6','IP-SUFFIX','GEOIP','IP-ASN','RULE-SET'].includes(draft.type)"
             v-model="draft.options"
-            :items="['no-resolve','src']"
+            :items="optionItems"
             :label="tr('options')"
             multiple
             chips
@@ -118,7 +118,7 @@
           color="primary"
           @click="apply"
         >
-          {{ tr('apply') }}
+          {{ $t('actions.save') }}
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -129,9 +129,12 @@ import { computed, ref, watch } from 'vue'
 import { formatRule, parseRule, parseChildren, parseCondition, formatChildren, formatCondition, logicalTypes, ruleTypes, type Condition } from './model'
 import { useClashText } from './messages'
 import ClashCondition from './ClashCondition.vue'
-const props=defineProps<{visible:boolean;raw:string;position:number;maxPosition:number;targets:string[];providers:string[];subRules:string[]}>()
+import { conditionTerm, ruleChoiceTerm } from './workflow'
+const props=defineProps<{visible:boolean;raw:string;position:number;maxPosition:number;targets:string[];providers:string[];subRules:string[];title?:string}>()
 const emit=defineEmits<{close:[];apply:[raw:string,position:number]}>()
 const tr=useClashText()
+const typeItems=computed(()=>ruleTypes.map(value=>{const key=ruleChoiceTerm(value);return {value,title:key ? tr(key)+' ('+value+')' : value}}))
+const optionItems=computed(()=>[{value:'no-resolve',title:tr('noResolve')+' (no-resolve)'},{value:'src',title:tr('matchSource')+' (src)'}])
 const mode=ref<'visual'|'raw'>('visual')
 const rawDraft=ref('')
 const draft=ref(parseRule('DOMAIN-SUFFIX,example.invalid,DIRECT'))
