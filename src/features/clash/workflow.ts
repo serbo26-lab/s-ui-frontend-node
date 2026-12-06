@@ -77,8 +77,17 @@ export function applicableFields(path: Path, fields: Field[], value: Mapping): F
   if (path[0] === 'proxy-groups') return fields.filter(field => {
     if (field.key === 'tolerance') return value.type === 'url-test'
     if (field.key === 'strategy') return value.type === 'load-balance'
+    if (field.key === 'hash-key') return value.type === 'load-balance' && value.strategy !== 'round-robin'
+    if (field.key === 'default-selected') return value.type === 'select'
     return true
   })
+  if (path[0] === 'proxies') {
+    const transportFields: Record<string, string[]> = {
+      'ws-opts': ['ws'], 'http-opts': ['http'], 'h2-opts': ['h2'], 'grpc-opts': ['grpc'],
+      'mkcp-opts': ['mkcp', 'kcp'], 'mekya-opts': ['mekya'], 'xhttp-opts': ['xhttp'],
+    }
+    return fields.filter(field => !transportFields[field.key] || transportFields[field.key]!.includes(scalarText(value.network)))
+  }
   if (!providerPath(path)) return fields
   const types: Record<string, string[]> = { url: ['http'], interval: ['http'], path: ['http', 'file'], payload: ['inline'] }
   return fields.filter(field => !types[field.key] || types[field.key]!.includes(scalarText(value.type)))
@@ -108,9 +117,9 @@ export function referenceOptions(path: Path, config: Mapping, targets: string[])
   if (path[0] === 'proxy-groups' && parent === 'proxies') {
     const owner = scalarText(asMap(asList(config['proxy-groups'])[Number(path[1])]).name)
     const blocked = ancestors(groups, owner)
-    return targets.filter(name => !blocked.has(name))
+    return targets.filter(name => !blocked.has(name) && (name !== 'GLOBAL' || groups.some(group => group.name === name)))
   }
-  if (key === 'empty-fallback') return targets.filter(name => !['Proxy', 'Auto', 'GLOBAL'].includes(name) && !groups.some(group => group.name === name))
+  if (key === 'empty-fallback') return targets.filter(name => !groups.some(group => group.name === name) && (!['Proxy', 'Auto', 'GLOBAL'].includes(name) || asList(config.proxies).map(asMap).some(proxy => proxy.name === name)))
   if (!['proxy', 'dialer-proxy'].includes(key)) return undefined
   const owner = path[0] === 'proxies' ? asMap(asList(config.proxies)[Number(path[1])]).name : undefined
   return targets.filter(name => name !== owner)

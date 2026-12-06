@@ -36,29 +36,20 @@
         hide-details
         @update:model-value="include('include-all-proxies', Boolean($event))"
       />
-      <v-combobox
+      <ClashGroupMembers
         v-if="editable('proxies')"
-        :model-value="directMembers"
-        :items="directMemberOptions"
-        :label="tr('selectedConnections')"
-        :return-object="false"
-        multiple
-        chips
-        closable-chips
-        hide-details
-        @update:model-value="changeMembers(false, $event)"
-      />
-      <v-autocomplete
-        v-if="editable('proxies') && (nestedMemberOptions.length || nestedMembers.length)"
-        :model-value="nestedMembers"
-        :items="nestedMemberOptions"
-        :label="tr('nestedGroups')"
-        :return-object="false"
-        multiple
-        chips
-        closable-chips
-        hide-details
-        @update:model-value="changeMembers(true, $event)"
+        :path="path"
+        :value="value"
+        :context="context"
+        :template="template"
+        :no-default="noDefault"
+        :support-all="supportAll"
+        :default-udp="defaultUdp"
+        @set="forwardSet"
+        @remove="forwardRemove"
+        @move="(p, a, b) => emit('move', p, a, b)"
+        @catalog="generated = $event"
+        @effective="effective = $event"
       />
       <template v-if="showProviders">
         <v-switch
@@ -69,7 +60,7 @@
           hide-details
           @update:model-value="include('include-all-providers', Boolean($event))"
         />
-        <v-combobox
+        <v-autocomplete
           v-if="editable('use')"
           :model-value="providers"
           :items="providerOptions"
@@ -152,41 +143,6 @@
         </v-expansion-panel-text>
       </v-expansion-panel>
       <v-expansion-panel
-        v-if="members.length > 1"
-        :title="tr('memberOrder')"
-      >
-        <v-expansion-panel-text>
-          <v-list density="compact">
-            <v-list-item
-              v-for="(member, index) in members"
-              :key="index"
-              :title="member"
-            >
-              <template #append>
-                <v-btn
-                  v-tooltip="tr('up')"
-                  icon="mdi-chevron-up"
-                  size="small"
-                  variant="text"
-                  :aria-label="tr('up') + ' ' + (index + 1)"
-                  :disabled="index === 0"
-                  @click="emit('move', [...path, 'proxies'], index, index - 1)"
-                />
-                <v-btn
-                  v-tooltip="tr('down')"
-                  icon="mdi-chevron-down"
-                  size="small"
-                  variant="text"
-                  :aria-label="tr('down') + ' ' + (index + 1)"
-                  :disabled="index === members.length - 1"
-                  @click="emit('move', [...path, 'proxies'], index, index + 1)"
-                />
-              </template>
-            </v-list-item>
-          </v-list>
-        </v-expansion-panel-text>
-      </v-expansion-panel>
-      <v-expansion-panel
         value="other"
         :title="tr('otherFields')"
       >
@@ -212,17 +168,19 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import ClashTree from './ClashTree.vue'
+import ClashGroupMembers from './ClashGroupMembers.vue'
+import { memberCatalog, type ProxySummary } from './domain'
 import ClashGroupControls from './ClashGroupControls.vue'
 import ClashNameFilter from './ClashNameFilter.vue'
-import { additionalControls, behaviorControls, checkControls, filterControls, groupNames, initialMemberOptions, managedControlKeys, replaceMemberKind } from './groupControls'
+import { additionalControls, behaviorControls, checkControls, filterControls, managedControlKeys } from './groupControls'
 import { groupTypes, strings, asMap, type Mapping, type Path, type Value } from './model'
 import { schema } from './schema'
 import { useClashText } from './messages'
-import { choiceTerm, referenceOptions } from './workflow'
+import { choiceTerm } from './workflow'
 import { editableGroupField, groupInclusionPatch, groupTypeDefaults } from './groupForm'
 import { scalarText } from './validationUtils'
 
-const props = defineProps<{ value: Mapping; path: Path; targets: string[]; context: Mapping }>()
+const props = defineProps<{ value: Mapping; path: Path; targets: string[]; context: Mapping; template: string; noDefault: boolean; supportAll: boolean; defaultUdp: boolean }>()
 const emit = defineEmits<{
   set: [path: Path, value: Value]
   remove: [path: Path]
@@ -244,14 +202,9 @@ const strategies = computed(() => [
   { value: 'sticky-sessions', title: tr('stickySessions') },
 ])
 const editable = (key: string) => editableGroupField(key, props.value[key])
-const members = computed(() => strings(props.value.proxies))
-const providers = computed(() => strings(props.value.use))
-const knownGroups = computed(() => new Set(groupNames(props.context)))
-const directMembers = computed(() => members.value.filter(name => !knownGroups.value.has(name)))
-const nestedMembers = computed(() => members.value.filter(name => knownGroups.value.has(name)))
-const memberOptions = computed(() => referenceOptions([...props.path, 'proxies', 0], props.context, props.targets) ?? [])
-const directMemberOptions = computed(() => memberOptions.value.filter(name => !knownGroups.value.has(name)))
-const nestedMemberOptions = computed(() => memberOptions.value.filter(name => knownGroups.value.has(name)))
+const generated = ref<ProxySummary[]>([])
+const effective = ref<string[]>([])
+const catalog = computed(() => memberCatalog(props.context, props.noDefault, generated.value))
 const providerOptions = computed(() => Object.keys(asMap(props.context['proxy-providers'])))
 const allProxies = computed(() => props.value['include-all'] === true || props.value['include-all-proxies'] === true)
 const allProviders = computed(() => props.value['include-all'] === true || props.value['include-all-providers'] === true)
@@ -277,16 +230,12 @@ function text(key: string, value: string) {
   if (value === '') emit('remove', [...props.path, key])
   else set(key, value)
 }
-function changeMembers(group: boolean, value: unknown) {
-  if (Array.isArray(value) && value.every(item => typeof item === 'string')) {
-    set('proxies', replaceMemberKind(members.value, value, knownGroups.value, group))
-  }
-}
 const protocolControls = filterControls.filter(field => field.key === 'exclude-type')
 const controlOptions = computed(() => ({
-  'default-selected': initialMemberOptions(props.value, props.context),
-  'empty-fallback': (referenceOptions([...props.path, 'empty-fallback'], props.context, props.targets) ?? []).map(policyOption),
-  strategy: strategies.value,
+  'default-selected': [...new Set([...strings(props.value.proxies), ...effective.value])],
+  'empty-fallback': catalog.value.filter(member => member.kind === 'connection' || member.kind === 'action').map(member => policyOption(member.name)),
+  strategy: strategies.value.filter(item => item.value !== 'round-robin' || !props.value['hash-key']),
+  'hash-key': ['in-user'],
 }))
 function forwardSet(path: Path, value: Value) { emit('set', path, value) }
 function forwardRemove(path: Path) { emit('remove', path) }

@@ -55,7 +55,22 @@
           :value="asMap(inspectValue)"
           :targets="draftTargets"
           :context="draftConfig"
+          :template="inspectDraft"
+          :no-default="noDefault"
+          :support-all="model.subClashSprtAll === 'true'"
+          :default-udp="model.subClashUdp === 'true'"
           @set="draftGroupSet"
+          @remove="draftRemove"
+          @insert="draftInsert"
+          @move="draftMove"
+        />
+        <ClashProxyForm
+          v-else-if="inspectPath[0] === 'proxies' && inspectValue !== undefined"
+          :value="asMap(inspectValue)"
+          :path="inspectPath"
+          :targets="draftTargets"
+          :context="draftConfig"
+          @set="draftSet"
           @remove="draftRemove"
           @insert="draftInsert"
           @move="draftMove"
@@ -1272,6 +1287,7 @@ import { push } from 'notivue'
 import Editor from '@/components/Editor.vue'
 import ClashTree from './ClashTree.vue'
 import ClashGroupForm from './ClashGroupForm.vue'
+import ClashProxyForm from './ClashProxyForm.vue'
 import ClashSubscriptionSettings from './ClashSubscriptionSettings.vue'
 import { newGroupValue, setGroupMembers, supportsGroupForm } from './groupForm'
 import ClashRuleEditor from './ClashRuleEditor.vue'

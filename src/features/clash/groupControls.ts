@@ -1,6 +1,7 @@
 import type { Term } from './messages'
-import { asList, asMap, strings, type Mapping, type Value } from './model'
+import type { Mapping, Value } from './model'
 import { scalarText } from './validationUtils'
+import { networkTypes, serviceAdapters, groupAdapters, exclusionKind } from './domain'
 
 export interface GroupControl {
   key: string
@@ -35,22 +36,23 @@ export const checkControls: GroupControl[] = [
 ]
 export const additionalControls: GroupControl[] = [
   { key: 'strategy', label: 'balanceStrategy', kind: 'choice', types: ['load-balance'] },
+  { key: 'hash-key', label: 'hashKey', kind: 'choice', types: ['load-balance'] },
 ]
 export const groupControls = [...filterControls, ...behaviorControls, ...checkControls, ...additionalControls]
 
-// AdapterType.String() values at the same Mihomo revision as the field catalog.
-export const excludedProtocolOptions = ['Http', 'Socks5', 'Vless', 'Vmess', 'Trojan', 'Hysteria2', 'Hysteria', 'Tuic', 'AnyTLS', 'Shadowsocks', 'ShadowsocksR', 'Snell', 'WireGuard', 'Ssh', 'Mieru', 'Sudoku', 'Masque', 'TrustTunnel', 'ShadowQuic', 'OpenVPN', 'Tailscale', 'ZeroTier', 'EasyTier', 'GostRelay', 'Direct', 'Reject', 'RejectDrop', 'Compatible', 'Pass', 'PassRule', 'Rematch', 'Dns', 'Relay', 'Selector', 'Fallback', 'URLTest', 'LoadBalance']
-
-export function protocolChoices(value: Value | undefined): { value: string; title: string }[] {
+export const excludedProtocolOptions = Object.values(networkTypes)
+export function protocolChoices(value: Value | undefined, technical = false): { value: string; title: string }[] {
   const selected = typeof value === 'string' ? value.split('|') : []
+  const names = technical ? [...serviceAdapters, ...groupAdapters] : excludedProtocolOptions
   const titles: Record<string, string> = { Http: 'HTTP', Socks5: 'SOCKS5', Vless: 'VLESS', Vmess: 'VMess', Tuic: 'TUIC', Ssh: 'SSH', ShadowQuic: 'ShadowQUIC', Dns: 'DNS' }
-  const options = excludedProtocolOptions.map(name => ({ value: selected.find(item => item.toLowerCase() === name.toLowerCase()) ?? name, title: titles[name] ?? name }))
-  const known = new Set(excludedProtocolOptions.map(name => name.toLowerCase()))
-  for (const name of selected) if (name && !known.has(name.toLowerCase())) options.push({ value: name, title: name })
+  const options = names.map(name => ({ value: selected.find(item => item.toLowerCase() === name.toLowerCase()) ?? name, title: titles[name] ?? name }))
+  const known = new Set(names.map(name => name.toLowerCase()))
+  if (technical) for (const name of selected) if (name && exclusionKind(name) === 'technical' && !known.has(name.toLowerCase())) options.push({ value: name, title: name })
   return options
 }
 
 export function applicableControl(field: GroupControl, group: Mapping): boolean {
+  if (field.key === 'hash-key' && group.strategy === 'round-robin') return false
   return !field.types || field.types.includes(scalarText(group.type))
 }
 export function supportedControl(field: GroupControl, value: Value | undefined): boolean {
@@ -61,25 +63,4 @@ export function supportedControl(field: GroupControl, value: Value | undefined):
 }
 export function managedControlKeys(group: Mapping): string[] {
   return groupControls.filter(field => applicableControl(field, group) && supportedControl(field, group[field.key])).map(field => field.key)
-}
-export function groupNames(config: Mapping): string[] {
-  return asList(config['proxy-groups']).map(asMap).map(group => group.name).filter((name): name is string => typeof name === 'string')
-}
-export function replaceMemberKind(current: string[], selected: string[], groups: Set<string>, group: boolean): string[] {
-  const pending = new Map<string, number>()
-  for (const name of selected) pending.set(name, (pending.get(name) ?? 0) + 1)
-  function consume(name: string): boolean {
-    const count = pending.get(name) ?? 0
-    if (!count) return false
-    pending.set(name, count - 1)
-    return true
-  }
-  const result = current.filter(name => groups.has(name) !== group || consume(name))
-  return [...result, ...selected.filter(consume)]
-}
-export function initialMemberOptions(group: Mapping, config: Mapping): string[] {
-  const members = strings(group.proxies)
-  const names = groupNames(config)
-  const explicit = asList(config.proxies).map(asMap).map(proxy => proxy.name).filter((name): name is string => typeof name === 'string')
-  return [...new Set([...members, ...((group['include-all'] || group['include-all-proxies']) ? explicit.filter(name => !names.includes(name)) : [])])]
 }

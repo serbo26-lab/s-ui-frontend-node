@@ -1,0 +1,38 @@
+name: Mihomo contract
+
+on:
+  pull_request:
+    paths:
+      - 'src/features/clash/**'
+      - 'tests/mihomo/**'
+      - '.github/workflows/mihomo-contract.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    name: pinned Mihomo parser
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: frontend
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: MetaCubeX/mihomo
+          ref: 0455d0d28c4526937380505153e65a843d8612e8
+          path: mihomo
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: mihomo/go.mod
+          cache-dependency-path: mihomo/go.sum
+      - name: Check constructor configuration contracts
+        working-directory: mihomo
+        run: |
+          cp ../frontend/tests/mihomo/group_contract_test.go adapter/outboundgroup/constructor_contract_test.go
+          go test ./adapter/outboundgroup -run '^TestConstructorGroupContract$' -count=1 -timeout=90s
