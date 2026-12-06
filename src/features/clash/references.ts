@@ -61,7 +61,7 @@ class References {
   groupFields(entity: Entity, target: boolean) {
     for (const [i] of asList(this.config['proxy-groups']).entries()) {
       const path: Path = ['proxy-groups', i]
-      if (target) { this.sequence([...path, 'proxies']); this.scalar([...path, 'empty-fallback']); this.scalar([...path, 'dialer-proxy']) }
+      if (target) { this.sequence([...path, 'proxies']); this.scalar([...path, 'default-selected']); this.scalar([...path, 'empty-fallback']); this.scalar([...path, 'dialer-proxy']) }
       if (entity === 'proxy-providers') this.sequence([...path, 'use'])
     }
   }
