@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { i18n } from '@/locales'
 import ClashGroupMembers from './ClashGroupMembers.vue'
-import HttpUtils from '@/plugins/httputil'
+import HttpUtils, { type Msg } from '@/plugins/httputil'
 
 vi.mock('@/store/modules/data', () => ({ default: () => ({ clients: [{ name: 'Example client', enable: true }] }) }))
 vi.mock('@/plugins/httputil', () => ({ default: { post: vi.fn() } }))
@@ -33,13 +33,13 @@ it('loads real client names only on request and keeps actions outside the connec
 })
 
 it('discards a late response when the edited draft changes', async () => {
-  let resolve!: (value: unknown) => void
+  let resolve!: (value: Msg) => void
   vi.mocked(HttpUtils.post).mockImplementationOnce(() => new Promise(done => { resolve = done }) as ReturnType<typeof HttpUtils.post>)
   const wrapper = mount(ClashGroupMembers, { props: props(), global })
   await wrapper.findAllComponents({ name: 'VAutocomplete' })[0]!.vm.$emit('update:modelValue', 'Example client')
   await wrapper.findAll('button')[0]!.trigger('click')
   await wrapper.setProps({ template: 'proxy-groups: []\n' })
-  resolve({ success: true, obj: { yaml: 'proxies: [{name: Old edge, type: vless}]\n' } })
+  resolve({ success: true, msg: '', obj: { yaml: 'proxies: [{name: Old edge, type: vless}]\n' } })
   await flushPromises()
   expect(wrapper.findAllComponents({ name: 'VAutocomplete' })[1]!.props('items')).toEqual([])
   expect(wrapper.emitted('catalog')?.some(event => JSON.stringify(event).includes('Old edge'))).toBe(false)
