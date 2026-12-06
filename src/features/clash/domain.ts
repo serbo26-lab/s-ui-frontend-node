@@ -1,4 +1,5 @@
 import { asList, asMap, strings, type Mapping } from './model'
+import { scalarText } from './validationUtils'
 
 // Mihomo 0455d0d: protocol identifiers and AdapterType.String() are different namespaces.
 export const networkTypes: Record<string, string> = {
@@ -21,19 +22,27 @@ export function proxySummaries(config: Mapping): ProxySummary[] {
   return asList(config.proxies).map(asMap).flatMap(proxy => typeof proxy.name === 'string' && typeof proxy.type === 'string' ? [{ name: proxy.name, type: proxy.type }] : [])
 }
 
+function proxyKind(type: string): MemberKind {
+  if (serviceTypes.includes(type)) return 'action'
+  if (Object.hasOwn(networkTypes, type)) return 'connection'
+  return 'unresolved'
+}
+
+function addMember(entries: Map<string, Member>, member: Member) {
+  const old = entries.get(member.name)
+  const conflict = old && (old.kind !== member.kind || old.type !== member.type)
+  entries.set(member.name, conflict ? { ...member, kind: 'unresolved' } : member)
+}
+
 export function memberCatalog(config: Mapping, noDefault: boolean, generated: ProxySummary[] = []): Member[] {
   const entries = new Map<string, Member>()
-  function add(member: Member) {
-    const old = entries.get(member.name)
-    entries.set(member.name, old && (old.kind !== member.kind || old.type !== member.type) ? { ...member, kind: 'unresolved' } : member)
-  }
+  const add = (member: Member) => addMember(entries, member)
   for (const name of actions) add({ name, kind: 'action', type: name })
   for (const proxy of [...proxySummaries(config), ...generated]) {
-    const kind = serviceTypes.includes(proxy.type) ? 'action' : Object.hasOwn(networkTypes, proxy.type) ? 'connection' : 'unresolved'
-    add({ ...proxy, kind })
+    add({ ...proxy, kind: proxyKind(proxy.type) })
   }
   for (const group of asList(config['proxy-groups']).map(asMap)) {
-    if (typeof group.name === 'string') add({ name: group.name, kind: 'group', type: String(group.type ?? '') })
+    if (typeof group.name === 'string') add({ name: group.name, kind: 'group', type: scalarText(group.type) })
   }
   if (!noDefault) for (const name of ['Proxy', 'Auto']) {
     if (entries.get(name)?.kind !== 'group') add({ name, kind: 'group', type: name === 'Proxy' ? 'select' : 'url-test' })
