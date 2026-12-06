@@ -36,6 +36,7 @@
         />
         <ClashGroupForm
           v-if="inspectPath[0] === 'proxy-groups' && inspectValue !== undefined && supportsGroupForm(inspectValue)"
+          :key="inspectSerial"
           :path="inspectPath"
           :value="asMap(inspectValue)"
           :targets="draftTargets"
@@ -1696,6 +1697,7 @@ const ruleRaw=ref('')
 const ruleBaseline=ref('')
 const rulePosition=ref(1)
 const inspectOpen=ref(false)
+const inspectSerial=ref(0)
 const inspectPath=ref<Path>([])
 const inspectTitle=ref('')
 const inspectFields=ref<Field[]>([])
@@ -1857,6 +1859,7 @@ function previewGroup(item:Value){return groupPreview(config.value,asMap(item),m
 const parsedVisible=computed(()=>new Map(pagedRules.value.map(({item})=>[item,parseRule(typeof item==='string'?item:'')])))
 function parsed(item:Value){return parsedVisible.value.get(item)??parseRule(typeof item==='string'?item:'')}
 function openInspect(path:Path,fields:Field[]|undefined,title:string,map=false,draft=source.value){
+  inspectSerial.value++
   inspectBaseline.value=source.value
   inspectOriginalName.value=entityName(readConfig(draft),path)
   inspectDraft.value=draft
