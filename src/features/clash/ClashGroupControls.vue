@@ -12,7 +12,7 @@
         hide-details
         @update:model-value="set(field.key, field.inverse ? !$event : Boolean($event))"
       />
-      <v-combobox
+      <v-autocomplete
         v-else-if="field.kind === 'protocols'"
         :model-value="protocols(field.key)"
         :items="protocolChoices(value[field.key])"
@@ -91,5 +91,5 @@ function protocols(key: string): string[] {
 <style scoped>
 .clash-group-controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:8px; min-width:0; }
 .clash-group-controls :deep(.v-input) { min-width:0; }
-.clash-group-controls :deep(.v-combobox--multiple) { grid-column:1/-1; }
+.clash-group-controls :deep(.v-autocomplete--multiple) { grid-column:1/-1; }
 </style>

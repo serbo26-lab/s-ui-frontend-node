@@ -27,4 +27,5 @@ it('preserves existing protocol spelling while offering readable protocol names'
   const choices = protocolChoices('HTTP|vless|Future')
   expect(choices.find(item => item.title === 'HTTP')?.value).toBe('HTTP')
   expect(choices.find(item => item.title === 'VLESS')?.value).toBe('vless')
+  expect(choices.find(item => item.value === 'Future')).toEqual({ value: 'Future', title: 'Future' })
 })

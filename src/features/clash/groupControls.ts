@@ -44,7 +44,10 @@ export const excludedProtocolOptions = ['Http', 'Socks5', 'Vless', 'Vmess', 'Tro
 export function protocolChoices(value: Value | undefined): { value: string; title: string }[] {
   const selected = typeof value === 'string' ? value.split('|') : []
   const titles: Record<string, string> = { Http: 'HTTP', Socks5: 'SOCKS5', Vless: 'VLESS', Vmess: 'VMess', Tuic: 'TUIC', Ssh: 'SSH', ShadowQuic: 'ShadowQUIC', Dns: 'DNS' }
-  return excludedProtocolOptions.map(name => ({ value: selected.find(item => item.toLowerCase() === name.toLowerCase()) ?? name, title: titles[name] ?? name }))
+  const options = excludedProtocolOptions.map(name => ({ value: selected.find(item => item.toLowerCase() === name.toLowerCase()) ?? name, title: titles[name] ?? name }))
+  const known = new Set(excludedProtocolOptions.map(name => name.toLowerCase()))
+  for (const name of selected) if (name && !known.has(name.toLowerCase())) options.push({ value: name, title: name })
+  return options
 }
 
 export function applicableControl(field: GroupControl, group: Mapping): boolean {

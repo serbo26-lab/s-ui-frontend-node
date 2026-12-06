@@ -285,11 +285,17 @@ function changeMembers(group: boolean, value: unknown) {
 const protocolControls = filterControls.filter(field => field.key === 'exclude-type')
 const controlOptions = computed(() => ({
   'default-selected': initialMemberOptions(props.value, props.context),
-  'empty-fallback': (referenceOptions([...props.path, 'empty-fallback'], props.context, props.targets) ?? []).map(value => ({ value, title: value === 'DIRECT' ? tr('directConnection') : value === 'REJECT' ? tr('rejectConnection') : value })),
+  'empty-fallback': (referenceOptions([...props.path, 'empty-fallback'], props.context, props.targets) ?? []).map(policyOption),
   strategy: strategies.value,
 }))
 function forwardSet(path: Path, value: Value) { emit('set', path, value) }
 function forwardRemove(path: Path) { emit('remove', path) }
+function policyOption(value: string) {
+  let title = value
+  if (value === 'DIRECT') title = tr('directConnection')
+  if (value === 'REJECT') title = tr('rejectConnection')
+  return { value, title }
+}
 </script>
 
 <style scoped>

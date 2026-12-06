@@ -5,7 +5,7 @@ import ClashGroupControls from './ClashGroupControls.vue'
 import { groupControls } from './groupControls'
 
 const control = { props: ['modelValue', 'label', 'items'], emits: ['update:modelValue'], template: '<div />' }
-const stubs = Object.fromEntries(['VTextField', 'VCombobox', 'VSwitch'].map(name => [name, { ...control, name }]))
+const stubs = Object.fromEntries(['VTextField', 'VCombobox', 'VAutocomplete', 'VSwitch'].map(name => [name, { ...control, name }]))
 const global = { plugins: [i18n], stubs }
 it('does not insert defaults or coerce false, zero or numeric status on opening', () => {
   const value = { type: 'select', hidden: true, lazy: false, interval: 0, 'expected-status': 204, 'default-selected': 'Pool', future: { keep: false } }
@@ -24,7 +24,7 @@ it('maps positive switches to the documented inverse flags and writes protocol s
   expect(switches.at(-1)!.props('modelValue')).toBe(true)
   await switches[0]!.vm.$emit('update:modelValue', true)
   await switches.at(-1)!.vm.$emit('update:modelValue', false)
-  await wrapper.findAllComponents({ name: 'VCombobox' })[0]!.vm.$emit('update:modelValue', ['Http', 'Trojan'])
+  await wrapper.findComponent({ name: 'VAutocomplete' }).vm.$emit('update:modelValue', ['Http', 'Trojan'])
   expect(wrapper.emitted('set')).toContainEqual([['proxy-groups', 0, 'hidden'], false])
   expect(wrapper.emitted('set')).toContainEqual([['proxy-groups', 0, 'lazy'], true])
   expect(wrapper.emitted('set')).toContainEqual([['proxy-groups', 0, 'exclude-type'], 'Http|Trojan'])
