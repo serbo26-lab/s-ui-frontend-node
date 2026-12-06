@@ -545,7 +545,7 @@
             :key="tab"
             :value="tab"
           >
-            {{ tr(tab) }}
+            {{ tab === 'rules' ? $t('pages.rules') : tr('groupTab') }}
             <v-chip
               v-if="tab === 'validation' && issues.length"
               size="x-small"

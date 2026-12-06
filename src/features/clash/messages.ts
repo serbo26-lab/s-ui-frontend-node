@@ -189,6 +189,7 @@ const terms = {
   classicalEntries: ["Rule expressions", "Условия правил", "عبارت‌های قواعد", "Biểu thức quy tắc", "规则表达式", "規則運算式"],
   fakeIpMode: ["Synthetic DNS addresses", "Подменные адреса DNS", "نشانی‌های ساختگی DNS", "Địa chỉ DNS tổng hợp", "合成 DNS 地址", "合成 DNS 位址"],
   realIpMode: ["Real DNS addresses", "Настоящие адреса DNS", "نشانی‌های واقعی DNS", "Địa chỉ DNS thật", "真实 DNS 地址", "真實 DNS 位址"],
+  groupTab: ["Groups","Группы","گروه‌ها","Nhóm","分组","群組"],
 } as const
 export type Term = keyof typeof terms
 const sharedTerms = new Map<Term, string>([
