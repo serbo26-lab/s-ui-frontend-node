@@ -2,9 +2,10 @@ import { expect, it } from 'vitest'
 import { passTarget } from './ruleTargets'
 import { validate } from './validation'
 import { extraDiagnostics, simulatePacket } from './analysis'
+import type { Mapping } from './model'
 
 it('distinguishes known PASS paths from mixed, dynamic and cyclic groups',()=>{
-  const config={proxies:[{name:'Skip',type:'pass'}],'proxy-groups':[
+  const config:Mapping={proxies:[{name:'Skip',type:'pass'}],'proxy-groups':[
     {name:'OnlyPass',type:'select',proxies:['Skip','PASS']},
     {name:'Nested',type:'select',proxies:['OnlyPass']},
     {name:'Mixed',type:'select',proxies:['OnlyPass','DIRECT']},
