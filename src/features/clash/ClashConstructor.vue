@@ -40,7 +40,7 @@
           :value="asMap(inspectValue)"
           :targets="draftTargets"
           :context="draftConfig"
-          @set="draftSet"
+          @set="draftGroupSet"
           @remove="draftRemove"
           @insert="draftInsert"
           @move="draftMove"
@@ -1539,7 +1539,7 @@ import { push } from 'notivue'
 import Editor from '@/components/Editor.vue'
 import ClashTree from './ClashTree.vue'
 import ClashGroupForm from './ClashGroupForm.vue'
-import { newGroupValue, supportsGroupForm } from './groupForm'
+import { newGroupValue, setGroupMembers, supportsGroupForm } from './groupForm'
 import ClashRuleEditor from './ClashRuleEditor.vue'
 import { choiceTerm, ruleChoiceTerm } from './workflow'
 import { useClashText, type Term } from './messages'
@@ -1870,6 +1870,11 @@ function openInspect(path:Path,fields:Field[]|undefined,title:string,map=false,d
 }
 function draftChange(op:(s:string)=>string){try{inspectDraft.value=op(inspectDraft.value);inspectError.value=''}catch(e){inspectError.value=message(e)}}
 function draftSet(path:Path,value:Value){draftChange(s=>setValue(s,path,value))}
+function draftGroupSet(path:Path,value:Value){
+  if (['proxies','use'].includes(String(path.at(-1))) && Array.isArray(value) && value.every(item=>typeof item==='string')) {
+    draftChange(s=>setGroupMembers(s,path,value as string[]))
+  } else draftSet(path,value)
+}
 function draftRemove(path:Path){draftChange(s=>deleteValue(s,path))}
 function draftInsert(path:Path,index:number,value:Value){draftChange(s=>insertValue(s,path,index,value))}
 function draftMove(path:Path,from:number,to:number){draftChange(s=>moveValue(s,path,from,to))}

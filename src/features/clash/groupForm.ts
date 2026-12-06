@@ -1,4 +1,5 @@
-import { asMap, groupTypes, type Mapping, type Value } from './model'
+import { isSeq } from 'yaml'
+import { asList, asMap, checkEditablePath, edit, getValue, groupTypes, readConfig, setValue, type Mapping, type Path, type Value } from './model'
 import { scalarText } from './validationUtils'
 
 const textFields = new Set(['name', 'type', 'url', 'filter', 'exclude-filter', 'strategy'])
@@ -36,4 +37,23 @@ export function groupInclusionPatch(group: Mapping, key: 'include-all-proxies' |
 
 export function newGroupValue(name: string): Mapping {
   return { name, type: 'select', 'include-all-proxies': true }
+}
+
+export function setGroupMembers(source: string, path: Path, members: string[]): string {
+  const previous = getValue(readConfig(source), path)
+  if (previous === undefined) return setValue(source, path, members)
+  if (JSON.stringify(previous) === JSON.stringify(members)) return source
+  const names = asList(previous)
+  return edit(source, doc => {
+    checkEditablePath(doc, path)
+    const sequence = doc.getIn(path, true)
+    if (!isSeq(sequence)) throw new Error('Expected a member list')
+    const nodes = sequence.items.slice(), used = new Set<number>()
+    sequence.items = members.map(name => {
+      const index = names.findIndex((value, i) => value === name && !used.has(i))
+      if (index < 0) return doc.createNode(name)
+      used.add(index)
+      return nodes[index]!
+    })
+  })
 }

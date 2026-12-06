@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { editableGroupField, groupInclusionPatch, groupTypeDefaults, newGroupValue, supportsGroupForm } from './groupForm'
+import { editableGroupField, groupInclusionPatch, groupTypeDefaults, newGroupValue, setGroupMembers, supportsGroupForm } from './groupForm'
 import { readConfig, setValue, type Value } from './model'
 
 it('creates a subscription-backed group without a direct-only placeholder', () => {
@@ -45,4 +45,15 @@ it('edits individual YAML paths without rewriting untouched comments, members or
   expect(changed).toContain('# order')
   expect(changed).toContain('&options')
   expect(changed).toContain('copy: *options')
+})
+
+it('preserves sequence metadata and surviving member nodes when changing selection order', () => {
+  const source = 'proxy-groups:\n  - name: A\n    type: select\n    proxies: &members [LeafA, LeafB] # order\ncopy: *members\n'
+  const changed = setGroupMembers(source, ['proxy-groups', 0, 'proxies'], ['LeafB', 'LeafC', 'LeafA'])
+  expect(changed).toContain('&members')
+  expect(changed).toContain('# order')
+  expect(changed).toContain('copy: *members')
+  expect(readConfig(changed).copy).toEqual(['LeafB', 'LeafC', 'LeafA'])
+  expect(setGroupMembers(source, ['proxy-groups', 0, 'proxies'], ['LeafA', 'LeafB'])).toBe(source)
+  expect(() => setGroupMembers(source, ['copy'], ['LeafC'])).toThrow('Alias-backed field')
 })
