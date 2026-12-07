@@ -767,6 +767,7 @@ import { parseMiniRule, parseMiniGroup } from './miniYaml'
 import Editor from '@/components/Editor.vue'
 import { push } from 'notivue'
 import { i18n } from '@/locales'
+type Section = 'rules' | 'groups' | 'dns'
 const visible = defineModel<boolean>({ required: true })
 const source = defineModel<string>('source', { required: true })
 const props = defineProps<{ noDefault: boolean; supportAll: boolean }>()
@@ -774,7 +775,7 @@ const tr = useVisualText()
 const baseline = ref(''),
   draft = ref(''),
   error = ref('')
-const section = ref<'rules' | 'groups' | 'dns'>('rules'),
+const section = ref<Section>('rules'),
   listName = ref(''),
   query = ref<string | null>(''),
   page = ref(1),
@@ -785,7 +786,13 @@ const checking = ref(false),
   editing = ref(false),
   discard = ref(false),
   pendingDelete = ref<number | null>(null)
-const stale = computed(() => source.value !== baseline.value)
+const baselineOptions = ref({ noDefault: props.noDefault, supportAll: props.supportAll })
+const stale = computed(
+  () =>
+    source.value !== baseline.value ||
+    props.noDefault !== baselineOptions.value.noDefault ||
+    props.supportAll !== baselineOptions.value.supportAll,
+)
 const parsed = computed(() => {
   try {
     return { config: readConfig(draft.value), error: '' }
@@ -811,6 +818,7 @@ watch(
     drag.value = -1
     if (!open) return
     baseline.value = source.value
+    baselineOptions.value = { noDefault: props.noDefault, supportAll: props.supportAll }
     draft.value = source.value
     error.value = ''
     section.value = 'rules'
@@ -977,7 +985,7 @@ const advice = computed(() => {
   )
 })
 const editIndex = ref(-1),
-  editSection = ref<'rules' | 'groups' | 'dns'>('rules'),
+  editSection = ref<Section>('rules'),
   editPath = ref<Path>([]),
   editError = ref('')
 const ruleDraft = ref<Rule | null>(null),
@@ -1492,7 +1500,7 @@ function saveEdit() {
     editError.value = message(e)
   }
 }
-function sectionForPath(path: Path): 'rules' | 'groups' | 'dns' {
+function sectionForPath(path: Path): Section {
   if (path[0] === 'dns') return 'dns'
   if (path[0] === 'proxy-groups') return 'groups'
   return 'rules'
@@ -1500,7 +1508,7 @@ function sectionForPath(path: Path): 'rules' | 'groups' | 'dns' {
 function findingLabel(f: Finding) {
   const last = f.path.at(-1),
     index = typeof last === 'number' ? last + 1 : undefined
-  let title = tr('rules')
+  let title: string = tr('rules')
   if (f.path[0] === 'dns') title = 'DNS'
   else if (f.path[0] === 'proxy-groups') title = tr('groups')
   else if (f.path[0] === 'sub-rules') title = String(f.path[1])

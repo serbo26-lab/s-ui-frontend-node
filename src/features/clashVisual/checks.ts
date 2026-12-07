@@ -96,9 +96,12 @@ function checkedRule(raw: unknown, path: Path, c: RuleContext): Rule | undefined
   inspectRule(rule, path, c)
   return rule
 }
-function checkRuleList(list: ReturnType<typeof ruleLists>[number], c: RuleContext) {
+function checkRuleListShape(list: ReturnType<typeof ruleLists>[number], c: RuleContext) {
   if (list.path.length > 1 && !Array.isArray(asMap(c.config['sub-rules'])[String(list.path[1])]))
     c.add('error', list.path, 'missingList')
+}
+function checkRuleList(list: ReturnType<typeof ruleLists>[number], c: RuleContext) {
+  checkRuleListShape(list, c)
   const seen = new Map<unknown, number>(),
     order = new OrderIndex()
   let hasMatch = false
@@ -123,18 +126,21 @@ function checkRuleList(list: ReturnType<typeof ruleLists>[number], c: RuleContex
   if (list.path.length === 1 && list.rules.length && !hasMatch)
     c.add('warning', list.path, 'noMatch')
 }
-export function checkConfig(config: Mapping, noDefault: boolean, supportAll: boolean): Finding[] {
-  const out: Finding[] = []
-  const add: AddFinding = (level, path, term, detail = '') =>
-    out.push({ level, path, term, detail })
-  if (config.mode === 'global' || config.mode === 'direct')
-    add('warning', ['rules'], 'inactiveRules', config.mode)
+function checkConfigDns(config: Mapping, add: AddFinding) {
   if (Object.hasOwn(config, 'dns')) {
     if (!mapping(config.dns)) add('error', ['dns'], 'invalidDnsField', 'dns')
     else
       for (const issue of dnsIssues(config.dns, config))
         add(issue.level, ['dns'], issue.term, issue.detail)
   }
+}
+export function checkConfig(config: Mapping, noDefault: boolean, supportAll: boolean): Finding[] {
+  const out: Finding[] = []
+  const add: AddFinding = (level, path, term, detail = '') =>
+    out.push({ level, path, term, detail })
+  if (config.mode === 'global' || config.mode === 'direct')
+    add('warning', ['rules'], 'inactiveRules', config.mode)
+  checkConfigDns(config, add)
   for (const [index, value] of asList(config['proxy-groups']).entries()) {
     const path: Path = ['proxy-groups', index]
     if (!mapping(value)) {

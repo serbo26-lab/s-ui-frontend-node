@@ -245,6 +245,27 @@ export class OrderIndex {
     if (e.type === 'DOMAIN-KEYWORD' || logicalTypes.includes(e.type)) this.complex.push(i)
   }
 }
+function newShadow(
+  rest: Value[],
+  originalIndex: number,
+  position: number,
+  candidate: OrderRule,
+  old: OrderRule | undefined,
+  config: Mapping,
+): number {
+  for (let i = position - 1; i < rest.length; i++) {
+    const later = compileOrder(rest[i]!, config)
+    const oldIndex = i >= originalIndex && originalIndex >= 0 ? i + 1 : i
+    if (
+      coversRule(candidate, later) &&
+      !(originalIndex >= 0 && oldIndex > originalIndex && coversRule(old, later)) &&
+      later?.rule.target !== candidate.rule.target
+    ) {
+      return i + 1
+    }
+  }
+  return -1
+}
 export function orderAdvice(
   items: Value[],
   originalIndex: number,
@@ -266,19 +287,8 @@ export function orderAdvice(
   // If inserting a broader condition, warn about the first later rule newly
   // covered by this candidate. Ignore rules already covered before the edit.
   const old = originalIndex >= 0 ? compileOrder(items[originalIndex]!, config) : undefined
-  let shadow = -1
-  if (candidate.terminal)
-    for (let i = position - 1; i < rest.length; i++) {
-      const later = compileOrder(rest[i]!, config)
-      const oldIndex = i >= originalIndex && originalIndex >= 0 ? i + 1 : i
-      if (
-        coversRule(candidate, later) &&
-        !(originalIndex >= 0 && oldIndex > originalIndex && coversRule(old, later)) &&
-        later?.rule.target !== candidate.rule.target
-      ) {
-        shadow = i + 1
-        break
-      }
-    }
+  const shadow = candidate.terminal
+    ? newShadow(rest, originalIndex, position, candidate, old, config)
+    : -1
   return { cover: cover < 0 ? -1 : cover + 1, shadow: shadow < 0 ? -1 : shadow + 1 }
 }

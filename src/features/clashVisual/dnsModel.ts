@@ -160,20 +160,23 @@ interface DnsContext {
   config: Mapping
   add: (level: DnsIssue['level'], detail: string, term?: Term) => void
 }
+function checkDnsField(key: string, context: DnsContext) {
+  const { dns, add } = context,
+    value = dns[key],
+    expected = dnsDefaults[key]
+  if (Array.isArray(expected)) {
+    if (!Array.isArray(value) || value.some((x) => typeof x !== 'string' || !x.trim()))
+      add('error', key)
+  } else if (mapping(expected)) {
+    if (!mapping(value)) add('error', key)
+  } else if (typeof value !== typeof expected) add('error', key)
+  else if (typeof value === 'number' && (!Number.isSafeInteger(value) || value < 0))
+    add('error', key)
+  if (dnsEnums[key] && !dnsEnums[key]!.includes(scalarText(value))) add('error', key)
+}
 function checkDnsSchema(context: DnsContext) {
-  const { dns, add } = context
-  for (const k of Object.keys(dnsDefaults)) {
-    if (!Object.hasOwn(dns, k)) continue
-    const v = dns[k],
-      expected = dnsDefaults[k]
-    if (Array.isArray(expected)) {
-      if (!Array.isArray(v) || v.some((x) => typeof x !== 'string' || !x.trim())) add('error', k)
-    } else if (mapping(expected)) {
-      if (!mapping(v)) add('error', k)
-    } else if (typeof v !== typeof expected) add('error', k)
-    else if (typeof v === 'number' && (!Number.isSafeInteger(v) || v < 0)) add('error', k)
-    if (dnsEnums[k] && !dnsEnums[k]!.includes(scalarText(v))) add('error', k)
-  }
+  for (const key of Object.keys(dnsDefaults))
+    if (Object.hasOwn(context.dns, key)) checkDnsField(key, context)
 }
 
 function checkDnsNameservers(context: DnsContext) {
@@ -250,43 +253,50 @@ function checkInactiveDnsFields(context: DnsContext) {
       add('warning', key, 'inactiveParameter')
 }
 
-function checkFakeIpRules(context: DnsContext) {
-  const { dns, config, add } = context
-  if (dns['fake-ip-filter-mode'] === 'rule') {
-    for (const entry of strings(dns['fake-ip-filter'])) {
-      const parts = entry.split(',').map((x) => x.trim()),
-        type = parts[0],
-        target = parts.at(-1)
-      if (
-        !['fake-ip', 'real-ip'].includes(target ?? '') ||
-        ![
-          'GEOSITE',
-          'RULE-SET',
-          'DOMAIN',
-          'DOMAIN-SUFFIX',
-          'DOMAIN-KEYWORD',
-          'DOMAIN-REGEX',
-          'DOMAIN-WILDCARD',
-          'MATCH',
-        ].includes(type ?? '') ||
-        (type === 'MATCH' ? parts.length !== 2 : parts.length < 3)
-      ) {
-        add('error', 'fake-ip-filter: ' + entry)
-        continue
-      }
-      if (
-        type !== 'MATCH' &&
-        (!validLeaf(type ?? '', parts.slice(1, -1).join(','), [], config) ||
-          (type !== 'DOMAIN-REGEX' && parts.length !== 3))
-      )
-        add('error', 'fake-ip-filter: ' + entry)
-      if (type === 'RULE-SET') {
-        const provider = asMap(asMap(config['rule-providers'])[parts[1] ?? ''])
-        if (!['domain', 'classical'].includes(scalarText(provider.behavior)))
-          add('error', 'fake-ip-filter: ' + entry)
-      }
-    }
+function validFakeIpShape(parts: string[]): boolean {
+  const type = parts[0] ?? '',
+    target = parts.at(-1) ?? ''
+  if (!['fake-ip', 'real-ip'].includes(target)) return false
+  if (
+    ![
+      'GEOSITE',
+      'RULE-SET',
+      'DOMAIN',
+      'DOMAIN-SUFFIX',
+      'DOMAIN-KEYWORD',
+      'DOMAIN-REGEX',
+      'DOMAIN-WILDCARD',
+      'MATCH',
+    ].includes(type)
+  )
+    return false
+  return type === 'MATCH' ? parts.length === 2 : parts.length >= 3
+}
+function validDomainProvider(config: Mapping, name: string): boolean {
+  return ['domain', 'classical'].includes(
+    scalarText(asMap(asMap(config['rule-providers'])[name]).behavior),
+  )
+}
+function checkFakeIpRule(entry: string, context: DnsContext) {
+  const { config, add } = context,
+    parts = entry.split(',').map((x) => x.trim()),
+    type = parts[0] ?? ''
+  if (!validFakeIpShape(parts)) {
+    add('error', 'fake-ip-filter: ' + entry)
+    return
   }
+  if (
+    type !== 'MATCH' &&
+    (!validLeaf(type, parts.slice(1, -1).join(','), [], config) ||
+      (type !== 'DOMAIN-REGEX' && parts.length !== 3))
+  )
+    add('error', 'fake-ip-filter: ' + entry)
+  if (type === 'RULE-SET' && !validDomainProvider(config, parts[1] ?? ''))
+    add('error', 'fake-ip-filter: ' + entry)
+}
+function checkFakeIpRules(context: DnsContext) {
+  if (context.dns['fake-ip-filter-mode'] !== 'rule') return
+  for (const entry of strings(context.dns['fake-ip-filter'])) checkFakeIpRule(entry, context)
 }
 
 function checkFakeIpRanges(context: DnsContext) {
@@ -307,54 +317,49 @@ function checkFakeIpRanges(context: DnsContext) {
   }
 }
 
+function checkPolicyProviders(key: string, detail: string, context: DnsContext) {
+  for (const name of key.slice(9).split(','))
+    if (!validDomainProvider(context.config, name)) context.add('error', detail)
+}
 function checkFakeIpDomains(context: DnsContext) {
-  const { dns, config, add } = context
-  if (dns['enhanced-mode'] === 'fake-ip' && dns['fake-ip-filter-mode'] !== 'rule') {
-    for (const entry of strings(dns['fake-ip-filter'])) {
-      if (entry.toLowerCase().startsWith('rule-set:')) {
-        for (const name of entry.slice(9).split(',')) {
-          const provider = asMap(asMap(config['rule-providers'])[name])
-          if (!['domain', 'classical'].includes(scalarText(provider.behavior)))
-            add('error', 'fake-ip-filter: ' + entry)
-        }
-      } else if (!entry.toLowerCase().startsWith('geosite:') && !validDnsDomain(entry))
-        add('error', 'fake-ip-filter: ' + entry)
-    }
+  const { dns, add } = context
+  if (dns['enhanced-mode'] !== 'fake-ip' || dns['fake-ip-filter-mode'] === 'rule') return
+  for (const entry of strings(dns['fake-ip-filter'])) {
+    if (entry.toLowerCase().startsWith('rule-set:'))
+      checkPolicyProviders(entry, 'fake-ip-filter: ' + entry, context)
+    else if (!entry.toLowerCase().startsWith('geosite:') && !validDnsDomain(entry))
+      add('error', 'fake-ip-filter: ' + entry)
   }
 }
-
+function validPolicyValue(value: Value | undefined): boolean {
+  if (typeof value === 'string') return validServer(value)
+  return (
+    Array.isArray(value) &&
+    value.length > 0 &&
+    value.every((v) => typeof v === 'string' && validServer(v))
+  )
+}
+function checkDnsPolicy(key: string, value: Value, section: string, context: DnsContext) {
+  const detail = section + ': ' + key
+  if (!key.trim() || !validPolicyValue(value)) context.add('error', detail)
+  if (key.toLowerCase().startsWith('rule-set:')) checkPolicyProviders(key, detail, context)
+  else if (
+    !key.toLowerCase().startsWith('geosite:') &&
+    key.split(',').some((domain) => !validDnsDomain(domain))
+  )
+    context.add('error', detail)
+}
 function checkDnsPolicies(context: DnsContext) {
-  const { dns, config, add } = context
-  for (const k of ['nameserver-policy', 'proxy-server-nameserver-policy']) {
-    const policies = asMap(dns[k])
-    for (const [key, value] of Object.entries(policies)) {
-      if (
-        !key.trim() ||
-        !(
-          (typeof value === 'string' && validServer(value)) ||
-          (Array.isArray(value) &&
-            value.length &&
-            value.every((v) => typeof v === 'string' && validServer(v)))
-        )
-      )
-        add('error', k + ': ' + key)
-      if (key.toLowerCase().startsWith('rule-set:')) {
-        for (const name of key.slice(9).split(',')) {
-          const provider = asMap(asMap(config['rule-providers'])[name])
-          if (!['domain', 'classical'].includes(scalarText(provider.behavior)))
-            add('error', k + ': ' + key)
-        }
-      } else if (
-        !key.toLowerCase().startsWith('geosite:') &&
-        key.split(',').some((domain) => !validDnsDomain(domain))
-      )
-        add('error', k + ': ' + key)
-    }
+  const { dns, add } = context
+  for (const section of ['nameserver-policy', 'proxy-server-nameserver-policy']) {
+    const policies = asMap(dns[section])
+    for (const [key, value] of Object.entries(policies))
+      checkDnsPolicy(key, value, section, context)
     if (
       Object.keys(policies).length > 1 &&
       Object.keys(policies).some((key) => /^(rule-set|geosite):/i.test(key))
     )
-      add('warning', k, 'suiDnsOrder')
+      add('warning', section, 'suiDnsOrder')
   }
 }
 

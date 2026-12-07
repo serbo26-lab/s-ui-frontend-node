@@ -209,7 +209,8 @@ export function parseRule(raw: string): Rule {
     value = raw.slice(firstComma + 1, lastComma).trim()
     target = raw.slice(lastComma + 1).trim()
   }
-  const options = lastTarget ? [] : parts.slice(match ? 2 : 3)
+  const optionStart = match ? 2 : 3
+  const options = lastTarget ? [] : parts.slice(optionStart)
   const logicalOK = structuredCondition(type, value)
   const structured =
     ruleTypes.includes(type) &&

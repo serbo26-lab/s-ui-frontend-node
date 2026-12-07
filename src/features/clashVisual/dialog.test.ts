@@ -29,6 +29,19 @@ function createDialog() {
 }
 
 describe('Clash draft lifecycle', () => {
+  it('refuses to apply a draft after external subscription settings change', async () => {
+    const wrapper = createDialog()
+    await wrapper.get('[aria-label="Down 1"]').trigger('click')
+    await wrapper.setProps({ supportAll: true })
+    const apply = wrapper
+      .findAllComponents({ name: 'VBtn' })
+      .find((button) => button.text() === 'Apply')
+    expect(apply).toBeDefined()
+    apply!.vm.$emit('click')
+    await nextTick()
+    expect(wrapper.emitted('update:source')).toBeUndefined()
+    wrapper.unmount()
+  })
   it('resets nested confirmations when the parent closes and opens again', async () => {
     const wrapper = createDialog()
     await wrapper.get('[aria-label="Delete 1"]').trigger('click')

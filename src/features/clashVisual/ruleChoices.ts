@@ -1,4 +1,4 @@
-import { asList, asMap, parseRule, type Mapping, type Rule, type Path } from './model'
+import { asList, asMap, parseRule, type Mapping, type Rule, type Path, type Value } from './model'
 
 // Common rule types supported by the subscription editor. Platform-dependent
 // process/UID/ASN and specialized listener metadata are not offered for new choices.
@@ -69,6 +69,15 @@ export function targetChoices(
         ].filter((x): x is string => typeof x === 'string' && !!x)
   return distinct([...available, ...(type === 'SUB-RULE' ? [] : [current])].filter(Boolean))
 }
+function subRuleTargets(values: Value[]): string[] {
+  const targets: string[] = []
+  for (const raw of values) {
+    if (typeof raw !== 'string') continue
+    const rule = parseRule(raw)
+    if (rule.type === 'SUB-RULE' && rule.target) targets.push(rule.target)
+  }
+  return targets
+}
 export function safeSubTarget(config: Mapping, path: Path, target: string): boolean {
   const lists = asMap(config['sub-rules'])
   if (!Object.hasOwn(lists, target) || !Array.isArray(lists[target]) || /[,\r\n]/.test(target))
@@ -82,11 +91,7 @@ export function safeSubTarget(config: Mapping, path: Path, target: string): bool
     if (name === origin) return false
     if (seen.has(name)) continue
     seen.add(name)
-    for (const raw of asList(lists[name])) {
-      if (typeof raw !== 'string') continue
-      const rule = parseRule(raw)
-      if (rule.type.toUpperCase() === 'SUB-RULE' && rule.target) pending.push(rule.target)
-    }
+    pending.push(...subRuleTargets(asList(lists[name])))
   }
   return true
 }

@@ -1,5 +1,6 @@
-import { mapping } from './model'
+import { type Document, type YAMLMap, isSeq, isMap, isScalar, isAlias, visit } from 'yaml'
 import {
+  mapping,
   scalarText,
   asList,
   asMap,
@@ -14,7 +15,6 @@ import {
   type Value,
   type Mapping,
 } from './model'
-import { isSeq, isMap, isScalar, isAlias, visit } from 'yaml'
 export function changeExisting(source: string, path: Path, value: Value): string {
   if (getValue(readConfig(source), path) === undefined) throw new Error('Field does not exist')
   return setValue(source, path, value)
@@ -63,6 +63,52 @@ export function insertRule(
   })
   return { source: result, index }
 }
+function updateGroupNode(
+  doc: Document,
+  path: Path,
+  previous: Value | undefined,
+  next: Value | undefined,
+) {
+  if (JSON.stringify(previous) === JSON.stringify(next)) return
+  checkEditablePath(doc, path)
+  if (Array.isArray(previous) && Array.isArray(next) && previous.length === next.length) {
+    next.forEach((value, index) => updateGroupNode(doc, [...path, index], previous[index], value))
+    return
+  }
+  if (mapping(previous) && mapping(next)) {
+    for (const key of new Set([...Object.keys(previous), ...Object.keys(next)]))
+      updateGroupNode(doc, [...path, key], previous[key], next[key])
+    return
+  }
+  if (next === undefined) doc.deleteIn(path)
+  else doc.setIn(path, next)
+}
+function updateGroupField(
+  doc: Document,
+  node: YAMLMap,
+  full: Path,
+  key: string,
+  previous: Value | undefined,
+  group: Mapping,
+) {
+  const next = group[key]
+  if (JSON.stringify(previous) === JSON.stringify(next)) return
+  const path = [...full, key]
+  checkEditablePath(doc, path)
+  if (!Object.hasOwn(group, key)) {
+    node.delete(key)
+    return
+  }
+  const old = node.get(key, true)
+  if ((key === 'proxies' || key === 'use') && Array.isArray(next) && isSeq(old)) {
+    const unused = [...old.items]
+    old.items = next.map((value) => {
+      const index = unused.findIndex((item) => isScalar(item) && item.value === value)
+      return index < 0 ? doc.createNode(value) : unused.splice(index, 1)[0]!
+    })
+  } else updateGroupNode(doc, path, previous, next)
+}
+
 // Group edits preserve all untouched YAML nodes, including comments and anchors.
 export function saveGroup(source: string, index: number, position: number, group: Mapping): string {
   const config = readConfig(source),
@@ -99,48 +145,8 @@ export function saveGroup(source: string, index: number, position: number, group
     checkEditablePath(doc, full)
     const node = seq.items[index]
     if (!isMap(node)) throw new Error('Invalid group')
-    for (const key of new Set([...Object.keys(original), ...Object.keys(group)])) {
-      if (JSON.stringify(original[key]) === JSON.stringify(group[key])) continue
-      checkEditablePath(doc, [...full, key])
-      if (!Object.hasOwn(group, key)) node.delete(key)
-      else if (
-        (key === 'proxies' || key === 'use') &&
-        Array.isArray(group[key]) &&
-        isSeq(node.get(key, true))
-      ) {
-        const old = node.get(key, true)
-        if (!isSeq(old)) throw new Error('Invalid sequence')
-        const unused = [...old.items]
-        old.items = (group[key] as Value[]).map((v) => {
-          const i = unused.findIndex((n) => isScalar(n) && n.value === v)
-          if (i >= 0) return unused.splice(i, 1)[0]!
-          return doc.createNode(v)
-        })
-      } else if (
-        original[key] !== null &&
-        group[key] !== null &&
-        typeof original[key] === 'object' &&
-        typeof group[key] === 'object' &&
-        Array.isArray(original[key]) === Array.isArray(group[key])
-      ) {
-        const update = (path: Path, prev: Value | undefined, next: Value | undefined) => {
-          if (JSON.stringify(prev) === JSON.stringify(next)) return
-          checkEditablePath(doc, path)
-          if (Array.isArray(prev) && Array.isArray(next) && prev.length === next.length) {
-            next.forEach((v, i) => update([...path, i], prev[i], v))
-            return
-          }
-          if (mapping(prev) && mapping(next)) {
-            for (const k of new Set([...Object.keys(prev), ...Object.keys(next)]))
-              update([...path, k], prev[k], next[k])
-            return
-          }
-          if (next === undefined) doc.deleteIn(path)
-          else doc.setIn(path, next)
-        }
-        update([...full, key], original[key], group[key])
-      } else doc.setIn([...full, key], group[key])
-    }
+    for (const key of new Set([...Object.keys(original), ...Object.keys(group)]))
+      updateGroupField(doc, node, full, key, original[key], group)
     if (index !== position - 1) {
       const moved = seq.items.splice(index, 1)[0]
       seq.items.splice(position - 1, 0, moved)
