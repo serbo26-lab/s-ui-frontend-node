@@ -59,7 +59,7 @@ const props = defineProps<{condition:Condition}>()
 const emit = defineEmits<{update:[condition:Condition]}>()
 const tr = useClashText()
 const types = ruleTypes.filter(t=>!['MATCH','SUB-RULE'].includes(t))
-const typeItems = computed(()=>types.map(value=>{const key=ruleChoiceTerm(value);return {value,title:key ? tr(key)+' ('+value+')' : value}}))
+const typeItems = computed(()=>types.map(value=>{const key=ruleChoiceTerm(value);return {value,title:key ? tr(key) : value}}))
 const initial = ():Condition=>({type:'DOMAIN-SUFFIX',value:'example.invalid',children:[]})
 function changeType(value:unknown) {
   const type = scalarText(value)

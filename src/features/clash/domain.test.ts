@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { actions, exclusionKind, memberCatalog, memberOptions, networkTypes, replaceExclusions, serviceAdapters, groupAdapters } from './domain'
+import { actions, exclusionKind, memberCatalog, memberOptions, networkTypes, replaceExclusions, replaceMembers, serviceAdapters, groupAdapters } from './domain'
 
 it('keeps protocols, service adapters and group mechanisms in separate namespaces', () => {
   expect(Object.keys(networkTypes)).toHaveLength(24)
@@ -10,16 +10,23 @@ it('keeps protocols, service adapters and group mechanisms in separate namespace
   expect(actions).toContain('PASS-RULE')
 })
 
-it('classifies by definitions instead of names and loads only actual generated connections', () => {
+it('classifies global template definitions without binding a subscription client', () => {
   const config = { proxies: [{ name: 'Auto', type: 'vless' }, { name: 'VLESS', type: 'reject' }], 'proxy-groups': [{ name: 'DIRECT copy', type: 'select' }] }
-  const catalog = memberCatalog(config, true, [{ name: 'Client edge', type: 'hysteria2' }])
+  const catalog = memberCatalog(config, true)
   expect(catalog.find(member => member.name === 'Auto')?.kind).toBe('connection')
   expect(catalog.find(member => member.name === 'VLESS')?.kind).toBe('action')
   expect(catalog.find(member => member.name === 'DIRECT copy')?.kind).toBe('group')
-  expect(catalog.find(member => member.name === 'Client edge')?.kind).toBe('connection')
   expect(catalog.some(member => member.name === 'GLOBAL')).toBe(false)
   expect(catalog.some(member => member.name === 'Proxy')).toBe(false)
   expect(memberCatalog({}, false).filter(member => member.kind === 'group').map(member => member.name)).toEqual(['Proxy', 'Auto'])
+})
+
+it('edits one selection without reordering other entries or dropping unknown names', () => {
+  const current = ['Parent', 'Unknown edge', 'DIRECT', 'Other group', 'DIRECT']
+  const action = (name: string) => actions.includes(name)
+  expect(replaceMembers(current, ['DIRECT'], action)).toEqual(current)
+  expect(replaceMembers(current, ['REJECT'], action)).toEqual(['Parent', 'Unknown edge', 'Other group', 'REJECT'])
+  expect(replaceMembers(current, [], action)).toEqual(['Parent', 'Unknown edge', 'Other group'])
 })
 
 it('blocks ancestor cycles while allowing valid explicit actions and an independent Proxy group', () => {

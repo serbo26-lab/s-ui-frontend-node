@@ -13,7 +13,8 @@ contain presets and sub-rule list management. These are one document and one
 draft, without separate basic/advanced copies.
 
 Forms label selection methods, source types and rule matchers in the panel's
-six languages while retaining their technical identifiers. Field suggestions
+six languages. Untranslated technical fields keep their YAML names without
+repeating the name in parentheses. Field suggestions
 follow the current entity. Group member suggestions exclude known self/cyclic
 references; provider selections list providers, not groups. Existing fields,
 unknown names and raw YAML remain editable without silent deletion.
@@ -23,18 +24,18 @@ New groups include all generated subscription and additional YAML proxies instea
 of defaulting to DIRECT. Explicit members can also reference other groups;
 providers are selected separately. Member order remains editable. Automatic
 selection methods expose their check URL and interval in seconds; changing the
-method fills only missing check settings. Filters and other fields are under
-additional settings. Existing values, comments and unknown fields are retained;
+method fills only missing check settings. The name filter is next to the
+subscription source; exclusions and other fields are under additional settings.
+Existing values, comments and unknown fields are retained;
 unsupported group types keep the generic editor. Choose the saved group as a
 rule target to route traffic through it.
 
-The group form uses one ordered member list. Add selects a connection, another
-group or a routing action; providers remain a separate source. Choose an enabled
-client and Load connections to obtain actual generated connection names and types.
-Only this metadata is retained by the member form; credentials never become
-template fields. Lookup is explicit, and stale responses are discarded. The
-membership estimate is marked stale after editing and incomplete for unavailable
-external providers or unsupported filter syntax.
+Groups belong to the shared subscription template. Creation needs no client
+selection or connection lookup: subscription proxies are included when S-UI
+generates each client's configuration. Groups and routing actions have separate
+pickers; named additional proxies appear when present in the template. An ordered
+list controls the explicit options without regrouping or losing unknown references.
+The separate subscription preview remains available for inspecting one client.
 
 Protocol exclusions contain network adapter types only. Service and group adapter
 exclusions have a separate control over the same YAML field. Editing either keeps

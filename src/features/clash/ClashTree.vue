@@ -67,7 +67,7 @@
       <div class="clash-add-field">
         <v-combobox
           v-model="newKey"
-          :items="available.map(f => ({value:f.key,title:label(f.key) + ' (' + f.key + ')'}))"
+          :items="available.map(f => ({value:f.key,title:label(f.key)}))"
           :return-object="false"
           :label="tr('addField')"
           density="compact"
@@ -277,7 +277,7 @@ const inputLabel = computed(() => typeof props.path.at(-1) === 'number' ? label(
 const referenceChoices = computed(() => referenceOptions(props.path,props.context,props.targets))
 const choiceItems = computed(() => (props.field?.choices ? fieldChoices(props.path,props.field,props.context) : referenceChoices.value ?? []).map(value => {
   const term=choiceTerm(props.path.slice(0,-1),props.field?.key ?? String(props.path.at(-1)),value)
-  return {value,title:term ? tr(term) + ' (' + value + ')' : value}
+  return {value,title:term ? tr(term) : value}
 }))
 const secretField = computed(() => /password|secret|private-key|token/i.test(String(props.path.at(-1))))
 function kindOf(value: Value | undefined): Kind {
