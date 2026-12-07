@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { defineComponent, nextTick } from 'vue'
+import { defineComponent } from 'vue'
 import { shallowMount } from '@vue/test-utils'
 import { createVuetify } from 'vuetify'
 import { i18n } from '@/locales'
@@ -33,12 +33,7 @@ describe('Clash draft lifecycle', () => {
     const wrapper = createDialog()
     await wrapper.get('[aria-label="Down 1"]').trigger('click')
     await wrapper.setProps({ supportAll: true })
-    const apply = wrapper
-      .findAllComponents({ name: 'VBtn' })
-      .find((button) => button.text() === 'Apply')
-    expect(apply).toBeDefined()
-    apply!.vm.$emit('click')
-    await nextTick()
+    await wrapper.get('.visual-footer [variant="tonal"]').trigger('click')
     expect(wrapper.emitted('update:source')).toBeUndefined()
     wrapper.unmount()
   })
@@ -63,12 +58,7 @@ describe('Clash draft lifecycle', () => {
     await wrapper.setProps({ modelValue: true })
     expect(wrapper.findAll('.test-dialog')).toHaveLength(1)
     await wrapper.get('[aria-label="Down 1"]').trigger('click')
-    const apply = wrapper
-      .findAllComponents({ name: 'VBtn' })
-      .find((button) => button.text() === 'Apply')
-    expect(apply).toBeDefined()
-    apply!.vm.$emit('click')
-    await nextTick()
+    await wrapper.get('.visual-footer [variant="tonal"]').trigger('click')
     expect(wrapper.emitted('update:source')).toHaveLength(1)
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([false])
     wrapper.unmount()
