@@ -2,11 +2,12 @@ import { expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { i18n } from '@/locales'
 import ClashGroupMembers from './ClashGroupMembers.vue'
+import type { Mapping, Path } from './model'
 
 const control = { name: 'VAutocomplete', props: ['modelValue', 'label', 'items'], emits: ['update:modelValue'], template: '<div />' }
 const slot = { template: '<div><slot /><slot name="append" /></div>' }
 const global = { plugins: [i18n], stubs: { VAutocomplete: control, VBtn: { template: '<button><slot /></button>' }, VList: slot, VListItem: slot, VExpansionPanels: slot, VExpansionPanel: slot, VExpansionPanelText: slot } }
-const props = () => ({
+const props = (): { value: Mapping; path: Path; context: Mapping; noDefault: boolean } => ({
   value: { name: 'Pool', type: 'select', proxies: ['Child', 'Unknown edge', 'DIRECT'] },
   path: ['proxy-groups', 0], noDefault: true,
   context: {
