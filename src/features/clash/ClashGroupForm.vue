@@ -192,8 +192,8 @@ const tr = useClashText()
 const sections = ref<string[]>([])
 watch(() => props.path.join(':'), () => {
   sections.value = []
-  if (['filter', 'exclude-filter', 'exclude-type'].some(key => props.value[key] !== undefined)) sections.value.push('filters')
-  if (props.value.type === 'select' || ['hidden', 'empty-fallback', 'disable-udp', 'icon'].some(key => props.value[key] !== undefined)) sections.value.push('behavior')
+  if (['exclude-filter', 'exclude-type'].some(key => props.value[key] !== undefined)) sections.value.push('filters')
+  if (['default-selected', 'hidden', 'empty-fallback', 'disable-udp', 'icon'].some(key => props.value[key] !== undefined)) sections.value.push('behavior')
   if (props.value.type !== 'select' || ['url', 'interval'].some(key => props.value[key] !== undefined)) sections.value.push('checks')
 }, { immediate: true })
 const typeItems = computed(() => groupTypes.map(value => ({ value, title: tr(choiceTerm(props.path, 'type', value)!) })))
