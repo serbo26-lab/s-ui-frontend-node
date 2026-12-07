@@ -45,6 +45,7 @@ The panel and both added modules support:
 - [Backend](https://github.com/serbo26-lab/s-ui-node)
 - [Nodes documentation](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/nodes.md)
 - [IP control documentation](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/ip-control.md)
+- [Clash visual editor](docs/clash-visual.md)
 - [Theme integration](docs/themes.md)
 - [Fork update behavior](docs/fork-updates.md)
 

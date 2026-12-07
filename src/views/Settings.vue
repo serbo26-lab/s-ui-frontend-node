@@ -66,6 +66,12 @@
           </v-btn>
         </v-col>
       </v-row>
+      <ClashVisualDialog
+        v-model="visualOpen"
+        v-model:source="settings.subClashExt"
+        :no-default="settings.subClashNoDefGrp==='true'"
+        :support-all="settings.subClashSprtAll==='true'"
+      />
       <v-alert
         v-if="maintenance"
         type="warning"
@@ -388,7 +394,11 @@
         </v-window-item>
 
         <v-window-item value="t4">
-          <SubClashExtVue :settings="settings" />
+          <SubClashExtVue
+            :settings="settings"
+            :constructor-disabled="loading"
+            @open-constructor="visualOpen=true"
+          />
         </v-window-item>
       </v-window>
     </v-card-text>
@@ -403,6 +413,8 @@ import HttpUtils from '@/plugins/httputil'
 import { FindDiff } from '@/plugins/utils'
 import SubJsonExtVue from '@/components/SubJsonExt.vue'
 import SubClashExtVue from '@/components/SubClashExt.vue'
+import ClashVisualDialog from '@/features/clashVisual/ClashVisualDialog.vue'
+const visualOpen=ref(false)
 import { push } from 'notivue'
 import Data from '@/store/modules/data'
 

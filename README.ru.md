@@ -45,6 +45,7 @@
 - [Бэкенд](https://github.com/serbo26-lab/s-ui-node)
 - [Документация нод (EN)](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/nodes.md)
 - [Документация контроля IP (EN)](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/ip-control.md)
+- [Конструктор Clash (EN)](docs/clash-visual.md)
 - [Устройство тем (EN)](docs/themes.md)
 - [Работа обновлений форка (EN)](docs/fork-updates.md)
 
