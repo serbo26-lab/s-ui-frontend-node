@@ -8,7 +8,7 @@ const controls = Object.fromEntries(['VTextField', 'VSelect', 'VCombobox', 'VAut
 const slot = { template: '<div><slot /><slot name="append" /></div>' }
 const global = { plugins: [i18n], stubs: { ...controls, ClashTree: true, ClashGroupMembers: true, ClashGroupControls: true, ClashNameFilter: true, VIcon: true, VDivider: true, VExpansionPanels: slot, VExpansionPanel: slot, VExpansionPanelText: slot, VList: slot, VListItem: slot, VBtn: true } }
 const path = ['proxy-groups', 0]
-const flags = { template: '', noDefault: true, supportAll: false, defaultUdp: false }
+const flags = { noDefault: true }
 const seed = () => ({ name: 'A', type: 'select', proxies: ['DIRECT'], 'include-all': true, future: { keep: false } })
 
 it('opens an existing group without normalizing or emitting changes', () => {
