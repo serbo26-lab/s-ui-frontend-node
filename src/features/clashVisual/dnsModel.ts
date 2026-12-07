@@ -1,4 +1,7 @@
+import preset from './dnsPreset.json'
 import {
+  cloneValue,
+  scalarText,
   asMap,
   mapping,
   strings,
@@ -13,16 +16,7 @@ import { isSeq, isScalar } from 'yaml'
 import { parseMiniGroup } from './miniYaml'
 import { validLeaf, validDomain } from './ruleValidation'
 import type { Term } from './text'
-export const dnsDefault: Mapping = {
-  enable: true,
-  ipv6: false,
-  'enhanced-mode': 'fake-ip',
-  'fake-ip-range': '198.18.0.1/16',
-  'default-nameserver': ['8.8.8.8', '1.1.1.1'],
-  nameserver: ['https://doh.pub/dns-query', 'https://1.0.0.1/dns-query'],
-  fallback: ['tcp://9.9.9.9:53'],
-  'fake-ip-filter': ['*.lan', 'localhost', '*.local'],
-}
+export const dnsDefault: Mapping = preset.default
 export const dnsServers = [
   'default-nameserver',
   'nameserver',
@@ -43,7 +37,7 @@ export const dnsDefaults: Mapping = {
   'use-system-hosts': true,
   'respect-rules': false,
   listen: '127.0.0.1:1053',
-  'fake-ip-range6': 'fdfe:dcba:9876::1/64',
+  'fake-ip-range6': preset.range6,
   'fake-ip-filter-mode': 'blacklist',
   'fake-ip-ttl': 1,
   'proxy-server-nameserver': [],
@@ -62,7 +56,7 @@ export const fallbackDefaults: Mapping = {
   domain: [],
 }
 export function cloneDns(v: Mapping): Mapping {
-  return JSON.parse(JSON.stringify(v))
+  return cloneValue(v)
 }
 export function parseMiniDns(text: string): Mapping {
   const parsed = parseMiniGroup(text)
@@ -98,7 +92,7 @@ function isIp(host: string): boolean {
   const h = host.replace(/^\[|\]$/g, '')
   if (h.includes(':')) {
     try {
-      return new URL('http://[' + h + ']/').hostname.startsWith('[')
+      return new URL('https://[' + h + ']/').hostname.startsWith('[')
     } catch {
       return false
     }
@@ -161,10 +155,13 @@ export interface DnsIssue {
   term: Term
   detail: string
 }
-export function dnsIssues(dns: Mapping, config: Mapping): DnsIssue[] {
-  const out: DnsIssue[] = []
-  const add = (level: DnsIssue['level'], detail: string, term: Term = 'invalidDnsField') =>
-    out.push({ level, term, detail })
+interface DnsContext {
+  dns: Mapping
+  config: Mapping
+  add: (level: DnsIssue['level'], detail: string, term?: Term) => void
+}
+function checkDnsSchema(context: DnsContext) {
+  const { dns, add } = context
   for (const k of Object.keys(dnsDefaults)) {
     if (!Object.hasOwn(dns, k)) continue
     const v = dns[k],
@@ -175,8 +172,12 @@ export function dnsIssues(dns: Mapping, config: Mapping): DnsIssue[] {
       if (!mapping(v)) add('error', k)
     } else if (typeof v !== typeof expected) add('error', k)
     else if (typeof v === 'number' && (!Number.isSafeInteger(v) || v < 0)) add('error', k)
-    if (dnsEnums[k] && !dnsEnums[k]!.includes(String(v))) add('error', k)
+    if (dnsEnums[k] && !dnsEnums[k]!.includes(scalarText(v))) add('error', k)
   }
+}
+
+function checkDnsNameservers(context: DnsContext) {
+  const { dns, add } = context
   if (dns.enable === true && Object.hasOwn(dns, 'nameserver') && !strings(dns.nameserver).length)
     add('error', 'nameserver', 'dnsRequired')
   if (Object.hasOwn(dns, 'default-nameserver')) {
@@ -187,6 +188,10 @@ export function dnsIssues(dns: Mapping, config: Mapping): DnsIssue[] {
   }
   for (const key of dnsServers)
     if (strings(dns[key]).some((v) => !validServer(v))) add('error', key)
+}
+
+function checkDnsDependencies(context: DnsContext) {
+  const { dns, add } = context
   const proxyServers = strings(dns['proxy-server-nameserver'])
   if (
     (dns['respect-rules'] === true ||
@@ -198,6 +203,10 @@ export function dnsIssues(dns: Mapping, config: Mapping): DnsIssue[] {
     add('warning', 'respect-rules + prefer-h3', 'dnsCombination')
   if (dns['direct-nameserver-follow-policy'] === true && !strings(dns['direct-nameserver']).length)
     add('warning', 'direct-nameserver', 'dnsRequired')
+}
+
+function checkDnsListener(context: DnsContext) {
+  const { dns, add } = context
   if (typeof dns.listen === 'string' && dns.listen) {
     const m = /^(.*):(\d+)$/.exec(dns.listen)
     if (
@@ -208,6 +217,10 @@ export function dnsIssues(dns: Mapping, config: Mapping): DnsIssue[] {
     )
       add('error', 'listen')
   }
+}
+
+function checkExtraDnsNumbers(context: DnsContext) {
+  const { dns, add } = context
   for (const key of ['ipv6-timeout', 'listen-routing-mark', 'cache-max-size'])
     if (Object.hasOwn(dns, key)) {
       const v = dns[key]
@@ -218,15 +231,27 @@ export function dnsIssues(dns: Mapping, config: Mapping): DnsIssue[] {
       )
         add('error', key)
     }
+}
+
+function checkUnknownDnsFields(context: DnsContext) {
+  const { dns, add } = context
   for (const key of Object.keys(dns))
     if (
       !Object.hasOwn(dnsDefaults, key) &&
       !['ipv6-timeout', 'listen-routing-mark', 'cache-max-size'].includes(key)
     )
       add('warning', '' + key, 'unknownParameter')
+}
+
+function checkInactiveDnsFields(context: DnsContext) {
+  const { dns, add } = context
   for (const key of Object.keys(dnsDefaults))
     if (Object.hasOwn(dns, key) && !dnsParameterActive(key, dns))
       add('warning', key, 'inactiveParameter')
+}
+
+function checkFakeIpRules(context: DnsContext) {
+  const { dns, config, add } = context
   if (dns['fake-ip-filter-mode'] === 'rule') {
     for (const entry of strings(dns['fake-ip-filter'])) {
       const parts = entry.split(',').map((x) => x.trim()),
@@ -257,11 +282,15 @@ export function dnsIssues(dns: Mapping, config: Mapping): DnsIssue[] {
         add('error', 'fake-ip-filter: ' + entry)
       if (type === 'RULE-SET') {
         const provider = asMap(asMap(config['rule-providers'])[parts[1] ?? ''])
-        if (!['domain', 'classical'].includes(String(provider.behavior)))
+        if (!['domain', 'classical'].includes(scalarText(provider.behavior)))
           add('error', 'fake-ip-filter: ' + entry)
       }
     }
   }
+}
+
+function checkFakeIpRanges(context: DnsContext) {
+  const { dns, add } = context
   if (dns['enhanced-mode'] === 'fake-ip' && dns['fake-ip-range'] === '' && !dns['fake-ip-range6'])
     add('error', 'fake-ip-range / fake-ip-range6', 'dnsRequired')
   for (const k of ['fake-ip-range', 'fake-ip-range6']) {
@@ -276,18 +305,26 @@ export function dnsIssues(dns: Mapping, config: Mapping): DnsIssue[] {
     )
       add('error', k)
   }
+}
+
+function checkFakeIpDomains(context: DnsContext) {
+  const { dns, config, add } = context
   if (dns['enhanced-mode'] === 'fake-ip' && dns['fake-ip-filter-mode'] !== 'rule') {
     for (const entry of strings(dns['fake-ip-filter'])) {
       if (entry.toLowerCase().startsWith('rule-set:')) {
         for (const name of entry.slice(9).split(',')) {
           const provider = asMap(asMap(config['rule-providers'])[name])
-          if (!['domain', 'classical'].includes(String(provider.behavior)))
+          if (!['domain', 'classical'].includes(scalarText(provider.behavior)))
             add('error', 'fake-ip-filter: ' + entry)
         }
       } else if (!entry.toLowerCase().startsWith('geosite:') && !validDnsDomain(entry))
         add('error', 'fake-ip-filter: ' + entry)
     }
   }
+}
+
+function checkDnsPolicies(context: DnsContext) {
+  const { dns, config, add } = context
   for (const k of ['nameserver-policy', 'proxy-server-nameserver-policy']) {
     const policies = asMap(dns[k])
     for (const [key, value] of Object.entries(policies)) {
@@ -304,7 +341,7 @@ export function dnsIssues(dns: Mapping, config: Mapping): DnsIssue[] {
       if (key.toLowerCase().startsWith('rule-set:')) {
         for (const name of key.slice(9).split(',')) {
           const provider = asMap(asMap(config['rule-providers'])[name])
-          if (!['domain', 'classical'].includes(String(provider.behavior)))
+          if (!['domain', 'classical'].includes(scalarText(provider.behavior)))
             add('error', k + ': ' + key)
         }
       } else if (
@@ -319,6 +356,10 @@ export function dnsIssues(dns: Mapping, config: Mapping): DnsIssue[] {
     )
       add('warning', k, 'suiDnsOrder')
   }
+}
+
+function checkFallbackFilter(context: DnsContext) {
+  const { dns, add } = context
   const fallback = asMap(dns['fallback-filter'])
   if (Object.keys(fallback).length && !strings(dns.fallback).length)
     add('warning', 'fallback-filter', 'dnsCombination')
@@ -337,9 +378,32 @@ export function dnsIssues(dns: Mapping, config: Mapping): DnsIssue[] {
     add('error', 'fallback-filter.domain')
   if (strings(fallback.ipcidr).some((v) => !validLeaf('IP-CIDR', v, [])))
     add('error', 'fallback-filter.ipcidr')
-  return out
 }
 
+const dnsChecks = [
+  checkDnsSchema,
+  checkDnsNameservers,
+  checkDnsDependencies,
+  checkDnsListener,
+  checkExtraDnsNumbers,
+  checkUnknownDnsFields,
+  checkInactiveDnsFields,
+  checkFakeIpRules,
+  checkFakeIpRanges,
+  checkFakeIpDomains,
+  checkDnsPolicies,
+  checkFallbackFilter,
+]
+export function dnsIssues(dns: Mapping, config: Mapping): DnsIssue[] {
+  const out: DnsIssue[] = []
+  const context: DnsContext = {
+    dns,
+    config,
+    add: (level, detail, term = 'invalidDnsField') => out.push({ level, term, detail }),
+  }
+  for (const check of dnsChecks) check(context)
+  return out
+}
 export function dnsParameterActive(key: string, dns: Mapping): boolean {
   if (key === 'ipv6-timeout') return dns.ipv6 === true
   if (key.startsWith('fake-ip-')) return dns['enhanced-mode'] === 'fake-ip'

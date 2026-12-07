@@ -11,6 +11,7 @@ import {
   type Mapping,
   type Path,
   type Condition,
+  type Rule,
 } from './model'
 import { dnsIssues } from './dnsModel'
 import { groupIssues } from './groupModel'
@@ -25,99 +26,129 @@ export interface Finding {
   term: Term
   detail: string
 }
+type AddFinding = (level: Finding['level'], path: Path, term: Term, detail?: string) => void
+interface RuleContext {
+  config: Mapping
+  known: Set<string>
+  add: AddFinding
+}
+function inspectLeaf(
+  type: string,
+  value: string,
+  options: string[],
+  nested: boolean,
+  path: Path,
+  c: RuleContext,
+) {
+  if (type === 'RULE-SET' && !Object.hasOwn(asMap(c.config['rule-providers']), value))
+    c.add('error', path, 'missingProvider', value)
+  else if (
+    !validLeaf(type, value, canonicalOptions(options), c.config) ||
+    (nested && !coreBalanced([value, ...options].join(',')))
+  )
+    c.add('error', path, 'invalidValue', ': ' + type + ', ' + value)
+  if (JSON.stringify(options) !== JSON.stringify(canonicalOptions(options)))
+    c.add('warning', path, 'redundantParams', ': ' + options.join(', '))
+}
+function inspectConditions(type: string, children: Condition[], path: Path, c: RuleContext) {
+  if (!children.length || (['NOT', 'SUB-RULE'].includes(type) && children.length !== 1))
+    c.add('error', path, 'invalidCondition', ': ' + type)
+  for (const child of children) {
+    if (logicalTypes.includes(child.type)) inspectConditions(child.type, child.children, path, c)
+    else if (['MATCH', 'SUB-RULE'].includes(child.type))
+      c.add('error', path, 'invalidCondition', ': ' + child.type)
+    else {
+      const value = leafParts(child)
+      inspectLeaf(child.type, value.value, value.options, true, path, c)
+    }
+  }
+}
+function ruleConditions(rule: Rule): Condition[] {
+  if (rule.type !== 'SUB-RULE') return parseChildren(rule.value) ?? []
+  const value = parseCondition(rule.value)
+  return value ? [value] : []
+}
+function inspectRule(rule: Rule, path: Path, c: RuleContext) {
+  if (logicalTypes.includes(rule.type) || rule.type === 'SUB-RULE') {
+    const children = ruleConditions(rule)
+    inspectConditions(rule.type, children, path, c)
+    if (impossibleConditions(rule.type, children)) c.add('error', path, 'contradiction')
+  } else if (rule.type !== 'MATCH') inspectLeaf(rule.type, rule.value, rule.options, false, path, c)
+  else if (rule.options.length)
+    c.add('warning', path, 'redundantParams', ': ' + rule.options.join(', '))
+  if (rule.type === 'SUB-RULE') {
+    if (!Object.hasOwn(asMap(c.config['sub-rules']), rule.target))
+      c.add('error', path, 'missingSub', rule.target)
+    else if (!safeSubTarget(c.config, path, rule.target))
+      c.add('error', path, 'subCycle', rule.target)
+  } else if (!c.known.has(rule.target)) c.add('warning', path, 'dynamicReference', rule.target)
+}
+function checkedRule(raw: unknown, path: Path, c: RuleContext): Rule | undefined {
+  if (typeof raw !== 'string') {
+    c.add('error', path, 'badRule')
+    return
+  }
+  const rule = parseRule(raw)
+  if (!rule.structured) {
+    c.add('warning', path, 'badRule')
+    return
+  }
+  inspectRule(rule, path, c)
+  return rule
+}
+function checkRuleList(list: ReturnType<typeof ruleLists>[number], c: RuleContext) {
+  if (list.path.length > 1 && !Array.isArray(asMap(c.config['sub-rules'])[String(list.path[1])]))
+    c.add('error', list.path, 'missingList')
+  const seen = new Map<unknown, number>(),
+    order = new OrderIndex()
+  let hasMatch = false
+  for (const [index, raw] of list.rules.entries()) {
+    const path = [...list.path, index],
+      previous = seen.get(raw)
+    if (typeof raw === 'string' && previous !== undefined)
+      c.add('warning', path, 'duplicateRule', String(previous + 1))
+    else seen.set(raw, index)
+    const rule = checkedRule(raw, path, c)
+    if (!rule) {
+      order.add(undefined)
+      continue
+    }
+    if (rule.type === 'MATCH') hasMatch = true
+    const compiled = compileOrder(raw, c.config),
+      earlier = order.find(compiled)
+    if (earlier >= 0 && previous === undefined)
+      c.add('warning', path, 'covered', String(earlier + 1))
+    order.add(compiled)
+  }
+  if (list.path.length === 1 && list.rules.length && !hasMatch)
+    c.add('warning', list.path, 'noMatch')
+}
 export function checkConfig(config: Mapping, noDefault: boolean, supportAll: boolean): Finding[] {
   const out: Finding[] = []
-  const add = (level: Finding['level'], path: Path, term: Term, detail = '') =>
+  const add: AddFinding = (level, path, term, detail = '') =>
     out.push({ level, path, term, detail })
   if (config.mode === 'global' || config.mode === 'direct')
-    add('warning', ['rules'], 'inactiveRules', String(config.mode))
+    add('warning', ['rules'], 'inactiveRules', config.mode)
   if (Object.hasOwn(config, 'dns')) {
     if (!mapping(config.dns)) add('error', ['dns'], 'invalidDnsField', 'dns')
     else
       for (const issue of dnsIssues(config.dns, config))
         add(issue.level, ['dns'], issue.term, issue.detail)
   }
-  const known = new Set(names(config, noDefault))
-  const groups = asList(config['proxy-groups'])
-  for (const [i, value] of groups.entries()) {
-    const p: Path = ['proxy-groups', i]
+  for (const [index, value] of asList(config['proxy-groups']).entries()) {
+    const path: Path = ['proxy-groups', index]
     if (!mapping(value)) {
-      add('error', p, 'missingName')
+      add('error', path, 'missingName')
       continue
     }
-    for (const issue of groupIssues(config, i, value, noDefault, supportAll))
-      add(issue.level, p, issue.term, issue.detail)
+    for (const issue of groupIssues(config, index, value, noDefault, supportAll))
+      add(issue.level, path, issue.term, issue.detail)
   }
   for (const key of ['rules', 'proxy-groups'])
     if (Object.hasOwn(config, key) && !Array.isArray(config[key]))
       add('error', [key], 'missingList')
-  for (const list of ruleLists(config)) {
-    if (list.path.length > 1 && !Array.isArray(asMap(config['sub-rules'])[String(list.path[1])]))
-      add('error', list.path, 'missingList')
-    const rawSeen = new Map<string, number>(),
-      order = new OrderIndex()
-    let hasMatch = false
-    for (const [i, raw] of list.rules.entries()) {
-      const p = [...list.path, i]
-      if (typeof raw !== 'string') {
-        add('error', p, 'badRule')
-        order.add(undefined)
-        continue
-      }
-      const r = parseRule(raw)
-      const prev = rawSeen.get(raw)
-      if (prev !== undefined) add('warning', p, 'duplicateRule', String(prev + 1))
-      else rawSeen.set(raw, i)
-      if (!r.structured) {
-        add('warning', p, 'badRule')
-        order.add(undefined)
-        continue
-      }
-      if (r.type === 'MATCH') hasMatch = true
-      const inspectLeaf = (type: string, value: string, options: string[], nested: boolean) => {
-        if (type === 'RULE-SET' && !Object.hasOwn(asMap(config['rule-providers']), value))
-          add('error', p, 'missingProvider', value)
-        else if (
-          !validLeaf(type, value, canonicalOptions(options), config) ||
-          (nested && !coreBalanced([value, ...options].join(',')))
-        )
-          add('error', p, 'invalidValue', ': ' + type + ', ' + value)
-        if (JSON.stringify(options) !== JSON.stringify(canonicalOptions(options)))
-          add('warning', p, 'redundantParams', ': ' + options.join(', '))
-      }
-      const inspect = (type: string, children: Condition[]) => {
-        if (!children.length || (['NOT', 'SUB-RULE'].includes(type) && children.length !== 1))
-          add('error', p, 'invalidCondition', ': ' + type)
-        for (const c of children) {
-          if (logicalTypes.includes(c.type)) inspect(c.type, c.children)
-          else if (['MATCH', 'SUB-RULE'].includes(c.type))
-            add('error', p, 'invalidCondition', ': ' + c.type)
-          else {
-            const v = leafParts(c)
-            inspectLeaf(c.type, v.value, v.options, true)
-          }
-        }
-      }
-      if (logicalTypes.includes(r.type) || r.type === 'SUB-RULE') {
-        const c = r.type === 'SUB-RULE' ? parseCondition(r.value) : undefined
-        const children = r.type === 'SUB-RULE' ? (c ? [c] : []) : (parseChildren(r.value) ?? [])
-        inspect(r.type, children)
-        if (impossibleConditions(r.type, children)) add('error', p, 'contradiction')
-      } else if (r.type !== 'MATCH') inspectLeaf(r.type, r.value, r.options, false)
-      else if (r.options.length) add('warning', p, 'redundantParams', ': ' + r.options.join(', '))
-      if (r.type === 'SUB-RULE') {
-        if (!Object.hasOwn(asMap(config['sub-rules']), r.target))
-          add('error', p, 'missingSub', r.target)
-        else if (!safeSubTarget(config, p, r.target)) add('error', p, 'subCycle', r.target)
-      } else if (!known.has(r.target)) add('warning', p, 'dynamicReference', r.target)
-      const compiled = compileOrder(raw, config)
-      const earlier = order.find(compiled)
-      if (earlier >= 0 && prev === undefined) add('warning', p, 'covered', String(earlier + 1))
-      order.add(compiled)
-    }
-    if (list.path.length === 1 && list.rules.length && !hasMatch)
-      add('warning', list.path, 'noMatch')
-  }
+  const context: RuleContext = { config, known: new Set(names(config, noDefault)), add }
+  for (const list of ruleLists(config)) checkRuleList(list, context)
   return out
 }
 
@@ -132,8 +163,9 @@ export function newConfigErrors(
   const identity = (f: Finding, c: Mapping) => {
     let v: unknown = c
     for (const p of f.path) v = (v as Record<string | number, unknown> | undefined)?.[p]
-    const scope =
-      f.path[0] === 'proxy-groups' && mapping(v) ? v.name : f.path[0] === 'dns' ? 'dns' : v
+    let scope: unknown = v
+    if (f.path[0] === 'dns') scope = 'dns'
+    else if (f.path[0] === 'proxy-groups' && mapping(v)) scope = v.name
     return JSON.stringify([f.term, f.detail, scope])
   }
   const counts = new Map<string, number>()
@@ -141,7 +173,8 @@ export function newConfigErrors(
     const k = identity(f, before)
     counts.set(k, (counts.get(k) ?? 0) + 1)
   }
-  const errors = checkConfig(after, noDefault, supportAll).filter(
+  const afterFindings = checkConfig(after, noDefault, supportAll)
+  const errors = afterFindings.filter(
     (f) =>
       f.level === 'error' &&
       (() => {
@@ -155,7 +188,7 @@ export function newConfigErrors(
   const oldNames = new Set(names(before, noDefault)),
     newNames = new Set(names(after, noDefault))
   const lost = new Set([...oldNames].filter((x) => !newNames.has(x)))
-  for (const f of checkConfig(after, noDefault, supportAll)) {
+  for (const f of afterFindings) {
     if (f.term === 'dynamicReference' && lost.has(f.detail))
       errors.push({ ...f, level: 'error', term: 'removedReference' })
   }

@@ -81,7 +81,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { asMap, type Condition, type Mapping } from './model'
+import { scalarText, asMap, type Condition, type Mapping } from './model'
 import RuleValue from './RuleValue.vue'
 import { parameterChoices, normalizeOptions } from './ruleChoices'
 import {
@@ -133,7 +133,7 @@ function changeType(i: number, type: string) {
 function changeValue(i: number, value: unknown) {
   const c = props.children[i]
   if (c) {
-    const v = String(value ?? '')
+    const v = scalarText(value)
     replace(i, leafValue(c, v, normalizeOptions(c.type, leafParts(c).options, props.config, v)))
   }
 }

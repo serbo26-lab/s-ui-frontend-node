@@ -29,8 +29,8 @@
   />
 </template>
 <script setup lang="ts">
+import { scalarText, type Mapping } from './model'
 import { computed } from 'vue'
-import { type Mapping } from './model'
 import { providerChoices } from './ruleChoices'
 import { useVisualText } from './text'
 const props = defineProps<{ type: string; value: string; config: Mapping }>()
@@ -38,6 +38,6 @@ const emit = defineEmits<{ update: [value: string] }>()
 const tr = useVisualText()
 const networkItems = computed(() => [...new Set(['tcp', 'udp', props.value].filter(Boolean))])
 function update(value: unknown) {
-  emit('update', String(value ?? ''))
+  emit('update', scalarText(value))
 }
 </script>

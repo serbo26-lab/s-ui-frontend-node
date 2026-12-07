@@ -1,4 +1,6 @@
 import {
+  cloneValue,
+  scalarText,
   asList,
   asMap,
   builtins,
@@ -42,7 +44,7 @@ const specific: Record<string, string[]> = {
   'hash-key': ['load-balance'],
 }
 export function availableGroupFields(group: Mapping, config: Mapping, noDefault = true): string[] {
-  const effectiveType = !noDefault && group.name === 'Proxy' ? 'select' : String(group.type)
+  const effectiveType = !noDefault && group.name === 'Proxy' ? 'select' : scalarText(group.type)
   const all = group['include-all'] === true,
     allProviders = all || group['include-all-providers'] === true
   return Object.keys(groupDefaults).filter(
@@ -137,17 +139,26 @@ export interface GroupIssue {
   term: Term
   detail: string
 }
-export function groupIssues(
-  config: Mapping,
-  index: number,
-  group: Mapping,
-  noDefault: boolean,
-  supportAll: boolean,
-): GroupIssue[] {
-  const out: GroupIssue[] = []
-  const add = (level: GroupIssue['level'], term: Term, detail = '') =>
-    out.push({ level, term, detail })
-  const name = group.name
+interface GroupContext {
+  out: GroupIssue[]
+  config: Mapping
+  index: number
+  group: Mapping
+  noDefault: boolean
+  supportAll: boolean
+  name: Value | undefined
+  members: string[]
+  providers: string[]
+  all: boolean
+  allProxies: boolean
+  allProviders: boolean
+  filter: string
+  automaticProxy: boolean
+  known: Set<string>
+  add: (level: GroupIssue['level'], term: Term, detail?: string) => void
+}
+function checkGroupName(context: GroupContext) {
+  const { config, index, name, add } = context
   if (
     typeof name !== 'string' ||
     !name.trim() ||
@@ -166,12 +177,24 @@ export function groupIssues(
     )
       add('error', 'duplicateName', name)
   }
+}
+
+function checkDefaultProxy(context: GroupContext) {
+  const { group, noDefault, name, add } = context
   if (!noDefault && name === 'Proxy') {
     if (group.type !== 'select') add('error', 'suiProxyType')
     add('warning', 'suiProxyMerge')
   }
-  if (!groupTypes.includes(String(group.type)))
-    add('error', 'missingType', String(group.type ?? ''))
+}
+
+function checkGroupType(context: GroupContext) {
+  const { group, add } = context
+  if (!groupTypes.includes(scalarText(group.type)))
+    add('error', 'missingType', scalarText(group.type))
+}
+
+function checkMemberLists(context: GroupContext) {
+  const { group, add } = context
   for (const field of ['proxies', 'use'])
     if (
       Object.hasOwn(group, field) &&
@@ -179,13 +202,11 @@ export function groupIssues(
         asList(group[field]).some((v) => typeof v !== 'string' || !v.trim()))
     )
       add('error', 'invalidGroupField', field)
-  const members = strings(group.proxies),
-    providers = strings(group.use)
-  const all = group['include-all'] === true,
-    allProxies = all || group['include-all-proxies'] === true,
-    allProviders = all || group['include-all-providers'] === true
-  const filter = typeof group.filter === 'string' ? group.filter : ''
-  const automaticProxy = !noDefault && name === 'Proxy'
+}
+
+function checkGroupSources(context: GroupContext) {
+  const { config, members, providers, allProxies, allProviders, filter, automaticProxy, add } =
+    context
   const onlyFilter =
     !members.length &&
     !allProxies &&
@@ -196,6 +217,10 @@ export function groupIssues(
     else add('error', 'emptyGroup')
   }
   if (filter && !serverFilterCompatible(filter)) add('warning', 'suiFilterDialect')
+}
+
+function checkSourceOptions(context: GroupContext) {
+  const { config, group, providers, all, allProviders, add } = context
   if (
     all &&
     (Object.hasOwn(group, 'include-all-proxies') || Object.hasOwn(group, 'include-all-providers'))
@@ -208,8 +233,10 @@ export function groupIssues(
   )
     add('warning', 'inactiveParameter', 'include-all-providers')
   if (group['hash-key'] === 'in-user') add('warning', 'suiHashUser')
-  const known = new Set(names(config, noDefault))
-  if (typeof name === 'string' && name) known.add(name)
+}
+
+function checkGroupMembers(context: GroupContext) {
+  const { config, index, group, noDefault, supportAll, members, known, add } = context
   for (const member of members) {
     if (!groupMemberAllowed(config, index, group, member, noDefault)) add('error', 'cycle', member)
     else if (member.toLowerCase() === 'all' && !supportAll && !known.has(member))
@@ -217,6 +244,11 @@ export function groupIssues(
     else if (!(supportAll && member.toLowerCase() === 'all') && !known.has(member))
       add('warning', 'dynamicReference', member)
   }
+}
+
+function checkGroupProviders(context: GroupContext) {
+  const out = context.out
+  const { config, index, group, noDefault, name, members, providers, allProviders, add } = context
   if (!allProviders)
     for (const p of providers)
       if (!Object.hasOwn(asMap(config['proxy-providers']), p)) add('error', 'missingProvider', p)
@@ -228,6 +260,10 @@ export function groupIssues(
     !out.some((x) => x.term === 'cycle')
   )
     add('error', 'cycle', name)
+}
+
+function checkEmptyFallback(context: GroupContext) {
+  const { config, group, noDefault, name, add } = context
   const fallback = group['empty-fallback']
   if (
     typeof fallback === 'string' &&
@@ -246,9 +282,13 @@ export function groupIssues(
     !concreteProxyNames(config).includes(fallback)
   )
     add('warning', 'dynamicReference', fallback)
+}
+
+function checkStrategy(context: GroupContext) {
+  const { group, add } = context
   if (
     group.strategy !== undefined &&
-    !groupStrategies.includes(String(group.strategy)) &&
+    !groupStrategies.includes(scalarText(group.strategy)) &&
     group.strategy !== ''
   )
     add('error', 'invalidGroupField', 'strategy')
@@ -258,9 +298,17 @@ export function groupIssues(
     (group['hash-key'] !== 'in-user' || group.strategy === 'round-robin')
   )
     add('error', 'invalidGroupField', 'hash-key')
+}
+
+function checkTypeFields(context: GroupContext) {
+  const { group, add } = context
   for (const [key, types] of Object.entries(specific))
-    if (Object.hasOwn(group, key) && !types.includes(String(group.type)))
+    if (Object.hasOwn(group, key) && !types.includes(scalarText(group.type)))
       add('warning', 'invalidGroupField', key)
+}
+
+function checkGroupNumbers(context: GroupContext) {
+  const { group, add } = context
   for (const key of ['interval', 'timeout', 'max-failed-times', 'tolerance'])
     if (Object.hasOwn(group, key)) {
       const value = group[key]
@@ -272,6 +320,10 @@ export function groupIssues(
       )
         add('error', 'invalidGroupField', key)
     }
+}
+
+function checkGroupBooleans(context: GroupContext) {
+  const { group, add } = context
   for (const key of [
     'include-all',
     'include-all-proxies',
@@ -282,20 +334,28 @@ export function groupIssues(
   ])
     if (Object.hasOwn(group, key) && typeof group[key] !== 'boolean')
       add('error', 'invalidGroupField', key)
+}
+
+function checkProbeUrl(context: GroupContext) {
+  const { group, add } = context
   if (group.url !== undefined && group.url !== '') {
     try {
-      const u = new URL(String(group.url))
-      if (!['http:', 'https:'].includes(u.protocol)) throw new Error()
+      const u = new URL(scalarText(group.url))
+      if (!['http:', 'https:'].includes(u.protocol)) throw new Error('Unsupported probe URL')
     } catch {
       add('error', 'invalidGroupField', 'url')
     }
   }
+}
+
+function checkExpectedStatus(context: GroupContext) {
+  const { group, add } = context
   const status = group['expected-status']
   if (
     status !== undefined &&
     status !== '' &&
     status !== '*' &&
-    !String(status)
+    !scalarText(status)
       .split('/')
       .every((part) => {
         const m = /^(\d{1,5})(?:-(\d{1,5}))?$/.exec(part.trim())
@@ -308,6 +368,10 @@ export function groupIssues(
       })
   )
     add('error', 'invalidGroupField', 'expected-status')
+}
+
+function checkGroupStrings(context: GroupContext) {
+  const { group, add } = context
   for (const key of [
     'filter',
     'exclude-filter',
@@ -321,14 +385,22 @@ export function groupIssues(
   ])
     if (Object.hasOwn(group, key) && typeof group[key] !== 'string')
       add('error', 'invalidGroupField', key)
+}
+
+function checkGroupRegex(context: GroupContext) {
+  const { group, add } = context
   for (const key of ['filter', 'exclude-filter'])
     if (
       typeof group[key] === 'string' &&
-      String(group[key])
-        .split(String.fromCharCode(96))
+      scalarText(group[key])
+        .split(String.fromCodePoint(96))
         .some((p) => !regexLexicallyValid(p))
     )
       add('error', 'invalidGroupField', key)
+}
+
+function checkExcludedTypes(context: GroupContext) {
+  const { group, add } = context
   if (
     typeof group['exclude-type'] === 'string' &&
     group['exclude-type']
@@ -379,9 +451,18 @@ export function groupIssues(
       )
   )
     add('warning', 'invalidGroupField', 'exclude-type')
+}
+
+function checkUnknownGroupFields(context: GroupContext) {
+  const { group, add } = context
   for (const key of Object.keys(group))
     if (!['name', 'type', 'proxies', ...Object.keys(groupDefaults)].includes(key))
       add('warning', 'unknownParameter', key)
+}
+
+function checkDefaultSelected(context: GroupContext) {
+  const { group, members, providers, allProxies, allProviders, filter, automaticProxy, add } =
+    context
   if (
     group['default-selected'] &&
     typeof group['default-selected'] === 'string' &&
@@ -393,8 +474,63 @@ export function groupIssues(
     !automaticProxy
   )
     add('warning', 'invalidGroupField', 'default-selected')
+}
+
+const groupChecks = [
+  checkGroupName,
+  checkDefaultProxy,
+  checkGroupType,
+  checkMemberLists,
+  checkGroupSources,
+  checkSourceOptions,
+  checkGroupMembers,
+  checkGroupProviders,
+  checkEmptyFallback,
+  checkStrategy,
+  checkTypeFields,
+  checkGroupNumbers,
+  checkGroupBooleans,
+  checkProbeUrl,
+  checkExpectedStatus,
+  checkGroupStrings,
+  checkGroupRegex,
+  checkExcludedTypes,
+  checkUnknownGroupFields,
+  checkDefaultSelected,
+]
+export function groupIssues(
+  config: Mapping,
+  index: number,
+  group: Mapping,
+  noDefault: boolean,
+  supportAll: boolean,
+): GroupIssue[] {
+  const out: GroupIssue[] = []
+  const name = group.name,
+    all = group['include-all'] === true
+  const known = new Set(names(config, noDefault))
+  if (typeof name === 'string' && name) known.add(name)
+  const context: GroupContext = {
+    out,
+    config,
+    index,
+    group,
+    noDefault,
+    supportAll,
+    name,
+    known,
+    all,
+    members: strings(group.proxies),
+    providers: strings(group.use),
+    allProxies: all || group['include-all-proxies'] === true,
+    allProviders: all || group['include-all-providers'] === true,
+    filter: typeof group.filter === 'string' ? group.filter : '',
+    automaticProxy: !noDefault && name === 'Proxy',
+    add: (level, term, detail = '') => out.push({ level, term, detail }),
+  }
+  for (const check of groupChecks) check(context)
   return out
 }
 export function cloneGroupValue(value: Value): Value {
-  return JSON.parse(JSON.stringify(value)) as Value
+  return cloneValue(value)
 }

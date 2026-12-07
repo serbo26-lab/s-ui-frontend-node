@@ -189,8 +189,16 @@
   </div>
 </template>
 <script setup lang="ts">
+import {
+  cloneValue,
+  scalarText,
+  asMap,
+  mapping,
+  type Mapping,
+  type Path,
+  type Value,
+} from './model'
 import { computed, reactive } from 'vue'
-import { asMap, mapping, type Mapping, type Path, type Value } from './model'
 import {
   dnsDefaults,
   dnsEnums,
@@ -240,7 +248,7 @@ function remove(key: string) {
   emit('update', next)
 }
 function number(key: string, value: unknown) {
-  const s = String(value ?? '')
+  const s = scalarText(value)
   const n = Number(s)
   if (!s.trim() || !Number.isSafeInteger(n)) {
     emit('invalid', tr('invalidNumber'))
@@ -249,7 +257,7 @@ function number(key: string, value: unknown) {
   set(key, n)
 }
 function addParameter(key: string | null) {
-  if (key && available.value.includes(key)) set(key, JSON.parse(JSON.stringify(dnsDefaults[key])))
+  if (key && available.value.includes(key)) set(key, cloneValue(dnsDefaults[key]!))
 }
 function setNested(parent: string, key: string, value: Value) {
   set(parent, { ...asMap(props.dns[parent]), [key]: value })
@@ -261,7 +269,7 @@ function removeNested(parent: string, key: string) {
 }
 function addFallback(key: string | null) {
   if (key && fallbackAvailable.value.includes(key))
-    setNested('fallback-filter', key, JSON.parse(JSON.stringify(fallbackDefaults[key])))
+    setNested('fallback-filter', key, cloneValue(fallbackDefaults[key]!))
 }
 function validPolicyKey(key: string) {
   const name = (policyNames[key] ?? '').trim()

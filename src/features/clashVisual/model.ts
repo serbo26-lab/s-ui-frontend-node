@@ -70,6 +70,19 @@ export function asList(value: unknown): Value[] {
 export function strings(value: unknown): string[] {
   return asList(value).filter((x): x is string => typeof x === 'string')
 }
+export function scalarText(value: unknown): string {
+  if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean')
+    return String(value)
+  return ''
+}
+export function cloneValue<T extends Value>(value: T): T {
+  if (Array.isArray(value)) return value.map((item) => cloneValue(item)) as T
+  if (mapping(value))
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [key, cloneValue(item)]),
+    ) as T
+  return value
+}
 
 export function readDocument(source: string): Document {
   const doc = parseDocument(source.trim() === '' ? '{}' : source, {
@@ -189,15 +202,13 @@ export function parseRule(raw: string): Rule {
   ].includes(type)
   const firstComma = raw.indexOf(','),
     lastComma = raw.lastIndexOf(',')
-  const value = match
-    ? ''
-    : lastTarget && lastComma > firstComma
-      ? raw.slice(firstComma + 1, lastComma).trim()
-      : (parts[1] ?? '')
-  const target =
-    lastTarget && lastComma > firstComma
-      ? raw.slice(lastComma + 1).trim()
-      : (parts[match ? 1 : 2] ?? '')
+  let value = parts[1] ?? ''
+  let target = parts[match ? 1 : 2] ?? ''
+  if (match) value = ''
+  if (lastTarget && lastComma > firstComma) {
+    value = raw.slice(firstComma + 1, lastComma).trim()
+    target = raw.slice(lastComma + 1).trim()
+  }
   const options = lastTarget ? [] : parts.slice(match ? 2 : 3)
   const logicalOK = structuredCondition(type, value)
   const structured =
@@ -241,33 +252,39 @@ export function parseCondition(text: string, depth = 0): Condition | undefined {
   const children = parseChildren(value, depth + 1)
   return children ? { type, value: '', children } : undefined
 }
+function skipSpaces(text: string, position: number): number {
+  while (position < text.length && /\s/.test(text[position]!)) position++
+  return position
+}
+function conditionEnd(text: string, position: number): number | undefined {
+  let nesting = 0
+  do {
+    const ch = text[position++]
+    if (ch === '(') nesting++
+    else if (ch === ')') nesting--
+    if (position > text.length) return
+  } while (nesting > 0)
+  return position
+}
 export function parseChildren(text: string, depth = 0): Condition[] | undefined {
-  if (depth > 64 || !text.startsWith('(') || !text.endsWith(')')) return undefined
-  // Mihomo counts raw parentheses, even within escaped regex characters
-  // or character classes. Require explicit separators to prevent loss of
-  // malformed or ignored text when editing a compound rule.
-  const list: Condition[] = []
-  const inner = text.slice(1, -1)
-  let pos = 0
-  while (pos < inner.length) {
-    while (/\s/.test(inner[pos] ?? '') && pos < inner.length) pos++
-    if (inner[pos] !== '(') return undefined
-    const start = pos
-    let nesting = 0
-    do {
-      const ch = inner[pos++]
-      if (ch === '(') nesting++
-      else if (ch === ')') nesting--
-      if (pos > inner.length) return undefined
-    } while (nesting > 0)
-    const condition = parseCondition(inner.slice(start, pos), depth)
-    if (!condition) return undefined
-    list.push(condition)
-    while (pos < inner.length && /\s/.test(inner[pos]!)) pos++
-    if (pos === inner.length) break
-    if (inner[pos++] !== ',' || pos === inner.length) return undefined
+  if (depth > 64 || !text.startsWith('(') || !text.endsWith(')')) return
+  // Match the core's raw parenthesis ranges, not JavaScript regex syntax.
+  const children: Condition[] = [],
+    inner = text.slice(1, -1)
+  let position = 0
+  while (position < inner.length) {
+    position = skipSpaces(inner, position)
+    if (inner[position] !== '(') return
+    const end = conditionEnd(inner, position)
+    if (end === undefined) return
+    const condition = parseCondition(inner.slice(position, end), depth)
+    if (!condition) return
+    children.push(condition)
+    position = skipSpaces(inner, end)
+    if (position === inner.length) break
+    if (inner[position++] !== ',' || position === inner.length) return
   }
-  return list.length ? list : undefined
+  return children.length ? children : undefined
 }
 export function formatCondition(c: Condition): string {
   return (

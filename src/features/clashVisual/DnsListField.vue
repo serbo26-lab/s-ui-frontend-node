@@ -11,8 +11,8 @@
   />
 </template>
 <script setup lang="ts">
+import { scalarText, strings, type Value } from './model'
 import { ref, watch } from 'vue'
-import { strings, type Value } from './model'
 const props = defineProps<{ value: Value; label: string; scalar?: boolean }>()
 const emit = defineEmits<{ update: [value: Value] }>()
 function display(v: Value) {
@@ -34,7 +34,7 @@ watch(
   { deep: true },
 )
 function update(value: unknown) {
-  text.value = String(value ?? '')
+  text.value = scalarText(value)
   emit('update', parse(text.value))
 }
 </script>

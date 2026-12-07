@@ -16,7 +16,7 @@
           @update:model-value="set('name', String($event ?? ''))"
         />
         <v-select
-          :model-value="String(group.type ?? '')"
+          :model-value="scalarText(group.type)"
           :items="types"
           label="type"
           density="compact"
@@ -195,8 +195,16 @@
   </div>
 </template>
 <script setup lang="ts">
+import {
+  scalarText,
+  asMap,
+  strings,
+  groupTypes,
+  type Mapping,
+  type Path,
+  type Value,
+} from './model'
 import { computed, ref, nextTick } from 'vue'
-import { asMap, strings, groupTypes, type Mapping, type Path, type Value } from './model'
 import {
   availableGroupFields,
   changeGroupType,
@@ -254,7 +262,7 @@ function remove(key: string) {
   emit('update', next)
 }
 function number(key: string, value: unknown) {
-  const s = String(value ?? '')
+  const s = scalarText(value)
   const n = Number(s)
   if (!s.trim() || !Number.isSafeInteger(n)) {
     emit('invalid', tr('invalidNumber'))
@@ -292,14 +300,10 @@ function moveMember(from: number, to: number) {
 }
 function choices(key: string): string[] {
   const current = String(props.group[key] ?? '')
-  const list =
-    key === 'strategy'
-      ? groupStrategies
-      : key === 'hash-key'
-        ? ['in-user']
-        : key === 'empty-fallback'
-          ? concreteProxyNames(props.config)
-          : members.value
+  let list = members.value
+  if (key === 'strategy') list = groupStrategies
+  else if (key === 'hash-key') list = ['in-user']
+  else if (key === 'empty-fallback') list = concreteProxyNames(props.config)
   return [...new Set([...list, current].filter(Boolean))]
 }
 function changeExtra(path: Path, value: Value) {

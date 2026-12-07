@@ -59,7 +59,7 @@ function ipPrefix(value: string): Prefix | undefined {
   if (length > 128) return
   try {
     // URL validates IPv6 and canonicalizes IPv4 tails; no network request.
-    const ip = new URL('http://[' + address + ']/').hostname.slice(1, -1)
+    const ip = new URL('https://[' + address + ']/').hostname.slice(1, -1)
     // Mapped IPv4 semantics depend on core address normalization.
     if (ip.startsWith('::ffff:')) return
     const chunks = ip.split('::')
@@ -68,7 +68,7 @@ function ipPrefix(value: string): Prefix | undefined {
       right = chunks[1]?.split(':').filter(Boolean) ?? []
     const parts =
       chunks.length === 2
-        ? [...left, ...Array<string>(8 - left.length - right.length).fill('0'), ...right]
+        ? [...left, ...new Array<string>(8 - left.length - right.length).fill('0'), ...right]
         : left
     if (parts.length !== 8) return
     return { bits: 128, length, value: parts.reduce((n, p) => (n << 16n) + BigInt('0x' + p), 0n) }
@@ -82,12 +82,14 @@ function expression(type: string, value: string, options: string[], children: Ex
     : value
   const src = options.includes('src')
   const ip = ['IP-CIDR', 'IP-CIDR6', 'SRC-IP-CIDR'].includes(type)
-  const kind = ip ? (src || type === 'SRC-IP-CIDR' ? 'SRC-IP-CIDR' : 'IP-CIDR') : type
-  const params = ip
-    ? kind === 'SRC-IP-CIDR'
-      ? []
-      : options.filter((x) => x !== 'src').sort()
-    : [...options].sort()
+  let kind = type
+  if (ip) kind = src || type === 'SRC-IP-CIDR' ? 'SRC-IP-CIDR' : 'IP-CIDR'
+  let params = [...options].sort((a, b) => a.localeCompare(b, 'en'))
+  if (ip)
+    params =
+      kind === 'SRC-IP-CIDR'
+        ? []
+        : options.filter((x) => x !== 'src').sort((a, b) => a.localeCompare(b, 'en'))
   const result: Expr = {
     type: kind,
     value: normalized,
@@ -132,15 +134,19 @@ function fromRule(r: Rule): Expr | undefined {
 }
 // Sufficient implication only: a covers b means every match of b matches a.
 // No regex evaluation, external rule-set loading or assumptions about geodata.
-function covers(a: Expr, b: Expr, budget: { n: number }): boolean {
-  if (--budget.n < 0) return false
-  if (a.type === 'MATCH' || (!a.children.length && !b.children.length && a.key === b.key))
-    return true
+function logicalCoverage(a: Expr, b: Expr, budget: { n: number }): boolean | undefined {
   if (b.type === 'OR') return b.children.every((c) => covers(a, c, budget))
   if (a.type === 'AND') return a.children.every((c) => covers(c, b, budget))
   if (a.type === 'OR') return a.children.some((c) => covers(c, b, budget))
   if (b.type === 'AND') return b.children.some((c) => covers(a, c, budget))
   if (a.type === 'NOT' && b.type === 'NOT') return covers(b.children[0]!, a.children[0]!, budget)
+}
+function covers(a: Expr, b: Expr, budget: { n: number }): boolean {
+  if (--budget.n < 0) return false
+  if (a.type === 'MATCH' || (!a.children.length && !b.children.length && a.key === b.key))
+    return true
+  const logical = logicalCoverage(a, b, budget)
+  if (logical !== undefined) return logical
   if (a.type === 'DOMAIN-SUFFIX' && ['DOMAIN', 'DOMAIN-SUFFIX'].includes(b.type))
     return b.value === a.value || b.value.endsWith('.' + a.value)
   if (a.type === 'DOMAIN-KEYWORD' && ['DOMAIN', 'DOMAIN-SUFFIX', 'DOMAIN-KEYWORD'].includes(b.type))
@@ -194,10 +200,10 @@ export function coveringIndex(
 // Fast path for the common large domain-only lists. Exact and suffix
 // matches use indexed lookups; complex earlier conditions are considered too.
 export class OrderIndex {
-  private entries: (OrderRule | undefined)[] = []
-  private domains = new Map<string, number>()
-  private suffixes = new Map<string, number>()
-  private complex: number[] = []
+  private readonly entries: (OrderRule | undefined)[] = []
+  private readonly domains = new Map<string, number>()
+  private readonly suffixes = new Map<string, number>()
+  private readonly complex: number[] = []
   private match = -1
   find(current: OrderRule | undefined): number {
     const c = current?.expr
@@ -226,11 +232,17 @@ export class OrderIndex {
     if (!rule?.terminal || !e) return
     if (e.type === 'MATCH') {
       if (this.match < 0) this.match = i
-    } else if (e.type === 'DOMAIN') {
+      return
+    }
+    if (e.type === 'DOMAIN') {
       if (!this.domains.has(e.value)) this.domains.set(e.value, i)
-    } else if (e.type === 'DOMAIN-SUFFIX') {
+      return
+    }
+    if (e.type === 'DOMAIN-SUFFIX') {
       if (!this.suffixes.has(e.value)) this.suffixes.set(e.value, i)
-    } else if (e.type === 'DOMAIN-KEYWORD' || logicalTypes.includes(e.type)) this.complex.push(i)
+      return
+    }
+    if (e.type === 'DOMAIN-KEYWORD' || logicalTypes.includes(e.type)) this.complex.push(i)
   }
 }
 export function orderAdvice(

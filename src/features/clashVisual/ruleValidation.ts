@@ -16,68 +16,79 @@ function prefix(value: string): boolean {
   if (!address.includes(':') || !/^[a-fA-F0-9:.]+$/.test(address) || Number(bits) > 128)
     return false
   try {
-    return new URL('http://[' + address + ']/').hostname.startsWith('[')
+    return new URL('https://[' + address + ']/').hostname.startsWith('[')
   } catch {
     return false
   }
 }
 // regexp2 has .NET syntax, not ECMAScript. Only reject definite lexical
 // problems here; the core remains authoritative for full compilation.
-export function regexLexicallyValid(value: string): boolean {
-  if (/^(?:[?*+]|\{\d)/.test(value)) return false
-  let escaped = false,
-    depth = 0,
-    inClass = false,
-    firstClass = false
-  let canRepeat = false
-  for (let i = 0; i < value.length; i++) {
-    const ch = value[i]!
-    if (escaped) {
-      escaped = false
-      firstClass = false
-      canRepeat = true
-      continue
+class RegexScanner {
+  escaped = false
+  depth = 0
+  inClass = false
+  firstClass = false
+  canRepeat = false
+  private classCharacter(ch: string) {
+    if (ch === ']' && !this.firstClass) {
+      this.inClass = false
+      this.canRepeat = true
+    } else if (!(this.firstClass && ch === '^')) this.firstClass = false
+  }
+  private openGroup(value: string, index: number): boolean {
+    if (value[index + 1] === '?' && !/^[:=!<>#('Pimnsx-]/.test(value.slice(index + 2, index + 3)))
+      return false
+    this.depth++
+    this.canRepeat = false
+    return true
+  }
+  accept(value: string, index: number): boolean {
+    const ch = value[index]!
+    if (this.escaped) {
+      this.escaped = false
+      this.firstClass = false
+      this.canRepeat = true
+      return true
     }
     if (ch === '\\') {
-      escaped = true
-      continue
+      this.escaped = true
+      return true
     }
-    if (inClass) {
-      if (ch === ']' && !firstClass) {
-        inClass = false
-        canRepeat = true
-      } else if (!(firstClass && ch === '^')) firstClass = false
-      continue
+    if (this.inClass) {
+      this.classCharacter(ch)
+      return true
     }
     if (ch === '[') {
-      inClass = true
-      firstClass = true
-      continue
+      this.inClass = true
+      this.firstClass = true
+      return true
     }
-    if (ch === '(') {
-      if (value[i + 1] === '?' && !/^[:=!<>#('Pimnsx-]/.test(value.slice(i + 2, i + 3)))
-        return false
-      depth++
-      canRepeat = false
-      continue
-    }
+    if (ch === '(') return this.openGroup(value, index)
     if (ch === ')') {
-      if (--depth < 0) return false
-      canRepeat = true
-      continue
+      this.canRepeat = true
+      return --this.depth >= 0
     }
     if (ch === '|') {
-      canRepeat = false
-      continue
+      this.canRepeat = false
+      return true
     }
-    if (ch === '?' && value[i - 1] === '(') {
-      canRepeat = true
-      continue
+    if (ch === '?' && value[index - 1] === '(') {
+      this.canRepeat = true
+      return true
     }
-    if (['*', '+', '?'].includes(ch) && !canRepeat) return false
-    canRepeat = true
+    if (['*', '+', '?'].includes(ch) && !this.canRepeat) return false
+    this.canRepeat = true
+    return true
   }
-  return !escaped && !inClass && depth === 0
+  get complete() {
+    return !this.escaped && !this.inClass && this.depth === 0
+  }
+}
+export function regexLexicallyValid(value: string): boolean {
+  if (/^(?:[?*+]|\{\d)/.test(value)) return false
+  const scanner = new RegexScanner()
+  for (let i = 0; i < value.length; i++) if (!scanner.accept(value, i)) return false
+  return scanner.complete
 }
 // The Mihomo logic parser counts every parenthesis, including regex escapes
 // and character classes. A regex leaf must not escape its enclosing range.
@@ -146,6 +157,6 @@ export function serverFilterCompatible(value: string): boolean {
   return (
     regexLexicallyValid(value) &&
     !/\(\?(?:[=!]|<[=!]|>|\(|#|')|(?:^|[^\\])\\[1-9]|(?:^|[^\\])\\k[<{']/.test(value) &&
-    !value.includes(String.fromCharCode(96))
+    !value.includes(String.fromCodePoint(96))
   )
 }

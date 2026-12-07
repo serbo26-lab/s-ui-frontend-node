@@ -59,9 +59,9 @@
   </div>
 </template>
 <script setup lang="ts">
+import { scalarText, type Value, type Path, type Key } from './model'
 import { computed } from 'vue'
 import { useVisualText } from './text'
-import type { Value, Path, Key } from './model'
 const props = defineProps<{ value: Value }>()
 const emit = defineEmits<{ change: [path: Path, value: Value]; invalid: [message: string] }>()
 const tr = useVisualText()
@@ -71,7 +71,7 @@ const entries = computed(() =>
     : Object.entries(props.value ?? {}).map(([key, value]) => ({ key, value: value as Value })),
 )
 function number(key: Key, value: unknown) {
-  const s = String(value ?? '')
+  const s = scalarText(value)
   const n = Number(s)
   if (!s.trim() || !Number.isFinite(n) || (Number.isInteger(n) && !Number.isSafeInteger(n))) {
     emit('invalid', tr('invalidNumber'))

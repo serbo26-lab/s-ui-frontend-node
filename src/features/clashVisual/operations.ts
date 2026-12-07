@@ -1,5 +1,6 @@
-import { isSeq, isMap, isScalar, isAlias, visit } from 'yaml'
+import { mapping } from './model'
 import {
+  scalarText,
   asList,
   asMap,
   readConfig,
@@ -13,6 +14,7 @@ import {
   type Value,
   type Mapping,
 } from './model'
+import { isSeq, isMap, isScalar, isAlias, visit } from 'yaml'
 export function changeExisting(source: string, path: Path, value: Value): string {
   if (getValue(readConfig(source), path) === undefined) throw new Error('Field does not exist')
   return setValue(source, path, value)
@@ -128,14 +130,7 @@ export function saveGroup(source: string, index: number, position: number, group
             next.forEach((v, i) => update([...path, i], prev[i], v))
             return
           }
-          if (
-            prev &&
-            next &&
-            typeof prev === 'object' &&
-            typeof next === 'object' &&
-            !Array.isArray(prev) &&
-            !Array.isArray(next)
-          ) {
+          if (mapping(prev) && mapping(next)) {
             for (const k of new Set([...Object.keys(prev), ...Object.keys(next)]))
               update([...path, k], prev[k], next[k])
             return
@@ -178,7 +173,7 @@ export function duplicateEntry(
       if (!isMap(clone) || typeof asMap(value).name !== 'string')
         throw new Error('Group requires a name')
       const used = new Set(names(config, noDefault))
-      const name = String(asMap(value).name)
+      const name = scalarText(asMap(value).name)
       let i = 2
       while (used.has(name + ' (' + i + ')')) i++
       clone.set('name', name + ' (' + i + ')')

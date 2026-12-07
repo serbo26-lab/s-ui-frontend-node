@@ -90,6 +90,10 @@ export function safeSubTarget(config: Mapping, path: Path, target: string): bool
   }
   return true
 }
+function exclusiveOptions(valid: string[], previous: string[]): string[] {
+  const added = valid.filter((o) => !previous.map((x) => x.toLowerCase()).includes(o))
+  return [added.length === 1 ? added[0]! : 'src']
+}
 export function normalizeOptions(
   type: string,
   options: string[],
@@ -100,8 +104,7 @@ export function normalizeOptions(
   const allowed = parameterChoices(type, [], config, value)
   const valid = distinct(options.map((o) => o.toLowerCase()).filter((o) => allowed.includes(o)))
   if (valid.includes('src') && valid.includes('no-resolve')) {
-    const added = valid.filter((o) => !previous.map((x) => x.toLowerCase()).includes(o))
-    return [added.length === 1 ? added[0]! : 'src']
+    return exclusiveOptions(valid, previous)
   }
   return valid
 }

@@ -121,11 +121,21 @@
           >
             <thead>
               <tr>
-                <th>dns</th>
-                <th>enable</th>
-                <th>enhanced-mode</th>
-                <th>nameserver</th>
-                <th>{{ tr('actions') }}</th>
+                <th scope="col">
+                  dns
+                </th>
+                <th scope="col">
+                  enable
+                </th>
+                <th scope="col">
+                  enhanced-mode
+                </th>
+                <th scope="col">
+                  nameserver
+                </th>
+                <th scope="col">
+                  {{ tr('actions') }}
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -169,16 +179,30 @@
         >
           <thead>
             <tr>
-              <th>#</th>
-              <th v-if="section === 'rules'">
+              <th scope="col">
+                #
+              </th>
+              <th
+                v-if="section === 'rules'"
+                scope="col"
+              >
                 {{ tr('type') }}
               </th>
-              <th>{{ tr(section === 'rules' ? 'condition' : 'name') }}</th>
-              <th>{{ tr(section === 'rules' ? 'target' : 'type') }}</th>
-              <th v-if="section === 'groups'">
+              <th scope="col">
+                {{ tr(section === 'rules' ? 'condition' : 'name') }}
+              </th>
+              <th scope="col">
+                {{ tr(section === 'rules' ? 'target' : 'type') }}
+              </th>
+              <th
+                v-if="section === 'groups'"
+                scope="col"
+              >
                 {{ tr('groupOutbounds') }}
               </th>
-              <th>{{ tr('actions') }}</th>
+              <th scope="col">
+                {{ tr('actions') }}
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -608,10 +632,7 @@
         </v-btn><v-btn
           color="error"
           variant="tonal"
-          @click="
-            discard = false
-            visible = false
-          "
+          @click="discardChanges"
         >
           {{ tr('close') }}
         </v-btn>
@@ -680,8 +701,9 @@
   </v-dialog>
 </template>
 <script setup lang="ts">
-import { computed, ref, watch, nextTick } from 'vue'
 import {
+  cloneValue,
+  scalarText,
   asList,
   asMap,
   getValue,
@@ -697,7 +719,13 @@ import {
   type Path,
   type Value,
   type Rule,
+  parseChildren,
+  parseCondition,
+  formatCondition,
+  formatChildren,
+  type Condition,
 } from './model'
+import { computed, ref, watch, nextTick } from 'vue'
 import {
   changeExisting,
   duplicateEntry,
@@ -715,14 +743,7 @@ import {
   normalizeOptions,
   safeSubTarget,
 } from './ruleChoices'
-import { useVisualText } from './text'
-import {
-  parseChildren,
-  parseCondition,
-  formatCondition,
-  formatChildren,
-  type Condition,
-} from './model'
+import { useVisualText, type Term } from './text'
 import {
   isLogical,
   toLogical,
@@ -805,15 +826,12 @@ const lists = computed(() => [
   ...Object.keys(asMap(config.value['sub-rules'])).map((value) => ({ title: value, value })),
 ])
 const totalRules = computed(() => ruleLists(config.value).reduce((n, l) => n + l.rules.length, 0))
-const path = computed<Path>(() =>
-  section.value === 'dns'
-    ? ['dns']
-    : section.value === 'groups'
-      ? ['proxy-groups']
-      : listName.value
-        ? ['sub-rules', listName.value]
-        : ['rules'],
-)
+const path = computed<Path>(() => {
+  if (section.value === 'dns') return ['dns']
+  if (section.value === 'groups') return ['proxy-groups']
+  if (listName.value) return ['sub-rules', listName.value]
+  return ['rules']
+})
 const items = computed(() => asList(getValue(config.value, path.value)))
 const rows = computed(() =>
   items.value.map((v, index) => ({
@@ -855,13 +873,12 @@ function mutate(op: (s: string) => string) {
   }
 }
 function memberSummary(g: Mapping) {
+  let source = ''
+  if (g['include-all'] === true) source = 'include-all'
+  else if (g['include-all-proxies'] === true) source = 'include-all-proxies'
   return (
     [
-      g['include-all'] === true
-        ? 'include-all'
-        : g['include-all-proxies'] === true
-          ? 'include-all-proxies'
-          : '',
+      source,
       g['include-all-providers'] === true ? 'include-all-providers' : '',
       ...strings(g.proxies),
       ...strings(g.use).map((x) => 'use: ' + x),
@@ -913,6 +930,10 @@ function saveYamlEditor(data: string) {
     })
   }
 }
+function discardChanges() {
+  discard.value = false
+  visible.value = false
+}
 function requestClose(open: boolean) {
   if (open) return
   if (draft.value !== baseline.value) discard.value = true
@@ -941,7 +962,7 @@ const positionTouched = ref(false)
 const editItems = computed(() => asList(getValue(config.value, editPath.value.slice(0, -1))))
 const maxPosition = computed(() => editItems.value.length + (adding.value ? 1 : 0))
 function changePosition(value: unknown) {
-  rulePosition.value = String(value ?? '')
+  rulePosition.value = scalarText(value)
   positionTouched.value = true
   editError.value = ''
 }
@@ -1037,17 +1058,33 @@ function readChildren(r: Rule): Condition[] {
   }
   return isLogical(r.type) ? (parseChildren(r.value) ?? []) : []
 }
+function singleCondition(children: Condition[]): string {
+  return children[0] ? formatCondition(children[0]) : ''
+}
 function setLogicalChildren(children: Condition[]) {
   logicalChildren.value = children
   if (ruleDraft.value) {
     ruleDraft.value.value =
-      ruleDraft.value.type === 'SUB-RULE'
-        ? children[0]
-          ? formatCondition(children[0])
-          : ''
-        : formatChildren(children)
+      ruleDraft.value.type === 'SUB-RULE' ? singleCondition(children) : formatChildren(children)
     editError.value = ''
   }
+}
+function changeCompoundToLeaf(old: Rule, next: Rule, type: string): boolean {
+  if (
+    (logicalChildren.value.length > 1 || logicalChildren.value.some((c) => isLogical(c.type))) &&
+    !confirm(tr('replaceCondition'))
+  )
+    return false
+  if (type !== 'MATCH') {
+    const wrapped =
+      old.type === 'SUB-RULE'
+        ? { ...old, type: 'AND', value: formatChildren(logicalChildren.value) }
+        : old
+    Object.assign(next, fromLogical(wrapped, type))
+  }
+  logicalChildren.value = []
+
+  return true
 }
 function selectRuleType(type: string) {
   const old = ruleDraft.value
@@ -1062,21 +1099,7 @@ function selectRuleType(type: string) {
     next.value = toLogical(old, type)
     next.options = []
     logicalChildren.value = readChildren(next)
-  } else if (isCompound(old.type)) {
-    if (
-      (logicalChildren.value.length > 1 || logicalChildren.value.some((c) => isLogical(c.type))) &&
-      !confirm(tr('replaceCondition'))
-    )
-      return
-    if (type !== 'MATCH') {
-      const wrapped =
-        old.type === 'SUB-RULE'
-          ? { ...old, type: 'AND', value: formatChildren(logicalChildren.value) }
-          : old
-      Object.assign(next, fromLogical(wrapped, type))
-    }
-    logicalChildren.value = []
-  }
+  } else if (isCompound(old.type) && !changeCompoundToLeaf(old, next, type)) return
   if (type === 'NETWORK' && !['tcp', 'udp'].includes(next.value.toLowerCase())) next.value = ''
   if (type === 'RULE-SET' && !Object.hasOwn(asMap(config.value['rule-providers']), next.value))
     next.value = ''
@@ -1155,13 +1178,11 @@ function removeDns() {
 const miniText = ref(''),
   miniError = ref('')
 let fromMini = false
-const miniSource = computed(() =>
-  editSection.value === 'rules'
-    ? rulePreview.value
-    : editSection.value === 'dns'
-      ? dnsPreview.value
-      : groupPreview.value,
-)
+const miniSource = computed(() => {
+  if (editSection.value === 'rules') return rulePreview.value
+  if (editSection.value === 'dns') return dnsPreview.value
+  return groupPreview.value
+})
 watch(
   editing,
   (open) => {
@@ -1182,42 +1203,40 @@ watch(
   },
   { flush: 'sync' },
 )
+function updateMiniRule(text: string) {
+  const parsed = canonicalRule(parseMiniRule(text))
+  // Preserve the restricted type list for new rules; legacy types remain
+  // editable if they were present in the original rule.
+  if (!typeChoices(config.value, originalRule.value?.type ?? '').includes(parsed.type))
+    throw new Error('Unsupported rule type')
+  if (adding.value && parsed.type === 'MATCH' && hasMatch.value)
+    throw new Error('MATCH already exists')
+  if (parsed.type === 'SUB-RULE' && !safeSubTarget(config.value, editPath.value, parsed.target))
+    throw new Error('Invalid SUB-RULE target')
+  if (
+    !targetChoices(
+      config.value,
+      props.noDefault,
+      parsed.type,
+      adding.value ? '' : (originalRule.value?.target ?? ''),
+      editPath.value,
+    ).includes(parsed.target)
+  )
+    throw new Error('Invalid rule target')
+  if (adding.value && !positionTouched.value && parsed.type !== ruleDraft.value?.type)
+    rulePosition.value = String(ruleInsertIndex(editItems.value, parsed.type) + 1)
+  ruleDraft.value = parsed
+  logicalChildren.value = readChildren(parsed)
+  editError.value = ''
+}
 function changeMiniText(event: Event) {
   const text = (event.target as HTMLTextAreaElement).value
   miniText.value = text
   fromMini = true
   try {
-    if (editSection.value === 'dns') {
-      updateDns(parseMiniDns(text))
-    } else if (editSection.value === 'groups') {
-      const parsed = parseMiniGroup(text)
-      updateGroup(parsed)
-    } else {
-      const parsed = canonicalRule(parseMiniRule(text))
-      // Preserve the restricted type list for new rules; legacy types remain
-      // editable if they were present in the original rule.
-      if (!typeChoices(config.value, originalRule.value?.type ?? '').includes(parsed.type))
-        throw new Error('Unsupported rule type')
-      if (adding.value && parsed.type === 'MATCH' && hasMatch.value)
-        throw new Error('MATCH already exists')
-      if (parsed.type === 'SUB-RULE' && !safeSubTarget(config.value, editPath.value, parsed.target))
-        throw new Error('Invalid SUB-RULE target')
-      if (
-        !targetChoices(
-          config.value,
-          props.noDefault,
-          parsed.type,
-          adding.value ? '' : (originalRule.value?.target ?? ''),
-          editPath.value,
-        ).includes(parsed.target)
-      )
-        throw new Error('Invalid rule target')
-      if (adding.value && !positionTouched.value && parsed.type !== ruleDraft.value?.type)
-        rulePosition.value = String(ruleInsertIndex(editItems.value, parsed.type) + 1)
-      ruleDraft.value = parsed
-      logicalChildren.value = readChildren(parsed)
-      editError.value = ''
-    }
+    if (editSection.value === 'dns') updateDns(parseMiniDns(text))
+    else if (editSection.value === 'groups') updateGroup(parseMiniGroup(text))
+    else updateMiniRule(text)
     miniError.value = ''
   } catch (e) {
     miniError.value = tr(
@@ -1300,8 +1319,8 @@ function openEdit(i: number) {
     ruleDraft.value = parseRule(item)
     logicalChildren.value = readChildren(ruleDraft.value)
   } else if (section.value === 'groups' && mapping(item)) {
-    groupDraft.value = JSON.parse(JSON.stringify(item)) as Mapping
-    originalGroup.value = JSON.parse(JSON.stringify(item)) as Mapping
+    groupDraft.value = cloneValue(item)
+    originalGroup.value = cloneValue(item)
     originalName.value = item.name
   } else {
     error.value = tr('unsafe')
@@ -1309,173 +1328,163 @@ function openEdit(i: number) {
   }
   editing.value = true
 }
-function saveEdit() {
-  if (miniError.value) return
-  try {
-    if (editSection.value === 'rules') {
-      const position = Number(rulePosition.value)
-      if (
-        !/^\d+$/.test(rulePosition.value) ||
-        !Number.isSafeInteger(position) ||
-        position < 1 ||
-        position > maxPosition.value
-      )
-        throw new Error(tr('invalidPosition') + maxPosition.value)
-      let value = rawDraft.value
-      if (ruleDraft.value?.structured && originalRule.value) {
-        const o = originalRule.value
-        if (adding.value || !o.structured || ruleChanged(ruleDraft.value, o)) {
-          const r = canonicalRule(ruleDraft.value)
-          if (adding.value) {
-            if (r.type === 'MATCH' && hasMatch.value) throw new Error(tr('existingMatch'))
-            if (
-              !ruleTypesAvailable.value.includes(r.type) ||
-              !targetChoices(config.value, props.noDefault, r.type, '', editPath.value).includes(
-                r.target,
-              )
-            )
-              throw new Error(tr('badRule'))
-          }
-          if (isCompound(r.type)) {
-            const normalized = readChildren(r)
-            if (
-              !validConditions(r.type, normalized, 0, config.value) ||
-              !allowedNestedTypes(normalized, config.value, readChildren(o))
-            )
-              throw new Error(tr('invalidCondition'))
-            if (impossibleConditions(r.type, normalized)) throw new Error(tr('contradiction'))
-            const roundTrip = readChildren(r)
-            if (!roundTrip.length || formatChildren(roundTrip) !== formatChildren(normalized))
-              throw new Error(tr('invalidCondition'))
-            if (r.type === 'SUB-RULE' && !safeSubTarget(config.value, editPath.value, r.target))
-              throw new Error(tr('badRule'))
-          } else if (r.type !== 'MATCH' && !validLeaf(r.type, r.value, r.options, config.value))
-            throw new Error(tr('invalidValue'))
-          if (
-            !targetChoices(
-              config.value,
-              props.noDefault,
-              r.type,
-              o.target,
-              editPath.value,
-            ).includes(r.target) ||
-            /[,\r\n]/.test(r.target)
-          )
-            throw new Error(tr('badRule'))
-          value = formatRule(r)
-          const parsed = parseRule(value)
-          if (
-            !parsed.structured ||
-            parsed.type !== r.type.trim() ||
-            parsed.target !== r.target.trim() ||
-            parsed.value !== (r.type === 'MATCH' ? '' : r.value.trim()) ||
-            JSON.stringify(parsed.options) !== JSON.stringify(r.options)
-          )
-            throw new Error(tr('badRule'))
-        }
-      }
-      if (value !== rawDraft.value || value !== originalRule.value?.raw) {
-        const candidate = parseRule(value)
-        if (
-          candidate.type === 'SUB-RULE' &&
-          !safeSubTarget(config.value, editPath.value, candidate.target)
-        )
-          throw new Error(tr('subCycle') + candidate.target)
-        if (isCompound(candidate.type)) {
-          const nodes = readChildren(candidate)
-          if (!candidate.structured || !validConditions(candidate.type, nodes, 0, config.value))
-            throw new Error(tr('invalidCondition'))
-          if (impossibleConditions(candidate.type, nodes)) throw new Error(tr('contradiction'))
-        }
-      }
-      if (adding.value) {
-        const result = insertRule(draft.value, editPath.value.slice(0, -1), value, position)
-        draft.value = result.source
-        query.value = ''
-        page.value = Math.floor(result.index / 40) + 1
-        highlight.value = result.index
-        void nextTick(() =>
-          document
-            .querySelector('.clash-visual tr[data-index="' + result.index + '"]')
-            ?.scrollIntoView({ block: 'nearest' }),
-        )
-      } else {
-        const changed = changeExisting(draft.value, editPath.value, value)
-        const index = position - 1
-        draft.value =
-          index === editIndex.value
-            ? changed
-            : moveValue(changed, editPath.value.slice(0, -1), editIndex.value, index)
-        if (index !== editIndex.value) {
-          query.value = ''
-          page.value = Math.floor(index / 40) + 1
-          highlight.value = index
-          void nextTick(() =>
-            document
-              .querySelector('.clash-visual tr[data-index="' + index + '"]')
-              ?.scrollIntoView({ block: 'nearest' }),
-          )
-        }
-      }
-    } else if (editSection.value === 'dns' && dnsDraft.value) {
-      if (adding.value || JSON.stringify(dnsDraft.value) !== JSON.stringify(dnsConfig.value)) {
-        const old = adding.value ? [] : dnsIssues(dnsConfig.value, config.value)
-        const invalid = dnsIssues(dnsDraft.value, config.value).find(
-          (f) =>
-            (f.level === 'error' || f.term === 'unknownParameter') &&
-            !old.some((o) => o.term === f.term && o.detail === f.detail && o.level === f.level),
-        )
-        if (invalid) throw new Error(tr(invalid.term) + invalid.detail)
-      }
-      draft.value = saveDns(draft.value, dnsDraft.value)
-    } else if (groupDraft.value) {
-      const position = Number(rulePosition.value)
-      if (
-        !/^\d+$/.test(rulePosition.value) ||
-        !Number.isSafeInteger(position) ||
-        position < 1 ||
-        position > maxPosition.value
-      )
-        throw new Error(tr('invalidPosition') + maxPosition.value)
-      if (
-        adding.value ||
-        JSON.stringify(groupDraft.value) !== JSON.stringify(originalGroup.value)
-      ) {
-        const issues = groupIssues(
+function editPosition(): number {
+  const position = Number(rulePosition.value)
+  if (
+    !/^\d+$/.test(rulePosition.value) ||
+    !Number.isSafeInteger(position) ||
+    position < 1 ||
+    position > maxPosition.value
+  )
+    throw new Error(tr('invalidPosition') + maxPosition.value)
+  return position
+}
+function focusRow(index: number) {
+  query.value = ''
+  page.value = Math.floor(index / 40) + 1
+  highlight.value = index
+  void nextTick(() =>
+    document
+      .querySelector('.clash-visual tr[data-index="' + index + '"]')
+      ?.scrollIntoView({ block: 'nearest' }),
+  )
+}
+function validateNewRule(rule: Rule) {
+  if (!adding.value) return
+  if (rule.type === 'MATCH' && hasMatch.value) throw new Error(tr('existingMatch'))
+  if (
+    !ruleTypesAvailable.value.includes(rule.type) ||
+    !targetChoices(config.value, props.noDefault, rule.type, '', editPath.value).includes(
+      rule.target,
+    )
+  )
+    throw new Error(tr('badRule'))
+}
+function validateCompound(rule: Rule, original?: Rule) {
+  const children = readChildren(rule)
+  if (!rule.structured || !validConditions(rule.type, children, 0, config.value))
+    throw new Error(tr('invalidCondition'))
+  if (original && !allowedNestedTypes(children, config.value, readChildren(original)))
+    throw new Error(tr('invalidCondition'))
+  if (impossibleConditions(rule.type, children)) throw new Error(tr('contradiction'))
+}
+function validateRuleTarget(rule: Rule, original: Rule) {
+  if (
+    !targetChoices(
+      config.value,
+      props.noDefault,
+      rule.type,
+      original.target,
+      editPath.value,
+    ).includes(rule.target) ||
+    /[,\r\n]/.test(rule.target)
+  )
+    throw new Error(tr('badRule'))
+}
+function formattedRule(rule: Rule): string {
+  const value = formatRule(rule),
+    parsed = parseRule(value)
+  const expectedValue = rule.type === 'MATCH' ? '' : rule.value.trim()
+  if (
+    !parsed.structured ||
+    parsed.type !== rule.type.trim() ||
+    parsed.target !== rule.target.trim() ||
+    parsed.value !== expectedValue ||
+    JSON.stringify(parsed.options) !== JSON.stringify(rule.options)
+  )
+    throw new Error(tr('badRule'))
+  return value
+}
+function editedRuleValue(): string {
+  const current = ruleDraft.value,
+    original = originalRule.value
+  if (!current?.structured || !original) return rawDraft.value
+  if (!adding.value && original.structured && !ruleChanged(current, original)) return rawDraft.value
+  const rule = canonicalRule(current)
+  validateNewRule(rule)
+  if (isCompound(rule.type)) {
+    validateCompound(rule, original)
+    if (rule.type === 'SUB-RULE' && !safeSubTarget(config.value, editPath.value, rule.target))
+      throw new Error(tr('badRule'))
+  } else if (rule.type !== 'MATCH' && !validLeaf(rule.type, rule.value, rule.options, config.value))
+    throw new Error(tr('invalidValue'))
+  validateRuleTarget(rule, original)
+  return formattedRule(rule)
+}
+function validateChangedRule(value: string) {
+  if (value === rawDraft.value && value === originalRule.value?.raw) return
+  const candidate = parseRule(value)
+  if (
+    candidate.type === 'SUB-RULE' &&
+    !safeSubTarget(config.value, editPath.value, candidate.target)
+  )
+    throw new Error(tr('subCycle') + candidate.target)
+  if (isCompound(candidate.type)) validateCompound(candidate)
+}
+function saveRuleEdit(position: number) {
+  const value = editedRuleValue()
+  validateChangedRule(value)
+  if (adding.value) {
+    const result = insertRule(draft.value, editPath.value.slice(0, -1), value, position)
+    draft.value = result.source
+    focusRow(result.index)
+    return
+  }
+  const changed = changeExisting(draft.value, editPath.value, value),
+    index = position - 1
+  draft.value =
+    index === editIndex.value
+      ? changed
+      : moveValue(changed, editPath.value.slice(0, -1), editIndex.value, index)
+  if (index !== editIndex.value) focusRow(index)
+}
+type ItemIssue = { level: 'error' | 'warning'; term: Term; detail: string }
+function rejectNewItemErrors(current: ItemIssue[], previous: ItemIssue[]) {
+  const invalid = current.find(
+    (f) =>
+      (f.level === 'error' || f.term === 'unknownParameter') &&
+      !previous.some(
+        (old) => old.term === f.term && old.detail === f.detail && old.level === f.level,
+      ),
+  )
+  if (invalid) throw new Error(tr(invalid.term) + invalid.detail)
+}
+function saveDnsEdit() {
+  const dns = dnsDraft.value
+  if (!dns) return
+  if (adding.value || JSON.stringify(dns) !== JSON.stringify(dnsConfig.value)) {
+    const previous = adding.value ? [] : dnsIssues(dnsConfig.value, config.value)
+    rejectNewItemErrors(dnsIssues(dns, config.value), previous)
+  }
+  draft.value = saveDns(draft.value, dns)
+}
+function saveGroupEdit(position: number) {
+  const group = groupDraft.value
+  if (!group) return
+  if (adding.value || JSON.stringify(group) !== JSON.stringify(originalGroup.value)) {
+    const previous = originalGroup.value
+      ? groupIssues(
           config.value,
           editIndex.value,
-          groupDraft.value,
+          originalGroup.value,
           props.noDefault,
           props.supportAll,
         )
-        const old = originalGroup.value
-          ? groupIssues(
-              config.value,
-              editIndex.value,
-              originalGroup.value,
-              props.noDefault,
-              props.supportAll,
-            )
-          : []
-        const invalid = issues.find(
-          (f) =>
-            (f.level === 'error' || f.term === 'unknownParameter') &&
-            !old.some((o) => o.term === f.term && o.detail === f.detail && o.level === f.level),
-        )
-        if (invalid) throw new Error(tr(invalid.term) + invalid.detail)
-      }
-      draft.value = saveGroup(draft.value, editIndex.value, position, groupDraft.value)
-      if (adding.value || position !== editIndex.value + 1) {
-        query.value = ''
-        page.value = Math.floor((position - 1) / 40) + 1
-        highlight.value = position - 1
-        void nextTick(() =>
-          document
-            .querySelector('.clash-visual tr[data-index="' + (position - 1) + '"]')
-            ?.scrollIntoView({ block: 'nearest' }),
-        )
-      }
-    }
+      : []
+    rejectNewItemErrors(
+      groupIssues(config.value, editIndex.value, group, props.noDefault, props.supportAll),
+      previous,
+    )
+  }
+  draft.value = saveGroup(draft.value, editIndex.value, position, group)
+  if (adding.value || position !== editIndex.value + 1) focusRow(position - 1)
+}
+function saveEdit() {
+  if (miniError.value) return
+  try {
+    if (editSection.value === 'rules') saveRuleEdit(editPosition())
+    else if (editSection.value === 'dns') saveDnsEdit()
+    else if (groupDraft.value) saveGroupEdit(editPosition())
     editing.value = false
     adding.value = false
     error.value = ''
@@ -1483,21 +1492,23 @@ function saveEdit() {
     editError.value = message(e)
   }
 }
+function sectionForPath(path: Path): 'rules' | 'groups' | 'dns' {
+  if (path[0] === 'dns') return 'dns'
+  if (path[0] === 'proxy-groups') return 'groups'
+  return 'rules'
+}
 function findingLabel(f: Finding) {
-  const index = typeof f.path.at(-1) === 'number' ? Number(f.path.at(-1)) + 1 : undefined
-  return (
-    (f.path[0] === 'dns'
-      ? 'DNS'
-      : f.path[0] === 'proxy-groups'
-        ? tr('groups')
-        : f.path[0] === 'sub-rules'
-          ? String(f.path[1])
-          : tr('rules')) + (index === undefined ? '' : ' #' + index)
-  )
+  const last = f.path.at(-1),
+    index = typeof last === 'number' ? last + 1 : undefined
+  let title = tr('rules')
+  if (f.path[0] === 'dns') title = 'DNS'
+  else if (f.path[0] === 'proxy-groups') title = tr('groups')
+  else if (f.path[0] === 'sub-rules') title = String(f.path[1])
+  return title + (index === undefined ? '' : ' #' + index)
 }
 async function jump(f: Finding) {
   checking.value = false
-  section.value = f.path[0] === 'dns' ? 'dns' : f.path[0] === 'proxy-groups' ? 'groups' : 'rules'
+  section.value = sectionForPath(f.path)
   listName.value = f.path[0] === 'sub-rules' ? String(f.path[1]) : ''
   query.value = ''
   const index = f.path.at(-1)
