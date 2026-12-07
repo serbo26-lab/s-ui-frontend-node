@@ -106,15 +106,39 @@
         md="6"
         lg="4"
       >
-        <v-select
-          v-model="rules"
-          :items="rulesIP"
-          chips
-          closable-chips
-          multiple
-          hide-details
-          :label="$t('pages.rules')"
-        />
+        <v-card
+          variant="outlined"
+          class="clash-rules-summary"
+        >
+          <v-btn
+            block
+            variant="text"
+            class="clash-rules-toggle"
+            :aria-expanded="rulesExpanded"
+            @click="rulesExpanded=!rulesExpanded"
+          >
+            <span>{{ $t('pages.rules') }} <span class="text-medium-emphasis">({{ ruleCount }})</span></span>
+            <v-spacer />
+            <v-icon
+              :icon="rulesExpanded?'mdi-chevron-up':'mdi-chevron-down'"
+              size="small"
+            />
+          </v-btn>
+          <div
+            v-if="rulesExpanded"
+            class="clash-rules-list"
+          >
+            <v-select
+              v-model="rules"
+              :items="rulesIP"
+              chips
+              closable-chips
+              multiple
+              hide-details
+              :label="$t('pages.rules')"
+            />
+          </div>
+        </v-card>
       </v-col>
     </v-row>
     <v-row>
@@ -160,6 +184,14 @@
     </v-row>
     <v-card-actions>
       <v-spacer />
+      <v-btn
+        variant="outlined"
+        prepend-icon="mdi-tune-variant"
+        :disabled="constructorDisabled"
+        @click="emit('openConstructor')"
+      >
+        {{ visualText('constructor') }}
+      </v-btn>
       <v-btn
         variant="outlined"
         hide-details
@@ -244,6 +276,10 @@ import { push } from 'notivue'
 import Editor from './Editor.vue'
 import yaml from 'yaml'
 import { i18n } from '@/locales'
+import { useVisualText } from '@/features/clashVisual/text'
+const visualText=useVisualText()
+defineProps<{constructorDisabled?:boolean}>()
+const emit=defineEmits<{openConstructor:[]}>()
 
 // Only the settings rows this form touches. The parent owns the whole
 // settings object and keeps the rest of it.
@@ -265,6 +301,7 @@ const model = defineModel<ClashSettings>('settings', { required: true })
 
 const enableEditor = ref(false)
 const menu = ref(false)
+const rulesExpanded = ref(false)
 
 const defaultConfig = {
   "mixed-port": 7890,
@@ -394,6 +431,8 @@ const tun = computed({
   set: (v:boolean) => { updateMetaJson({ ...(metaJson.value['tun'] as MetaJson | undefined), 'enable': v }, 'tun') },
 })
 
+const ruleCount = computed(()=>Array.isArray(metaJson.value.rules)?metaJson.value.rules.length:0)
+
 const rules = computed({
   get: (): string[] => {
     const current = metaJson.value.rules as string[]
@@ -450,3 +489,9 @@ function updateMetaJson(data:unknown, key:string) {
   metaJson.value = newMetaJson
 }
 </script>
+<style scoped>
+.clash-rules-summary{min-width:0}
+.clash-rules-toggle{justify-content:flex-start;letter-spacing:normal;text-transform:none;min-height:44px}
+.clash-rules-toggle :deep(.v-btn__content){width:100%;display:flex;gap:8px;align-items:center}
+.clash-rules-list{max-height:240px;overflow:auto;padding:8px 10px 10px;border-top:1px solid rgba(var(--v-border-color),var(--v-border-opacity))}
+</style>
