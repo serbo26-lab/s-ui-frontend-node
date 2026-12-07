@@ -18,7 +18,7 @@ const providerChoices: Record<string, Term> = { http: 'urlSource', file: 'fileSo
 const ruleChoices: Record<string, Term> = {
   DOMAIN: 'exactDomain', 'DOMAIN-SUFFIX': 'domainSuffix', 'DOMAIN-KEYWORD': 'domainKeyword', GEOIP: 'countryRule', GEOSITE: 'categoryRule',
   'DOMAIN-REGEX': 'domainRegex', 'DOMAIN-WILDCARD': 'domainWildcard',
-  'IP-CIDR': 'destinationIP', 'IP-CIDR6': 'destinationIP', 'SRC-IP-CIDR': 'sourceIP',
+  'IP-CIDR': 'destinationIP', 'IP-CIDR6': 'destinationIPv6', 'SRC-IP-CIDR': 'sourceIP',
   'DST-PORT': 'destinationPort', 'SRC-PORT': 'sourcePort', NETWORK: 'network',
   'RULE-SET': 'providers', 'SUB-RULE': 'subRules', MATCH: 'allRemaining',
   AND: 'allConditions', OR: 'anyCondition', NOT: 'notCondition',

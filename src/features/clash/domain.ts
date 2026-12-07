@@ -16,9 +16,9 @@ export const groupAdapters = ['Relay', 'Selector', 'Fallback', 'URLTest', 'LoadB
 export const actions = ['DIRECT', 'REJECT', 'REJECT-DROP', 'COMPATIBLE', 'PASS', 'PASS-RULE']
 export type MemberKind = 'connection' | 'group' | 'action' | 'unresolved'
 export interface Member { name: string; kind: MemberKind; type: string }
-export interface ProxySummary { name: string; type: string }
+interface ProxySummary { name: string; type: string }
 
-export function proxySummaries(config: Mapping): ProxySummary[] {
+function proxySummaries(config: Mapping): ProxySummary[] {
   return asList(config.proxies).map(asMap).flatMap(proxy => typeof proxy.name === 'string' && typeof proxy.type === 'string' ? [{ name: proxy.name, type: proxy.type }] : [])
 }
 
@@ -34,11 +34,11 @@ function addMember(entries: Map<string, Member>, member: Member) {
   entries.set(member.name, conflict ? { ...member, kind: 'unresolved' } : member)
 }
 
-export function memberCatalog(config: Mapping, noDefault: boolean, generated: ProxySummary[] = []): Member[] {
+export function memberCatalog(config: Mapping, noDefault: boolean): Member[] {
   const entries = new Map<string, Member>()
   const add = (member: Member) => addMember(entries, member)
   for (const name of actions) add({ name, kind: 'action', type: name })
-  for (const proxy of [...proxySummaries(config), ...generated]) {
+  for (const proxy of proxySummaries(config)) {
     add({ ...proxy, kind: proxyKind(proxy.type) })
   }
   for (const group of asList(config['proxy-groups']).map(asMap)) {
@@ -49,6 +49,14 @@ export function memberCatalog(config: Mapping, noDefault: boolean, generated: Pr
   }
   // Implicit GLOBAL is created after configured groups and cannot be their member.
   return [...entries.values()]
+}
+
+// Edit one picker without regrouping the ordered YAML list or losing unknown references.
+export function replaceMembers(current: string[], selected: string[], matches: (name: string) => boolean): string[] {
+  const wanted = new Set(selected)
+  const kept = current.filter(name => !matches(name) || wanted.has(name))
+  const present = new Set(kept)
+  return [...kept, ...selected.filter(name => !present.has(name))]
 }
 
 export function memberOptions(catalog: Member[], config: Mapping, owner: string, noDefault = true): Member[] {

@@ -36,20 +36,21 @@
         hide-details
         @update:model-value="include('include-all-proxies', Boolean($event))"
       />
+      <ClashNameFilter
+        v-if="editable('filter')"
+        :model-value="scalarText(value.filter)"
+        :label="tr('includeNames')"
+        @update:model-value="text('filter', $event)"
+      />
       <ClashGroupMembers
         v-if="editable('proxies')"
         :path="path"
         :value="value"
         :context="context"
-        :template="template"
         :no-default="noDefault"
-        :support-all="supportAll"
-        :default-udp="defaultUdp"
         @set="forwardSet"
         @remove="forwardRemove"
         @move="(p, a, b) => emit('move', p, a, b)"
-        @catalog="generated = $event"
-        @effective="effective = $event"
       />
       <template v-if="showProviders">
         <v-switch
@@ -169,7 +170,7 @@
 import { computed, ref, watch } from 'vue'
 import ClashTree from './ClashTree.vue'
 import ClashGroupMembers from './ClashGroupMembers.vue'
-import { memberCatalog, type ProxySummary } from './domain'
+import { memberCatalog } from './domain'
 import ClashGroupControls from './ClashGroupControls.vue'
 import ClashNameFilter from './ClashNameFilter.vue'
 import { additionalControls, behaviorControls, checkControls, filterControls, managedControlKeys } from './groupControls'
@@ -180,7 +181,7 @@ import { choiceTerm } from './workflow'
 import { editableGroupField, groupInclusionPatch, groupTypeDefaults } from './groupForm'
 import { scalarText } from './validationUtils'
 
-const props = defineProps<{ value: Mapping; path: Path; targets: string[]; context: Mapping; template: string; noDefault: boolean; supportAll: boolean; defaultUdp: boolean }>()
+const props = defineProps<{ value: Mapping; path: Path; targets: string[]; context: Mapping; noDefault: boolean }>()
 const emit = defineEmits<{
   set: [path: Path, value: Value]
   remove: [path: Path]
@@ -202,16 +203,14 @@ const strategies = computed(() => [
   { value: 'sticky-sessions', title: tr('stickySessions') },
 ])
 const editable = (key: string) => editableGroupField(key, props.value[key])
-const generated = ref<ProxySummary[]>([])
-const effective = ref<string[]>([])
-const catalog = computed(() => memberCatalog(props.context, props.noDefault, generated.value))
+const catalog = computed(() => memberCatalog(props.context, props.noDefault))
 const providerOptions = computed(() => Object.keys(asMap(props.context['proxy-providers'])))
 const providers = computed(() => strings(props.value.use))
 const allProxies = computed(() => props.value['include-all'] === true || props.value['include-all-proxies'] === true)
 const allProviders = computed(() => props.value['include-all'] === true || props.value['include-all-providers'] === true)
 const editableFlags = computed(() => ['include-all', 'include-all-proxies', 'include-all-providers'].every(editable))
 const showProviders = computed(() => providerOptions.value.length > 0 || Object.hasOwn(props.value, 'use') || allProviders.value || Object.hasOwn(props.value, 'include-all-providers'))
-const filterKeys = computed(() => ['filter', 'exclude-filter'].filter(editable))
+const filterKeys = computed(() => ['exclude-filter'].filter(editable))
 const managedKeys = computed(() => {
   const keys = ['name', 'type', 'proxies', 'use', ...managedControlKeys(props.value)]
   if (editableFlags.value) keys.push('include-all', 'include-all-proxies', 'include-all-providers')
@@ -233,7 +232,7 @@ function text(key: string, value: string) {
 }
 const protocolControls = filterControls.filter(field => field.key === 'exclude-type')
 const controlOptions = computed(() => ({
-  'default-selected': [...new Set([...strings(props.value.proxies), ...effective.value])],
+  'default-selected': strings(props.value.proxies),
   'empty-fallback': catalog.value.filter(member => member.kind === 'connection' || member.kind === 'action').map(member => policyOption(member.name)),
   strategy: strategies.value.filter(item => item.value !== 'round-robin' || !props.value['hash-key']),
   'hash-key': ['in-user'],
