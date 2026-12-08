@@ -3,27 +3,50 @@
 [English](README.md) | [Русский](README.ru.md)
 
 The frontend for [s-ui-node](https://github.com/serbo26-lab/s-ui-node), an
-independent fork of S-UI with remote nodes and optional IP control. It extends
-the original S-UI interface and uses the matching fork backend.
+independent fork of S-UI. It manages local inbounds, remote nodes, clients,
+subscriptions and optional IP control using the matching fork backend.
+The current base is S-UI 1.6.10; the panel and agents use ordinary sing-box.
 
 ## Differences from S-UI Frontend
 
 - **Nodes:** node cards, SSH setup and fingerprint confirmation, server recovery,
-  explicit agent updates, removal and operation status.
-- **Inbound templates and TLS:** reusable node inbounds, per-node settings,
+  explicit agent updates with rollback, removal and operation status.
+- **Templates, domains and TLS:** reusable node inbounds, per-node overrides,
   TLS/REALITY, DNS profiles, domains and certificate status.
-- **Clients:** separate node assignments, node links and QR codes, node traffic
-  charts, combined traffic quotas and Last online.
-- **IP control:** global settings, group limits, individual client overrides,
-  active IP counts and activity history. Works with local inbounds and nodes;
-  disabled by default.
-- **Separate modules:** Nodes and IP control components, state and translations
-  are kept in their own feature directories.
-- **NODES theme:** optional responsive layout, compact navigation and a browser
-  color palette. Used by default for fresh profiles; saved theme choices remain.
-  Light, Dark and System remain available.
+- **Node configuration:** desired JSON editing and a separate runtime view;
+  IPv4 address pools and rotation; optional node website settings.
+- **Clients:** direct and group node assignments, local and node connection links
+  and QR codes, node traffic charts, combined quotas and Last online.
+- **Subscriptions:** ordinary link subscriptions, sing-box JSON, Clash/Mihomo YAML
+  and Happ-compatible links. The client QR dialog offers subscription formats
+  and application import codes; the backend generates each client's connections.
+- **Clash/Mihomo editor:** visual rules, proxy groups and DNS in the Clash YAML
+  template. The standard YAML editor and separate sing-box JSON settings remain.
+- **IP control:** global settings, group limits, client overrides, active IP
+  counts and activity history. Works with local inbounds and nodes; disabled
+  by default.
+- **Backups:** full fork backup/restore and a separate reviewed export for
+  original S-UI 1.6.10.
+- **NODES theme:** responsive layout, compact navigation, client tiles/rows and
+  a browser color palette. Fresh profiles use NODES by default; saved theme
+  choices and Light, Dark and System remain available.
+- **Separate modules:** Nodes, IP control, backup export, the theme and the
+  Clash/Mihomo editor keep their feature code in dedicated directories.
 - **Fork identity:** the original S/box symbol with a Nodes wordmark, no donation
-  shortcut, and update notifications linked to this fork's backend releases.
+  shortcut, and update notifications for this fork's backend releases.
+
+## Subscriptions
+
+Choose the subscription format supported by the client's application. Nodes are
+part of those subscriptions and do not require a separate Clash-only delivery
+path. Format and protocol support still depend on the receiving application.
+The visual constructor edits Clash/Mihomo YAML only; it is one subscription tool
+within the panel. See [subscriptions](docs/subscriptions.md).
+
+## Development status
+
+The first independent release is being prepared. Release naming and distribution
+instructions remain to be agreed; development builds are not published releases.
 
 ## Installation
 
@@ -31,27 +54,21 @@ the original S-UI interface and uses the matching fork backend.
 
 ## Languages
 
-The panel and both added modules support:
-
-- English
-- فارسی (Farsi)
-- Tiếng Việt (Vietnamese)
-- 简体中文 (Simplified Chinese)
-- 繁體中文 (Traditional Chinese)
-- Русский (Russian)
+The panel and added modules support English, فارسی (Farsi), Tiếng Việt
+(Vietnamese), 简体中文 (Simplified Chinese), 繁體中文 (Traditional Chinese),
+and Русский (Russian).
 
 ## Related repositories and documentation
 
 - [Backend](https://github.com/serbo26-lab/s-ui-node)
-- [Nodes documentation](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/nodes.md)
-- [IP control documentation](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/ip-control.md)
-- [Clash visual editor](docs/clash-visual.md)
-- [Theme integration](docs/themes.md)
-- [Fork update behavior](docs/fork-updates.md)
-
-## Planned
-
-- Support choosing Xray as an optional proxy core alongside sing-box.
+- [Subscriptions](docs/subscriptions.md)
+- [Nodes](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/nodes.md)
+- [IP control](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/ip-control.md)
+- [Backup compatibility](docs/backup-compatibility.md)
+- [Clash/Mihomo visual editor](docs/clash-visual.md)
+- [Themes and client layouts](docs/themes.md)
+- [Fork updates](docs/fork-updates.md)
+- [Contributing](CONTRIBUTING.md)
 
 ## Original projects and license
 

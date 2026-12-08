@@ -1,4 +1,9 @@
-# Clash visual editor
+# Clash/Mihomo visual editor
+
+This editor belongs to the Clash/Mihomo YAML subscription settings. Ordinary
+link subscriptions and sing-box JSON use their own settings; see
+[client subscriptions](subscriptions.md). It edits client configuration, not
+server or node settings.
 
 Open **Settings → Clash → Constructor** to edit the subscription template.
 Rules, proxy groups and DNS share one YAML document. The original YAML editor
