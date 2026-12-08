@@ -5,7 +5,7 @@
 The frontend for [s-ui-node](https://github.com/serbo26-lab/s-ui-node), an
 independent fork of S-UI. It manages local inbounds, remote nodes, clients,
 subscriptions and optional IP control using the matching fork backend.
-The current base is S-UI 1.6.10; the panel and agents use ordinary sing-box.
+The current base is S-UI 1.6.10; the panel and agents use standard sing-box.
 
 ## Differences from S-UI Frontend
 
@@ -13,12 +13,13 @@ The current base is S-UI 1.6.10; the panel and agents use ordinary sing-box.
   explicit agent updates with rollback, removal and operation status.
 - **Templates, domains and TLS:** reusable node inbounds, per-node overrides,
   TLS/REALITY, DNS profiles, domains and certificate status.
-- **Node configuration:** desired JSON editing and a separate runtime view;
-  IPv4 address pools and rotation; optional node website settings.
+- **Node configuration:** a JSON editor for node inbounds, DNS, routing and
+  outbounds, with a separate read-only runtime view; IPv4 address pools and
+  rotation; optional node website settings.
 - **Clients:** direct and group node assignments, local and node connection links
   and QR codes, node traffic charts, combined quotas and Last online.
-- **Subscriptions:** ordinary link subscriptions, sing-box JSON, Clash/Mihomo YAML
-  and Happ-compatible links. The client QR dialog offers subscription formats
+- **Subscriptions:** link subscriptions with optional Base64 encoding, sing-box
+  JSON, Clash/Mihomo YAML and Happ-compatible links. The client QR dialog offers subscription formats
   and application import codes; the backend generates each client's connections.
 - **Clash/Mihomo editor:** visual rules, proxy groups and DNS in the Clash YAML
   template. The standard YAML editor and separate sing-box JSON settings remain.
@@ -27,9 +28,9 @@ The current base is S-UI 1.6.10; the panel and agents use ordinary sing-box.
   by default.
 - **Backups:** full fork backup/restore and a separate reviewed export for
   original S-UI 1.6.10.
-- **NODES theme:** responsive layout, compact navigation, client tiles/rows and
-  a browser color palette. Fresh profiles use NODES by default; saved theme
-  choices and Light, Dark and System remain available.
+- **NODES theme:** responsive layout, compact navigation, tile and table views for clients, and
+  a browser color palette. Fresh profiles use NODES by default. Existing theme
+  preferences are preserved; Light, Dark and System remain available.
 - **Separate modules:** Nodes, IP control, backup export, the theme and the
   Clash/Mihomo editor keep their feature code in dedicated directories.
 - **Fork identity:** the original S/box symbol with a Nodes wordmark, no donation
@@ -37,16 +38,21 @@ The current base is S-UI 1.6.10; the panel and agents use ordinary sing-box.
 
 ## Subscriptions
 
-Choose the subscription format supported by the client's application. Nodes are
-part of those subscriptions and do not require a separate Clash-only delivery
-path. Format and protocol support still depend on the receiving application.
-The visual constructor edits Clash/Mihomo YAML only; it is one subscription tool
-within the panel. See [subscriptions](docs/subscriptions.md).
+Choose the output supported by the client's application: connection links,
+sing-box JSON, Clash/Mihomo YAML, or Happ-compatible links. Each output combines
+the client's eligible local and node connections, subject to format and protocol
+support in that application.
+
+The client QR dialog provides subscription URLs, application import codes and
+individual links. Link subscriptions, sing-box JSON and Clash/Mihomo YAML have
+separate settings. The visual constructor edits the Clash/Mihomo YAML template.
+See [subscriptions](docs/subscriptions.md).
 
 ## Development status
 
-The first independent release is being prepared. Release naming and distribution
-instructions remain to be agreed; development builds are not published releases.
+The first independent release is in preparation. Its name, version and
+distribution instructions have not been finalized. Development builds are not
+published releases.
 
 ## Installation
 
@@ -63,6 +69,7 @@ and Русский (Russian).
 - [Backend](https://github.com/serbo26-lab/s-ui-node)
 - [Subscriptions](docs/subscriptions.md)
 - [Nodes](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/nodes.md)
+- [Node setup](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/nodes-interface.md)
 - [IP control](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/ip-control.md)
 - [Backup compatibility](docs/backup-compatibility.md)
 - [Clash/Mihomo visual editor](docs/clash-visual.md)
