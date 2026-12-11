@@ -1,119 +1,74 @@
 # Contributing to s-ui-frontend-node
 
-This guide covers the independent frontend fork and its matching
-[backend](https://github.com/serbo26-lab/s-ui-node). Submit changes to
-[serbo26-lab/s-ui-frontend-node](https://github.com/serbo26-lab/s-ui-frontend-node).
-Keep feature changes separate from synchronization with the original project.
+[English](CONTRIBUTING.md) | [Русский](CONTRIBUTING.ru.md)
 
-## Table of Contents
+Submit interface changes to
+[s-ui-frontend-node](https://github.com/serbo26-lab/s-ui-frontend-node) and coordinate API
+changes with its [backend](https://github.com/serbo26-lab/s-ui-node). Keep feature work
+separate from synchronization with the original project.
 
-- [Code of Conduct](#code-of-conduct)
-- [Getting Started](#getting-started)
-- [Development Setup](#development-setup)
-- [Project Structure](#project-structure)
-- [Code Style](#code-style)
-- [Submitting Changes](#submitting-changes)
-- [Reporting Issues](#reporting-issues)
+## Development environment
 
-## Code of Conduct
+Use Node.js 26 and the committed npm lockfile, matching CI:
 
-Please be respectful and constructive. This project is for personal learning and communication; do not use it for illegal purposes or in production without proper evaluation.
-
-## Getting Started
-
-1. **Fork** the repository on GitHub.
-2. **Clone** your fork locally:
-   ```bash
-   git clone https://github.com/serbo26-lab/s-ui-frontend-node.git
-   cd s-ui-frontend-node
-   ```
-3. Add the upstream remote (optional, for syncing):
-   ```bash
-   git remote add upstream https://github.com/alireza0/s-ui-frontend.git
-   ```
-
-## Development Setup
-
-### Prerequisites
-
-- Node.js 26, matching the CI workflow.
-- npm and the committed package-lock.json for reproducible dependencies.
-
-### Install dependencies
-
-```bash
+```sh
+git clone https://github.com/serbo26-lab/s-ui-frontend-node.git
+cd s-ui-frontend-node
 npm ci --ignore-scripts
-```
-
-### Run development server
-
-```bash
 npm run dev
-# or: yarn dev | pnpm dev | bun run dev
 ```
 
-The app will be available at the URL shown in the terminal (e.g. `http://localhost:5173`).
+Use the matching backend and a separate test profile. The development server's address is
+printed in the terminal. Do not use production credentials or nodes in development fixtures.
 
-### Build and lint
+## Project structure
 
-```bash
-# Type-check and build
+- `src/features/`: Nodes, IP control, backup export and the Clash/Mihomo editor.
+- `src/themes/nodes/`: NODES palette, presentation and translations.
+- `src/components/`, `src/layouts/`, `src/views/`: shared components, layouts,
+  dialogs and pages.
+- `src/locales/`: the original six panel languages.
+- `src/plugins/`, `src/router/`, `src/store/`, `src/types/`: application services,
+  navigation, state and types.
+
+## Code and documentation
+
+Follow Vue 3, TypeScript, EditorConfig and the repository's ESLint configuration. Use
+existing panel labels and components. Keep feature code and feature translations in their
+own directories, with small shared integration points. Preserve shared themes, unsaved
+values, keyboard behavior and Persian RTL.
+
+English Markdown pages use `name.md`; Russian translations use `name.ru.md`. Keep both
+complete, put a language selector after each title, and route document links to the reader's
+selected language. Preserve commands and technical names. Never commit real credentials,
+databases, subscription URLs, server addresses, private domains or client configurations.
+
+## Verification
+
+The frontend CI runs:
+
+```sh
+npm run lint -- --max-warnings=0
+npm run typecheck
+npm test
 npm run build
-
-# Lint and auto-fix
-npm run lint
 ```
 
-Make sure `npm run build` and `npm run lint` pass before submitting a pull request.
+Lint does not fix files automatically; use `npm run lint:fix` when needed. Check the
+affected UI with the matching backend. Include shared and NODES themes, narrow and wide
+layouts, all six languages, nested dialogs and unsaved form state. Static constructor checks
+do not replace execution in a client core.
 
-## Project Structure
+## Pull requests and issues
 
-- `src/` – Application source
-  - `features/` – Nodes, IP control, backup export and the Clash/Mihomo editor
-  - `themes/nodes/` – NODES palette, presentation and translations
-  - `components/` – Reusable Vue components (including `protocols/`, `tiles/`, `tls/`, `transports/`)
-  - `layouts/` – Layouts (`default/`) and modals (`modals/`)
-  - `views/` – Page-level views
-  - `locales/` – i18n translations (en, fa, ru, vi, zhcn, zhtw)
-  - `plugins/` – Vue plugins and utilities
-  - `router/` – Vue Router configuration
-  - `store/` – Pinia store and modules
-  - `types/` – TypeScript type definitions
-  - `styles/` – Global styles (e.g. SCSS)
+Create a focused branch from `main` and submit it to this fork's `main`. Keep the title and
+description brief and factual, coordinate backend dependencies and address review comments
+in the same branch. Do not submit fork-specific changes to the original repository
+automatically.
 
-## Code Style
-
-- **EditorConfig:** The project uses [EditorConfig](https://editorconfig.org). Use 2 spaces for indentation, trim trailing whitespace, and insert a final newline (see `.editorconfig`).
-- **ESLint:** We use ESLint with Vue 3 and TypeScript. Run `npm run lint` to check and fix.
-- **Vue:** Follow Vue 3 Composition API or Options API consistently within a file. Use TypeScript where it improves clarity.
-- **Naming:** Use clear, descriptive names for components, variables, and functions.
-
-## Submitting Changes
-
-1. Create a **branch** from `main` (or the current default branch):
-   ```bash
-   git checkout -b feature/your-feature-name
-   # or: fix/your-bug-description
-   ```
-2. Make your changes. Keep commits focused and messages clear (e.g. `feat: add X`, `fix: resolve Y`).
-3. Run the CI checks:
-   ```bash
-   npm run lint -- --max-warnings=0
-   npm run typecheck
-   npm test
-   npm run build
-   ```
-4. **Push** to your fork and open a **Pull Request** against `main` in `serbo26-lab/s-ui-frontend-node`.
-5. Describe what you changed and why. Reference any related issues.
-
-## Reporting Issues
-
-- **Bugs:** Use the [Bug report](.github/ISSUE_TEMPLATE/bug_report.md) template. Include steps to reproduce, expected vs actual behavior, and environment (OS, browser, version).
-- **Features:** Use the [Feature request](.github/ISSUE_TEMPLATE/feature_request.md) template.
-- **Questions:** Use the [Question](.github/ISSUE_TEMPLATE/question-template.md) template.
-
-Search existing issues first to avoid duplicates.
-
----
-
-Thank you for contributing.
+Use [bug reports](.github/ISSUE_TEMPLATE/bug_report.md), [feature
+requests](.github/ISSUE_TEMPLATE/feature_request.md) and
+[questions](.github/ISSUE_TEMPLATE/question-template.md). Include the frontend and backend
+versions and remove access information from logs and screenshots. See the backend's
+[security policy](https://github.com/serbo26-lab/s-ui-node/blob/main/SECURITY.md) for
+vulnerability reports.

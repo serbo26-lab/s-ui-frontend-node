@@ -1,25 +1,38 @@
-## Screenshots
+# Screenshots
 
-### Main
-!["main"](./media/main.png "main")
+[English](screenshots.md) | [Русский](screenshots.ru.md)
 
-### Inbounds
-![inbounds](./media/inbounds.png "inbounds")
+Reference images of the shared interface. The NODES theme and its client layouts are
+described in [Themes](docs/themes.md).
 
-### Clients
-![clients](./media/clients.png "clients")
+## Dashboard
 
-### Edit Client
-![edit-client](./media/edit-client.png "edit-client")
+![Dashboard](./media/main.png)
 
-### External Links
-![external-links](./media/ext-links.png "external-links")
+## Inbounds
 
-### DNS
-![dns](./media/dns.png "dns")
+![Inbounds](./media/inbounds.png)
 
-### Drag and Drop Rules
-![drag-and-drop](./media/drag-drop-rules.png "drag-and-drop")
+## Clients
 
-### Traffic Chart
-![traffic-chart](./media/traffic-chart.png "traffic-chart")
+![Clients](./media/clients.png)
+
+## Edit client
+
+![Edit client](./media/edit-client.png)
+
+## External links
+
+![External links](./media/ext-links.png)
+
+## DNS
+
+![DNS](./media/dns.png)
+
+## Drag and drop rules
+
+![Drag and drop rules](./media/drag-drop-rules.png)
+
+## Traffic chart
+
+![Traffic chart](./media/traffic-chart.png)

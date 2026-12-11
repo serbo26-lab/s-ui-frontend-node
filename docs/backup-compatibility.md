@@ -1,16 +1,18 @@
 # Backup compatibility
 
-Backup includes a separate **Export for S-UI** action. It requests a compatibility
-report from the backend and downloads an original **S-UI 1.6.10** SQLite backup
-only after review. Extension data are listed as omitted; unsupported configuration
-blocks export. Referenced certificate/key files require separate transfer.
+[English](backup-compatibility.md) | [Русский](backup-compatibility.ru.md)
 
-The original SQLite/full ZIP backup and Restore actions remain unchanged.
-Restore replaces the database and can change the panel's access address. A
-node-only client remains a client without local inbound assignments in original
-S-UI. Node management and IP control do not transfer to the original panel.
+Backup includes a separate **Export for S-UI** action. It requests a compatibility report
+from the backend and downloads an original **S-UI 1.6.10** SQLite backup only after review.
+Extension data are listed as omitted; unsupported configuration blocks export. Referenced
+certificate/key files require separate transfer.
 
-The export component and its six language files live under `src/features/backup`.
-Existing panel terminology is reused through linked translations. The backend
-owns projection, validation and snapshot consistency; the frontend does not
-rewrite configuration, credentials or subscriptions.
+The original SQLite/full ZIP backup and Restore actions remain unchanged. Restore replaces
+the database and can change the panel's access address. A node-only client remains a client
+without local inbound assignments in original S-UI. Node management and IP control do not
+transfer to the original panel.
+
+The export component and its six language files live under `src/features/backup`. Existing
+panel terminology is reused through linked translations. The backend owns projection,
+validation and snapshot consistency; the frontend does not rewrite configuration,
+credentials or subscriptions.
