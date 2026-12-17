@@ -1,0 +1,34 @@
+{
+  "warp": {
+    "chains": "链路",
+    "remove": "从所有客户端和链路中移除此配置？将保留注册信息。",
+    "remoteDns": "通过 WARP 解析 DNS",
+    "custom": "自定义",
+    "addresses": "用英文逗号分隔 IPv4 和 IPv6 地址",
+    "seconds": "间隔（秒）",
+    "customI1": "自定义 I1",
+    "domain": "I1 域名",
+    "needs": "请先创建 AWG 配置和节点。",
+    "pending": "保存客户端以应用分配和限制。",
+    "count": "注册数量",
+    "published": "已加入订阅",
+    "kept": "仅保存",
+    "view": "查看注册信息",
+    "errors": {
+      "invalid": "请检查配置字段。",
+      "domain": "请输入不含协议、端口和路径的域名。",
+      "dns": "检查用逗号分隔的 DNS 地址。远程解析需要可用的 IP。",
+      "profile": "请刷新配置列表。",
+      "tag": "输入唯一标签。",
+      "noise": "请输入非负整数，且 Jmin ≤ Jmax ≤ 65507。",
+      "mtu": "启用 IPv6 时为 1280–9000，否则为 576–9000。",
+      "endpoint": "请选择列表中的 Consumer WARP 地址和端口。",
+      "range": "输入递增的整数范围，例如 6-9。",
+      "initial": "无法生成 I1。请检查域名并重试。",
+      "keepalive": "请输入 1 到 65535 的整数。",
+      "reference": "刷新并检查配置或节点是否缺失或重复。",
+      "busy": "正在注册或配置已取消分配。请刷新客户端。",
+      "registration": "Cloudflare 注册失败。请检查连接并重试。"
+    }
+  }
+}

@@ -19,6 +19,7 @@
       "external_file": "外部檔案"
     },
     "tables": {
+      "warp": "WARP-AWG",
       "nodes": "@:nodes.title",
       "ip_control": "@:ipControl.title",
       "clients": "@:pages.clients",

@@ -1,3 +1,4 @@
+import { warpMessages } from '@/features/warp/locales'
 import { createI18n } from 'vue-i18n'
 import en from './en'
 import fa from './fa'
@@ -15,12 +16,12 @@ export const i18n = createI18n({
   locale: localStorage.getItem("locale") ?? 'en',
   fallbackLocale: 'en',
   messages: {
-    en: { ...withBackupMessages(en, 'en'), ...nodeMessages.en, ...ipMessages.en, ...backupMessages.en },
-    fa: { ...withBackupMessages(fa, 'fa'), ...nodeMessages.fa, ...ipMessages.fa, ...backupMessages.fa },
-    vi: { ...withBackupMessages(vi, 'vi'), ...nodeMessages.vi, ...ipMessages.vi, ...backupMessages.vi },
-    zhHans: { ...withBackupMessages(zhcn, 'zhHans'), ...nodeMessages.zhHans, ...ipMessages.zhHans, ...backupMessages.zhHans },
-    zhHant: { ...withBackupMessages(zhtw, 'zhHant'), ...nodeMessages.zhHant, ...ipMessages.zhHant, ...backupMessages.zhHant },
-    ru: { ...withBackupMessages(ru, 'ru'), ...nodeMessages.ru, ...ipMessages.ru, ...backupMessages.ru },
+    en: { ...withBackupMessages(en, 'en'), ...nodeMessages.en, ...ipMessages.en, ...backupMessages.en, ...warpMessages.en },
+    fa: { ...withBackupMessages(fa, 'fa'), ...nodeMessages.fa, ...ipMessages.fa, ...backupMessages.fa, ...warpMessages.fa },
+    vi: { ...withBackupMessages(vi, 'vi'), ...nodeMessages.vi, ...ipMessages.vi, ...backupMessages.vi, ...warpMessages.vi },
+    zhHans: { ...withBackupMessages(zhcn, 'zhHans'), ...nodeMessages.zhHans, ...ipMessages.zhHans, ...backupMessages.zhHans, ...warpMessages.zhHans },
+    zhHant: { ...withBackupMessages(zhtw, 'zhHant'), ...nodeMessages.zhHant, ...ipMessages.zhHant, ...backupMessages.zhHant, ...warpMessages.zhHant },
+    ru: { ...withBackupMessages(ru, 'ru'), ...nodeMessages.ru, ...ipMessages.ru, ...backupMessages.ru, ...warpMessages.ru },
   },
 })
 

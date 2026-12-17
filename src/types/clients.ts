@@ -15,6 +15,7 @@ export interface Client {
 	config?: Config
 	inbounds: number[]
   nodeinbounds?: number[]
+  warp_profiles?: number[]
   nodes?: number[]
   direct_nodes?: number[]
   group_nodes?: number[]
@@ -41,6 +42,7 @@ const defaultClient: Client = {
   name: "",
   config: {},
   inbounds: [],
+  warp_profiles: [],
   nodes: [],
   direct_nodes: [],
   links: [],

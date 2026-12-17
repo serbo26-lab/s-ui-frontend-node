@@ -51,10 +51,13 @@
             <v-tab value="dns">
               DNS
             </v-tab>
+            <v-tab value="chains">
+              {{ $t('warp.chains') }}
+            </v-tab>
           </v-tabs>
           <v-spacer />
           <v-btn
-            v-if="section !== 'dns' || !hasDns"
+            v-if="section !== 'chains' && (section !== 'dns' || !hasDns)"
             variant="outlined"
             prepend-icon="mdi-plus"
             :disabled="!!parseError || stale"
@@ -79,7 +82,7 @@
         </div>
         <v-divider class="mb-3" />
         <div
-          v-if="section !== 'dns'"
+          v-if="section !== 'dns' && section !== 'chains'"
           class="visual-search"
         >
           <v-text-field
@@ -98,6 +101,15 @@
             hide-details
           />
           <span class="text-caption">{{ filtered.length }} / {{ items.length }}</span>
+        </div>
+        <div
+          v-if="visible && !parseError && (section === 'chains' || addingChain)"
+          v-show="section === 'chains'"
+        >
+          <WarpChains
+            v-model="chainDraft"
+            v-model:adding="addingChain"
+          />
         </div>
         <v-alert
           v-if="parseError"
@@ -173,7 +185,7 @@
           </v-table>
         </template>
         <v-table
-          v-else
+          v-else-if="section !== 'chains'"
           class="visual-table"
           density="compact"
         >
@@ -312,7 +324,7 @@
           </tbody>
         </v-table>
         <v-pagination
-          v-if="section !== 'dns' && pages > 1"
+          v-if="section !== 'dns' && section !== 'chains' && pages > 1"
           v-model="page"
           :length="pages"
           :total-visible="5"
@@ -323,7 +335,7 @@
       <v-divider />
       <v-card-actions class="visual-footer">
         <span
-          v-if="draft !== baseline"
+          v-if="changed"
           class="text-caption text-medium-emphasis"
         >{{
           tr('changed')
@@ -337,7 +349,7 @@
         <v-btn
           color="primary"
           variant="tonal"
-          :disabled="draft === baseline || !!parseError || stale"
+          :disabled="!changed || addingChain || !!parseError || stale"
           @click="apply"
         >
           {{ tr('apply') }}
@@ -767,7 +779,12 @@ import { parseMiniRule, parseMiniGroup } from './miniYaml'
 import Editor from '@/components/Editor.vue'
 import { push } from 'notivue'
 import { i18n } from '@/locales'
-type Section = 'rules' | 'groups' | 'dns'
+import WarpChains from '@/features/warp/WarpChains.vue'
+type Section = 'rules' | 'groups' | 'dns' | 'chains'
+const chains = defineModel<string>('chains', { default: '[]' })
+const chainBaseline = ref('[]')
+const chainDraft = ref('[]')
+const addingChain = ref(false)
 const visible = defineModel<boolean>({ required: true })
 const source = defineModel<string>('source', { required: true })
 const props = defineProps<{ noDefault: boolean; supportAll: boolean }>()
@@ -775,6 +792,7 @@ const tr = useVisualText()
 const baseline = ref(''),
   draft = ref(''),
   error = ref('')
+const changed = computed(() => draft.value !== baseline.value || chainDraft.value !== chainBaseline.value || addingChain.value)
 const section = ref<Section>('rules'),
   listName = ref(''),
   query = ref<string | null>(''),
@@ -789,6 +807,7 @@ const checking = ref(false),
 const baselineOptions = ref({ noDefault: props.noDefault, supportAll: props.supportAll })
 const stale = computed(
   () =>
+    chains.value !== chainBaseline.value ||
     source.value !== baseline.value ||
     props.noDefault !== baselineOptions.value.noDefault ||
     props.supportAll !== baselineOptions.value.supportAll,
@@ -817,6 +836,8 @@ watch(
     pendingDelete.value = null
     drag.value = -1
     if (!open) return
+    chainDraft.value = chainBaseline.value = chains.value
+    addingChain.value = false
     baseline.value = source.value
     baselineOptions.value = { noDefault: props.noDefault, supportAll: props.supportAll }
     draft.value = source.value
@@ -944,11 +965,11 @@ function discardChanges() {
 }
 function requestClose(open: boolean) {
   if (open) return
-  if (draft.value !== baseline.value) discard.value = true
+  if (changed.value) discard.value = true
   else visible.value = false
 }
 function apply() {
-  if (stale.value || parseError.value) return
+  if (stale.value || parseError.value || addingChain.value) return
   let before: Mapping = {}
   try {
     before = readConfig(baseline.value)
@@ -960,6 +981,7 @@ function apply() {
     error.value = tr('newConfigError') + tr(errors[0]!.term) + errors[0]!.detail
     return
   }
+  chains.value = chainDraft.value
   source.value = draft.value
   baseline.value = draft.value
   visible.value = false

@@ -69,6 +69,7 @@
       <ClashVisualDialog
         v-model="visualOpen"
         v-model:source="settings.subClashExt"
+        v-model:chains="settings.warpChains"
         :no-default="settings.subClashNoDefGrp==='true'"
         :support-all="settings.subClashSprtAll==='true'"
       />
@@ -449,6 +450,7 @@ const settings = ref({
 	subCustomHeaders: "",
   subJsonExt: "",
   subClashExt: "",
+  warpChains: "[]",
   subClashNoDefGrp: "false",
   subClashSprtAll: "false",
   subClashUdp: "false",

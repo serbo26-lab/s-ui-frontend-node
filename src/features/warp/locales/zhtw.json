@@ -1,0 +1,34 @@
+{
+  "warp": {
+    "chains": "鏈路",
+    "remove": "從所有用戶端和鏈路移除此設定？將保留註冊資訊。",
+    "remoteDns": "透過 WARP 解析 DNS",
+    "custom": "自訂",
+    "addresses": "以半形逗號分隔 IPv4 和 IPv6 位址",
+    "seconds": "間隔（秒）",
+    "customI1": "自訂 I1",
+    "domain": "I1 網域",
+    "needs": "請先建立 AWG 設定和節點。",
+    "pending": "儲存用戶端以套用指派及限制。",
+    "count": "註冊數量",
+    "published": "已加入訂閱",
+    "kept": "僅儲存",
+    "view": "檢視註冊資訊",
+    "errors": {
+      "invalid": "請檢查設定欄位。",
+      "domain": "請輸入不含協定、連接埠和路徑的網域。",
+      "dns": "檢查以逗號分隔的 DNS 位址。遠端解析需要可用的 IP。",
+      "profile": "請重新載入設定清單。",
+      "tag": "輸入唯一標籤。",
+      "noise": "請輸入非負整數，且 Jmin ≤ Jmax ≤ 65507。",
+      "mtu": "啟用 IPv6 時為 1280–9000，否則為 576–9000。",
+      "endpoint": "請選擇清單中的 Consumer WARP 位址和連接埠。",
+      "range": "輸入遞增的整數範圍，例如 6-9。",
+      "initial": "無法產生 I1。請檢查網域並重試。",
+      "keepalive": "請輸入 1 到 65535 的整數。",
+      "reference": "重新整理並檢查設定或節點是否遺失或重複。",
+      "busy": "正在註冊或設定已取消指派。請重新整理用戶端。",
+      "registration": "Cloudflare 註冊失敗。請檢查連線並重試。"
+    }
+  }
+}
