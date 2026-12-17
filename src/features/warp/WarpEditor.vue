@@ -296,7 +296,7 @@ import { useI18n } from 'vue-i18n'
 import { post } from './api'
 import { numeric, rangeValid, splitDNS, type Profile } from './types'
 
-const props = defineProps<{ draft: Profile }>()
+const props = defineProps<{ draft: Profile; servers: string[] }>()
 const emit = defineEmits<{ close: []; saved: [] }>()
 const { t } = useI18n()
 const form = ref<{ validate(): Promise<{ valid: boolean }> }>()
@@ -304,7 +304,6 @@ const profile = props.draft
 const o = profile.options
 const dns = ref(o.custom_dns.join(', '))
 const saving = ref(false)
-const servers = ['engage.cloudflareclient.com', '162.159.192.1']
 const presets = ['Google', 'Cloudflare', 'Quad9', 'Custom'].map(name => ({
   title: name === 'Custom' ? t('warp.custom') : name, value: name.toLowerCase(),
 }))

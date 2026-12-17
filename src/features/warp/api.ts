@@ -7,6 +7,7 @@ export const post = (action: string, value: object) =>
 
 export function useProfiles() {
   const profiles = ref<Profile[]>([])
+  const servers = ref<string[]>([])
   const defaults = ref<Options>()
   const loading = ref(false)
   const failed = ref(false)
@@ -18,16 +19,17 @@ export function useProfiles() {
   async function fetchProfiles() {
     loading.value = true
     try {
-      const msg = await HttpUtils.get<{ profiles: Profile[]; defaults: Options }>('api/warp/profiles')
+      const msg = await HttpUtils.get<{ profiles: Profile[]; defaults: Options; servers: string[] }>('api/warp/profiles')
       failed.value = !msg.success || !msg.obj
       if (!failed.value) {
         profiles.value = msg.obj.profiles
         defaults.value = msg.obj.defaults
+        servers.value = msg.obj.servers
       }
     } finally {
       loading.value = false
     }
   }
   onMounted(load)
-  return { profiles, defaults, loading, failed, load }
+  return { profiles, defaults, servers, loading, failed, load }
 }

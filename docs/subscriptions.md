@@ -26,3 +26,7 @@ not additional configuration formats.
 Assign nodes to the client or its group separately from local inbounds. Only confirmed
 eligible node connections are published. Editing a client template does not change
 server-side inbound, DNS or routing configuration.
+
+## WARP-AWG
+
+[Client WARP-AWG](warp.md) adds numbered WireGuard proxies and optional node chains to Clash/Mihomo YAML. Direct connections remain available. Automatic groups exclude WARP and its chains.
