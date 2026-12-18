@@ -257,6 +257,7 @@ export default {
     clashUdp: "Enable UDP by default",
   },
   client: {
+    loadFailed: "Could not load this client.",
     name: "Name",
     desc: "Description",
     group: "Group",

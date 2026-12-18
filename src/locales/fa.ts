@@ -257,6 +257,7 @@ export default {
     clashUdp: "فعال‌سازی پیش‌فرض UDP",
   },
   client: {
+    loadFailed: "بارگذاری اطلاعات کاربر ممکن نشد.",
     name: "نام",
     desc: "شرح",
     group: "گروه",

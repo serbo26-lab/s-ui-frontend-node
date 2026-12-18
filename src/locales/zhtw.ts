@@ -257,6 +257,7 @@ export default {
     clashUdp: "預設啟用 UDP",
   },
   client: {
+    loadFailed: "無法載入此用戶端。",
     name: "名稱",
     desc: "說明",
     group: "群組",

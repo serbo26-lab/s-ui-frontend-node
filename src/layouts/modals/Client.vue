@@ -5,22 +5,39 @@
   >
     <v-card
       class="rounded-lg"
-      :loading="loading"
+      :loading="loadingRecord || saving"
     >
       <v-card-title>
-        {{ $t('actions.' + title) + " " + $t('objects.client') }}
+        {{ $t(id ? 'actions.edit' : 'actions.add') + " " + $t('objects.client') }}
       </v-card-title>
       <v-divider />
       <v-skeleton-loader
-        v-if="loading"
+        v-if="loadingRecord"
         class="mx-auto border"
         width="95%"
         type="card, text, divider, list-item-two-line"
       />
-      <v-card-text style="padding: 0 16px; overflow-y: scroll;">
+      <v-card-text v-else-if="loadFailed">
+        <v-alert
+          type="error"
+          variant="tonal"
+        >
+          {{ $t('client.loadFailed') }}
+          <v-btn
+            variant="text"
+            @click="reload"
+          >
+            {{ $t('nodes.retry') }}
+          </v-btn>
+        </v-alert>
+      </v-card-text>
+      <v-card-text
+        v-else-if="record"
+        style="padding: 0 16px; overflow-y: scroll;"
+      >
         <v-container
           style="padding: 0;"
-          :hidden="loading"
+          :hidden="saving"
         >
           <v-tabs
             v-model="tab"
@@ -389,7 +406,7 @@
             </v-window-item>
             <v-window-item value="warp">
               <WarpRegistrations
-                v-if="visible && !loading && tab === 'warp'"
+                v-if="visible && !saving && tab === 'warp'"
                 :client="client"
               />
             </v-window-item>
@@ -481,8 +498,8 @@
         <v-btn
           color="primary"
           variant="tonal"
-          :loading="loading"
-          :disabled="!ipLimitValid"
+          :loading="loadingRecord || saving"
+          :disabled="!record || !ipLimitValid"
           @click="saveChanges"
         >
           {{ $t('actions.save') }}
@@ -496,6 +513,7 @@
 import { createClient, randomConfigs, updateConfigs, Link, shuffleConfigs } from '@/types/clients'
 import DatePick from '@/components/DateTime.vue'
 import { HumanReadable } from '@/plugins/utils'
+import { useClientRecord } from '@/composables/useClientRecord'
 import Data from '@/store/modules/data'
 import { locale } from '@/locales'
 import type { PropType } from 'vue'
@@ -525,12 +543,12 @@ export default {
     groups: { type: Array as PropType<string[]>, required: true },
   },
   emits: ['close'],
+  setup(props) { return useClientRecord(props) },
   data() {
     return {
       client: createClient(),
       ipLimitValid: true,
-      title: "add",
-      loading: false,
+      saving: false,
       tab: "t1",
       clientConfig: <ClientConfig>{},
       links: <Link[]>[],
@@ -596,39 +614,28 @@ export default {
     percentColor() :string { return (this.client.up+this.client.down) >= this.client.volume ? 'error' : this.percent>90 ? 'warning' : 'success' },
   },
   watch: {
-    visible(newValue) {
-      if (newValue) {
-        this.updateData(this.$props.id)
-      }
+    record: {
+      immediate: true,
+      handler(value: ReturnType<typeof createClient> | undefined) {
+        this.saving = false
+        this.ipLimitValid = true
+        this.tab = "t1"
+        this.client = createClient(value)
+        this.clientConfig = this.client.config!
+        this.links = this.client.links?.filter(l => l.type === 'local') ?? []
+        this.extLinks = this.client.links?.filter(l => l.type === 'external') ?? []
+        this.subLinks = this.client.links?.filter(l => l.type === 'sub') ?? []
+      },
     },
   },
   methods: {
-    async updateData(id: number) {
-      if (id > 0) {
-        this.loading = true
-        const newData = await Data().loadClients(id)
-        this.client = createClient(newData)
-        this.title = "edit"
-        this.clientConfig = <ClientConfig>this.client.config
-        this.loading = false
-      }
-      else {
-        this.client = createClient()
-        this.title = "add"
-        this.clientConfig = randomConfigs('client')
-      }
-      this.links = this.client.links?.filter(l => l.type == 'local')?? []
-      this.extLinks = this.client.links?.filter(l => l.type == 'external')?? []
-      this.subLinks = this.client.links?.filter(l => l.type == 'sub')?? []
-      this.tab = "t1"
-      this.loading = false
-    },
     closeModal() {
-      this.updateData(0) // reset
       this.$emit('close')
     },
     async saveChanges() {
-      if (!this.$props.visible || !this.ipLimitValid) return
+      const record = this.record
+      if (!this.visible || !record || this.saving || !this.ipLimitValid) return
+      if ((this.client.id ?? 0) !== this.id) return
       // check duplicate name
       const isDuplicateName = Data().checkClientName(this.$props.id, this.client.name)
       if (isDuplicateName) return
@@ -637,7 +644,6 @@ export default {
       if (this.client.delayStart && !this.client.autoReset) this.client.expiry = 0
 
       // save data
-      this.loading = true
       this.client.config = updateConfigs(this.clientConfig, this.client.name)
       this.client.links = [
                         ...this.extLinks.filter(l => l.uri != ''),
@@ -646,9 +652,13 @@ export default {
       delete payload.nodeinbounds
       delete payload.group_nodes
       if (payload.direct_nodes !== undefined) delete payload.nodes
-      const success = await Data().save("clients", this.$props.id == 0 ? "new" : "edit", payload)
-      if (success) this.closeModal()
-      this.loading = false
+      this.saving = true
+      try {
+        const success = await Data().save("clients", this.id === 0 ? "new" : "edit", payload)
+        if (success && this.record === record) this.closeModal()
+      } finally {
+        if (this.record === record) this.saving = false
+      }
     },
     setDate(newDate:number){
       this.client.expiry = newDate

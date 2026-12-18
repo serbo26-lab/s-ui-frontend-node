@@ -6,11 +6,11 @@
     <v-card
       id="qrcode-modal"
       class="rounded-lg"
-      :loading="loading"
+      :loading="loadingRecord"
     >
       <v-card-title>
         <v-row>
-          <v-col>QrCode</v-col>
+          <v-col>{{ $t('a11y.qrCode') }}</v-col>
           <v-spacer />
           <v-col cols="auto">
             <v-icon
@@ -23,14 +23,28 @@
       </v-card-title>
       <v-divider />
       <v-skeleton-loader
-        v-if="loading"
+        v-if="loadingRecord"
         class="mx-auto border"
         width="80%"
         type="text, image, divider, text, image"
       />
+      <v-card-text v-else-if="loadFailed">
+        <v-alert
+          type="error"
+          variant="tonal"
+        >
+          {{ $t('client.loadFailed') }}
+          <v-btn
+            variant="text"
+            @click="reload"
+          >
+            {{ $t('nodes.retry') }}
+          </v-btn>
+        </v-alert>
+      </v-card-text>
       <v-card-text
+        v-else-if="record?.id"
         style="overflow-y: auto; padding: 0"
-        :hidden="loading"
       >
         <v-tabs
           v-model="tab"
@@ -139,7 +153,7 @@
             <NodeClientLinks
               v-slot="{ links: displayedLinks }"
               :client-id="id"
-              :active="visible && tab === 'link' && !!client.nodes?.length"
+              :active="visible && tab === 'link' && !!record.nodes?.length"
               :local-links="clientLinks"
             >
               <v-row
@@ -168,11 +182,11 @@
 <script lang="ts">
 import QrcodeVue from 'qrcode.vue'
 import NodeClientLinks from '@/features/nodes/components/NodeClientLinks.vue'
+import { useClientRecord } from '@/composables/useClientRecord'
 import Data from '@/store/modules/data'
 import Clipboard from 'clipboard'
 import { i18n } from '@/locales'
 import { push } from 'notivue'
-import { Client } from '@/types/clients'
 
 export default {
   components: { QrcodeVue, NodeClientLinks },
@@ -181,20 +195,19 @@ export default {
     visible: { type: Boolean, required: true },
   },
   emits: ['close'],
+  setup(props) { return useClientRecord(props) },
   data() {
     return {
       tab: "sub",
-      client: <Client>{},
-      loading: false,
     }
   },
   computed: {
     clientSub() {
-      return Data().subURI + this.client.name
+      return Data().subURI + (this.record?.name ?? '')
     },
     singbox() {
-      const url = Data().subURI + this.client.name + "?format=json"
-      return "sing-box://import-remote-profile?url=" +  encodeURIComponent(url) + "#" + this.client.name
+      const url = Data().subURI + (this.record?.name ?? '') + "?format=json"
+      return "sing-box://import-remote-profile?url=" +  encodeURIComponent(url) + "#" + (this.record?.name ?? '')
     },
     // Happ takes the subscription URL as it is, unencoded, after happ://add/.
     happ() {
@@ -205,7 +218,7 @@ export default {
       return "ghostlane://add/" + this.clientSub
     },
     clientLinks() {
-      return this.client.links?? []
+      return this.record?.links?? []
     },
     size() {
       if (window.innerWidth > 380) return 300
@@ -214,20 +227,11 @@ export default {
     }
   },
   watch: {
-    visible(v) {
-      if (v) {
-        this.tab = "sub"
-        this.load()
-      }
+    record() {
+      this.tab = "sub"
     },
   },
   methods: {
-    async load() {
-      this.loading = true
-      const newData = await Data().loadClients(this.$props.id)
-      this.client = newData
-      this.loading = false
-    },
     async copyToClipboard(txt:string) {
       if (navigator.clipboard?.writeText) {
         try {

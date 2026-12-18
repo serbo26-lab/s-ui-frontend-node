@@ -257,6 +257,7 @@ export default {
     clashUdp: "Bật UDP theo mặc định",
   },
   client: {
+    loadFailed: "Không thể tải thông tin khách hàng này.",
     name: "Tên",
     desc: "Mô tả",
     group: "Nhóm",

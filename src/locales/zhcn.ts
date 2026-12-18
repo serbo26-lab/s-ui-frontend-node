@@ -257,6 +257,7 @@ export default {
     clashUdp: "默认启用 UDP",
   },
   client: {
+    loadFailed: "无法加载此客户端。",
     name: "名称",
     desc: "描述",
     group: "组",

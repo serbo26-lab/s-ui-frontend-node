@@ -130,13 +130,11 @@ const Data = defineStore('Data', {
       }
       return <Inbound[]>[]
     },
-    async loadClients(id: number): Promise<Client> {
-      const options = id > 0 ? {id: id} : {}
-      const msg = await HttpUtils.get<{ clients: Client[] }>('api/clients', options)
-      if(msg.success) {
-        return <Client>msg.obj.clients[0]??{}
-      }
-      return <Client>{}
+    async loadClients(id: number): Promise<Client | undefined> {
+      if (!Number.isSafeInteger(id) || id <= 0) return
+      const msg = await HttpUtils.get<{ clients: Client[] }>('api/clients', { id })
+      const client = msg.success ? msg.obj?.clients?.[0] : undefined
+      return client?.id === id && client.name ? client : undefined
     },
     async save (object: string, action: string, data: unknown, initUsers?: number[]): Promise<boolean> {
       const postData = {
