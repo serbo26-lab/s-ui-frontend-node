@@ -71,31 +71,28 @@ const isCatchAll = (rule: RouteRule) =>
 // Remember where each category was, including when switching between
 // domains and IPs. New selectors belong before an unconditional fallback.
 export const setCategoryRuleSets = (rules: RouteRule[] | undefined, category: RuleCategory, tags: string[]): RouteRule[] => {
-  const domainSets = tags.filter((t) => !isIpRuleSet(t))
-  const ipSets = tags.filter(isIpRuleSet)
+  const pending = {
+    domains: tags.filter(tag => !isIpRuleSet(tag)),
+    ips: tags.filter(isIpRuleSet),
+  }
   const result: RouteRule[] = []
-  let domainPlaced = false
-  let ipPlaced = false
+  function place(kind: keyof typeof pending, at = result.length) {
+    if (!pending[kind].length) return
+    result.splice(at, 0, categoryRule(category, pending[kind]))
+    pending[kind] = []
+  }
+
   let insertAt = -1
-  for (const r of rules ?? []) {
-    if (!isCategoryRule(r, category)) {
-      result.push(r)
-      continue
-    }
-    const ipOnly = isIpCategoryRule(r)
-    if (!ipOnly && !domainPlaced) {
-      domainPlaced = true
-      if (domainSets.length > 0) result.push(categoryRule(category, domainSets))
-    } else if (ipOnly && !ipPlaced) {
-      ipPlaced = true
-      if (ipSets.length > 0) result.push(categoryRule(category, ipSets))
-    }
-    insertAt = result.length
+  for (const rule of rules ?? []) {
+    if (isCategoryRule(rule, category)) {
+      place(isIpCategoryRule(rule) ? 'ips' : 'domains')
+      insertAt = result.length
+    } else result.push(rule)
   }
   if (insertAt < 0) insertAt = result.findIndex(isCatchAll)
   if (insertAt < 0) insertAt = result.length
-  if (!domainPlaced && domainSets.length > 0) result.splice(insertAt++, 0, categoryRule(category, domainSets))
-  if (!ipPlaced && ipSets.length > 0) result.splice(insertAt, 0, categoryRule(category, ipSets))
+  place('ips', insertAt)
+  place('domains', insertAt)
   return sortRouteRules(result)
 }
 

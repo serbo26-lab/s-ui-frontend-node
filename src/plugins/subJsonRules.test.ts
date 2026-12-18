@@ -86,3 +86,13 @@ it('keeps a custom fallback last when adding or replacing a selector', () => {
   }
   expect(setCategoryRuleSets([ip, fallback], 'proxy', ['geosite-cn'])).toEqual([domain, fallback])
 })
+
+it('replaces repeated selectors only once and keeps rules for other destinations', () => {
+  const block = { rule_set: ['geosite-ads'], action: 'reject' }
+  const site = { rule_set: ['geosite-cn'], action: 'route', outbound: 'direct' }
+  const ip = { rule_set: ['geoip-cn'], action: 'route', outbound: 'direct' }
+  const saved = [site, block, site, ip, ip]
+  expect(setCategoryRuleSets(saved, 'direct', ['geosite-cn', 'geoip-cn'])).toEqual([site, block, ip])
+  expect(setCategoryRuleSets(saved, 'direct', [])).toEqual([block])
+  expect(saved).toEqual([site, block, site, ip, ip])
+})
