@@ -1,6 +1,9 @@
 <template>
   <div class="py-3">
-    <div>{{ $t('ipControl.limit') }} · {{ limit === 0 ? $t('unlimited') : limit ?? '—' }} ({{ source }})</div>
+    <v-row>
+      <v-col cols="6">{{ $t('ipControl.limit') }}</v-col>
+      <v-col cols="6">{{ limit === 0 ? $t('unlimited') : limit ?? '—' }} ({{ source }})</v-col>
+    </v-row>
     <v-alert
       v-if="pending"
       class="mt-3"
@@ -22,7 +25,7 @@
     >
       <v-divider class="my-3" />
       <div class="d-flex align-center flex-wrap ga-2">
-        <span>{{ title(id) }} · {{ $t('warp.count') }} {{ entries(id).filter(e => !e.error).length }}</span>
+        <span>{{ title(id) }}</span>
         <v-spacer />
         <v-progress-circular
           v-if="status?.busy.includes(id)"
@@ -46,6 +49,10 @@
           </v-btn>
         </template>
       </div>
+      <v-row class="mt-1">
+        <v-col cols="6">{{ $t('warp.count') }}</v-col>
+        <v-col cols="6">{{ entries(id).filter(e => !e.error).length }}</v-col>
+      </v-row>
       <v-list>
         <v-list-item
           v-for="entry in entries(id)"
@@ -59,6 +66,7 @@
             <v-btn
               v-if="!entry.error"
               icon="mdi-eye"
+              v-tooltip:top="$t('warp.view')"
               :aria-label="$t('warp.view')"
               @click="reveal(entry)"
             />
@@ -69,23 +77,27 @@
   </div>
   <v-dialog
     :model-value="!!detail"
-    max-width="640"
+    width="800"
+    transition="dialog-bottom-transition"
     scrollable
     @update:model-value="hide"
   >
-    <v-card :title="heading">
-      <v-card-text>
+    <v-card rounded="lg">
+      <v-card-title>{{ heading }}</v-card-title>
+      <v-divider class="flex-0-0-auto" />
+      <v-card-text class="pa-4">
         <v-text-field
           v-for="(value, key) in detail"
           :key="key"
           class="mb-2"
-          :model-value="String(value)"
-          :label="String(key)"
+          :model-value="Array.isArray(value) ? value.join(', ') : String(value)"
+          :label="fieldLabels[key] ?? key"
           dir="ltr"
           readonly
           hide-details
         />
       </v-card-text>
+      <v-divider class="flex-0-0-auto" />
       <v-card-actions>
         <v-spacer />
         <v-btn @click="hide">
@@ -114,6 +126,11 @@ const loadError = ref(false)
 const requesting = ref(false)
 const detail = ref<Record<string, unknown>>()
 const heading = ref('')
+const fieldLabels = computed<Record<string, string>>(() => ({
+  device_id: 'Device ID', access_token: 'Access Token', license_key: 'License Key',
+  private_key: t('types.wg.privKey'), peer_key: t('types.wg.pubKey'),
+  ip: 'IPv4', ipv6: 'IPv6', reserved: 'Reserved', host: t('out.addr'), port: t('out.port'),
+}))
 const selected = computed(() => props.client.warp_profiles ?? [])
 const ids = computed(() => [...new Set([...selected.value, ...(status.value?.entries.map(e => e.profile_id) ?? [])])])
 const limit = computed(() => control.config
@@ -132,7 +149,7 @@ const entries = (id: number) => status.value?.entries.filter(row => row.profile_
 const title = (id: number) => profiles.value.find(p => p.id === id)?.tag ?? 'WARP #' + id
 const busy = (id: number) => requesting.value || pending.value || status.value?.busy.includes(id)
 function state(row: Entry) {
-  if (row.error) return t('warp.errors.registration')
+  if (row.error) return t(row.error === 'rate_limited' ? 'warp.errors.rate_limited' : 'warp.errors.registration')
   return t(row.published ? 'warp.published' : 'warp.kept')
 }
 

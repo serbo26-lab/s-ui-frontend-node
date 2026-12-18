@@ -28,7 +28,8 @@
       "keepalive": "Use an integer from 1 to 65535.",
       "reference": "Refresh the list and check for missing or duplicate profiles and nodes.",
       "busy": "Registration in progress or profile unassigned. Refresh the client.",
-      "registration": "Cloudflare registration failed. Check connectivity and retry."
+      "registration": "Cloudflare registration failed. Check connectivity and retry.",
+      "rate_limited": "Cloudflare rate limit reached. Registrations will resume automatically after the waiting period."
     }
   }
 }

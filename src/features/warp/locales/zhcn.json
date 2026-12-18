@@ -28,7 +28,8 @@
       "keepalive": "请输入 1 到 65535 的整数。",
       "reference": "刷新并检查配置或节点是否缺失或重复。",
       "busy": "正在注册或配置已取消分配。请刷新客户端。",
-      "registration": "Cloudflare 注册失败。请检查连接并重试。"
+      "registration": "Cloudflare 注册失败。请检查连接并重试。",
+      "rate_limited": "已达到 Cloudflare 请求频率限制。等待结束后将自动继续注册。"
     }
   }
 }

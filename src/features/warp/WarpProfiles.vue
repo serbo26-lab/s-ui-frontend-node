@@ -41,7 +41,7 @@
         <v-btn
           v-tooltip:top="$t('actions.del')"
           :aria-label="$t('actions.del')"
-          icon="mdi-delete"
+          icon="mdi-file-remove"
           @click="removing = profile"
         />
       </v-card-actions>
@@ -56,10 +56,15 @@
     :model-value="!!removing"
     :persistent="saving"
     max-width="420"
+    scrollable
+    transition="dialog-bottom-transition"
     @update:model-value="removing = undefined"
   >
-    <v-card :title="removing?.tag">
+    <v-card rounded="lg">
+      <v-card-title>{{ $t('actions.del') }}</v-card-title>
+      <v-divider class="flex-0-0-auto" />
       <v-card-text>{{ $t('warp.remove') }}</v-card-text>
+      <v-divider class="flex-0-0-auto" />
       <v-card-actions>
         <v-spacer />
         <v-btn

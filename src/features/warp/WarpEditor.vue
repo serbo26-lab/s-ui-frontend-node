@@ -2,12 +2,15 @@
   <v-dialog
     :model-value="true"
     scrollable
-    max-width="840"
+    width="800"
+    transition="dialog-bottom-transition"
     :persistent="saving"
     @update:model-value="emit('close')"
   >
-    <v-card :title="($t(profile.id ? 'actions.edit' : 'actions.add')) + ' AWG'">
-      <v-card-text>
+    <v-card rounded="lg">
+      <v-card-title>{{ $t(profile.id ? 'actions.edit' : 'actions.add') }} AWG</v-card-title>
+      <v-divider class="flex-0-0-auto" />
+      <v-card-text class="pa-4">
         <v-form
           ref="form"
           :disabled="saving"

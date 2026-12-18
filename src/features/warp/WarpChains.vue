@@ -36,7 +36,10 @@
         hide-details
       />
     </v-col>
-    <v-col>
+    <v-col
+      cols="12"
+      sm="6"
+    >
       <v-select
         v-model="targets"
         multiple
@@ -49,12 +52,14 @@
     <v-col cols="auto">
       <v-btn
         icon="mdi-check"
+        v-tooltip:top="$t('actions.apply')"
         :aria-label="$t('actions.apply')"
         :disabled="!selected || !targets.length"
         @click="add"
       />
       <v-btn
         icon="mdi-close"
+        v-tooltip:top="$t('actions.close')"
         :aria-label="$t('actions.close')"
         @click="cancel"
       />
@@ -80,7 +85,10 @@
         @update:model-value="replace(profile, $event)"
       />
     </v-col>
-    <v-col>
+    <v-col
+      cols="12"
+      sm="6"
+    >
       <v-select
         :model-value="current(profile)"
         multiple
@@ -95,6 +103,7 @@
     </v-col>
     <v-col cols="auto">
       <v-btn
+        v-tooltip:top="$t('actions.del')"
         :aria-label="$t('actions.del')"
         icon="mdi-delete"
         @click="update(profile, [])"
