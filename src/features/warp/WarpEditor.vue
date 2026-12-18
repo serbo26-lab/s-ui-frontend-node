@@ -305,7 +305,8 @@ const { t } = useI18n()
 const form = ref<{ validate(): Promise<{ valid: boolean }> }>()
 const profile = props.draft
 const o = profile.options
-const dns = ref(o.custom_dns.join(', '))
+const original = { jc: o.jc, jmin: o.jmin, jmax: o.jmax, keepalive: o.keepalive }
+const dns = ref(o.custom_dns?.join(', ') ?? '')
 const saving = ref(false)
 const presets = ['Google', 'Cloudflare', 'Quad9', 'Custom'].map(name => ({
   title: name === 'Custom' ? t('warp.custom') : name, value: name.toLowerCase(),
@@ -318,10 +319,20 @@ function setNoise([jc, jmin, jmax]: readonly number[]) {
   Object.assign(o, { jc, jmin, jmax })
 }
 async function save() {
-  if (saving.value || !(await form.value?.validate())?.valid) return
+  if (saving.value) return
   saving.value = true
   try {
+    if (!(await form.value?.validate())?.valid) return
     const options = { ...o, port: Number(o.port), keepalive: Number(o.keepalive), custom_dns: splitDNS(dns.value) }
+    // A number field can be empty or fractional while editing. If its section
+    // was disabled, keep valid preferences but never send an undecodable value.
+    if (!o.persistent && !numeric(o.keepalive, 1, 65535)) options.keepalive = original.keepalive
+    if (!o.noise) {
+      for (const key of ['jc', 'jmin', 'jmax'] as const) {
+        const max = key === 'jc' ? 2147483647 : 65507
+        options[key] = numeric(o[key], 0, max) ? Number(o[key]) : original[key]
+      }
+    }
     if ((await post('save', { ...profile, options })).success) {
       emit('saved')
       emit('close')

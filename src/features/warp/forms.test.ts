@@ -68,7 +68,7 @@ it('localizes a provider pause and preserves an open detail across status pollin
   ] }
   vi.mocked(HttpUtils.get).mockImplementation(async (path: string) => {
     if (path === 'api/warp/profiles') return { success: true, msg: '', obj: { profiles, defaults: options, servers: [options.server] } }
-    if (path === 'api/warp/detail') return { success: true, msg: '', obj: { device_id: 'test-device', private_key: 'test-private', reserved: [1, 2, 3] } }
+    if (path === 'api/warp/detail') return { success: true, msg: '', obj: { device_id: 'test-device', private_key: 'test-private', public_key: 'test-public', peer_key: 'test-peer', reserved: [1, 2, 3] } }
     return { success: true, msg: '', obj: structuredClone(status) }
   })
   const client = createClient({ id: 1, warp_profiles: [1] })
@@ -87,9 +87,38 @@ it('localizes a provider pause and preserves an open detail across status pollin
   await vi.advanceTimersByTimeAsync(1500)
   await flushPromises()
   expect(fields().some(field => field.props('modelValue') === 'test-private')).toBe(true)
-  expect(fields().some(field => field.props('label') === 'private_key')).toBe(false)
+  for (const [value, key] of [['test-private', 'types.wg.privKey'], ['test-public', 'tls.pubKey'], ['test-peer', 'types.wg.pubKey']]) {
+    expect(fields().find(field => field.props('modelValue') === value)?.props('label')).toBe(i18n.global.t(key))
+  }
   await wrapper.setProps({ client: createClient({ id: 2, warp_profiles: [1] }) })
   expect(fields()).toHaveLength(0)
   wrapper.unmount()
   expect(vi.getTimerCount()).toBe(0)
+})
+
+it('keeps hidden numeric inputs decodable and submits once while validation is pending', async () => {
+  vi.mocked(HttpUtils.post).mockResolvedValue({ success: true, msg: '', obj: null })
+  const draft = structuredClone(profiles[0])
+  const validation = Promise.withResolvers<{ valid: boolean }>()
+  const validate = vi.fn().mockResolvedValueOnce({ valid: false }).mockReturnValueOnce(validation.promise)
+  const global = { ...globalOptions, stubs: { ...globalOptions.stubs,
+    VForm: { methods: { validate }, template: '<form><slot /></form>' },
+  } }
+  const wrapper = mount(WarpEditor, { props: { draft, servers: [options.server] }, global })
+  const save = wrapper.findAll('button').find(button => button.text() === i18n.global.t('actions.save'))!
+  await save.trigger('click')
+  await flushPromises()
+  expect(HttpUtils.post).not.toHaveBeenCalled()
+
+  Object.assign(draft.options, { jc: '', jmin: 1.5, jmax: 70, keepalive: -1 })
+  await Promise.all([save.trigger('click'), save.trigger('click')])
+  expect(HttpUtils.post).not.toHaveBeenCalled()
+  validation.resolve({ valid: true })
+  await flushPromises()
+  expect(validate).toHaveBeenCalledTimes(2)
+  expect(HttpUtils.post).toHaveBeenCalledTimes(1)
+  expect(HttpUtils.post).toHaveBeenCalledWith('api/warp/save', expect.objectContaining({
+    options: expect.objectContaining({ jc: 6, jmin: 10, jmax: 70, keepalive: 25, noise: false, persistent: false }),
+  }), expect.anything())
+  wrapper.unmount()
 })

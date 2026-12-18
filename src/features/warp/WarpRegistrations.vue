@@ -136,7 +136,7 @@ const detail = ref<Record<string, unknown>>()
 const heading = ref('')
 const fieldLabels = computed<Record<string, string>>(() => ({
   device_id: 'Device ID', access_token: 'Access Token', license_key: 'License Key',
-  private_key: t('types.wg.privKey'), peer_key: t('types.wg.pubKey'),
+  private_key: t('types.wg.privKey'), public_key: t('tls.pubKey'), peer_key: t('types.wg.pubKey'),
   ip: 'IPv4', ipv6: 'IPv6', reserved: 'Reserved', host: t('out.addr'), port: t('out.port'),
 }))
 const selected = computed(() => props.client.warp_profiles ?? [])
