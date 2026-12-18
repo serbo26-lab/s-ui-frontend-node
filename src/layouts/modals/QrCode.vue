@@ -6,11 +6,11 @@
     <v-card
       id="qrcode-modal"
       class="rounded-lg"
-      :loading="loading"
+      :loading="loadingRecord"
     >
       <v-card-title>
         <v-row>
-          <v-col>QrCode</v-col>
+          <v-col>{{ $t('a11y.qrCode') }}</v-col>
           <v-spacer />
           <v-col cols="auto">
             <v-icon
@@ -23,14 +23,28 @@
       </v-card-title>
       <v-divider />
       <v-skeleton-loader
-        v-if="loading"
+        v-if="loadingRecord"
         class="mx-auto border"
         width="80%"
         type="text, image, divider, text, image"
       />
+      <v-card-text v-else-if="loadFailed">
+        <v-alert
+          type="error"
+          variant="tonal"
+        >
+          {{ $t('client.loadFailed') }}
+          <v-btn
+            variant="text"
+            @click="reload"
+          >
+            {{ $t('nodes.retry') }}
+          </v-btn>
+        </v-alert>
+      </v-card-text>
       <v-card-text
+        v-else-if="record?.id"
         style="overflow-y: auto; padding: 0"
-        :hidden="loading"
       >
         <v-tabs
           v-model="tab"
@@ -49,7 +63,22 @@
           v-model="tab"
           style="margin-top: 10px;"
         >
-          <v-window-item value="sub">
+          <v-window-item
+            v-if="!clientSub"
+            value="sub"
+          >
+            <v-alert
+              type="warning"
+              variant="tonal"
+              class="ma-3"
+            >
+              {{ $t('client.invalidSubscription') }}
+            </v-alert>
+          </v-window-item>
+          <v-window-item
+            v-else
+            value="sub"
+          >
             <v-row>
               <v-col style="text-align: center;">
                 <v-chip>{{ $t('setting.sub') }}</v-chip><br>
@@ -103,7 +132,7 @@
             </v-row>
             <v-row>
               <v-col style="text-align: center;">
-                <v-chip>SING-BOX (scan only)</v-chip><br>
+                <v-chip>SING-BOX ({{ $t('client.scanOnly') }})</v-chip><br>
                 <QrcodeVue
                   :value="singbox"
                   :size="size"
@@ -114,7 +143,7 @@
             </v-row>
             <v-row>
               <v-col style="text-align: center;">
-                <v-chip>HAPP (scan only)</v-chip><br>
+                <v-chip>HAPP ({{ $t('client.scanOnly') }})</v-chip><br>
                 <QrcodeVue
                   :value="happ"
                   :size="size"
@@ -125,7 +154,7 @@
             </v-row>
             <v-row>
               <v-col style="text-align: center;">
-                <v-chip>GHOSTLANE (scan only)</v-chip><br>
+                <v-chip>GHOSTLANE ({{ $t('client.scanOnly') }})</v-chip><br>
                 <QrcodeVue
                   :value="ghostlane"
                   :size="size"
@@ -139,7 +168,7 @@
             <NodeClientLinks
               v-slot="{ links: displayedLinks }"
               :client-id="id"
-              :active="visible && tab === 'link' && !!client.nodes?.length"
+              :active="visible && tab === 'link' && !!record.nodes?.length"
               :local-links="clientLinks"
             >
               <v-row
@@ -147,7 +176,7 @@
                 :key="index"
               >
                 <v-col style="text-align: center;">
-                  <v-chip>{{ l.remark?? $t('client.' + l.type) }}</v-chip><br>
+                  <v-chip>{{ l.remark || $t('client.' + l.type) }}</v-chip><br>
                   <QrcodeVue
                     :value="l.uri"
                     :size="size"
@@ -168,11 +197,11 @@
 <script lang="ts">
 import QrcodeVue from 'qrcode.vue'
 import NodeClientLinks from '@/features/nodes/components/NodeClientLinks.vue'
+import { useClientRecord } from '@/composables/useClientRecord'
 import Data from '@/store/modules/data'
 import Clipboard from 'clipboard'
 import { i18n } from '@/locales'
 import { push } from 'notivue'
-import { Client } from '@/types/clients'
 
 export default {
   components: { QrcodeVue, NodeClientLinks },
@@ -181,20 +210,24 @@ export default {
     visible: { type: Boolean, required: true },
   },
   emits: ['close'],
+  setup(props) { return useClientRecord(props) },
   data() {
     return {
       tab: "sub",
-      client: <Client>{},
-      loading: false,
     }
   },
   computed: {
-    clientSub() {
-      return Data().subURI + this.client.name
+    clientSub(): string {
+      const name = this.record?.name
+      // The subscription handler accepts a single /:subid path segment.
+      if (!name || name.includes('/') || name === '.' || name === '..') return ''
+      const base = Data().subURI
+      if (!URL.canParse(base) || !['https:', 'http:'].includes(new URL(base).protocol)) return ''
+      return base + encodeURIComponent(name)
     },
     singbox() {
-      const url = Data().subURI + this.client.name + "?format=json"
-      return "sing-box://import-remote-profile?url=" +  encodeURIComponent(url) + "#" + this.client.name
+      const url = this.clientSub + '?format=json'
+      return 'sing-box://import-remote-profile?url=' + encodeURIComponent(url) + '#' + encodeURIComponent(this.record?.name ?? '')
     },
     // Happ takes the subscription URL as it is, unencoded, after happ://add/.
     happ() {
@@ -204,9 +237,6 @@ export default {
     ghostlane() {
       return "ghostlane://add/" + this.clientSub
     },
-    clientLinks() {
-      return this.client.links?? []
-    },
     size() {
       if (window.innerWidth > 380) return 300
       if (window.innerWidth > 330) return 280
@@ -214,20 +244,11 @@ export default {
     }
   },
   watch: {
-    visible(v) {
-      if (v) {
-        this.tab = "sub"
-        this.load()
-      }
+    record() {
+      this.tab = "sub"
     },
   },
   methods: {
-    async load() {
-      this.loading = true
-      const newData = await Data().loadClients(this.$props.id)
-      this.client = newData
-      this.loading = false
-    },
     async copyToClipboard(txt:string) {
       if (navigator.clipboard?.writeText) {
         try {

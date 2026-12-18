@@ -8,6 +8,7 @@ export interface Link {
 }
 
 export interface Client {
+  editRevision?: string
   ip_control?: ClientIPPolicy
   id?: number
 	enable: boolean
@@ -15,6 +16,7 @@ export interface Client {
 	config?: Config
 	inbounds: number[]
   nodeinbounds?: number[]
+  warp_profiles?: number[]
   nodes?: number[]
   direct_nodes?: number[]
   group_nodes?: number[]
@@ -36,11 +38,22 @@ export interface Client {
   onlineAt?: number
 }
 
+// A stale form may still show zero while the panel has already recorded
+// traffic. Only an explicit reset should clear the counters at save time.
+export function clientPayload(client: Client, resetTraffic = false) {
+  const payload = { ...client, preserveTraffic: client.id ? !resetTraffic : undefined }
+  delete payload.nodeinbounds
+  delete payload.group_nodes
+  if (payload.direct_nodes !== undefined) delete payload.nodes
+  return payload
+}
+
 const defaultClient: Client = {
   enable: true,
   name: "",
   config: {},
   inbounds: [],
+  warp_profiles: [],
   nodes: [],
   direct_nodes: [],
   links: [],

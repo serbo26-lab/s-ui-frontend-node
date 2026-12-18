@@ -1,4 +1,6 @@
 import api from './api'
+import { clientConflict } from './clientSave'
+import { savedRefreshRequired } from './saveResponse'
 import { i18n } from '@/locales'
 import router from '@/router'
 import { push } from 'notivue'
@@ -49,8 +51,21 @@ function _sessionExpired(status: number | undefined, msg: string | undefined): b
   return status === 401 || status === 403 || msg === "Invalid login"
 }
 
+// Native login replies can include the caller's address. Keep the retry
+// interval, but do not echo that address in the notification.
+function loginError(message: string): string {
+  const reason = message.replace(/^: /, '')
+  if (reason.startsWith('wrong user or password!')) return i18n.global.t('login.rejected')
+  const locked = /^too many failed attempts, try again in (\d{1,6}) minute\(s\)$/.exec(reason)
+  return locked ? i18n.global.t('login.locked', { minutes: locked[1] }) : message
+}
+
 function _handleMsg(msg: unknown): void {
   if (!isMsg(msg)) {
+    return
+  }
+  if (msg.success && msg.msg === savedRefreshRequired) {
+    push.warning({ message: i18n.global.t('savedRefresh.notice'), duration: 7000 })
     return
   }
   if(msg.msg){
@@ -138,7 +153,15 @@ const HttpUtils = {
     try {
         const resp = await api.post(url, data, options)
         msg = _respToMsg<T>(resp)
+        if (url === 'api/login' && !msg.success && typeof msg.msg === 'string') {
+          msg.msg = loginError(msg.msg)
+        }
     } catch (e: unknown) {
+        const response = (e as RequestError)?.response
+        if (url === 'api/save' && response?.status === 412 && response.data?.msg === clientConflict) {
+            push.error({ message: i18n.global.t('client.conflict'), duration: 10000 })
+            return _objectlessMsg<T>(false, clientConflict)
+        }
         if (axios.isCancel(e)) {
             return _objectlessMsg<T>(false, "")
         }

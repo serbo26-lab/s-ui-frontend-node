@@ -1,4 +1,8 @@
 <template>
+  <ConfigConflict
+    v-if="stale"
+    @reload="reload"
+  />
   <RuleVue
     v-model="ruleModal.visible"
     :visible="ruleModal.visible"
@@ -45,7 +49,10 @@
     @save="savePresetRulesets"
     @close="presetRulesetsModal.visible = false"
   />
-  <v-row class="nodes-page-toolbar">
+  <v-row
+    class="nodes-page-toolbar"
+    :inert="loading"
+  >
     <v-col
       class="nodes-toolbar-actions"
       cols="12"
@@ -130,11 +137,15 @@
     </v-col>
   </v-row>
   <PolicyWorkspace
+    v-if="ready"
     :enabled="isNodes"
     class="nodes-policy-workspace"
   >
     <template #config>
-      <v-row class="nodes-object-grid nodes-config">
+      <v-row
+        class="nodes-object-grid nodes-config"
+        :inert="loading"
+      >
         <v-col
           class="v-card-subtitle nodes-section-heading"
           cols="12"
@@ -248,7 +259,10 @@
       </v-row>
     </template>
     <template #library>
-      <v-row class="nodes-objects nodes-library">
+      <v-row
+        class="nodes-objects nodes-library"
+        :inert="loading"
+      >
         <v-col
           class="v-card-subtitle nodes-section-heading"
           cols="12"
@@ -256,8 +270,8 @@
           {{ $t('rule.ruleset') }}
         </v-col>
         <v-col
-          v-for="(item, index) in <any[]>rulesets"
-          :key="item.tag"
+          v-for="(item, index) in rulesets"
+          :key="rulesetCards.key(item)"
           cols="12"
           sm="4"
           md="3"
@@ -275,7 +289,7 @@
             <v-card-text>
               <v-row><v-col>{{ $t('ruleset.format') }}</v-col><v-col>{{ item.format }}</v-col></v-row>
               <v-row v-if="!isNodes || item.type === 'remote'">
-                <v-col>{{ $t('objects.outbound') }}</v-col><v-col>{{ item.http_client?.detour ?? '-' }}</v-col>
+                <v-col>{{ $t('objects.outbound') }}</v-col><v-col>{{ refDetour(item.http_client) ?? '-' }}</v-col>
               </v-row>
               <v-row v-if="!isNodes || item.type === 'remote'">
                 <v-col>{{ $t('actions.update') }}</v-col><v-col>{{ item.update_interval ?? '-' }}</v-col>
@@ -309,7 +323,7 @@
                 icon="mdi-file-remove"
                 style="margin-inline-start:0;"
                 color="warning"
-                @click="delRulesetOverlay[index] = true"
+                @click="rulesetCards.requestRemoval(item)"
               >
                 <v-icon /><v-tooltip
                   activator="parent"
@@ -318,9 +332,10 @@
                 />
               </v-btn>
               <v-overlay
-                v-model="delRulesetOverlay[index]"
+                :model-value="rulesetCards.confirming(item)"
                 contained
                 class="align-center justify-center"
+                @update:model-value="!$event && rulesetCards.cancelRemoval(item)"
               >
                 <v-card
                   :title="$t('actions.del')"
@@ -332,14 +347,14 @@
                     <v-btn
                       color="error"
                       variant="outlined"
-                      @click="delRuleset(index)"
+                      @click="rulesetCards.remove(item)"
                     >
                       {{ $t('yes') }}
                     </v-btn>
                     <v-btn
                       color="success"
                       variant="outlined"
-                      @click="delRulesetOverlay[index] = false"
+                      @click="rulesetCards.cancelRemoval(item)"
                     >
                       {{ $t('no') }}
                     </v-btn>
@@ -352,7 +367,10 @@
       </v-row>
     </template>
     <template #sequence>
-      <v-row class="nodes-object-grid nodes-objects nodes-sequence">
+      <v-row
+        class="nodes-object-grid nodes-objects nodes-sequence"
+        :inert="loading"
+      >
         <v-col
           class="v-card-subtitle nodes-section-heading"
           cols="12"
@@ -360,16 +378,17 @@
           {{ $t('pages.rules') }}
         </v-col>
         <v-col
-          v-for="(item, index) in <any[]>rules"
-          :key="item.id"
+          v-for="(item, index) in rules"
+          :key="ruleCards.key(item)"
           cols="12"
           sm="4"
           md="3"
           lg="2"
           :draggable="true"
-          @dragstart="onDragStart(index)"
+          @dragstart="ruleCards.startDrag(item)"
+          @dragend="ruleCards.endDrag"
           @dragover.prevent
-          @drop="onDrop(index)"
+          @drop.prevent="ruleCards.drop(item)"
         >
           <v-card
             rounded="xl"
@@ -429,7 +448,7 @@
                 icon="mdi-file-remove"
                 style="margin-inline-start:0;"
                 color="warning"
-                @click="delRuleOverlay[index] = true"
+                @click="ruleCards.requestRemoval(item)"
               >
                 <v-icon /><v-tooltip
                   activator="parent"
@@ -442,7 +461,7 @@
                 :aria-label="$t('actions.moveUp')"
                 icon="mdi-arrow-up"
                 :disabled="index == 0"
-                @click="moveRule(index, -1)"
+                @click="ruleCards.move(item, -1)"
               >
                 <v-icon /><v-tooltip
                   activator="parent"
@@ -455,7 +474,7 @@
                 icon="mdi-arrow-down"
                 style="margin-inline-start:0;"
                 :disabled="index == rules.length - 1"
-                @click="moveRule(index, 1)"
+                @click="ruleCards.move(item, 1)"
               >
                 <v-icon /><v-tooltip
                   activator="parent"
@@ -464,9 +483,10 @@
                 />
               </v-btn>
               <v-overlay
-                v-model="delRuleOverlay[index]"
+                :model-value="ruleCards.confirming(item)"
                 contained
                 class="align-center justify-center"
+                @update:model-value="!$event && ruleCards.cancelRemoval(item)"
               >
                 <v-card
                   :title="$t('actions.del')"
@@ -478,14 +498,14 @@
                     <v-btn
                       color="error"
                       variant="outlined"
-                      @click="delRule(index)"
+                      @click="ruleCards.remove(item)"
                     >
                       {{ $t('yes') }}
                     </v-btn>
                     <v-btn
                       color="success"
                       variant="outlined"
-                      @click="delRuleOverlay[index] = false"
+                      @click="ruleCards.cancelRemoval(item)"
                     >
                       {{ $t('no') }}
                     </v-btn>
@@ -507,17 +527,18 @@ import RuleConditions from '@/themes/nodes/components/RuleConditions.vue'
 import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
 import PresentationGroup from '@/themes/nodes/components/PresentationGroup'
 import PolicyWorkspace from '@/themes/nodes/components/PolicyWorkspace'
+import ConfigConflict from '@/components/ConfigConflict.vue'
+import { useConfigDraft } from '@/composables/useConfigDraft'
+import { usePolicyCards } from '@/composables/usePolicyCards'
 import Data from '@/store/modules/data'
-import { httpClientTags } from '@/plugins/httpClient'
-import { computed, ref, onBeforeMount } from 'vue'
+import { httpClientTags, refDetour } from '@/plugins/httpClient'
+import { computed, ref } from 'vue'
 import RuleVue from '@/layouts/modals/Rule.vue'
 import RulesetVue from '@/layouts/modals/Ruleset.vue'
 import RulesetImport from '@/layouts/modals/RulesetImport.vue'
 import RulesetPreset from '@/layouts/modals/RulesetPreset.vue'
 import RuleImport from '@/layouts/modals/RuleImport.vue'
-import { Config } from '@/types/config'
 import { actionKeys, logicalRule, rule, ruleset } from '@/types/rules'
-import { FindDiff } from '@/plugins/utils'
 
 const { isNodes } = useThemeSwitcher()
 
@@ -549,20 +570,11 @@ interface ImportedRouteBlock {
   final?: string
 }
 
-const oldConfig = ref({})
-const loading = ref(false)
 const actionMenu = ref(false)
-const appConfig = computed((): Config => {
-  return <Config> Data().config
-})
-
-onBeforeMount(async () => {
-  loading.value = true
-  while (Data().lastLoad == 0) {
-    await new Promise(resolve => setTimeout(resolve, 100))
-  }
-  oldConfig.value = JSON.parse(JSON.stringify(Data().config))
-  loading.value = false
+const { appConfig, stale, ready, reload, loading, stateChange, saveConfig } = useConfigDraft(config => {
+  config.route ??= { rules: [], rule_set: [] }
+  config.route.rules ??= []
+  config.route.rule_set ??= []
 })
 
 const routeMark = computed({
@@ -572,17 +584,6 @@ const routeMark = computed({
     else delete appConfig.value.route.default_mark
   }
 })
-
-const stateChange = computed(() => FindDiff.deepCompare(appConfig.value, oldConfig.value))
-
-const saveConfig = async () => {
-  loading.value = true
-  const success = await Data().save("config", "set", appConfig.value)
-  if (success) {
-    oldConfig.value = JSON.parse(JSON.stringify(Data().config))
-    loading.value = false
-  }
-}
 
 const clients = computed((): string[] => Data().clients.map(c => c.name))
 const route = computed((): RouteBlock => (appConfig.value.route as unknown as RouteBlock) ?? {})
@@ -618,8 +619,8 @@ const inboundTags = computed((): string[] => [
   ...(Data().endpoints?.filter(e => e.listen_port > 0).map(e => e.tag) ?? [])
 ])
 
-let delRuleOverlay = ref(new Array<boolean>)
-let delRulesetOverlay = ref(new Array<boolean>)
+const ruleCards = usePolicyCards(rules)
+const rulesetCards = usePolicyCards(rulesets)
 
 const ruleModal = ref({ visible: false, index: -1, data: "" })
 const showRuleModal = (index: number) => {
@@ -633,7 +634,6 @@ const saveRuleModal = (data:RuleEntry) => {
   else rules.value[ruleModal.value.index] = data
   ruleModal.value.visible = false
 }
-const delRule = (index: number) => { rules.value.splice(index, 1); delRuleOverlay.value[index] = false }
 
 const rulesetModal = ref({ visible: false, index: -1, data: "" })
 const showRulesetModal = (index: number) => {
@@ -646,27 +646,6 @@ const saveRulesetModal = (data:ruleset) => {
   if (rulesetModal.value.index == -1) rulesets.value.push(data)
   else rulesets.value[rulesetModal.value.index] = data
   rulesetModal.value.visible = false
-}
-const delRuleset = (index: number) => { rulesets.value.splice(index, 1); delRulesetOverlay.value[index] = false }
-
-// Dragging is mouse-only: HTML5 drag and drop never starts from a touch in
-// most mobile browsers, so the buttons are the way to reorder there (#1283).
-const moveRule = (index: number, delta: number) => {
-  const target = index + delta
-  if (target < 0 || target >= rules.value.length) return
-  const [item] = rules.value.splice(index, 1)
-  rules.value.splice(target, 0, item)
-}
-
-const draggedItemIndex = ref<number | null>(null)
-const onDragStart = (index: number) => { draggedItemIndex.value = index }
-const onDrop = (index: number) => {
-  if (draggedItemIndex.value !== null) {
-    const draggedItem = rules.value[draggedItemIndex.value]
-    rules.value.splice(draggedItemIndex.value, 1)
-    rules.value.splice(index, 0, draggedItem)
-    draggedItemIndex.value = null
-  }
 }
 
 const importRulesModal = ref({ visible: false })

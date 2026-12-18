@@ -31,7 +31,7 @@ const theme = computed(() =>{
 })
 
 const direction = computed(() => {
-  return vuetify.locale.isRtl ? 'rtl' : 'ltr'
+  return vuetify.locale.isRtl.value ? 'rtl' : 'ltr'
 })
 </script>
 

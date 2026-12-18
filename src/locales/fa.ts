@@ -169,6 +169,8 @@ export default {
     invalid: "باید یک آدرس http(s) باشد",
   },
   login: {
+    rejected: "نام کاربری یا رمز عبور اشتباه است.",
+    locked: "تعداد تلاش‌های ناموفق برای ورود بیش از حد مجاز است. {minutes} دقیقه دیگر دوباره تلاش کنید.",
     title: "ورود",
     username: "نام کاربری",
     unRules: "نام کاربری نمی‌تواند خالی باشد",
@@ -442,7 +444,7 @@ export default {
     vmess: {
       security: "امنیت",
       globalPadding: "لایه بندی کلی",
-      authLen: "رمزگذاری اندازه بسته",
+      authLen: "احراز اصالت طول بسته",
     },
     wg: {
       privKey: "کلید خصوصی",

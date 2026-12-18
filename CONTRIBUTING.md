@@ -24,6 +24,7 @@ printed in the terminal. Do not use production credentials or nodes in developme
 ## Project structure
 
 - `src/features/`: Nodes, IP control, backup export and the Clash/Mihomo editor.
+- `src/features/warp/` contains client WARP-AWG profiles and registration dialogs.
 - `src/themes/nodes/`: NODES palette, presentation and translations.
 - `src/components/`, `src/layouts/`, `src/views/`: shared components, layouts,
   dialogs and pages.
@@ -52,6 +53,18 @@ npm run lint -- --max-warnings=0
 npm run typecheck
 npm test
 npm run build
+```
+
+The build writes `dist/`. JavaScript and CSS filenames depend on their content.
+To compare two local Linux builds, use the same commit, clean dependencies and
+identical Node.js and npm versions. In the frontend directory, run the following
+after the first build. CI adds `SOURCE.json` separately to record its source pair.
+
+```sh
+manifest=$(mktemp)
+find dist -type f -print0 | sort -z | xargs -0 sha256sum > "$manifest"
+npm run build
+find dist -type f -print0 | sort -z | xargs -0 sha256sum | diff -u "$manifest" -
 ```
 
 Lint does not fix files automatically; use `npm run lint:fix` when needed. Check the

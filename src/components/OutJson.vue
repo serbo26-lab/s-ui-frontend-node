@@ -182,7 +182,7 @@
       :data="inData.out_json"
     />
     <AnyTls
-      v-if="type == inTypes.AnyTls"
+      v-if="type == inTypes.AnyTLS"
       :data="outJson"
       direction="out_json"
     />

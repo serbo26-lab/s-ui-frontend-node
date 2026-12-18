@@ -102,7 +102,7 @@
           v-model="tab"
           :align-tabs="isNodes ? 'start' : 'center'"
           :direction="isNodes && $vuetify.display.mdAndUp ? 'vertical' : 'horizontal'"
-          :show-arrows="isNodes ? true : undefined"
+          show-arrows
         >
           <v-tab value="nodes">
             {{ $t('nodes.title') }}
@@ -338,6 +338,7 @@
             <v-tabs
               v-if="isLiveNode"
               v-model="detailTab"
+              show-arrows
               density="compact"
               class="flex-shrink-0"
               fixed-tabs

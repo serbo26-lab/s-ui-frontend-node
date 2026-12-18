@@ -1,5 +1,5 @@
 <template>
-  <v-card subtitle="ShadowTls">
+  <v-card subtitle="ShadowTLS">
     <v-row>
       <v-col
         cols="12"

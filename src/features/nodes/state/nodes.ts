@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import HttpUtils from '@/plugins/httputil'
+import { savedData, type SaveResult } from '@/plugins/saveResponse'
 import type {
   NodesBundle,
   NodeAgentUpdate,
@@ -144,6 +145,10 @@ export default defineStore('Nodes', {
       }
     },
     setBundle(bundle: NodesBundle) {
+      if (!Array.isArray(bundle?.nodes) || !Array.isArray(bundle.nodetemplates) || !Array.isArray(bundle.nodeinbounds)) {
+        this.failed = true
+        return
+      }
       this.agentupdates = bundle.agentupdates ?? []
       this.nodes = bundle.nodes
       this.templates = bundle.nodetemplates
@@ -186,19 +191,28 @@ export default defineStore('Nodes', {
       this.writes++
       const session = requestSession
       try {
-        const msg = await HttpUtils.post<NodesBundle>(endpoint, payload)
+        const msg = await HttpUtils.post<SaveResult<NodesBundle>>(endpoint, payload)
         if (session !== requestSession) return false
-        if (msg.success) {
-          this.setBundle(msg.obj)
+        if (!msg.success) {
+          this.lastSaveError = msg.msg
+          return false
+        }
+        const updated = savedData(msg)
+        if (updated) {
+          this.setBundle(updated)
           push.success({ message: i18n.global.t('nodes.saved') })
-        } else this.lastSaveError = msg.msg
-        return msg.success
+          return true
+        }
       } catch {
         if (session === requestSession) this.lastSaveError = i18n.global.t('nodes.saveFailed')
         return false
       } finally {
         if (session === requestSession) this.writes = Math.max(0, this.writes - 1)
       }
+      // Allow the GET after releasing the write counter. Keep the existing
+      // bundle and offer a retry of the read when the refresh is unavailable.
+      await this.refreshAfterProvision(session)
+      return session === requestSession
     },
     async loadResources() {
       if (this.resourcesLoading || this.writes) return

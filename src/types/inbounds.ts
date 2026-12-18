@@ -21,7 +21,7 @@ export const InTypes = {
   TUIC: 'tuic',
   Hysteria2: 'hysteria2',
   VLESS: 'vless',
-  AnyTls: 'anytls',
+  AnyTLS: 'anytls',
   Tun: 'tun',
   Redirect: 'redirect',
   TProxy: 'tproxy',
@@ -256,7 +256,7 @@ const defaultValues: Record<InType, Inbound> = {
   hysteria2: <Hysteria2>{ type: InTypes.Hysteria2, tls_id: 0 },
   vless: <VLESS>{ type: InTypes.VLESS, tls_id: 0, transport: {} },
   // No padding_scheme: empty means the core default, which follows the library.
-  anytls: <AnyTls>{ type: InTypes.AnyTls, tls_id: 0 },
+  anytls: <AnyTls>{ type: InTypes.AnyTLS, tls_id: 0 },
   tun: <Tun>{ type: InTypes.Tun, mtu: 9000, stack: 'system', udp_timeout: '5m', auto_route: false },
   redirect: <Redirect>{ type: InTypes.Redirect },
   tproxy: <TProxy>{ type: InTypes.TProxy },

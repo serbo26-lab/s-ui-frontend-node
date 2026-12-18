@@ -29,6 +29,7 @@ npm run dev
 ## Структура проекта
 
 - `src/features/`: ноды, контроль IP, экспорт бекапов и редактор Clash/Mihomo.
+- В `src/features/warp/` находятся профили WARP-AWG и диалоги регистрации клиентов.
 - `src/themes/nodes/`: палитра, оформление и переводы NODES.
 - `src/components/`, `src/layouts/`, `src/views/`: общие компоненты, макеты,
   диалоги и страницы.
@@ -62,6 +63,19 @@ npm run lint -- --max-warnings=0
 npm run typecheck
 npm test
 npm run build
+```
+
+Сборка создаёт каталог `dist/`. Имена файлов JavaScript и CSS зависят от содержимого.
+Для сравнения двух локальных сборок Linux используйте один коммит, чистую установку
+зависимостей и одинаковые версии Node.js и npm. Выполните в каталоге интерфейса
+после первой сборки следующие команды. В CI файл `SOURCE.json` с ревизиями
+исходного кода добавляется отдельным шагом.
+
+```sh
+manifest=$(mktemp)
+find dist -type f -print0 | sort -z | xargs -0 sha256sum > "$manifest"
+npm run build
+find dist -type f -print0 | sort -z | xargs -0 sha256sum | diff -u "$manifest" -
 ```
 
 Lint не исправляет файлы автоматически; при необходимости используйте `npm run lint:fix`.

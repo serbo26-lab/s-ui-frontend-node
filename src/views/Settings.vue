@@ -25,13 +25,35 @@
       </v-tab>
     </v-tabs>
     <v-card-text>
+      <v-alert
+        v-if="refreshPending"
+        class="mb-4"
+        type="warning"
+        variant="tonal"
+        :text="$t('savedRefresh.notice')"
+      />
       <v-row
         class="nodes-page-toolbar"
         align="center"
         justify="center"
         style="margin-bottom: 10px;"
       >
-        <v-col cols="auto">
+        <v-col
+          v-if="!ready"
+          cols="auto"
+        >
+          <v-btn
+            color="primary"
+            :loading="loading"
+            @click="loadData"
+          >
+            {{ $t('savedRefresh.refresh') }}
+          </v-btn>
+        </v-col>
+        <v-col
+          v-else
+          cols="auto"
+        >
           <v-btn
             color="primary"
             :loading="loading"
@@ -46,7 +68,7 @@
             variant="outlined"
             color="warning"
             :loading="loading"
-            :disabled="stateChange"
+            :disabled="!ready || stateChange"
             @click="restartApp"
           >
             {{ $t('actions.restartApp') }}
@@ -59,7 +81,7 @@
             variant="outlined"
             :color="maintenance ? 'success' : 'error'"
             :loading="loading"
-            :disabled="stateChange"
+            :disabled="!ready || stateChange"
             @click="toggleMaintenance"
           >
             {{ maintenance ? $t('actions.startCore') : $t('actions.stopCore') }}
@@ -69,6 +91,7 @@
       <ClashVisualDialog
         v-model="visualOpen"
         v-model:source="settings.subClashExt"
+        v-model:chains="settings.warpChains"
         :no-default="settings.subClashNoDefGrp==='true'"
         :support-all="settings.subClashSprtAll==='true'"
       />
@@ -80,7 +103,10 @@
         class="mb-4"
         :text="$t('setting.maintenanceOnHint')"
       />
-      <v-window v-model="tab">
+      <v-window
+        v-model="tab"
+        :inert="!ready || loading"
+      >
         <v-window-item value="t1">
           <v-row>
             <v-col
@@ -160,6 +186,19 @@
                 v-model="settings.webURI"
                 :label="$t('setting.webUri')"
                 hide-details
+              />
+            </v-col>
+            <v-col
+              cols="12"
+              sm="6"
+              md="4"
+            >
+              <v-text-field
+                v-model="settings.trustedProxies"
+                v-tooltip:top="$t('setting.trustedProxiesHint')"
+                :label="$t('setting.trustedProxies')"
+                hide-details
+                placeholder="127.0.0.0/8,::1/128"
               />
             </v-col>
             <v-col
@@ -410,6 +449,7 @@ import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
 import { i18n } from '@/locales'
 import { Ref, computed, inject, onMounted, ref } from 'vue'
 import HttpUtils from '@/plugins/httputil'
+import { savedData, type SaveResult } from '@/plugins/saveResponse'
 import { FindDiff } from '@/plugins/utils'
 import SubJsonExtVue from '@/components/SubJsonExt.vue'
 import SubClashExtVue from '@/components/SubClashExt.vue'
@@ -431,6 +471,7 @@ const settings = ref({
 	webKeyFile: "",
   webPath: "/app/",
   webURI: "",
+  trustedProxies: "127.0.0.0/8,::1/128",
 	sessionMaxAge: "0",
   trafficAge: "30",
   statsBucketSeconds: "60",
@@ -449,6 +490,7 @@ const settings = ref({
 	subCustomHeaders: "",
   subJsonExt: "",
   subClashExt: "",
+  warpChains: "[]",
   subClashNoDefGrp: "false",
   subClashSprtAll: "false",
   subClashUdp: "false",
@@ -458,42 +500,63 @@ const settings = ref({
 // The panel settings, exactly as the block above spells them out.
 type PanelSettings = typeof settings.value
 
-onMounted(async () => {
-  loading.value = true
-  await loadData()
-  loading.value = false
-})
+const ready = ref(false)
+const refreshPending = ref(false)
 
-const loadData = async () => {
-  loading.value = true
-  const msg = await HttpUtils.get<PanelSettings>('api/settings')
-  loading.value = false
-  if (msg.success) {
-    setData(msg.obj)
-  }
+// All numeric fields used by the computed inputs are strings on the wire.
+const usableSettings = (data?: PanelSettings): data is PanelSettings => {
+  const keys = ['webPath', 'webPort', 'subPort', 'subUpdates', 'sessionMaxAge', 'trafficAge', 'statsBucketSeconds'] as const
+  return keys.every(key => typeof data?.[key] === 'string')
 }
 
 const setData = (data: PanelSettings) => {
   settings.value = data
   oldSettings.value = { ...data }
+  ready.value = true
+  refreshPending.value = false
 }
 
-const save = async () => {
+const loadData = async () => {
   loading.value = true
-  // Only what this form changed. Posting the whole form wrote back every value
-  // it was loaded with, so a page left open across a restore -- or in another
-  // tab -- silently undid whatever had changed since (#1374).
-  const changed = FindDiff.changed(settings.value, oldSettings.value)
-  const msg = await HttpUtils.post<{ settings: PanelSettings }>('api/save', { object: 'settings', action: 'set', data: JSON.stringify(changed) })
-  if (msg.success) {
+  try {
+    const msg = await HttpUtils.get<PanelSettings>('api/settings')
+    if (msg.success && usableSettings(msg.obj)) setData(msg.obj)
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(loadData)
+
+const save = async () => {
+  if (!ready.value || loading.value || !stateChange.value) return
+  loading.value = true
+  try {
+    // Post only the changed fields so another tab's edits are preserved.
+    const changed = FindDiff.changed(settings.value, oldSettings.value)
+    const msg = await HttpUtils.post<SaveResult<{ settings: PanelSettings }>>('api/save', {
+      object: 'settings', action: 'set', data: JSON.stringify(changed),
+    })
+    if (!msg.success) return
+    const updated = savedData(msg)
+    if (!usableSettings(updated?.settings)) {
+      // The settings are already stored. Only allow another GET until the
+      // server supplies a fresh baseline for the next field-level diff.
+      ready.value = false
+      refreshPending.value = true
+      Data().invalidateData()
+      await loadData().catch(() => undefined)
+      return
+    }
+    setData(updated.settings)
     push.success({
       title: i18n.global.t('success'),
       duration: 5000,
       message: i18n.global.t('actions.set') + " " + i18n.global.t('pages.settings')
     })
-    setData(msg.obj.settings)
+  } finally {
+    loading.value = false
   }
-  loading.value = false
 }
 
 const maintenance = computed((): boolean => Data().maintenance)

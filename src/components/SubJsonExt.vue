@@ -7,7 +7,20 @@
     @close="enableEditor = false"
     @save="saveEditor"
   />
-  <v-card>
+  <v-alert
+    v-if="invalidJson"
+    type="error"
+    variant="tonal"
+  >
+    {{ $t('error.invalidData') }}
+    <v-btn
+      variant="text"
+      @click="openEditor"
+    >
+      {{ $t('editor') }}
+    </v-btn>
+  </v-alert>
+  <v-card v-else>
     <v-row>
       <v-col
         cols="12"
@@ -309,6 +322,7 @@ import SimpleDNS from './SimpleDNS.vue'
 import { push } from 'notivue'
 import { i18n } from '@/locales'
 import { geoCatalog, geoList, geositeList } from '@/plugins/rulesetCatalog'
+import { RuleCategory, categoryRuleSets, normalizeRouteRules, setCategoryRuleSets, sortRouteRules } from '@/plugins/subJsonRules'
 
 // The one setting this form reads and writes, as a string of sing-box JSON.
 interface Settings {
@@ -409,6 +423,14 @@ interface SubJson {
   default_domain_resolver?: string
 }
 
+const encode = (config: SubJson) => Object.keys(config).length ? JSON.stringify(config, null, 2) : ''
+
+function parseConfig(raw: string): SubJson {
+  const value = JSON.parse(raw || '{}')
+  if (!value || Array.isArray(value) || typeof value !== 'object') throw new TypeError('Expected JSON object')
+  return value
+}
+
 export default {
   components: { Editor, SimpleDNS },
   props: {
@@ -419,6 +441,9 @@ export default {
       menu: false,
       enableEditor: false,
       subJsonExt: <SubJson>{},
+      originalJson: '',
+      initialDraft: '',
+      invalidJson: false,
       levels: ["trace", "debug", "info", "warn", "error", "fatal", "panic"],
       defaultRules: [
         { action: "sniff" },
@@ -651,85 +676,47 @@ export default {
       }
     },
     ruleToProxy: {
-      get() :string[] {
-        const ruleIndex = this.rules?.findIndex((r) => r.outbound == "proxy" && Object.hasOwn(r,'rule_set'))
-        return ruleIndex >= 0 ? <string[]>this.rules[ruleIndex].rule_set : []
-      },
-      set(v:string[]) {
-        const ruleIndex = this.rules?.findIndex((r) => r.outbound == "proxy" && Object.hasOwn(r,'rule_set'))
-        if (v.length>0) {
-          if (ruleIndex >= 0){
-            this.rules[ruleIndex].rule_set = v
-          } else {
-            if (this.rules == undefined) this.subJsonExt.rules = []
-            this.rules.push({ rule_set: v, action: "route", outbound: "proxy" })
-          }
-        } else {
-          if (ruleIndex != -1) this.rules.splice(ruleIndex,1)
-        }
-        this.updateRuleSets()
-      }
+      get() :string[] { return categoryRuleSets(this.rules, 'proxy') },
+      set(v:string[]) { this.setCategory('proxy', v) }
     },
     ruleToDirect: {
-      get() :string[] {
-        const ruleIndex = this.rules?.findIndex((r) => r.outbound == "direct" && Object.hasOwn(r,'rule_set'))
-        return ruleIndex >= 0 ? <string[]>this.rules[ruleIndex].rule_set : []
-      },
-      set(v:string[]) {
-        const ruleIndex = this.rules?.findIndex((r) => r.outbound == "direct" && Object.hasOwn(r,'rule_set'))
-        if (v.length>0) {
-          if (ruleIndex >= 0){
-            this.rules[ruleIndex].rule_set = v
-          } else {
-            if (this.rules == undefined) this.subJsonExt.rules = []
-            this.rules.push({ rule_set: v, action: "route", outbound: "direct" })
-          }
-        } else {
-          if (ruleIndex != -1) this.rules.splice(ruleIndex,1)
-        }
-        this.updateRuleSets()
-      }
+      get() :string[] { return categoryRuleSets(this.rules, 'direct') },
+      set(v:string[]) { this.setCategory('direct', v) }
     },
     ruleToBlock: {
-      get() :string[] {
-        const ruleIndex = this.rules?.findIndex((r) => r.action == "reject" && Object.hasOwn(r,'rule_set'))
-        return ruleIndex >= 0 ? <string[]>this.rules[ruleIndex].rule_set : []
-      },
-      set(v:string[]) {
-        const ruleIndex = this.rules?.findIndex((r) => r.action == "reject" && Object.hasOwn(r,'rule_set'))
-        if (v.length>0) {
-          if (ruleIndex >= 0){
-            this.rules[ruleIndex].rule_set = v
-          } else {
-            if (this.rules == undefined) this.subJsonExt.rules = []
-            this.rules.push({ rule_set: v, action: "reject" })
-          }
-        } else {
-          if (ruleIndex != -1) this.rules.splice(ruleIndex,1)
-        }
-        this.updateRuleSets()
-      }
+      get() :string[] { return categoryRuleSets(this.rules, 'block') },
+      set(v:string[]) { this.setCategory('block', v) }
     }
   },
-  watch:{
-    subJsonExt:{
-      handler(v:SubJson) {
-        this.$props.settings.subJsonExt = Object.keys(v).length>0 ? JSON.stringify(v, null, 2) : ""
+  watch: {
+    settings: {
+      immediate: true,
+      handler(settings: Settings) {
+        this.originalJson = settings.subJsonExt ?? ''
+        let draft: SubJson = {}
+        try {
+          const config = parseConfig(this.originalJson)
+          // Project legacy rules for the selectors without dirtying Settings.
+          if (Array.isArray(config.rules)) config.rules = normalizeRouteRules(config.rules)
+          draft = config
+          this.invalidJson = false
+        } catch {
+          this.invalidJson = true
+        }
+        this.initialDraft = encode(draft)
+        this.subJsonExt = draft
       },
-      deep: true
     },
-  },
-  mounted(){
-    this.loadData()
+    subJsonExt: {
+      handler(value: SubJson) {
+        if (this.invalidJson) return
+        const draft = encode(value)
+        this.$props.settings.subJsonExt = draft === this.initialDraft ? this.originalJson : draft
+      },
+      deep: true,
+    },
   },
   methods: {
-    loadData() {
-      if (this.$props.settings?.subJsonExt?.length>0){
-        this.subJsonExt = JSON.parse(this.$props.settings.subJsonExt)
-      } else {
-        this.subJsonExt = <SubJson>{}
-      }
-    },
     hasDefaultRule(rule:SbRule): boolean {
       return Array.isArray(this.rules) && this.rules.some((r) => JSON.stringify(r) === JSON.stringify(rule))
     },
@@ -745,17 +732,16 @@ export default {
         if (this.subJsonExt.rules.length === 0) delete this.subJsonExt.rules
       }
     },
-    ruleWeight(r:SbRule): number {
-      if (r.protocol == "dns") return 0
-      if (r.action == "sniff") return 1
-      if (r.clash_mode == "Direct") return 2
-      if (r.clash_mode == "Global") return 3
-      return 4
-    },
     normalizeRulesOrder() {
       if (Array.isArray(this.subJsonExt?.rules)) {
-        this.subJsonExt.rules.sort((a,b) => this.ruleWeight(a) - this.ruleWeight(b))
+        this.subJsonExt.rules = sortRouteRules(this.subJsonExt.rules)
       }
+    },
+    setCategory(category:RuleCategory, v:string[]) {
+      const rules = setCategoryRuleSets(this.rules, category, v)
+      if (rules.length > 0) this.subJsonExt.rules = rules
+      else delete this.subJsonExt.rules
+      this.updateRuleSets()
     },
     updateRuleSets(){
       let tags = <string[]>[]
@@ -779,7 +765,13 @@ export default {
     },
     saveEditor(data:string) {
       try {
-        this.subJsonExt = JSON.parse(data)
+        const value = parseConfig(data)
+        if (this.invalidJson) {
+          this.originalJson = data
+          this.initialDraft = encode(value)
+          this.invalidJson = false
+        }
+        this.subJsonExt = value
       } catch {
         push.error({
           message: i18n.global.t('failed') + ": " + i18n.global.t('error.invalidData'),

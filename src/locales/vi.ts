@@ -169,6 +169,8 @@ export default {
     invalid: "Phải là URL http(s)",
   },
   login: {
+    rejected: "Tên đăng nhập hoặc mật khẩu không đúng.",
+    locked: "Bạn đã đăng nhập sai quá nhiều lần. Hãy thử lại sau {minutes} phút.",
     title: "Đăng nhập",
     username: "Tên người dùng",
     unRules: "Tên người dùng không thể trống",
@@ -442,7 +444,7 @@ export default {
     vmess: {
       security: "Bảo mật",
       globalPadding: "Đệm Toàn cầu",
-      authLen: "Chiều dài Mã hóa",
+      authLen: "Xác thực độ dài gói tin",
     },
     wg: {
       privKey: "Khóa Riêng tư",

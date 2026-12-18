@@ -169,6 +169,8 @@ export default {
     invalid: "必須是 http(s) URL",
   },
   login: {
+    rejected: "使用者名稱或密碼錯誤。",
+    locked: "登入失敗次數過多，請在 {minutes} 分鐘後再試。",
     title: "登入",
     username: "使用者名稱",
     unRules: "使用者名稱不得為空",
@@ -442,7 +444,7 @@ export default {
     vmess: {
       security: "加密方式",
       globalPadding: "全域填充",
-      authLen: "加密長度",
+      authLen: "封包長度驗證",
     },
     wg: {
       privKey: "私密金鑰",

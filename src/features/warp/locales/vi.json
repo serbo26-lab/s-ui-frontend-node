@@ -1,0 +1,40 @@
+{
+  "warp": {
+    "chains": "Chuỗi",
+    "remove": "Xóa hồ sơ khỏi mọi máy khách và chuỗi? Dữ liệu đăng ký được giữ lại.",
+    "remoteDns": "Phân giải DNS qua WARP",
+    "custom": "Tùy chỉnh",
+    "addresses": "Địa chỉ IPv4 và IPv6 cách nhau bằng dấu phẩy",
+    "keepalive": "Duy trì kết nối",
+    "seconds": "Khoảng thời gian tính bằng giây",
+    "customI1": "I1 tùy chỉnh",
+    "domain": "Tên miền I1",
+    "needs": "Trước tiên hãy tạo hồ sơ AWG và một nút.",
+    "pending": "Lưu máy khách để áp dụng lựa chọn và giới hạn.",
+    "count": "Đăng ký",
+    "published": "Trong gói đăng ký",
+    "kept": "Chỉ lưu trữ",
+    "view": "Xem thông tin đăng ký",
+    "device": "Mã thiết bị",
+    "token": "Mã truy cập",
+    "license": "Khóa bản quyền",
+    "reserved": "Các byte dự trữ",
+    "errors": {
+      "invalid": "Kiểm tra các trường hồ sơ.",
+      "domain": "Nhập tên miền không có giao thức, cổng hay đường dẫn.",
+      "dns": "Kiểm tra các DNS cách nhau bằng dấu phẩy. DNS từ xa cần một IP dùng được.",
+      "profile": "Tải lại danh sách hồ sơ.",
+      "tag": "Nhập thẻ duy nhất.",
+      "noise": "Dùng số nguyên không âm với Jmin ≤ Jmax ≤ 65507.",
+      "mtu": "Dùng 1280–9000 với IPv6 hoặc 576–9000 nếu tắt IPv6.",
+      "endpoint": "Chọn địa chỉ và cổng Consumer WARP trong danh sách.",
+      "range": "Nhập khoảng số nguyên tăng dần như 6-9.",
+      "initial": "Không thể tạo I1. Kiểm tra tên miền và thử lại.",
+      "keepalive": "Nhập số nguyên từ 1 đến 65535.",
+      "reference": "Tải lại và kiểm tra hồ sơ và nút bị thiếu hoặc trùng.",
+      "busy": "Đang đăng ký hoặc đã bỏ gán hồ sơ. Tải lại máy khách.",
+      "registration": "Đăng ký Cloudflare thất bại. Kiểm tra kết nối và thử lại.",
+      "rate_limited": "Đã đạt giới hạn yêu cầu của Cloudflare. Việc đăng ký sẽ tự động tiếp tục sau thời gian chờ."
+    }
+  }
+}
