@@ -330,8 +330,8 @@
           </div>
           <v-progress-linear
             v-if="item.volume>0"
-            :model-value="percent(item)"
-            :color="percentColor(item)"
+            :model-value="usagePercent(item)"
+            :color="usageColor(usagePercent(item))"
             bottom
           />
         </template>
@@ -490,6 +490,7 @@ import ClientEditBulk from '@/layouts/modals/ClientEditBulk.vue'
 import QrCode from '@/layouts/modals/QrCode.vue'
 import Stats from '@/layouts/modals/Stats.vue'
 import Sessions from '@/layouts/modals/Sessions.vue'
+import { usageColor, usagePercent } from '@/types/clientUsage'
 import { clientPayload, type Client } from '@/types/clients'
 import { Inbound } from '@/types/inbounds'
 import { computed, ref } from 'vue'
@@ -745,9 +746,6 @@ const resetTraffic = async () => {
     await Data().loadData()
   }
 }
-
-const percent = (c: Client) => { return c.volume>0 ? Math.round((c.up+c.down) *100 / c.volume) : 0 }
-const percentColor = (c: Client) => { return (c.up+c.down) >= c.volume ? 'error' : percent(c)>90 ? 'warning' : 'success' }
 
 </script>
 <style>

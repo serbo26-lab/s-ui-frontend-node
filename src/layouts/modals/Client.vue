@@ -232,7 +232,7 @@
                   </div>
                   <v-progress-linear
                     v-if="client.volume>0"
-                    v-model="percent"
+                    :model-value="percent"
                     :color="percentColor"
                     bottom
                   />
@@ -514,6 +514,7 @@
 </template>
 
 <script lang="ts">
+import { usageColor, usagePercent } from '@/types/clientUsage'
 import { clientPayload, createClient, randomConfigs, updateConfigs, Link, shuffleConfigs } from '@/types/clients'
 import DatePick from '@/components/DateTime.vue'
 import { HumanReadable } from '@/plugins/utils'
@@ -615,8 +616,8 @@ export default {
       const date = new Date(ts*1000)
       return date.toLocaleString(locale)
     },
-    percent() :number { return this.client.volume>0 ? Math.round((this.client.up + this.client.down) *100 / this.client.volume) : 0 },
-    percentColor() :string { return (this.client.up+this.client.down) >= this.client.volume ? 'error' : this.percent>90 ? 'warning' : 'success' },
+    percent(): number { return usagePercent(this.client) },
+    percentColor(): string { return usageColor(this.percent) },
   },
   watch: {
     record: {
