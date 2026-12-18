@@ -1,4 +1,5 @@
 import api from './api'
+import { savedRefreshRequired } from './saveResponse'
 import { i18n } from '@/locales'
 import router from '@/router'
 import { push } from 'notivue'
@@ -51,6 +52,10 @@ function _sessionExpired(status: number | undefined, msg: string | undefined): b
 
 function _handleMsg(msg: unknown): void {
   if (!isMsg(msg)) {
+    return
+  }
+  if (msg.success && msg.msg === savedRefreshRequired) {
+    push.warning({ message: i18n.global.t('savedRefresh.notice'), duration: 7000 })
     return
   }
   if(msg.msg){

@@ -1,4 +1,5 @@
 import HttpUtils from '@/plugins/httputil'
+import { savedData, type SaveResult } from '@/plugins/saveResponse'
 import { defineStore } from 'pinia'
 import { push } from 'notivue'
 import { i18n } from '@/locales'
@@ -62,6 +63,8 @@ type Tagged = Inbound | Outbound | Srv | Endpoint
 const Data = defineStore('Data', {
   state: () => ({ 
     lastLoad: 0,
+    loadEpoch: 0,
+    refreshPending: false,
     reloadItems: localStorage.getItem("reloadItems")?.split(',')?? <string[]>[],
     subURI: "",
     os: "",
@@ -83,9 +86,16 @@ const Data = defineStore('Data', {
     tlsConfigs: <tls[]>[],
   }),
   actions: {
+    invalidateData() {
+      this.loadEpoch++
+      this.lastLoad = 0
+      this.refreshPending = true
+    },
     async loadData() {
+      const epoch = this.loadEpoch
       const msg = await HttpUtils.get<LoadedData>('api/load', this.lastLoad >0 ? {lu: this.lastLoad} : {} )
-      if(msg.success) {
+      if (epoch !== this.loadEpoch) return
+      if (msg.success && msg.obj) {
         if (msg.obj.onlines) this.onlines = msg.obj.onlines
         this.maintenance = msg.obj.maintenance ?? false
         if (msg.obj.lastLog) {
@@ -97,6 +107,7 @@ const Data = defineStore('Data', {
         }
         
         if (msg.obj.config) {
+          this.refreshPending = false
           this.setNewData(msg.obj)
         }
       }
@@ -106,7 +117,8 @@ const Data = defineStore('Data', {
       this.update = msg.success && msg.obj?.hasUpdate && isProjectRelease(msg.obj.url) ? msg.obj : null
     },
     setNewData(data: LoadedData) {
-      this.lastLoad = Math.floor((new Date()).getTime()/1000)
+      // A partial save response cannot replace a missing full read.
+      if (!this.refreshPending) this.lastLoad = Math.floor(Date.now() / 1000)
       if (data.subURI) this.subURI = data.subURI
       if (data.os) this.os = data.os
       // hasOwn, not truthiness: turning traffic accounting off sends false,
@@ -147,19 +159,26 @@ const Data = defineStore('Data', {
         // write its old config, rules and all, over the stored one (#1374).
         configBase: object === 'config' ? this.configStamp : undefined,
       }
-      const msg = await HttpUtils.post<LoadedData>('api/save', postData)
+      const msg = await HttpUtils.post<SaveResult<LoadedData>>('api/save', postData)
       if (!msg.success && object === 'config') {
         // Refused, most likely as stale: fetch everything on the next poll.
-        this.lastLoad = 0
+        this.invalidateData()
       }
       if (msg.success) {
+        const updated = savedData(msg)
+        if (!updated) {
+          this.invalidateData()
+          // The next poll also requests the full panel if this read fails.
+          await this.loadData().catch(() => undefined)
+          return true
+        }
         const objectName = ['tls', 'config'].includes(object) ? object : object.substring(0, object.length - 1)
         push.success({
           title: i18n.global.t('success'),
           duration: 5000,
           message: i18n.global.t('actions.' + action) + " " + i18n.global.t('objects.' + objectName)
         })
-        this.setNewData(msg.obj)
+        this.setNewData(updated)
       }
       return msg.success
     },
