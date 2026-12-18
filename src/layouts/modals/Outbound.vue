@@ -140,7 +140,7 @@
                 :data="outbound"
               />
               <AnyTls
-                v-if="outbound.type == outTypes.AnyTls"
+                v-if="outbound.type == outTypes.AnyTLS"
                 :data="outbound"
                 direction="out"
               />

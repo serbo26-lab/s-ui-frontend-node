@@ -95,19 +95,27 @@ describe('inbound secrets', () => {
   })
 })
 
+it('displays the canonical AnyTLS label without changing the saved type', () => {
+  for (const types of [InTypes, OutTypes]) {
+    expect(Object.entries(types).filter(([, value]) => value === 'anytls')).toEqual([
+      ['AnyTLS', 'anytls'],
+    ])
+  }
+})
+
 // A created AnyTLS inbound leaves the padding scheme empty, so the core
 // default applies and keeps following the library; the form's scheme switch
 // is where the operator trades it for a generated one. A scheme the caller
 // supplies -- an edit, a duplicate -- is kept.
 describe('anytls padding scheme default', () => {
   it('starts a new inbound on the core default', () => {
-    const made = createInbound(InTypes.AnyTls) as { padding_scheme?: string[] }
+    const made = createInbound(InTypes.AnyTLS) as { padding_scheme?: string[] }
     expect(made.padding_scheme).toBeUndefined()
   })
 
   it('keeps a scheme the caller supplied', () => {
     const custom = ['stop=4', '0=20-20', '1=200-300']
-    const made = createInbound(InTypes.AnyTls, { padding_scheme: custom }) as { padding_scheme?: string[] }
+    const made = createInbound(InTypes.AnyTLS, { padding_scheme: custom }) as { padding_scheme?: string[] }
     expect(made.padding_scheme).toEqual(custom)
   })
 })

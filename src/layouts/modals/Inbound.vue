@@ -126,7 +126,7 @@
                 :data="inbound"
               />
               <AnyTls
-                v-if="inbound.type == inTypes.AnyTls"
+                v-if="inbound.type == inTypes.AnyTLS"
                 :data="inbound"
                 direction="in"
               />
@@ -297,7 +297,7 @@ export default {
         InTypes.Trojan,
         InTypes.Hysteria,
         InTypes.VLESS,
-        InTypes.AnyTls,
+        InTypes.AnyTLS,
         InTypes.TUIC,
         InTypes.Hysteria2,
         InTypes.Naive,
@@ -312,7 +312,7 @@ export default {
         InTypes.TUIC,
         InTypes.Hysteria2,
         InTypes.VLESS,
-        InTypes.AnyTls,
+        InTypes.AnyTLS,
       ],
       MuxAvailable: [
         InTypes.VLESS,
@@ -320,7 +320,7 @@ export default {
         InTypes.Trojan,
         InTypes.Shadowsocks,
       ],
-      OnlyTLS: [InTypes.Hysteria, InTypes.Hysteria2, InTypes.TUIC, InTypes.Naive, InTypes.AnyTls ],
+      OnlyTLS: [InTypes.Hysteria, InTypes.Hysteria2, InTypes.TUIC, InTypes.Naive, InTypes.AnyTLS ],
       // tun brings its own interface options; cloudflared dials out to the
       // Cloudflare edge and sing-box rejects listen fields on it.
       NoListen: [InTypes.Tun, InTypes.Cloudflared],
