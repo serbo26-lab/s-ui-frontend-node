@@ -41,8 +41,11 @@ export function useConfigDraft(prepare?: (config: Config) => void) {
     if (loading.value || stale.value) return false
     saving.value = true
     try {
-      const success = await store.save('config', 'set', value, undefined, stamp.value)
-      if (success) {
+      const draft = clone(appConfig.value)
+      const success = await store.save('config', 'set', clone(value), undefined, stamp.value)
+      // A late modal event can still reach us from a teleported control.
+      // Keep that edit attached to the original stamp for explicit review.
+      if (success && FindDiff.deepCompare(draft, appConfig.value)) {
         // If a committed write could not be reloaded, wait for a full read
         // before enabling another write with the previous stamp.
         stamp.value = ''

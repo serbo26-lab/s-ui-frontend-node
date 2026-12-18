@@ -84,3 +84,22 @@ it('isolates nested reactive rules and readonly arrays inside ordinary config fr
   expect(draft.appConfig.value.route.rules[0].outbound).toBe('original')
   expect(draft.stateChange.value).toBe(true)
 })
+
+it('retains a late modal edit when the submitted snapshot succeeds', async () => {
+  const draft = useConfigDraft()
+  draft.appConfig.value.log.output = 'submitted'
+  const pending = Promise.withResolvers<boolean>()
+  const save = vi.spyOn(Data(), 'save').mockReturnValueOnce(pending.promise)
+  const result = draft.saveConfig()
+  expect(draft.loading.value).toBe(true)
+  draft.appConfig.value.log.output = 'typed during request'
+  expect(save.mock.calls[0][2]).toMatchObject({ log: { output: 'submitted' } })
+  expect(await draft.saveConfig()).toBe(false)
+  load('submitted')
+  pending.resolve(true)
+  expect(await result).toBe(true)
+  expect(draft.appConfig.value.log.output).toBe('typed during request')
+  expect(draft.stale.value).toBe(true)
+  expect(await draft.saveConfig()).toBe(false)
+  expect(save).toHaveBeenCalledTimes(1)
+})

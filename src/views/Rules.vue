@@ -142,7 +142,10 @@
     class="nodes-policy-workspace"
   >
     <template #config>
-      <v-row class="nodes-object-grid nodes-config">
+      <v-row
+        class="nodes-object-grid nodes-config"
+        :inert="loading"
+      >
         <v-col
           class="v-card-subtitle nodes-section-heading"
           cols="12"
@@ -256,7 +259,10 @@
       </v-row>
     </template>
     <template #library>
-      <v-row class="nodes-objects nodes-library">
+      <v-row
+        class="nodes-objects nodes-library"
+        :inert="loading"
+      >
         <v-col
           class="v-card-subtitle nodes-section-heading"
           cols="12"
@@ -361,7 +367,10 @@
       </v-row>
     </template>
     <template #sequence>
-      <v-row class="nodes-object-grid nodes-objects nodes-sequence">
+      <v-row
+        class="nodes-object-grid nodes-objects nodes-sequence"
+        :inert="loading"
+      >
         <v-col
           class="v-card-subtitle nodes-section-heading"
           cols="12"

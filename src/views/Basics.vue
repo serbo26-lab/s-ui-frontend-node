@@ -37,6 +37,7 @@
   <v-expansion-panels
     v-if="ready"
     class="nodes-basic-tiles"
+    :inert="loading"
   >
     <v-expansion-panel>
       <v-expansion-panel-title>
