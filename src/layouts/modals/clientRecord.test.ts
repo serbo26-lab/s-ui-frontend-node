@@ -8,6 +8,7 @@ import { i18n } from '@/locales'
 import HttpUtils from '@/plugins/httputil'
 import Data from '@/store/modules/data'
 import { createClient } from '@/types/clients'
+import { createInbound } from '@/types/inbounds'
 import ClientDialog from './Client.vue'
 import QrCode from './QrCode.vue'
 import ClientEditBulk from './ClientEditBulk.vue'
@@ -130,4 +131,48 @@ it('preserves reset schedules, traffic and group inheritance on a bulk edit', as
   expect(submitted).not.toHaveProperty('nodes')
   expect(client.direct_nodes).toEqual([5])
   wrapper.unmount()
+})
+
+it('encodes the client name as a single path segment for every subscription QR', async () => {
+  const name = 'Тест %2F ?x=1+#tag'
+  const url = Data().subURI + encodeURIComponent(name)
+  vi.mocked(HttpUtils.get).mockResolvedValue(reply(1, name))
+  const wrapper = qr()
+  await flushPromises()
+  expect(wrapper.vm.clientSub).toBe(url)
+  const singbox = new URL(wrapper.vm.singbox)
+  expect(singbox.searchParams.get('url')).toBe(url + '?format=json')
+  expect(decodeURIComponent(singbox.hash.slice(1))).toBe(name)
+  expect(wrapper.vm.happ).toBe('happ://add/' + url + '?format=happ')
+  expect(wrapper.vm.ghostlane).toBe('ghostlane://add/' + url)
+  wrapper.unmount()
+})
+
+it.each(['user/other', '.', '..'])('never makes an ambiguous QR for %s', async name => {
+  vi.mocked(HttpUtils.get).mockResolvedValue(reply(1, name))
+  const wrapper = qr()
+  await flushPromises()
+  expect(wrapper.vm.clientSub).toBe('')
+  wrapper.unmount()
+})
+
+it('keeps the active local links in the same order in the editor and QR dialog', async () => {
+  const data = reply(1, 'sample')
+  const local = (remark: string) => ({ type: 'local' as const, remark, uri: 'vless://' + remark })
+  const external = { type: 'external' as const, uri: 'vless://external' }
+  const active = [local('beta'), local('alpha')]
+  data.obj.clients[0].links = [active[0], local('paused'), active[1], external]
+  vi.mocked(HttpUtils.get).mockResolvedValue(data)
+  Data().inbounds = [createInbound('direct', { tag: 'paused', enable: false })]
+  const editor = edit()
+  const codes = qr()
+  await flushPromises()
+  expect(editor.vm.links).toEqual(active)
+  expect(codes.vm.clientLinks).toEqual([...active, external])
+  Data().inbounds[0].enable = true
+  await flushPromises()
+  expect(editor.vm.links).toEqual([active[0], local('paused'), active[1]])
+  expect(codes.vm.clientLinks).toEqual([...editor.vm.links, external])
+  editor.unmount()
+  codes.unmount()
 })

@@ -257,6 +257,9 @@ export default {
     clashUdp: "Enable UDP by default",
   },
   client: {
+    local: "Local link",
+    scanOnly: "scan only",
+    invalidSubscription: "Check the subscription URL and client name. The name cannot contain / or be . or ..",
     loadFailed: "Could not load this client.",
     name: "Name",
     desc: "Description",

@@ -428,6 +428,9 @@
                     dir="ltr"
                     style="overflow-wrap: anywhere;"
                   >
+                    <div dir="auto">
+                      {{ lnk.remark || $t('client.local') }}
+                    </div>
                     {{ lnk.uri }}
                   </v-col>
                 </v-row>
@@ -552,12 +555,12 @@ export default {
       resetTraffic: false,
       tab: "t1",
       clientConfig: <ClientConfig>{},
-      links: <Link[]>[],
       extLinks: <Link[]>[],
       subLinks: <Link[]>[],
     }
   },
   computed: {
+    links(): Link[] { return this.clientLinks.filter(link => link.type === 'local') },
     clientNodes: {
       get(): number[] { return this.client.direct_nodes ?? this.client.nodes ?? [] },
       set(value: number[]) { this.client.direct_nodes = [...value].sort((a, b) => a - b) },
@@ -624,7 +627,6 @@ export default {
         this.tab = "t1"
         this.client = createClient(value)
         this.clientConfig = this.client.config!
-        this.links = this.client.links?.filter(l => l.type === 'local') ?? []
         this.extLinks = this.client.links?.filter(l => l.type === 'external') ?? []
         this.subLinks = this.client.links?.filter(l => l.type === 'sub') ?? []
       },

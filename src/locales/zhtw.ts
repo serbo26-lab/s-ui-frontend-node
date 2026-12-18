@@ -257,6 +257,9 @@ export default {
     clashUdp: "預設啟用 UDP",
   },
   client: {
+    local: "本機連結",
+    scanOnly: "僅限掃描",
+    invalidSubscription: "請檢查訂閱網址與用戶端名稱。名稱不能包含「/」，也不能是「.」或「..」。",
     loadFailed: "無法載入此用戶端。",
     name: "名稱",
     desc: "說明",

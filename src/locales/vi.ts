@@ -257,6 +257,9 @@ export default {
     clashUdp: "Bật UDP theo mặc định",
   },
   client: {
+    local: "Liên kết cục bộ",
+    scanOnly: "chỉ quét",
+    invalidSubscription: "Kiểm tra URL đăng ký và tên khách hàng. Tên không được chứa “/” hoặc chỉ gồm “.” hay “..”.",
     loadFailed: "Không thể tải thông tin khách hàng này.",
     name: "Tên",
     desc: "Mô tả",

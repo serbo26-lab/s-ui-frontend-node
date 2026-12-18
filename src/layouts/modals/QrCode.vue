@@ -63,7 +63,22 @@
           v-model="tab"
           style="margin-top: 10px;"
         >
-          <v-window-item value="sub">
+          <v-window-item
+            v-if="!clientSub"
+            value="sub"
+          >
+            <v-alert
+              type="warning"
+              variant="tonal"
+              class="ma-3"
+            >
+              {{ $t('client.invalidSubscription') }}
+            </v-alert>
+          </v-window-item>
+          <v-window-item
+            v-else
+            value="sub"
+          >
             <v-row>
               <v-col style="text-align: center;">
                 <v-chip>{{ $t('setting.sub') }}</v-chip><br>
@@ -117,7 +132,7 @@
             </v-row>
             <v-row>
               <v-col style="text-align: center;">
-                <v-chip>SING-BOX (scan only)</v-chip><br>
+                <v-chip>SING-BOX ({{ $t('client.scanOnly') }})</v-chip><br>
                 <QrcodeVue
                   :value="singbox"
                   :size="size"
@@ -128,7 +143,7 @@
             </v-row>
             <v-row>
               <v-col style="text-align: center;">
-                <v-chip>HAPP (scan only)</v-chip><br>
+                <v-chip>HAPP ({{ $t('client.scanOnly') }})</v-chip><br>
                 <QrcodeVue
                   :value="happ"
                   :size="size"
@@ -139,7 +154,7 @@
             </v-row>
             <v-row>
               <v-col style="text-align: center;">
-                <v-chip>GHOSTLANE (scan only)</v-chip><br>
+                <v-chip>GHOSTLANE ({{ $t('client.scanOnly') }})</v-chip><br>
                 <QrcodeVue
                   :value="ghostlane"
                   :size="size"
@@ -161,7 +176,7 @@
                 :key="index"
               >
                 <v-col style="text-align: center;">
-                  <v-chip>{{ l.remark?? $t('client.' + l.type) }}</v-chip><br>
+                  <v-chip>{{ l.remark || $t('client.' + l.type) }}</v-chip><br>
                   <QrcodeVue
                     :value="l.uri"
                     :size="size"
@@ -202,12 +217,17 @@ export default {
     }
   },
   computed: {
-    clientSub() {
-      return Data().subURI + (this.record?.name ?? '')
+    clientSub(): string {
+      const name = this.record?.name
+      // The subscription handler accepts a single /:subid path segment.
+      if (!name || name.includes('/') || name === '.' || name === '..') return ''
+      const base = Data().subURI
+      if (!URL.canParse(base) || !['https:', 'http:'].includes(new URL(base).protocol)) return ''
+      return base + encodeURIComponent(name)
     },
     singbox() {
-      const url = Data().subURI + (this.record?.name ?? '') + "?format=json"
-      return "sing-box://import-remote-profile?url=" +  encodeURIComponent(url) + "#" + (this.record?.name ?? '')
+      const url = this.clientSub + '?format=json'
+      return 'sing-box://import-remote-profile?url=' + encodeURIComponent(url) + '#' + encodeURIComponent(this.record?.name ?? '')
     },
     // Happ takes the subscription URL as it is, unencoded, after happ://add/.
     happ() {
@@ -216,9 +236,6 @@ export default {
     // Ghostlane takes the subscription URL the same way and reads the plain links.
     ghostlane() {
       return "ghostlane://add/" + this.clientSub
-    },
-    clientLinks() {
-      return this.record?.links?? []
     },
     size() {
       if (window.innerWidth > 380) return 300

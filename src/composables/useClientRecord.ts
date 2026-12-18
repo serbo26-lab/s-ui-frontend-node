@@ -1,4 +1,4 @@
-import { ref, shallowRef, watch } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import Data from '@/store/modules/data'
 import { createClient, type Client } from '@/types/clients'
 
@@ -30,5 +30,13 @@ export function useClientRecord(props: { id: number; visible: boolean }) {
     else loadFailed.value = true
   }, { immediate: true })
 
-  return { record, loadingRecord, loadFailed, reload: () => { attempt.value++ } }
+  // Match the subscription's local link order and hide disabled inbounds
+  // without deleting their links from the stored client.
+  const clientLinks = computed(() => {
+    const disabled = new Set(Data().inbounds.filter(item => item.enable === false).map(item => item.tag))
+    return (record.value?.links ?? []).filter(link =>
+      link.type !== 'local' || !link.remark || !disabled.has(link.remark))
+  })
+
+  return { record, clientLinks, loadingRecord, loadFailed, reload: () => { attempt.value++ } }
 }
