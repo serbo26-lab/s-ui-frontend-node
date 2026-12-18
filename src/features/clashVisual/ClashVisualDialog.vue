@@ -314,15 +314,16 @@
                 </div>
               </td>
             </tr>
-            <tr v-if="!pageRows.length">
-              <td
-                colspan="5"
-                class="text-center py-8 text-medium-emphasis"
-              >
-                {{ items.length ? tr('noResults') : tr('empty') }}
-              </td>
-            </tr>
           </tbody>
+          <template #bottom>
+            <div
+              v-if="!pageRows.length"
+              role="status"
+              class="text-center py-8 text-medium-emphasis"
+            >
+              {{ items.length ? tr('noResults') : tr('empty') }}
+            </div>
+          </template>
         </v-table>
         <v-pagination
           v-if="section !== 'dns' && section !== 'chains' && pages > 1"

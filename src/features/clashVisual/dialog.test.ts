@@ -11,24 +11,35 @@ const dialogStub = defineComponent({
   template: '<div v-if="modelValue" class="test-dialog"><slot /></div>',
 })
 
-function createDialog() {
+function createDialog(source = 'rules: ["DOMAIN,example.invalid,DIRECT", "MATCH,DIRECT"]\n') {
   i18n.global.locale.value = 'en'
   return shallowMount(Dialog, {
     props: {
       modelValue: true,
-      source: 'rules: ["DOMAIN,example.invalid,DIRECT", "MATCH,DIRECT"]\n',
+      source,
       noDefault: true,
       supportAll: false,
     },
     global: {
       plugins: [createVuetify(), i18n],
       renderStubDefaultSlot: true,
-      stubs: { VDialog: dialogStub, Editor: true },
+      stubs: {
+        VDialog: dialogStub, Editor: true,
+        VTable: { template: '<div><table><slot /></table><slot name="bottom" /></div>' },
+      },
     },
   })
 }
 
 describe('Clash draft lifecycle', () => {
+  it('keeps the empty message outside the scrollable table on small screens', () => {
+    const wrapper = createDialog('')
+    const status = wrapper.get('.visual-table [role="status"]')
+    expect(status.text()).toContain('No entries')
+    expect(status.element.closest('table')).toBeNull()
+    wrapper.unmount()
+  })
+
   it('refuses to apply a draft after external subscription settings change', async () => {
     const wrapper = createDialog()
     await wrapper.get('[aria-label="Down 1"]').trigger('click')
