@@ -58,4 +58,4 @@ export const languages = [
   { title: '简体中文', value: 'zhHans' },
   { title: '繁體中文', value: 'zhHant' },
   { title: 'Русский', value: 'ru' },
-]
+] satisfies { title: string; value: keyof typeof trustedProxyMessages }[]
