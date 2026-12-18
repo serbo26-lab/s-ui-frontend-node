@@ -99,6 +99,22 @@ trust in forwarded headers. This setting is independent of client IP limits.
    and [website](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/nodes-website.md).
    Check applied status after editing a node's JSON. The runtime view is read-only.
 
+### Concurrent edits
+
+A change in another tab or through APIV2 can invalidate a client form. The panel
+rejects the stale edit or deletion, refreshes the list and keeps an open draft
+available to copy. Reopen the client, check the current access and quota, then
+reapply only the intended changes. A conflict in a bulk operation cancels the
+entire batch. Reopen the bulk form to review its targets. Traffic and last
+online updates alone do not invalidate a draft.
+
+Basics, Rules, DNS and TLS certificate providers each edit a local copy of the
+base configuration. A background refresh cannot replace the draft or silently
+save it from another screen. If the stored configuration changes, copy any
+fields you need before choosing **Discard draft and reload**. Leaving a screen
+discards its unsaved draft. Reload browser tabs after updating the panel so
+the client forms and backend use the same revision checks.
+
 ## Languages
 
 The panel and added modules support English, فارسی (Farsi), Tiếng Việt (Vietnamese), 简体中文

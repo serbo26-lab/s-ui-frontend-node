@@ -93,7 +93,7 @@
 
           <!-- Section two: Clients (like init users in Inbound modal) -->
           <Users
-            :clients="clients"
+            :clients="snapshot"
             :data="selectedClients"
           />
         </v-container>
@@ -146,6 +146,7 @@ export default {
   emits: ['close'],
   data() {
     return {
+      snapshot: [] as Client[],
       loading: false,
       actionMode: 'change_limits',
       actionModes: [
@@ -170,12 +171,17 @@ export default {
     }
   },
   watch: {
-    visible(newVal) {
-      if (newVal) {
-        this.actionMode = 'change_limits'
-        this.editData = { enable: true, addDays: 0, addVolume: 0, inboundTags: [] }
-        this.selectedClients = { model: 'none', values: [] }
-      }
+    visible: {
+      immediate: true,
+      handler(open: boolean) {
+        // A later poll must neither expand "all" nor rebase a stale group.
+        this.snapshot = open ? [...this.clients] : []
+        if (open) {
+          this.actionMode = 'change_limits'
+          this.editData = { enable: true, addDays: 0, addVolume: 0, inboundTags: [] }
+          this.selectedClients = { model: 'none', values: [] }
+        }
+      },
     },
   },
   methods: {
@@ -186,7 +192,7 @@ export default {
       this.$emit('close')
     },
     getTargetClients(): Client[] {
-      const clients = this.clients ?? []
+      const clients = this.snapshot
       switch (this.selectedClients.model) {
         case 'all':
           return clients
@@ -200,6 +206,7 @@ export default {
       }
     },
     async saveChanges() {
+      if (this.loading || !this.visible) return
       this.loading = true
       // Deep copies. getTargetClients returns the store's own objects, so the
       // edits below were applied to the live list the moment they were typed:
@@ -239,7 +246,7 @@ export default {
           targetClients.forEach((c: Client) => setDirectNodeIDs(c, directNodeIDs(c).filter(id => !this.editData.inboundTags.includes(id))))
           break
         case 'delete_bulk': {
-          const success = await Data().save("clients", "delbulk", targetClients.map((c: Client) => c.id))
+          const success = await Data().save("clients", "delbulk", targetClients)
           if (success) this.closeModal()
           this.loading = false
           return

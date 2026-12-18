@@ -4,7 +4,7 @@ import { i18n, languages } from './index'
 it.each(languages)('localizes client and QR actions alongside WARP in $value', ({ value }) => {
   const keys = [
     'client.name', 'client.local', 'client.scanOnly', 'client.invalidSubscription',
-    'client.loadFailed', 'nodes.retry', 'warp.errors.rate_limited',
+    'client.conflict', 'client.loadFailed', 'nodes.retry', 'warp.errors.rate_limited',
   ]
   for (const key of keys) {
     expect(i18n.global.te(key, value), key).toBe(true)

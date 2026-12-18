@@ -162,8 +162,8 @@
             :icon="!isNodes"
           >
             <v-icon
-              :icon="filterSettings.enabled ? 'mdi-filter-check-outline' : 'mdi-filter-menu-outline'"
-              :color="filterSettings.enabled ? 'primary' : ''"
+              :icon="appliedFilter ? 'mdi-filter-check-outline' : 'mdi-filter-menu-outline'"
+              :color="appliedFilter ? 'primary' : ''"
             />
             <span v-if="isNodes">{{ $t('a11y.filter') }}</span>
           </v-btn>
@@ -188,7 +188,7 @@
                   :variant="isNodes ? 'solo-filled' : 'underlined'"
                   density="compact"
                   :label="$t('client.group')"
-                  :items="[ {title: $t('all'), value: '-'}, ...groups.map(g => ({ title: g.length>0 ? g : $t('none'), value: g}))]"
+                  :items="[ {title: $t('all'), value: null}, ...groups.map(g => ({ title: g.length>0 ? g : $t('none'), value: g}))]"
                 />
               </v-col>
             </v-row>
@@ -255,8 +255,8 @@
     <v-col cols="12">
       <v-data-table
         :headers="displayHeaders"
-        :items="filterSettings.enabled ? filterSettings.filteredClients : clients"
-        :hide-default-footer="filterSettings.enabled ? filterSettings.filteredClients.length<=10 : clients.length<=10"
+        :items="displayClients"
+        :hide-default-footer="displayClients.length<=10"
         :items-per-page="itemPerPage"
         hide-no-data
         :fixed-header="!clientTiles"
@@ -279,7 +279,7 @@
               :colspan="table.columns.length"
             >
               <div class="client-roster-sort">
-                <span class="client-roster-sort-label">{{ filterSettings.enabled ? filterSettings.filteredClients.length : clients.length }} · {{ $t('pages.clients') }}</span>
+                <span class="client-roster-sort-label">{{ displayClients.length }} · {{ $t('pages.clients') }}</span>
                 <TableSortMenu :table="table" />
               </div>
             </th>
@@ -415,9 +415,10 @@
             mdi-pencil
           </v-icon>
           <v-menu
-            v-model="delOverlay[clients.findIndex(c => c.id == item.id)]"
+            :model-value="pendingDelete?.id === item.id"
             :close-on-content-click="false"
             location="top center"
+            @update:model-value="pendingDelete = $event ? item : undefined"
           >
             <template #activator="{ props }">
               <v-icon
@@ -439,14 +440,14 @@
                 <v-btn
                   color="error"
                   variant="outlined"
-                  @click="delClient(item.id)"
+                  @click="delClient"
                 >
                   {{ $t('yes') }}
                 </v-btn>
                 <v-btn
                   color="success"
                   variant="outlined"
-                  @click="delOverlay[clients.findIndex(c => c.id == item.id)] = false"
+                  @click="pendingDelete = undefined"
                 >
                   {{ $t('no') }}
                 </v-btn>
@@ -492,6 +493,7 @@ import Stats from '@/layouts/modals/Stats.vue'
 import Sessions from '@/layouts/modals/Sessions.vue'
 import { usageColor, usagePercent } from '@/types/clientUsage'
 import { clientPayload, type Client } from '@/types/clients'
+import { filterClients, type ClientFilter } from '@/composables/clientFilter'
 import { Inbound } from '@/types/inbounds'
 import { computed, ref } from 'vue'
 import { HumanReadable } from '@/plugins/utils'
@@ -533,20 +535,15 @@ const inboundTags = computed((): { title: string, value: number }[] => {
 
 const groups = computed((): string[] => {
   if (!clients.value) return []
-  if (filterSettings?.value.enabled) return Array.from(new Set(filterSettings.value.filteredClients?.map(c => c.group)))
   return Array.from(new Set(clients.value?.map(c => c.group)))
 })
 
 const ipControlVisible = ref(false)
 const actionMenu = ref(false)
 const filterMenu = ref(false)
-const filterSettings = ref({
-  enabled: false,
-  state: '',
-  group: '-',
-  text: '',
-  filteredClients: <ClientRow[]>[]
-})
+const filterSettings = ref<ClientFilter>({ state: '', group: null, text: '' })
+const appliedFilter = ref<ClientFilter>()
+const displayClients = computed(() => filterClients(clients.value, appliedFilter.value, Data().onlines.user))
 
 const filterItems = [
   { title: i18n.global.t('none'), value: '' },
@@ -598,7 +595,7 @@ const modal = ref({
   id: 0,
 })
 
-const delOverlay = ref(new Array<boolean>(clients.value.length).fill(false))
+const pendingDelete = ref<ClientRow>()
 
 const showModal = async (id: number) => {
   modal.value.id = id
@@ -615,16 +612,17 @@ const toggleEnable = async (item: ClientRow, val: boolean) => {
   toggling.value = { ...toggling.value, [item.id]: true }
   try {
     const full = await Data().loadClients(item.id)
-    if (full) await Data().save("clients", "edit", clientPayload({ ...full, enable: val }))
+    if (full) await Data().save("clients", "edit", clientPayload({ ...full, enable: val, editRevision: item.editRevision }))
   } finally {
     toggling.value = { ...toggling.value, [item.id]: false }
   }
 }
 
-const delClient = async (id: number) => {
-  const index = clients.value.findIndex(c => c.id === id)
-  const success = await Data().save("clients", "del", id)
-  if (success) delOverlay.value[index] = false
+const delClient = async () => {
+  const target = pendingDelete.value
+  if (!target) return
+  pendingDelete.value = undefined
+  await Data().save('clients', 'del', target)
 }
 
 const qrcode = ref({
@@ -668,42 +666,13 @@ const closeSessions = () => {
 }
 
 const doFilter = () => {
-  let filteredClients = clients.value.slice()
-  if (filterSettings.value.group != '-') {
-    filteredClients = filteredClients.filter(c => c.group == filterSettings.value.group)
-  }
-  if (filterSettings.value.text.length>0) {
-    // includes, not search: String.search compiles its argument as a regular
-    // expression, so typing "a.b" matched anything with a character between a
-    // and b, and an unbalanced "(" threw out of the filter entirely.
-    const txt = filterSettings.value.text.toLowerCase()
-    filteredClients = filteredClients.filter(c =>
-      (c.name ?? '').toLowerCase().includes(txt) || (c.desc ?? '').toLowerCase().includes(txt))
-  }
-  switch (filterSettings.value.state) {
-    case "disable":
-      filteredClients = filteredClients.filter(c => c.enable == false)
-      break
-    case "expired":
-      filteredClients = filteredClients.filter(c => c.expiry > 0 && c.expiry < (Date.now()/1000) )
-      break
-    case "online":
-      filteredClients = filteredClients.filter(c => Data().onlines?.user?.includes(c.name))
-      break
-  }
-  filterSettings.value.filteredClients = filteredClients
-  filterSettings.value.enabled = true
+  appliedFilter.value = { ...filterSettings.value }
   filterMenu.value = false
 }
 
 const clearFilter = () => {
-  filterSettings.value = {
-    enabled: false,
-    state: '',
-    group: '-',
-    text: '',
-    filteredClients: <ClientRow[]>[]
-  }
+  filterSettings.value = { state: '', group: null, text: '' }
+  appliedFilter.value = undefined
   filterMenu.value = false
 }
 

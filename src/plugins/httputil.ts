@@ -1,4 +1,5 @@
 import api from './api'
+import { clientConflict } from './clientSave'
 import { savedRefreshRequired } from './saveResponse'
 import { i18n } from '@/locales'
 import router from '@/router'
@@ -156,6 +157,11 @@ const HttpUtils = {
           msg.msg = loginError(msg.msg)
         }
     } catch (e: unknown) {
+        const response = (e as RequestError)?.response
+        if (url === 'api/save' && response?.status === 412 && response.data?.msg === clientConflict) {
+            push.error({ message: i18n.global.t('client.conflict'), duration: 10000 })
+            return _objectlessMsg<T>(false, clientConflict)
+        }
         if (axios.isCancel(e)) {
             return _objectlessMsg<T>(false, "")
         }

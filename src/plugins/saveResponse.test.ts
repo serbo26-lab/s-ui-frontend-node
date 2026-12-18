@@ -69,7 +69,7 @@ describe('successful save with a failed follow-up read', () => {
     const store = Data()
     vi.spyOn(HttpUtils, 'post').mockResolvedValue(saved)
     vi.spyOn(HttpUtils, 'get').mockRejectedValue(new Error('offline'))
-    expect(await store.save('clients', 'edit', {})).toBe(true)
+    expect(await store.save('clients', 'edit', { id: 1, editRevision: 'initial' })).toBe(true)
     expect(store.lastLoad).toBe(0)
     expect(store.refreshPending).toBe(true)
   })

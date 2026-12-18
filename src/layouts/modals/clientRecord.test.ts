@@ -176,3 +176,33 @@ it('keeps the active local links in the same order in the editor and QR dialog',
   editor.unmount()
   codes.unmount()
 })
+
+it('retains the original draft and stamp when an updated list arrives before a rejected save', async () => {
+  const initial = reply(1, 'draft')
+  initial.obj.clients[0].editRevision = 'initial'
+  vi.mocked(HttpUtils.get).mockResolvedValue(initial)
+  const save = vi.spyOn(Data(), 'save').mockResolvedValue(false)
+  const wrapper = edit()
+  await flushPromises()
+  wrapper.vm.client.desc = 'unsaved description'
+  Data().clients = [createClient({ id: 1, editRevision: 'newer', enable: false })]
+  await wrapper.vm.saveChanges()
+  expect(save).toHaveBeenCalledWith('clients', 'edit', expect.objectContaining({ editRevision: 'initial' }))
+  expect(wrapper.emitted('close')).toBeUndefined()
+  expect(wrapper.vm.client.desc).toBe('unsaved description')
+  expect(wrapper.vm.saving).toBe(false)
+  wrapper.unmount()
+})
+
+it('does not expand a pending bulk delete or replace its revisions on a poll', async () => {
+  const original = createClient({ id: 1, editRevision: 'original' })
+  const save = vi.spyOn(Data(), 'save').mockResolvedValue(false)
+  const wrapper = shallowMount(ClientEditBulk, { global, props: { visible: true, clients: [original], inboundTags: [] } })
+  wrapper.vm.selectedClients.model = 'all'
+  wrapper.vm.actionMode = 'delete_bulk'
+  await wrapper.setProps({ clients: [{ ...original, editRevision: 'newer' }, createClient({ id: 2 })] })
+  await wrapper.vm.saveChanges()
+  expect(save).toHaveBeenCalledWith('clients', 'delbulk', [expect.objectContaining({ id: 1, editRevision: 'original' })])
+  expect(wrapper.emitted('close')).toBeUndefined()
+  wrapper.unmount()
+})

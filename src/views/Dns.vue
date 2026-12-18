@@ -1,4 +1,8 @@
 <template>
+  <ConfigConflict
+    v-if="stale"
+    @reload="reload"
+  />
   <DnsVue
     v-model="dnsModal.visible"
     :visible="dnsModal.visible"
@@ -21,7 +25,10 @@
     @close="closeDnsRuleModal"
     @save="saveDnsRuleModal"
   />
-  <v-row class="nodes-page-toolbar">
+  <v-row
+    class="nodes-page-toolbar"
+    :inert="loading"
+  >
     <v-col
       class="nodes-toolbar-actions"
       cols="12"
@@ -54,6 +61,7 @@
     </v-col>
   </v-row>
   <PolicyWorkspace
+    v-if="ready"
     :enabled="isNodes"
     class="nodes-policy-workspace"
   >
@@ -454,35 +462,20 @@ import RuleConditions from '@/themes/nodes/components/RuleConditions.vue'
 import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
 import PresentationGroup from '@/themes/nodes/components/PresentationGroup'
 import PolicyWorkspace from '@/themes/nodes/components/PolicyWorkspace'
+import ConfigConflict from '@/components/ConfigConflict.vue'
+import { useConfigDraft } from '@/composables/useConfigDraft'
 import Data from '@/store/modules/data'
-import { computed, ref, onBeforeMount } from 'vue'
+import { computed, ref } from 'vue'
 import DnsVue from '@/layouts/modals/Dns.vue'
 import DnsRuleVue from '@/layouts/modals/DnsRule.vue'
-import { Config } from '@/types/config'
 import { actionDnsRuleKeys, Dns, dnsRule, DnsServer } from '@/types/dns'
-import { FindDiff } from '@/plugins/utils'
 
 const { isNodes } = useThemeSwitcher()
 
-const oldConfig = ref(<Partial<Config>>{})
-const loading = ref(false)
-
-const appConfig = computed((): Config => {
-  return <Config> Data().config
-})
-
-onBeforeMount( async () => {
-  // fix old configs
-  if (!appConfig.value.dns) appConfig.value.dns = { servers: [], rules: [] }
-  if (!appConfig.value.dns.servers) appConfig.value.dns.servers = []
-  if (!appConfig.value.dns.rules) appConfig.value.dns.rules = []
-
-  loading.value = true
-  while (Data().lastLoad == 0) {
-    await new Promise(resolve => setTimeout(resolve, 100))
-  }
-  oldConfig.value = JSON.parse(JSON.stringify(Data().config))
-  loading.value = false
+const { appConfig, stale, ready, reload, loading, stateChange, saveConfig } = useConfigDraft(config => {
+  config.dns ??= { servers: [], rules: [] }
+  config.dns.servers ??= []
+  config.dns.rules ??= []
 })
 
 const tsTags = computed((): string[] => {
@@ -497,25 +490,12 @@ const clients = computed((): string[] => {
   return Data().clients.map(c => c.name)
 })
 
-const stateChange = computed(() => {
-  return FindDiff.deepCompare(appConfig.value.dns,oldConfig.value.dns)
-})
-
-const saveConfig = async () => {
-  loading.value = true
-  const success = await Data().save("config", "set", appConfig.value)
-  if (success) {
-    oldConfig.value = JSON.parse(JSON.stringify(Data().config))
-  }
-  loading.value = false
-}
-
 const inboundTags = computed((): string[] => {
   return [...(Data().inbounds?.map(o => o.tag) ?? []), ...(Data().endpoints?.filter(e => e.listen_port > 0).map(e => e.tag) ?? [])]
 })
 
 const dns = computed((): Dns => {
-  return appConfig.value.dns
+  return appConfig.value.dns ?? { servers: [], rules: [] }
 })
 
 const dnsServerTags = computed((): string[] => {

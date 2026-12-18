@@ -8,6 +8,7 @@ export interface Link {
 }
 
 export interface Client {
+  editRevision?: string
   ip_control?: ClientIPPolicy
   id?: number
 	enable: boolean

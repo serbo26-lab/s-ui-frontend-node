@@ -1,4 +1,8 @@
 <template>
+  <ConfigConflict
+    v-if="stale"
+    @reload="reload"
+  />
   <RuleVue
     v-model="ruleModal.visible"
     :visible="ruleModal.visible"
@@ -45,7 +49,10 @@
     @save="savePresetRulesets"
     @close="presetRulesetsModal.visible = false"
   />
-  <v-row class="nodes-page-toolbar">
+  <v-row
+    class="nodes-page-toolbar"
+    :inert="loading"
+  >
     <v-col
       class="nodes-toolbar-actions"
       cols="12"
@@ -130,6 +137,7 @@
     </v-col>
   </v-row>
   <PolicyWorkspace
+    v-if="ready"
     :enabled="isNodes"
     class="nodes-policy-workspace"
   >
@@ -507,17 +515,17 @@ import RuleConditions from '@/themes/nodes/components/RuleConditions.vue'
 import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
 import PresentationGroup from '@/themes/nodes/components/PresentationGroup'
 import PolicyWorkspace from '@/themes/nodes/components/PolicyWorkspace'
+import ConfigConflict from '@/components/ConfigConflict.vue'
+import { useConfigDraft } from '@/composables/useConfigDraft'
 import Data from '@/store/modules/data'
 import { httpClientTags } from '@/plugins/httpClient'
-import { computed, ref, onBeforeMount } from 'vue'
+import { computed, ref } from 'vue'
 import RuleVue from '@/layouts/modals/Rule.vue'
 import RulesetVue from '@/layouts/modals/Ruleset.vue'
 import RulesetImport from '@/layouts/modals/RulesetImport.vue'
 import RulesetPreset from '@/layouts/modals/RulesetPreset.vue'
 import RuleImport from '@/layouts/modals/RuleImport.vue'
-import { Config } from '@/types/config'
 import { actionKeys, logicalRule, rule, ruleset } from '@/types/rules'
-import { FindDiff } from '@/plugins/utils'
 
 const { isNodes } = useThemeSwitcher()
 
@@ -549,20 +557,12 @@ interface ImportedRouteBlock {
   final?: string
 }
 
-const oldConfig = ref({})
-const loading = ref(false)
 const actionMenu = ref(false)
-const appConfig = computed((): Config => {
-  return <Config> Data().config
-})
-
-onBeforeMount(async () => {
-  loading.value = true
-  while (Data().lastLoad == 0) {
-    await new Promise(resolve => setTimeout(resolve, 100))
+const { appConfig, stale, ready, reload, loading, stateChange, saveConfig } = useConfigDraft(config => {
+  if (config.route) {
+    config.route.rules ??= []
+    config.route.rule_set ??= []
   }
-  oldConfig.value = JSON.parse(JSON.stringify(Data().config))
-  loading.value = false
 })
 
 const routeMark = computed({
@@ -572,17 +572,6 @@ const routeMark = computed({
     else delete appConfig.value.route.default_mark
   }
 })
-
-const stateChange = computed(() => FindDiff.deepCompare(appConfig.value, oldConfig.value))
-
-const saveConfig = async () => {
-  loading.value = true
-  const success = await Data().save("config", "set", appConfig.value)
-  if (success) {
-    oldConfig.value = JSON.parse(JSON.stringify(Data().config))
-    loading.value = false
-  }
-}
 
 const clients = computed((): string[] => Data().clients.map(c => c.name))
 const route = computed((): RouteBlock => (appConfig.value.route as unknown as RouteBlock) ?? {})

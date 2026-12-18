@@ -1,4 +1,5 @@
 import HttpUtils from '@/plugins/httputil'
+import { clientConflict, clientWrite } from '@/plugins/clientSave'
 import { savedData, type SaveResult } from '@/plugins/saveResponse'
 import { defineStore } from 'pinia'
 import { push } from 'notivue'
@@ -36,6 +37,7 @@ export interface LoadedData {
   // Identifies the stored config `config` was read from; sent back on a config
   // save so the server can refuse one made from a stale page.
   configStamp?: string
+  changeStamp?: string
   clients?: Client[]
   inbounds?: Inbound[]
   outbounds?: Outbound[]
@@ -63,6 +65,7 @@ type Tagged = Inbound | Outbound | Srv | Endpoint
 const Data = defineStore('Data', {
   state: () => ({ 
     lastLoad: 0,
+    changeStamp: '',
     loadEpoch: 0,
     refreshPending: false,
     reloadItems: localStorage.getItem("reloadItems")?.split(',')?? <string[]>[],
@@ -89,11 +92,14 @@ const Data = defineStore('Data', {
     invalidateData() {
       this.loadEpoch++
       this.lastLoad = 0
+      this.changeStamp = ''
       this.refreshPending = true
     },
     async loadData() {
       const epoch = this.loadEpoch
-      const msg = await HttpUtils.get<LoadedData>('api/load', this.lastLoad >0 ? {lu: this.lastLoad} : {} )
+      const legacy = this.lastLoad > 0 ? { lu: this.lastLoad } : {}
+      const query = this.changeStamp ? { changeStamp: this.changeStamp } : legacy
+      const msg = await HttpUtils.get<LoadedData>('api/load', query)
       if (epoch !== this.loadEpoch) return
       if (msg.success && msg.obj) {
         if (msg.obj.onlines) this.onlines = msg.obj.onlines
@@ -107,6 +113,9 @@ const Data = defineStore('Data', {
         }
         
         if (msg.obj.config) {
+          // Only a full read advances the server cursor. Partial replies to
+          // writes cannot account for changes to other resources.
+          this.changeStamp = msg.obj.changeStamp ?? ''
           this.refreshPending = false
           this.setNewData(msg.obj)
         }
@@ -148,23 +157,37 @@ const Data = defineStore('Data', {
       const client = msg.success ? msg.obj?.clients?.[0] : undefined
       return client?.id === id && client.name ? client : undefined
     },
-    async save (object: string, action: string, data: unknown, initUsers?: number[]): Promise<boolean> {
+    async save (object: string, action: string, data: unknown, initUsers?: number[], configBase?: string): Promise<boolean> {
+      const guarded = object === 'clients' && ['edit', 'editbulk', 'del', 'delbulk'].includes(action)
+      const write = guarded ? clientWrite(action, data) : undefined
+      if (guarded && !write) {
+        push.error({ message: i18n.global.t('client.conflict') })
+        this.invalidateData()
+        return false
+      }
       const postData = {
         object: object,
         action: action,
-        data: JSON.stringify(data, null, 2),
+        data: write?.data ?? JSON.stringify(data, null, 2),
+        clientBase: write?.clientBase,
         initUsers: initUsers?.join(',') ?? undefined,
         // Every page saves the whole config as it holds it, so a page that
         // went stale -- open across a restore, or in another tab -- would
         // write its old config, rules and all, over the stored one (#1374).
-        configBase: object === 'config' ? this.configStamp : undefined,
+        configBase: object === 'config' ? configBase ?? this.configStamp : undefined,
       }
       const msg = await HttpUtils.post<SaveResult<LoadedData>>('api/save', postData)
+      if (!msg.success && msg.msg === clientConflict) {
+        this.invalidateData()
+        await this.loadData().catch(() => undefined)
+      }
       if (!msg.success && object === 'config') {
         // Refused, most likely as stale: fetch everything on the next poll.
         this.invalidateData()
       }
       if (msg.success) {
+        // A poll started before the write may still return the old row.
+        this.loadEpoch++
         const updated = savedData(msg)
         if (!updated) {
           this.invalidateData()

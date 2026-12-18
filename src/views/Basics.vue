@@ -1,6 +1,11 @@
 <template>
+  <ConfigConflict
+    v-if="stale"
+    @reload="reload"
+  />
   <v-row
     class="nodes-page-toolbar"
+    :inert="loading"
     style="margin-bottom: 10px;"
   >
     <v-col
@@ -29,7 +34,10 @@
     @close="httpClientModal.visible = false"
     @save="saveHttpClient"
   />
-  <v-expansion-panels class="nodes-basic-tiles">
+  <v-expansion-panels
+    v-if="ready"
+    class="nodes-basic-tiles"
+  >
     <v-expansion-panel>
       <v-expansion-panel-title>
         {{ $t('basic.log.title') }}
@@ -621,47 +629,23 @@
 <script lang="ts" setup>
 import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
 import TableSortMenu from '@/themes/nodes/components/TableSortMenu.vue'
+import ConfigConflict from '@/components/ConfigConflict.vue'
+import { useConfigDraft } from '@/composables/useConfigDraft'
 import Data from '@/store/modules/data'
 import Dial from '@/components/Dial.vue'
 import HttpClientVue from '@/layouts/modals/HttpClient.vue'
 import DocLink from '@/components/DocLink.vue'
-import { computed, ref, onBeforeMount } from 'vue'
-import { Config, Ntp } from '@/types/config'
+import { computed, ref } from 'vue'
+import { Ntp } from '@/types/config'
 import { HttpClient } from '@/types/httpClient'
-import { FindDiff } from '@/plugins/utils'
 import { i18n } from '@/locales'
 import { LOG_DOC, NTP_DOC, EXPERIMENTAL_DOC, CACHE_FILE_DOC, CLASH_API_DOC, V2RAY_API_DOC } from '@/plugins/docs'
 
 const { isNodes } = useThemeSwitcher()
 
-const oldConfig = ref({})
-const loading = ref(false)
-
-const appConfig = computed((): Config => {
-  return <Config> Data().config
+const { appConfig, stale, ready, reload, loading, stateChange, saveConfig } = useConfigDraft(config => {
+  config.http_clients ??= []
 })
-
-onBeforeMount(async () => {
-  loading.value = true
-  while (Data().lastLoad == 0) {
-    await new Promise(resolve => setTimeout(resolve, 100))
-  }
-  oldConfig.value = JSON.parse(JSON.stringify(Data().config))
-  loading.value = false
-})
-
-const stateChange = computed(() => {
-  return FindDiff.deepCompare(appConfig.value,oldConfig.value)
-})
-
-const saveConfig = async () => {
-  loading.value = true
-  const success = await Data().save("config", "set", appConfig.value)
-  if (success) {
-    oldConfig.value = JSON.parse(JSON.stringify(Data().config))
-    loading.value = false
-  }
-}
 
 const inboundTags = computed((): string[] => {
   return [...(Data().inbounds?.map(i => i.tag) ?? []), ...(Data().endpoints?.filter(e => e.listen_port > 0).map(e => e.tag) ?? [])]

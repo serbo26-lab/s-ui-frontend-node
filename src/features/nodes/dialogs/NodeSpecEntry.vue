@@ -96,7 +96,9 @@
       class="rounded-lg"
       :loading="loading||busy"
     >
-      <v-card-title>{{ $t(nodeOverride ? 'nodeUI.override' : value ? 'nodeUI.editInboundTemplate' : 'nodeUI.addInboundTemplate') }}</v-card-title>
+      <v-card-title class="text-wrap">
+        {{ $t(nodeOverride ? 'nodeUI.override' : value ? 'nodeUI.editInboundTemplate' : 'nodeUI.addInboundTemplate') }}
+      </v-card-title>
       <v-divider />
       <v-card-text class="pa-4">
         <v-container class="pa-0">

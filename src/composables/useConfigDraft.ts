@@ -1,0 +1,53 @@
+import { computed, ref, watch } from 'vue'
+import Data from '@/store/modules/data'
+import { FindDiff } from '@/plugins/utils'
+import type { Config } from '@/types/config'
+
+function clone(config: Config): Config {
+  return JSON.parse(JSON.stringify(config))
+}
+
+// A whole-config form owns its original stamp until the operator explicitly
+// reloads it. A nested dialog may be dirty even when the parent looks clean.
+export function useConfigDraft(prepare?: (config: Config) => void) {
+  const store = Data()
+  const appConfig = ref<Config>({} as Config)
+  const original = ref<Config>({} as Config)
+  const stamp = ref('')
+  const saving = ref(false)
+  const ready = computed(() => !!stamp.value)
+  const loading = computed(() => !ready.value || saving.value)
+  const stale = computed(() => ready.value && !saving.value && stamp.value !== store.configStamp)
+  const stateChange = computed(() => stale.value || FindDiff.deepCompare(appConfig.value, original.value))
+
+  function reload() {
+    if (!store.configStamp || store.refreshPending) return
+    const copy = clone(store.config)
+    prepare?.(copy)
+    original.value = clone(copy)
+    appConfig.value = copy
+    stamp.value = store.configStamp
+  }
+  watch(() => [store.config, store.configStamp, store.refreshPending], () => {
+    if (!ready.value && !saving.value) reload()
+  }, { immediate: true })
+
+  async function commit(value: Config) {
+    if (loading.value || stale.value) return false
+    saving.value = true
+    try {
+      const success = await store.save('config', 'set', value, undefined, stamp.value)
+      if (success) {
+        // If a committed write could not be reloaded, wait for a full read
+        // before enabling another write with the previous stamp.
+        stamp.value = ''
+        reload()
+      }
+      return success
+    } finally {
+      saving.value = false
+    }
+  }
+
+  return { appConfig, stateChange, loading, ready, stale, reload, commit, saveConfig: () => commit(appConfig.value) }
+}

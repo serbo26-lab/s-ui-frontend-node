@@ -1,4 +1,8 @@
 <template>
+  <ConfigConflict
+    v-if="stale"
+    @reload="reload"
+  />
   <TlsVue
     :id="modal.id"
     v-model="modal.visible"
@@ -184,6 +188,7 @@
       <v-btn
         color="primary"
         :loading="providerLoading"
+        :disabled="stale"
         @click="showProviderModal(-1)"
       >
         {{ $t('actions.add') }}
@@ -257,6 +262,7 @@
           <v-btn
             :aria-label="$t('actions.edit')"
             icon="mdi-file-edit"
+            :disabled="providerLoading || stale"
             @click="showProviderModal(index)"
           >
             <v-icon />
@@ -274,6 +280,7 @@
             icon="mdi-file-remove"
             style="margin-inline-start:0;"
             color="warning"
+            :disabled="providerLoading || stale"
             @click="delProviderOverlay[index] = true"
           >
             <v-icon />
@@ -315,6 +322,7 @@
           <v-btn
             :aria-label="$t('actions.clone')"
             icon="mdi-content-duplicate"
+            :disabled="providerLoading || stale"
             @click="cloneProvider(index)"
           >
             <v-icon />
@@ -333,6 +341,8 @@
 <script lang="ts" setup>
 import TlsVue from '@/layouts/modals/Tls.vue'
 import CertProviderVue from '@/layouts/modals/CertProvider.vue'
+import ConfigConflict from '@/components/ConfigConflict.vue'
+import { useConfigDraft } from '@/composables/useConfigDraft'
 import Data from '@/store/modules/data'
 import { computed, ref } from 'vue'
 import { Inbound } from '@/types/inbounds'
@@ -392,13 +402,10 @@ const delTls = async (id: number) => {
 
 // Certificate providers live in the base config, so each change is written
 // back through the config object as a whole, the same way the rules page does.
-const appConfig = computed((): ConfigWithProviders => Data().config)
+const { appConfig, stale, reload, commit, loading: providerLoading } = useConfigDraft()
 
-const providers = computed((): certProvider[] => {
-  const config = appConfig.value
-  if (!Array.isArray(config.certificate_providers)) config.certificate_providers = []
-  return config.certificate_providers
-})
+const providers = computed((): certProvider[] =>
+  (appConfig.value as ConfigWithProviders).certificate_providers ?? [])
 
 const providerTags = computed((): string[] => providers.value.map(p => p.tag))
 
@@ -412,7 +419,6 @@ const providerTypeNames: Record<string, string> = {
 }
 const providerTypeName = (type: string): string => providerTypeNames[type] ?? type
 
-const providerLoading = ref(false)
 const delProviderOverlay = ref(new Array<boolean>(providers.value.length).fill(false))
 const providerModal = ref({ visible: false, index: -1, data: "" })
 
@@ -425,29 +431,26 @@ const closeProviderModal = () => { providerModal.value.visible = false }
 
 const saveProviderModal = async (data: certProvider) => {
   const index = providerModal.value.index
-  if (index == -1) providers.value.push(data)
-  else providers.value[index] = data
-  const success = await saveProviders()
+  const updated = [...providers.value]
+  if (index == -1) updated.push(data)
+  else updated[index] = data
+  const success = await saveProviders(updated)
   if (success) providerModal.value.visible = false
 }
 
 const cloneProvider = async (index: number) => {
   const copy = <certProvider>JSON.parse(JSON.stringify(providers.value[index]))
   while (providerTags.value.includes(copy.tag)) copy.tag += "-copy"
-  providers.value.push(copy)
-  await saveProviders()
+  await saveProviders([...providers.value, copy])
 }
 
 const delProvider = async (index: number) => {
-  providers.value.splice(index, 1)
-  const success = await saveProviders()
+  const success = await saveProviders(providers.value.filter((_, i) => i !== index))
   if (success) delProviderOverlay.value[index] = false
 }
 
-const saveProviders = async (): Promise<boolean> => {
-  providerLoading.value = true
-  const success = await Data().save("config", "set", appConfig.value)
-  providerLoading.value = false
-  return success
+const saveProviders = (updated: certProvider[]): Promise<boolean> => {
+  const config: ConfigWithProviders = { ...appConfig.value, certificate_providers: updated }
+  return commit(config)
 }
 </script>
