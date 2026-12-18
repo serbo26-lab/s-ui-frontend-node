@@ -32,9 +32,9 @@ function createDialog(source = 'rules: ["DOMAIN,example.invalid,DIRECT", "MATCH,
 }
 
 describe('Clash draft lifecycle', () => {
-  it('keeps the empty message outside the scrollable table on small screens', () => {
+  it('announces empty results using a native output outside the scrollable table', () => {
     const wrapper = createDialog('')
-    const status = wrapper.get('.visual-table [role="status"]')
+    const status = wrapper.get('.visual-table output')
     expect(status.text()).toContain('No entries')
     expect(status.element.closest('table')).toBeNull()
     wrapper.unmount()

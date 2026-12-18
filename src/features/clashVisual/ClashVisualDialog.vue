@@ -316,13 +316,12 @@
             </tr>
           </tbody>
           <template #bottom>
-            <div
+            <output
               v-if="!pageRows.length"
-              role="status"
-              class="text-center py-8 text-medium-emphasis"
+              class="d-block text-center py-8 text-medium-emphasis"
             >
               {{ items.length ? tr('noResults') : tr('empty') }}
-            </div>
+            </output>
           </template>
         </v-table>
         <v-pagination
