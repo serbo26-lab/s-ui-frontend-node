@@ -1,6 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { flushPromises, shallowMount } from '@vue/test-utils'
-import { createVuetify } from 'vuetify'
+import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { i18n, languages } from '@/locales'
 import HttpUtils from '@/plugins/httputil'
@@ -20,13 +19,19 @@ const options: Options = {
   extensions: false, random_trailers: true, disable_cookies: true,
 }
 const profiles: Profile[] = [{ id: 1, tag: 'example', options }]
-const vuetify = () => createVuetify()
 const dialog = { name: 'VDialog', props: ['modelValue', 'width', 'scrollable', 'transition'], template: '<div v-if="modelValue"><slot /></div>' }
-const globalOptions = () => ({ plugins: [vuetify(), i18n], directives: { tooltip: {} }, renderStubDefaultSlot: true, stubs: {
+const container = { template: '<div><slot /></div>' }
+const globalOptions = { plugins: [i18n], directives: { tooltip: {} }, stubs: {
   VDialog: dialog,
+  VCard: container, VCardText: container, VCardActions: container,
+  VCardTitle: { template: '<h2><slot /></h2>' }, VDivider: true, VSpacer: true,
+  VRow: container, VCol: container, VList: container, VAlert: container,
+  VSwitch: true, VCombobox: true, VSelect: true, VProgressCircular: true,
+  VBtn: { template: '<button><slot /></button>' },
+  VTextField: { name: 'VTextField', props: ['modelValue', 'label'], template: '<input :value="modelValue" :aria-label="label">' },
   VForm: { methods: { validate: async () => ({ valid: true }) }, template: '<form><slot /></form>' },
   VListItem: { template: '<div><slot /><slot name="subtitle" /><slot name="append" /></div>' },
-} })
+} }
 
 afterEach(() => {
   vi.useRealTimers()
@@ -37,14 +42,14 @@ afterEach(() => {
 it('uses the panel dialog and stages disabled AWG values without exposing their fields', async () => {
   vi.mocked(HttpUtils.post).mockResolvedValue({ success: true, msg: '', obj: null })
   const draft = structuredClone(profiles[0])
-  const wrapper = shallowMount(WarpEditor, { props: { draft, servers: [options.server] }, global: globalOptions() })
+  const wrapper = mount(WarpEditor, { props: { draft, servers: [options.server] }, global: globalOptions })
   const modal = wrapper.findComponent({ name: 'VDialog' })
   expect(modal.props('width')).toBe('800')
   expect(modal.props('transition')).toBe('dialog-bottom-transition')
-  expect(wrapper.findComponent({ name: 'VCardTitle' }).exists()).toBe(true)
+  expect(wrapper.get('h2').text()).toContain('AWG')
   expect(wrapper.findAllComponents({ name: 'VTextField' }).map(field => field.props('label'))).not.toContain(i18n.global.t('warp.domain'))
   expect(HttpUtils.post).not.toHaveBeenCalled()
-  const save = wrapper.findAllComponents({ name: 'VBtn' }).find(button => button.text() === i18n.global.t('actions.save'))!
+  const save = wrapper.findAll('button').find(button => button.text() === i18n.global.t('actions.save'))!
   await save.trigger('click')
   await flushPromises()
   expect(HttpUtils.post).toHaveBeenCalledWith('api/warp/save', expect.objectContaining({ options: expect.objectContaining({ initial: false, custom_initial: true, domain: '', timings: false }) }), expect.anything())
@@ -67,14 +72,14 @@ it('localizes a provider pause and preserves an open detail across status pollin
     return { success: true, msg: '', obj: structuredClone(status) }
   })
   const client = createClient({ id: 1, warp_profiles: [1] })
-  const wrapper = shallowMount(WarpRegistrations, { props: { client }, global: globalOptions() })
+  const wrapper = mount(WarpRegistrations, { props: { client }, global: globalOptions })
   await flushPromises()
   for (const language of languages) {
     i18n.global.locale.value = language.value as typeof i18n.global.locale.value
     await flushPromises()
     expect(wrapper.html()).toContain(i18n.global.t('warp.errors.rate_limited'))
   }
-  const view = wrapper.findAllComponents({ name: 'VBtn' }).find(button => button.attributes('icon') === 'mdi-eye')!
+  const view = wrapper.get('button[icon="mdi-eye"]')
   await view.trigger('click')
   await flushPromises()
   const fields = () => wrapper.findAllComponents({ name: 'VTextField' })
