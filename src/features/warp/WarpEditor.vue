@@ -1,0 +1,333 @@
+<template>
+  <v-dialog
+    :model-value="true"
+    scrollable
+    width="800"
+    transition="dialog-bottom-transition"
+    :persistent="saving"
+    @update:model-value="emit('close')"
+  >
+    <v-card rounded="lg">
+      <v-card-title>{{ $t(profile.id ? 'actions.edit' : 'actions.add') }} AWG</v-card-title>
+      <v-divider class="flex-0-0-auto" />
+      <v-card-text class="pa-4">
+        <v-form
+          ref="form"
+          :disabled="saving"
+          @submit.prevent="save"
+        >
+          <v-row>
+            <v-col
+              cols="12"
+              sm="4"
+            >
+              <v-text-field
+                v-model.trim="profile.tag"
+                :label="$t('objects.tag')"
+                :rules="[v => !!v?.trim() || problem('tag')]"
+                hide-details="auto"
+              />
+            </v-col>
+            <v-col
+              cols="12"
+              sm="5"
+            >
+              <v-combobox
+                v-model="o.server"
+                :items="servers"
+                :label="$t('out.addr')"
+                :rules="[v => servers.includes(v?.trim().toLowerCase()) || problem('endpoint')]"
+                hide-details="auto"
+              />
+            </v-col>
+            <v-col
+              cols="12"
+              sm="3"
+            >
+              <v-combobox
+                v-model="o.port"
+                :items="[2408]"
+                :label="$t('out.port')"
+                :rules="[v => String(v) === '2408' || problem('endpoint')]"
+                hide-details="auto"
+              />
+            </v-col>
+            <v-col
+              cols="6"
+              sm="3"
+            >
+              <v-switch
+                v-model="o.ipv6"
+                label="IPv6"
+                hide-details
+              />
+            </v-col>
+            <v-col
+              cols="6"
+              sm="3"
+            >
+              <v-switch
+                v-model="o.udp"
+                label="UDP"
+                hide-details
+              />
+            </v-col>
+            <v-col
+              cols="12"
+              sm="6"
+            >
+              <v-text-field
+                v-model.number="o.mtu"
+                type="number"
+                label="MTU"
+                :min="o.ipv6 ? 1280 : 576"
+                max="9000"
+                :rules="[v => numeric(v, o.ipv6 ? 1280 : 576, 9000) || problem('mtu')]"
+                hide-details="auto"
+              />
+            </v-col>
+            <v-col
+              cols="12"
+              sm="6"
+            >
+              <v-switch
+                v-model="o.remote_dns"
+                :label="$t('warp.remoteDns')"
+                hide-details
+              />
+            </v-col>
+            <v-col
+              cols="12"
+              sm="6"
+            >
+              <v-select
+                v-model="o.dns_mode"
+                :items="presets"
+                label="DNS"
+                hide-details
+              />
+            </v-col>
+            <v-col
+              v-if="o.dns_mode === 'custom'"
+              cols="12"
+            >
+              <v-text-field
+                v-model="dns"
+                label="DNS"
+                :hint="$t('warp.addresses')"
+                persistent-hint
+                placeholder="192.0.2.1, 2001:db8::1"
+                dir="ltr"
+              />
+            </v-col>
+            <v-col
+              cols="12"
+              sm="6"
+            >
+              <v-switch
+                v-model="o.persistent"
+                label="Persistent Keepalive"
+                hide-details
+              />
+            </v-col>
+            <v-col
+              v-if="o.persistent"
+              cols="12"
+              sm="6"
+            >
+              <v-combobox
+                v-model="o.keepalive"
+                :items="intervals"
+                :label="$t('warp.seconds')"
+                :rules="[v => numeric(v, 1, 65535) || problem('keepalive')]"
+                hide-details="auto"
+              />
+            </v-col>
+          </v-row>
+          <v-divider class="my-4" />
+          <v-row align="center">
+            <v-col
+              cols="12"
+              sm="4"
+            >
+              <v-switch
+                v-model="o.noise"
+                label="AWG 1.0"
+                hide-details
+              />
+            </v-col>
+            <v-col v-if="o.noise">
+              <v-btn
+                v-for="values in noisePresets"
+                :key="values[0]"
+                class="me-2 mb-1"
+                variant="tonal"
+                @click="setNoise(values)"
+              >
+                {{ values.join(' / ') }}
+              </v-btn>
+            </v-col>
+          </v-row>
+          <v-row v-if="o.noise">
+            <v-col
+              v-for="(label, key) in junk"
+              :key="key"
+              cols="12"
+              sm="4"
+            >
+              <v-text-field
+                v-model.number="o[key]"
+                :label="label"
+                type="number"
+                min="0"
+                :rules="[v => numeric(v, 0, key === 'jc' ? 2147483647 : 65507) && o.jmin <= o.jmax || problem('noise')]"
+                hide-details="auto"
+              />
+            </v-col>
+          </v-row>
+          <v-divider class="my-4" />
+          <v-row>
+            <v-col
+              cols="12"
+              sm="4"
+            >
+              <v-switch
+                v-model="o.initial"
+                label="AWG 2.0"
+                hide-details
+              />
+            </v-col>
+            <v-col v-if="o.initial">
+              <v-switch
+                v-model="o.custom_initial"
+                :label="$t('warp.customI1')"
+                hide-details
+              />
+              <v-text-field
+                v-if="o.custom_initial"
+                v-model="o.domain"
+                :label="$t('warp.domain')"
+                placeholder="example.test"
+                :rules="[v => !!v && !/[\s/:]/.test(v) || problem('domain')]"
+                hide-details="auto"
+              />
+            </v-col>
+          </v-row>
+          <v-divider class="my-4" />
+          <v-switch
+            v-model="o.timings"
+            label="AWG 3.0"
+            hide-details
+          />
+          <v-row v-if="o.timings">
+            <v-col
+              v-for="key in Object.keys(o.ranges)"
+              :key="key"
+              cols="12"
+              sm="6"
+            >
+              <v-text-field
+                v-model="o.ranges[key]"
+                :label="key"
+                dir="ltr"
+                :rules="[v => rangeValid(v) || problem('range')]"
+                hide-details="auto"
+              />
+            </v-col>
+          </v-row>
+          <v-divider class="my-4" />
+          <v-row>
+            <v-col
+              cols="12"
+              sm="4"
+            >
+              <v-switch
+                v-model="o.extensions"
+                label="AWG 3.1"
+                hide-details
+              />
+            </v-col>
+            <template v-if="o.extensions">
+              <v-col
+                cols="12"
+                sm="4"
+              >
+                <v-switch
+                  v-model="o.random_trailers"
+                  label="random-trailers"
+                  hide-details
+                />
+              </v-col>
+              <v-col
+                cols="12"
+                sm="4"
+              >
+                <v-switch
+                  v-model="o.disable_cookies"
+                  label="disable-cookies"
+                  hide-details
+                />
+              </v-col>
+            </template>
+          </v-row>
+        </v-form>
+      </v-card-text>
+      <v-divider />
+      <v-card-actions>
+        <v-spacer />
+        <v-btn
+          :disabled="saving"
+          @click="emit('close')"
+        >
+          {{ $t('actions.close') }}
+        </v-btn>
+        <v-btn
+          color="primary"
+          :loading="saving"
+          @click="save"
+        >
+          {{ $t('actions.save') }}
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { post } from './api'
+import { numeric, rangeValid, splitDNS, type Profile } from './types'
+
+const props = defineProps<{ draft: Profile; servers: string[] }>()
+const emit = defineEmits<{ close: []; saved: [] }>()
+const { t } = useI18n()
+const form = ref<{ validate(): Promise<{ valid: boolean }> }>()
+const profile = props.draft
+const o = profile.options
+const dns = ref(o.custom_dns.join(', '))
+const saving = ref(false)
+const presets = ['Google', 'Cloudflare', 'Quad9', 'Custom'].map(name => ({
+  title: name === 'Custom' ? t('warp.custom') : name, value: name.toLowerCase(),
+}))
+const intervals = Array.from({ length: 12 }, (_, i) => (i + 1) * 5)
+const noisePresets = [[6, 10, 50], [16, 40, 70]] as const
+const junk = { jc: 'Jc', jmin: 'Jmin', jmax: 'Jmax' }
+const problem = (key: string) => t('warp.errors.' + key)
+function setNoise([jc, jmin, jmax]: readonly number[]) {
+  Object.assign(o, { jc, jmin, jmax })
+}
+async function save() {
+  if (saving.value || !(await form.value?.validate())?.valid) return
+  saving.value = true
+  try {
+    const options = { ...o, port: Number(o.port), keepalive: Number(o.keepalive), custom_dns: splitDNS(dns.value) }
+    if ((await post('save', { ...profile, options })).success) {
+      emit('saved')
+      emit('close')
+    }
+  } finally {
+    saving.value = false
+  }
+}
+</script>

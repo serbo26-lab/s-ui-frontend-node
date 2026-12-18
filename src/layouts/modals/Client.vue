@@ -32,6 +32,9 @@
             <v-tab value="t2">
               {{ $t('client.config') }}
             </v-tab>
+            <v-tab value="warp">
+              Warp
+            </v-tab>
             <v-tab value="t3">
               {{ $t('client.links') }}
             </v-tab>
@@ -308,6 +311,14 @@
                   />
                 </v-col>
               </v-row>
+              <v-row>
+                <v-col>
+                  <WarpSelect
+                    v-if="visible"
+                    v-model="client.warp_profiles"
+                  />
+                </v-col>
+              </v-row>
             </v-window-item>
             <v-window-item value="t2">
               <v-row>
@@ -375,6 +386,12 @@
                   />
                 </v-col>
               </v-row>
+            </v-window-item>
+            <v-window-item value="warp">
+              <WarpRegistrations
+                v-if="visible && !loading && tab === 'warp'"
+                :client="client"
+              />
             </v-window-item>
             <v-window-item value="t3">
               <NodeClientLinks
@@ -484,6 +501,8 @@ import { locale } from '@/locales'
 import type { PropType } from 'vue'
 import ClientIPLimit from '@/features/antiabuse/components/ClientIPLimit.vue'
 import ClientIPCount from '@/features/antiabuse/components/ClientIPCount.vue'
+import WarpSelect from '@/features/warp/WarpSelect.vue'
+import WarpRegistrations from '@/features/warp/WarpRegistrations.vue'
 import NodeSelect from '@/features/nodes/components/NodeSelect.vue'
 import NodeClientLinks from '@/features/nodes/components/NodeClientLinks.vue'
 
@@ -498,7 +517,7 @@ interface InboundTag {
 }
 
 export default {
-  components: { DatePick, NodeSelect, NodeClientLinks, ClientIPLimit, ClientIPCount },
+  components: { WarpSelect, WarpRegistrations, DatePick, NodeSelect, NodeClientLinks, ClientIPLimit, ClientIPCount },
   props: {
     visible: { type: Boolean, required: true },
     id: { type: Number, required: true },

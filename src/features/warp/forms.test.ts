@@ -1,0 +1,95 @@
+import { afterEach, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import { i18n, languages } from '@/locales'
+import HttpUtils from '@/plugins/httputil'
+import { useIPControl } from '@/features/antiabuse/state'
+import { createClient } from '@/types/clients'
+import WarpEditor from './WarpEditor.vue'
+import WarpRegistrations from './WarpRegistrations.vue'
+import type { Options, Profile, Status } from './types'
+
+vi.mock('@/plugins/httputil', () => ({ default: { get: vi.fn(), post: vi.fn() } }))
+
+const options: Options = {
+  server: 'engage.cloudflareclient.com', port: 2408, ipv6: true, udp: true, mtu: 1280,
+  remote_dns: true, dns_mode: 'google', custom_dns: [], persistent: false, keepalive: 25,
+  noise: false, jc: 6, jmin: 10, jmax: 50, initial: false, custom_initial: true,
+  domain: '', timings: false, ranges: { 'rekey-timeout': 'invalid' },
+  extensions: false, random_trailers: true, disable_cookies: true,
+}
+const profiles: Profile[] = [{ id: 1, tag: 'example', options }]
+const dialog = { name: 'VDialog', props: ['modelValue', 'width', 'scrollable', 'transition'], template: '<div v-if="modelValue"><slot /></div>' }
+const container = { template: '<div><slot /></div>' }
+const globalOptions = { plugins: [i18n], directives: { tooltip: {} }, stubs: {
+  VDialog: dialog,
+  VCard: container, VCardText: container, VCardActions: container,
+  VCardTitle: { template: '<h2><slot /></h2>' }, VDivider: true, VSpacer: true,
+  VRow: container, VCol: container, VList: container, VAlert: container,
+  VSwitch: true, VCombobox: true, VSelect: true, VProgressCircular: true,
+  VBtn: { template: '<button><slot /></button>' },
+  VTextField: { name: 'VTextField', props: ['modelValue', 'label'], template: '<input :value="modelValue" :aria-label="label">' },
+  VForm: { methods: { validate: async () => ({ valid: true }) }, template: '<form><slot /></form>' },
+  VListItem: { template: '<div><slot /><slot name="subtitle" /><slot name="append" /></div>' },
+} }
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.resetAllMocks()
+  i18n.global.locale.value = 'en'
+})
+
+it('uses the panel dialog and stages disabled AWG values without exposing their fields', async () => {
+  vi.mocked(HttpUtils.post).mockResolvedValue({ success: true, msg: '', obj: null })
+  const draft = structuredClone(profiles[0])
+  const wrapper = mount(WarpEditor, { props: { draft, servers: [options.server] }, global: globalOptions })
+  const modal = wrapper.findComponent({ name: 'VDialog' })
+  expect(modal.props('width')).toBe('800')
+  expect(modal.props('transition')).toBe('dialog-bottom-transition')
+  expect(wrapper.get('h2').text()).toContain('AWG')
+  expect(wrapper.findAllComponents({ name: 'VTextField' }).map(field => field.props('label'))).not.toContain(i18n.global.t('warp.domain'))
+  expect(HttpUtils.post).not.toHaveBeenCalled()
+  const save = wrapper.findAll('button').find(button => button.text() === i18n.global.t('actions.save'))!
+  await save.trigger('click')
+  await flushPromises()
+  expect(HttpUtils.post).toHaveBeenCalledWith('api/warp/save', expect.objectContaining({ options: expect.objectContaining({ initial: false, custom_initial: true, domain: '', timings: false }) }), expect.anything())
+  expect(wrapper.emitted('saved')).toHaveLength(1)
+  wrapper.unmount()
+})
+
+it('localizes a provider pause and preserves an open detail across status polling', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  setActivePinia(createPinia())
+  const control = useIPControl()
+  control.config = { revision: 1, enabled: false, default_limit: 1, activity_seconds: 60, transition_seconds: 120, trusted_proxies: [], groups: [] }
+  const status: Status = { limit: 1, source: 'default', assigned: [1], busy: [1], entries: [
+    { profile_id: 1, number: 1, published: true },
+    { profile_id: 1, number: 2, published: false, error: 'rate_limited' },
+  ] }
+  vi.mocked(HttpUtils.get).mockImplementation(async (path: string) => {
+    if (path === 'api/warp/profiles') return { success: true, msg: '', obj: { profiles, defaults: options, servers: [options.server] } }
+    if (path === 'api/warp/detail') return { success: true, msg: '', obj: { device_id: 'test-device', private_key: 'test-private', reserved: [1, 2, 3] } }
+    return { success: true, msg: '', obj: structuredClone(status) }
+  })
+  const client = createClient({ id: 1, warp_profiles: [1] })
+  const wrapper = mount(WarpRegistrations, { props: { client }, global: globalOptions })
+  await flushPromises()
+  for (const language of languages) {
+    i18n.global.locale.value = language.value as typeof i18n.global.locale.value
+    await flushPromises()
+    expect(wrapper.html()).toContain(i18n.global.t('warp.errors.rate_limited'))
+  }
+  const view = wrapper.get('button[icon="mdi-eye"]')
+  await view.trigger('click')
+  await flushPromises()
+  const fields = () => wrapper.findAllComponents({ name: 'VTextField' })
+  expect(fields().some(field => field.props('modelValue') === 'test-private')).toBe(true)
+  await vi.advanceTimersByTimeAsync(1500)
+  await flushPromises()
+  expect(fields().some(field => field.props('modelValue') === 'test-private')).toBe(true)
+  expect(fields().some(field => field.props('label') === 'private_key')).toBe(false)
+  await wrapper.setProps({ client: createClient({ id: 2, warp_profiles: [1] }) })
+  expect(fields()).toHaveLength(0)
+  wrapper.unmount()
+  expect(vi.getTimerCount()).toBe(0)
+})

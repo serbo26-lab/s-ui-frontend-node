@@ -42,6 +42,14 @@
     </v-col>
     <v-col cols="auto">
       <v-btn
+        color="primary"
+        @click="warpProfiles?.open()"
+      >
+        {{ $t('actions.add') }} AWG
+      </v-btn>
+    </v-col>
+    <v-col cols="auto">
+      <v-btn
         color="secondary"
         variant="outlined"
         :loading="testingAll"
@@ -252,10 +260,12 @@
         </v-card-actions>
       </v-card>
     </v-col>
+    <WarpProfiles ref="warpProfiles" />
   </v-row>
 </template>
 
 <script lang="ts" setup>
+import WarpProfiles from '@/features/warp/WarpProfiles.vue'
 import Data from '@/store/modules/data'
 import HttpUtils from '@/plugins/httputil'
 import EndpointVue from '@/layouts/modals/Endpoint.vue'
@@ -281,6 +291,7 @@ interface CheckResult {
   errorMessage?: string
 }
 
+const warpProfiles = ref<InstanceType<typeof WarpProfiles>>()
 const checkResults = ref<Record<string, CheckResult>>({})
 const { link: testLink } = useUrlTestTarget()
 

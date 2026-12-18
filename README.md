@@ -65,6 +65,7 @@ The panel and added modules support English, فارسی (Farsi), Tiếng Việt 
 
 - [Backend](https://github.com/serbo26-lab/s-ui-node)
 - [Subscriptions](docs/subscriptions.md)
+- [Client WARP-AWG](docs/warp.md)
 - [Nodes](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/nodes.md)
 - [Node setup](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/nodes-quickstart.md)
 - [IP control](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/ip-control.md)

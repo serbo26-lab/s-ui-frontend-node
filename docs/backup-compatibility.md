@@ -16,3 +16,7 @@ The export component and its six language files live under `src/features/backup`
 panel terminology is reused through linked translations. The backend owns projection,
 validation and snapshot consistency; the frontend does not rewrite configuration,
 credentials or subscriptions.
+
+## WARP-AWG
+
+Normal fork backups include [WARP-AWG](warp.md) profiles, assignments, chains and sensitive device credentials. Export for original S-UI omits these tables. Excluding clients also excludes their WARP assignments and credentials.

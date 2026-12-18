@@ -30,3 +30,7 @@ constraints; it does not change subscription generation.
 
 The feature and its six-language text are contained in `src/features/clashVisual`.
 Integration uses one dialog in Settings and one entry button in the Clash form.
+
+## WARP-AWG
+
+**Chains** links [WARP-AWG profiles](warp.md) to nodes. These selections share the draft and Save actions but are stored outside the YAML template. The backend filters WARP and chains from automatic groups when generating the subscription.

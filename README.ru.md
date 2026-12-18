@@ -80,6 +80,7 @@ Việt (вьетнамский), 简体中文 (китайский, упрощё�
 
 - [Бэкенд](https://github.com/serbo26-lab/s-ui-node)
 - [Подписки](docs/subscriptions.ru.md)
+- [Клиентский WARP-AWG](docs/warp.ru.md)
 - [Ноды](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/nodes.ru.md)
 - [Настройка ноды](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/nodes-quickstart.ru.md)
 - [Контроль IP](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/ip-control.ru.md)

@@ -1,0 +1,35 @@
+{
+  "warp": {
+    "chains": "Chains",
+    "remove": "Remove this profile from all clients and chains? Their registrations will be kept.",
+    "remoteDns": "Remote DNS Resolve",
+    "custom": "Custom",
+    "addresses": "IPv4 and IPv6 addresses separated by commas",
+    "seconds": "Interval in seconds",
+    "customI1": "Custom I1",
+    "domain": "I1 domain",
+    "needs": "Create an AWG profile and a node first.",
+    "pending": "Save the client to apply these assignments and limits.",
+    "count": "Registrations",
+    "published": "In subscription",
+    "kept": "Stored only",
+    "view": "View registration",
+    "errors": {
+      "invalid": "Check the profile fields.",
+      "domain": "Enter a domain without a scheme, port or path.",
+      "dns": "Check the comma-separated DNS addresses. Remote DNS requires a usable IP address.",
+      "profile": "Reload the profile list.",
+      "tag": "Enter a unique tag.",
+      "noise": "Use non-negative integers with Jmin ≤ Jmax ≤ 65507.",
+      "mtu": "Use 1280–9000 with IPv6 or 576–9000 without it.",
+      "endpoint": "Choose a listed Consumer WARP endpoint and port.",
+      "range": "Enter an ordered integer range such as 6-9.",
+      "initial": "Could not generate I1. Check the domain and retry.",
+      "keepalive": "Use an integer from 1 to 65535.",
+      "reference": "Refresh the list and check for missing or duplicate profiles and nodes.",
+      "busy": "Registration in progress or profile unassigned. Refresh the client.",
+      "registration": "Cloudflare registration failed. Check connectivity and retry.",
+      "rate_limited": "Cloudflare rate limit reached. Registrations will resume automatically after the waiting period."
+    }
+  }
+}
