@@ -17,9 +17,12 @@ export function usePolicyCards<T extends object>(items: Readonly<Ref<T[]>>) {
     return pending.value === item
   }
 
-  function confirm(item: T, open: boolean) {
-    if (open) pending.value = item
-    else if (confirming(item)) pending.value = undefined
+  function requestRemoval(item: T) {
+    pending.value = item
+  }
+
+  function cancelRemoval(item: T) {
+    if (confirming(item)) pending.value = undefined
   }
 
   function remove(item: T) {
@@ -55,5 +58,5 @@ export function usePolicyCards<T extends object>(items: Readonly<Ref<T[]>>) {
     endDrag()
   }
 
-  return { key, confirming, confirm, remove, move, startDrag, endDrag, drop }
+  return { key, confirming, requestRemoval, cancelRemoval, remove, move, startDrag, endDrag, drop }
 }

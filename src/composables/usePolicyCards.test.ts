@@ -12,7 +12,7 @@ it('keeps confirmations and keys attached to the exact draft through button move
   const { rows, cards, first, second, third } = setup()
   const keys = rows.value.map(cards.key)
   expect(new Set(keys).size).toBe(3)
-  cards.confirm(second, true)
+  cards.requestRemoval(second)
   cards.move(third, -1)
   expect(rows.value.map(cards.key)).toEqual([keys[0], keys[2], keys[1]])
   expect(cards.confirming(third)).toBe(false)
@@ -28,7 +28,7 @@ it('keeps confirmations and keys attached to the exact draft through button move
 
 it('rejects events for an earlier import or a discarded draft, even with matching tags', () => {
   const { rows, cards, first, second } = setup()
-  cards.confirm(first, true)
+  cards.requestRemoval(first)
   cards.startDrag(second)
   rows.value = [{ tag: 'A' }, { tag: 'B' }]
   const [replacement] = rows.value
@@ -42,11 +42,11 @@ it('rejects events for an earlier import or a discarded draft, even with matchin
 it('ignores late dismissals, cancelled drags, stale targets and out-of-range moves', () => {
   const { rows, cards, first, second, third } = setup()
   const keys = rows.value.map(cards.key)
-  cards.confirm(first, true)
-  cards.confirm(second, true)
-  cards.confirm(first, false)
+  cards.requestRemoval(first)
+  cards.requestRemoval(second)
+  cards.cancelRemoval(first)
   expect(cards.confirming(second)).toBe(true)
-  cards.confirm(second, false)
+  cards.cancelRemoval(second)
   cards.remove(second)
   cards.startDrag(third)
   cards.endDrag()

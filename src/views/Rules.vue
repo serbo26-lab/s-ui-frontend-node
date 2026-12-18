@@ -317,7 +317,7 @@
                 icon="mdi-file-remove"
                 style="margin-inline-start:0;"
                 color="warning"
-                @click="rulesetCards.confirm(item, true)"
+                @click="rulesetCards.requestRemoval(item)"
               >
                 <v-icon /><v-tooltip
                   activator="parent"
@@ -329,7 +329,7 @@
                 :model-value="rulesetCards.confirming(item)"
                 contained
                 class="align-center justify-center"
-                @update:model-value="rulesetCards.confirm(item, $event)"
+                @update:model-value="!$event && rulesetCards.cancelRemoval(item)"
               >
                 <v-card
                   :title="$t('actions.del')"
@@ -348,7 +348,7 @@
                     <v-btn
                       color="success"
                       variant="outlined"
-                      @click="rulesetCards.confirm(item, false)"
+                      @click="rulesetCards.cancelRemoval(item)"
                     >
                       {{ $t('no') }}
                     </v-btn>
@@ -439,7 +439,7 @@
                 icon="mdi-file-remove"
                 style="margin-inline-start:0;"
                 color="warning"
-                @click="ruleCards.confirm(item, true)"
+                @click="ruleCards.requestRemoval(item)"
               >
                 <v-icon /><v-tooltip
                   activator="parent"
@@ -477,7 +477,7 @@
                 :model-value="ruleCards.confirming(item)"
                 contained
                 class="align-center justify-center"
-                @update:model-value="ruleCards.confirm(item, $event)"
+                @update:model-value="!$event && ruleCards.cancelRemoval(item)"
               >
                 <v-card
                   :title="$t('actions.del')"
@@ -496,7 +496,7 @@
                     <v-btn
                       color="success"
                       variant="outlined"
-                      @click="ruleCards.confirm(item, false)"
+                      @click="ruleCards.cancelRemoval(item)"
                     >
                       {{ $t('no') }}
                     </v-btn>
