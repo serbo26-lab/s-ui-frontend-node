@@ -20,7 +20,7 @@ device nor starts a server tunnel. It cannot be selected as a server route.
   have not been verified for Consumer WireGuard.
 - IPv6 and UDP start enabled. The MTU defaults to 1280 and accepts 1280–9000 with IPv6
   or 576–9000 without it. Turning IPv6 off omits the IPv6 address, route and DNS entries
-  while retaining the registration. Persistent Keepalive starts off. Enable it for
+  while retaining the registration. **Persistent Keepalive** starts off. Enable it for
   a 25-second interval or enter 1–65535 seconds.
 - Remote DNS resolution starts enabled with Google. Select Cloudflare, Quad9 or
   **Custom**. Enter comma-separated IP addresses, for example
@@ -48,6 +48,8 @@ In **Clients**, select one or more **Warp** profiles below **Nodes** and save.
 Reopen the client and select **Warp** between Config and Links. The tab shows the
 effective IP limit, its source, registration numbers, errors and publication status.
 Device details are sensitive. Open them only in a private administrator session.
+In the details dialog, **Public Key** belongs to the client and **Peer Public Key**
+belongs to the remote peer. Keep this dialog out of issue reports.
 
 Each client and profile pair has its own registrations. A client override takes
 precedence over the exact group rule and then the default. This determines provisioning

@@ -5,7 +5,10 @@
 The frontend for [s-ui-node](https://github.com/serbo26-lab/s-ui-node), an independent fork
 of S-UI. It manages local inbounds, remote nodes, clients, subscriptions and optional IP
 control using the matching fork backend. The current base is S-UI 1.6.11. The panel and
-agents use standard sing-box.
+agents use sing-box 1.14.9. The backend pins the UI revision in its `frontend`
+submodule. Use the agent that matches the panel's management protocol v2 and
+[check agent compatibility](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/node-agent.md)
+before updating a remote node.
 
 ## Differences from S-UI Frontend
 
@@ -30,7 +33,7 @@ agents use standard sing-box.
   counts and activity history. Works with local inbounds and nodes; disabled
   by default.
 - Backups: full fork backup/restore and a separate reviewed export for
-  original S-UI 1.6.10.
+  original S-UI 1.6.11.
 - NODES theme: responsive layout, compact navigation, tile and table views for clients, and
   a browser color palette. Fresh profiles use NODES by default. Existing theme
   preferences are preserved; Light, Dark and System remain available.
@@ -63,6 +66,11 @@ build, use its pinned `frontend` submodule and follow the
 Building these assets requires Node.js 26 and the committed npm lockfile. See
 [frontend development](CONTRIBUTING.md) to work on the UI separately.
 
+On Linux, verify the installed panel and its login page before importing a database.
+Use a separate test environment to rehearse [migration and restore](docs/backup-compatibility.md).
+Test builds are identified by their source commits. The backend repository maintains the
+[installation and update guidance](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/fork-updates.md).
+
 ## Updating
 
 Make a [full backup](docs/backup-compatibility.md) before updating the panel. Install
@@ -74,6 +82,22 @@ If the panel is behind a reverse proxy, review **Trusted Proxies** in Settings.
 The default trusts only loopback addresses. Enter the proxy IP addresses or CIDR
 ranges separated by commas, save and restart the panel. An empty value disables
 trust in forwarded headers. This setting is independent of client IP limits.
+
+## Operating the panel
+
+1. [Create or recover a node](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/nodes-quickstart.md).
+   Each inbound template defines one inbound. Confirm the SSH host key independently.
+   Choose DNS and TLS settings, apply the selected templates and check **Status**.
+   A failed setup can be retried after correcting the reported cause.
+2. Assign nodes directly or through groups. Local inbounds are selected separately.
+   Confirm the enabled connections in **Links**. Check traffic, quota and Last online
+   on the client card. Use the reset action only when you intend to move the current
+   counters into the lifetime totals.
+3. For ongoing changes see the [node interface](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/nodes-interface.md),
+   [DNS and certificates](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/node-resources.md),
+   [IP rotation](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/node-addresses.md)
+   and [website](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/nodes-website.md).
+   Check applied status after editing a node's JSON. The runtime view is read-only.
 
 ## Languages
 

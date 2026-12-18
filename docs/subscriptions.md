@@ -21,6 +21,16 @@ Both the client editor and the QR dialog show enabled local connections in the s
 order, followed by confirmed node connections. External links can be edited in the
 client editor. When a client fails to load, use Retry before copying links or saving.
 
+| Output | How to select it | What to check |
+| --- | --- | --- |
+| Links | General subscription URL with an unrecognized client | Enabled links, plain or Base64 according to Settings |
+| sing-box | `?format=json` | JSON outbounds and route rules |
+| Clash/Mihomo | `?format=clash` | YAML proxies, groups and rules |
+| Happ | `?format=happ` | Compatible links with the link encoding setting. SOCKS5 becomes `socks://` and HTTP/HTTPS proxy URLs are omitted. |
+
+The explicit format takes priority over application detection by User-Agent.
+Base64 leaves JSON and YAML unchanged. Treat every QR and subscription URL as a secret.
+
 ## Subscription settings
 
 - Link subscriptions use the connection settings and link-subscription options.
