@@ -39,6 +39,7 @@
         <div class="visual-toolbar">
           <v-tabs
             v-model="section"
+            show-arrows
             color="primary"
             density="compact"
           >

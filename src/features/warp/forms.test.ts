@@ -26,7 +26,8 @@ const globalOptions = { plugins: [i18n], directives: { tooltip: {} }, stubs: {
   VCard: container, VCardText: container, VCardActions: container,
   VCardTitle: { template: '<h2><slot /></h2>' }, VDivider: true, VSpacer: true,
   VRow: container, VCol: container, VList: container, VAlert: container,
-  VSwitch: true, VCombobox: true, VSelect: true, VProgressCircular: true,
+  VSwitch: { name: 'VSwitch', props: ['label', 'color', 'baseColor'], template: '<button>{{ label }}</button>' },
+  VCombobox: true, VSelect: true, VProgressCircular: true,
   VBtn: { template: '<button><slot /></button>' },
   VTextField: { name: 'VTextField', props: ['modelValue', 'label'], template: '<input :value="modelValue" :aria-label="label">' },
   VForm: { methods: { validate: async () => ({ valid: true }) }, template: '<form><slot /></form>' },
@@ -47,6 +48,12 @@ it('uses the panel dialog and stages disabled AWG values without exposing their 
   expect(modal.props('width')).toBe('800')
   expect(modal.props('transition')).toBe('dialog-bottom-transition')
   expect(wrapper.get('h2').text()).toContain('AWG')
+  const switches = wrapper.findAllComponents({ name: 'VSwitch' })
+  expect(switches.map(sw => sw.props('label'))).toContain(i18n.global.t('warp.keepalive'))
+  for (const sw of switches) {
+    expect(sw.props('color')).toBe('primary')
+    expect(sw.props('baseColor')).toContain('on-surface')
+  }
   expect(wrapper.findAllComponents({ name: 'VTextField' }).map(field => field.props('label'))).not.toContain(i18n.global.t('warp.domain'))
   expect(HttpUtils.post).not.toHaveBeenCalled()
   const save = wrapper.findAll('button').find(button => button.text() === i18n.global.t('actions.save'))!

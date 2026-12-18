@@ -5,6 +5,7 @@
     "remoteDns": "通过 WARP 解析 DNS",
     "custom": "自定义",
     "addresses": "用英文逗号分隔 IPv4 和 IPv6 地址",
+    "keepalive": "保持连接",
     "seconds": "间隔（秒）",
     "customI1": "自定义 I1",
     "domain": "I1 域名",

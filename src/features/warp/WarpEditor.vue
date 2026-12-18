@@ -57,6 +57,7 @@
               sm="3"
             >
               <v-switch
+                v-bind="switchAppearance"
                 v-model="o.ipv6"
                 label="IPv6"
                 hide-details
@@ -67,6 +68,7 @@
               sm="3"
             >
               <v-switch
+                v-bind="switchAppearance"
                 v-model="o.udp"
                 label="UDP"
                 hide-details
@@ -91,6 +93,7 @@
               sm="6"
             >
               <v-switch
+                v-bind="switchAppearance"
                 v-model="o.remote_dns"
                 :label="$t('warp.remoteDns')"
                 hide-details
@@ -125,8 +128,9 @@
               sm="6"
             >
               <v-switch
+                v-bind="switchAppearance"
                 v-model="o.persistent"
-                label="Persistent Keepalive"
+                :label="$t('warp.keepalive')"
                 hide-details
               />
             </v-col>
@@ -151,6 +155,7 @@
               sm="4"
             >
               <v-switch
+                v-bind="switchAppearance"
                 v-model="o.noise"
                 label="AWG 1.0"
                 hide-details
@@ -192,6 +197,7 @@
               sm="4"
             >
               <v-switch
+                v-bind="switchAppearance"
                 v-model="o.initial"
                 label="AWG 2.0"
                 hide-details
@@ -199,6 +205,7 @@
             </v-col>
             <v-col v-if="o.initial">
               <v-switch
+                v-bind="switchAppearance"
                 v-model="o.custom_initial"
                 :label="$t('warp.customI1')"
                 hide-details
@@ -215,6 +222,7 @@
           </v-row>
           <v-divider class="my-4" />
           <v-switch
+            v-bind="switchAppearance"
             v-model="o.timings"
             label="AWG 3.0"
             hide-details
@@ -242,6 +250,7 @@
               sm="4"
             >
               <v-switch
+                v-bind="switchAppearance"
                 v-model="o.extensions"
                 label="AWG 3.1"
                 hide-details
@@ -253,6 +262,7 @@
                 sm="4"
               >
                 <v-switch
+                  v-bind="switchAppearance"
                   v-model="o.random_trailers"
                   label="random-trailers"
                   hide-details
@@ -263,6 +273,7 @@
                 sm="4"
               >
                 <v-switch
+                  v-bind="switchAppearance"
                   v-model="o.disable_cookies"
                   label="disable-cookies"
                   hide-details
@@ -302,6 +313,8 @@ import { numeric, rangeValid, splitDNS, type Profile } from './types'
 const props = defineProps<{ draft: Profile; servers: string[] }>()
 const emit = defineEmits<{ close: []; saved: [] }>()
 const { t } = useI18n()
+// The NODES surface and Vuetify's default switch thumb otherwise blend together.
+const switchAppearance = { color: 'primary', baseColor: 'rgb(var(--v-theme-on-surface))' }
 const form = ref<{ validate(): Promise<{ valid: boolean }> }>()
 const profile = props.draft
 const o = profile.options

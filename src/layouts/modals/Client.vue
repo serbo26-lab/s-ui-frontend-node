@@ -41,6 +41,7 @@
         >
           <v-tabs
             v-model="tab"
+            show-arrows
             align-tabs="center"
           >
             <v-tab value="t1">
