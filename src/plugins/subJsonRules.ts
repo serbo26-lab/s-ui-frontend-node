@@ -17,7 +17,7 @@ export const isIpRuleSet = (tag: string): boolean => tag.startsWith('geoip-')
 // A rule the selectors own: nothing but its sets and where they lead. A rule
 // with anything else in it was written in the editor and is left alone.
 const isCategoryRule = (r: RouteRule, category: RuleCategory): boolean => {
-  if (!Array.isArray(r.rule_set)) return false
+  if (!Array.isArray(r.rule_set) || !r.rule_set.every(tag => typeof tag === 'string')) return false
   const keys = Object.keys(r)
   if (category === 'block') {
     return r.action === 'reject' && keys.every((k) => k === 'rule_set' || k === 'action')
@@ -37,14 +37,18 @@ const ruleWeight = (r: RouteRule): number => {
   if (r.action === 'sniff') return 1
   if (r.clash_mode === 'Direct') return 2
   if (r.clash_mode === 'Global') return 3
-  if (isIpCategoryRule(r)) return 5
   return 4
 }
 
-// Array.prototype.sort is stable, so rules of the same weight keep the order
-// they were in.
-export const sortRouteRules = (rules: RouteRule[]): RouteRule[] =>
-  [...rules].sort((a, b) => ruleWeight(a) - ruleWeight(b))
+// Keep custom rules in their slots. Moving every IP rule to the end would
+// silently put an administrator's catch-all before the selected IP sets.
+export const sortRouteRules = (rules: RouteRule[]): RouteRule[] => {
+  const sorted = [...rules].sort((a, b) => ruleWeight(a) - ruleWeight(b))
+  const selectors = sorted.filter(isAnyCategoryRule)
+    .sort((a, b) => Number(isIpCategoryRule(a)) - Number(isIpCategoryRule(b)))
+  let index = 0
+  return sorted.map(rule => isAnyCategoryRule(rule) ? selectors[index++] : rule)
+}
 
 export const categoryRuleSets = (rules: RouteRule[] | undefined, category: RuleCategory): string[] => {
   const tags: string[] = []
@@ -60,20 +64,25 @@ const categoryRule = (category: RuleCategory, sets: string[]): RouteRule =>
     ? { rule_set: sets, action: 'reject' }
     : { rule_set: sets, action: 'route', outbound: category }
 
-// setCategoryRuleSets gives a selector these sets: its domain rule takes the
-// place of the one it had, its IP rule goes after every other rule.
+const isCatchAll = (rule: RouteRule) =>
+  (rule.action === 'reject' || !!rule.outbound) &&
+  Object.keys(rule).every(key => key === 'action' || key === 'outbound')
+
+// Remember where each category was, including when switching between
+// domains and IPs. New selectors belong before an unconditional fallback.
 export const setCategoryRuleSets = (rules: RouteRule[] | undefined, category: RuleCategory, tags: string[]): RouteRule[] => {
   const domainSets = tags.filter((t) => !isIpRuleSet(t))
   const ipSets = tags.filter(isIpRuleSet)
   const result: RouteRule[] = []
   let domainPlaced = false
   let ipPlaced = false
+  let insertAt = -1
   for (const r of rules ?? []) {
     if (!isCategoryRule(r, category)) {
       result.push(r)
       continue
     }
-    const ipOnly = r.rule_set!.length > 0 && r.rule_set!.every(isIpRuleSet)
+    const ipOnly = isIpCategoryRule(r)
     if (!ipOnly && !domainPlaced) {
       domainPlaced = true
       if (domainSets.length > 0) result.push(categoryRule(category, domainSets))
@@ -81,9 +90,12 @@ export const setCategoryRuleSets = (rules: RouteRule[] | undefined, category: Ru
       ipPlaced = true
       if (ipSets.length > 0) result.push(categoryRule(category, ipSets))
     }
+    insertAt = result.length
   }
-  if (!domainPlaced && domainSets.length > 0) result.push(categoryRule(category, domainSets))
-  if (!ipPlaced && ipSets.length > 0) result.push(categoryRule(category, ipSets))
+  if (insertAt < 0) insertAt = result.findIndex(isCatchAll)
+  if (insertAt < 0) insertAt = result.length
+  if (!domainPlaced && domainSets.length > 0) result.splice(insertAt++, 0, categoryRule(category, domainSets))
+  if (!ipPlaced && ipSets.length > 0) result.splice(insertAt, 0, categoryRule(category, ipSets))
   return sortRouteRules(result)
 }
 

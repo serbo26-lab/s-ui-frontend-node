@@ -75,3 +75,14 @@ describe('subJsonRules', () => {
     expect(normalizeRouteRules(rules)).toEqual(rules)
   })
 })
+
+it('keeps a custom fallback last when adding or replacing a selector', () => {
+  const fallback = { outbound: 'direct' }
+  const domain = { rule_set: ['geosite-cn'], action: 'route', outbound: 'proxy' }
+  const ip = { rule_set: ['geoip-cn'], action: 'route', outbound: 'proxy' }
+  const tags = ['geoip-cn', 'geosite-cn']
+  for (const rules of [[fallback], [domain, fallback], [ip, fallback]]) {
+    expect(setCategoryRuleSets(rules, 'proxy', tags)).toEqual([domain, ip, fallback])
+  }
+  expect(setCategoryRuleSets([ip, fallback], 'proxy', ['geosite-cn'])).toEqual([domain, fallback])
+})

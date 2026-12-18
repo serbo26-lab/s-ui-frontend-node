@@ -7,7 +7,20 @@
     @close="enableEditor = false"
     @save="saveEditor"
   />
-  <v-card>
+  <v-alert
+    v-if="invalidJson"
+    type="error"
+    variant="tonal"
+  >
+    {{ $t('error.invalidData') }}
+    <v-btn
+      variant="text"
+      @click="openEditor"
+    >
+      {{ $t('editor') }}
+    </v-btn>
+  </v-alert>
+  <v-card v-else>
     <v-row>
       <v-col
         cols="12"
@@ -410,6 +423,14 @@ interface SubJson {
   default_domain_resolver?: string
 }
 
+const encode = (config: SubJson) => Object.keys(config).length ? JSON.stringify(config, null, 2) : ''
+
+function parseConfig(raw: string): SubJson {
+  const value = JSON.parse(raw || '{}')
+  if (!value || Array.isArray(value) || typeof value !== 'object') throw new TypeError('Expected JSON object')
+  return value
+}
+
 export default {
   components: { Editor, SimpleDNS },
   props: {
@@ -420,6 +441,9 @@ export default {
       menu: false,
       enableEditor: false,
       subJsonExt: <SubJson>{},
+      originalJson: '',
+      initialDraft: '',
+      invalidJson: false,
       levels: ["trace", "debug", "info", "warn", "error", "fatal", "panic"],
       defaultRules: [
         { action: "sniff" },
@@ -664,28 +688,35 @@ export default {
       set(v:string[]) { this.setCategory('block', v) }
     }
   },
-  watch:{
-    subJsonExt:{
-      handler(v:SubJson) {
-        this.$props.settings.subJsonExt = Object.keys(v).length>0 ? JSON.stringify(v, null, 2) : ""
+  watch: {
+    settings: {
+      immediate: true,
+      handler(settings: Settings) {
+        this.originalJson = settings.subJsonExt ?? ''
+        let draft: SubJson = {}
+        try {
+          const config = parseConfig(this.originalJson)
+          // Project legacy rules for the selectors without dirtying Settings.
+          if (Array.isArray(config.rules)) config.rules = normalizeRouteRules(config.rules)
+          draft = config
+          this.invalidJson = false
+        } catch {
+          this.invalidJson = true
+        }
+        this.initialDraft = encode(draft)
+        this.subJsonExt = draft
       },
-      deep: true
     },
-  },
-  mounted(){
-    this.loadData()
+    subJsonExt: {
+      handler(value: SubJson) {
+        if (this.invalidJson) return
+        const draft = encode(value)
+        this.$props.settings.subJsonExt = draft === this.initialDraft ? this.originalJson : draft
+      },
+      deep: true,
+    },
   },
   methods: {
-    loadData() {
-      if (this.$props.settings?.subJsonExt?.length>0){
-        const subJsonExt = <SubJson>JSON.parse(this.$props.settings.subJsonExt)
-        // Rules saved before the Site/IP split put both kinds in one rule.
-        if (Array.isArray(subJsonExt.rules)) subJsonExt.rules = normalizeRouteRules(subJsonExt.rules)
-        this.subJsonExt = subJsonExt
-      } else {
-        this.subJsonExt = <SubJson>{}
-      }
-    },
     hasDefaultRule(rule:SbRule): boolean {
       return Array.isArray(this.rules) && this.rules.some((r) => JSON.stringify(r) === JSON.stringify(rule))
     },
@@ -734,7 +765,13 @@ export default {
     },
     saveEditor(data:string) {
       try {
-        this.subJsonExt = JSON.parse(data)
+        const value = parseConfig(data)
+        if (this.invalidJson) {
+          this.originalJson = data
+          this.initialDraft = encode(value)
+          this.invalidJson = false
+        }
+        this.subJsonExt = value
       } catch {
         push.error({
           message: i18n.global.t('failed') + ": " + i18n.global.t('error.invalidData'),
