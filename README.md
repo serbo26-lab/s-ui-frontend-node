@@ -115,6 +115,10 @@ fields you need before choosing **Discard draft and reload**. Leaving a screen
 discards its unsaved draft. Reload browser tabs after updating the panel so
 the client forms and backend use the same revision checks.
 
+In Rules and DNS, a delete confirmation stays with the selected card when
+you move it with the arrows or drag it. Replacing the list or reloading a draft
+clears the confirmation. Select the card again before deleting it.
+
 ## Languages
 
 The panel and added modules support English, فارسی (Farsi), Tiếng Việt (Vietnamese), 简体中文

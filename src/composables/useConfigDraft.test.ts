@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import { nextTick } from 'vue'
+import { nextTick, reactive, readonly } from 'vue'
 import { useConfigDraft } from './useConfigDraft'
 import Data from '@/store/modules/data'
 import type { Config } from '@/types/config'
@@ -61,4 +61,26 @@ it('waits for a fresh read after a committed config save with unavailable respon
   await nextTick()
   expect(draft.appConfig.value.log.output).toBe('committed')
   expect(draft.ready.value).toBe(true)
+})
+
+it('isolates nested reactive rules and readonly arrays inside ordinary config fragments', () => {
+  const rule = reactive({ outbound: 'original', domain: ['example.test'] })
+  const domains = readonly(['readonly.test'])
+  const config = {
+    route: { rules: [rule, { outbound: 'other', domain: domains }] },
+  } as Config
+  Data().setNewData({ config, configStamp: 'mixed' })
+  const draft = useConfigDraft()
+  expect(draft.stateChange.value).toBe(true)
+  const rules = draft.appConfig.value.route.rules
+  if ('type' in rules[0] || 'type' in rules[1]) throw new Error('Expected simple rules')
+  rules[0].outbound = 'edited'
+  if (Array.isArray(rules[1].domain)) rules[1].domain.push('new.test')
+  expect(rules[1].domain).toEqual(['readonly.test', 'new.test'])
+  expect(domains).toEqual(['readonly.test'])
+  expect(rule.outbound).toBe('original')
+  expect(draft.stateChange.value).toBe(false)
+  draft.reload()
+  expect(draft.appConfig.value.route.rules[0].outbound).toBe('original')
+  expect(draft.stateChange.value).toBe(true)
 })

@@ -3,8 +3,13 @@ import Data from '@/store/modules/data'
 import { FindDiff } from '@/plugins/utils'
 import type { Config } from '@/types/config'
 
-function clone(config: Config): Config {
-  return structuredClone(toRaw(config))
+// Config is a JSON tree. Imported fragments may contain Vue proxies even
+// below a plain object. Unwrap each branch and keep optional fields intact.
+function clone<T>(value: T): T {
+  if (value === null || typeof value !== 'object') return value
+  const raw = toRaw(value)
+  if (Array.isArray(raw)) return raw.map(clone) as T
+  return Object.fromEntries(Object.entries(raw).map(([key, child]) => [key, clone(child)])) as T
 }
 
 // A whole-config form owns its original stamp until the operator explicitly

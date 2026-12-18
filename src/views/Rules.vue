@@ -265,7 +265,7 @@
         </v-col>
         <v-col
           v-for="(item, index) in rulesets"
-          :key="item.tag"
+          :key="rulesetCards.key(item)"
           cols="12"
           sm="4"
           md="3"
@@ -317,7 +317,7 @@
                 icon="mdi-file-remove"
                 style="margin-inline-start:0;"
                 color="warning"
-                @click="delRulesetOverlay[index] = true"
+                @click="rulesetCards.confirm(item, true)"
               >
                 <v-icon /><v-tooltip
                   activator="parent"
@@ -326,9 +326,10 @@
                 />
               </v-btn>
               <v-overlay
-                v-model="delRulesetOverlay[index]"
+                :model-value="rulesetCards.confirming(item)"
                 contained
                 class="align-center justify-center"
+                @update:model-value="rulesetCards.confirm(item, $event)"
               >
                 <v-card
                   :title="$t('actions.del')"
@@ -340,14 +341,14 @@
                     <v-btn
                       color="error"
                       variant="outlined"
-                      @click="delRuleset(index)"
+                      @click="rulesetCards.remove(item)"
                     >
                       {{ $t('yes') }}
                     </v-btn>
                     <v-btn
                       color="success"
                       variant="outlined"
-                      @click="delRulesetOverlay[index] = false"
+                      @click="rulesetCards.confirm(item, false)"
                     >
                       {{ $t('no') }}
                     </v-btn>
@@ -369,15 +370,16 @@
         </v-col>
         <v-col
           v-for="(item, index) in rules"
-          :key="ruleKey(item)"
+          :key="ruleCards.key(item)"
           cols="12"
           sm="4"
           md="3"
           lg="2"
           :draggable="true"
-          @dragstart="onDragStart(index)"
+          @dragstart="ruleCards.startDrag(item)"
+          @dragend="ruleCards.endDrag"
           @dragover.prevent
-          @drop="onDrop(index)"
+          @drop.prevent="ruleCards.drop(item)"
         >
           <v-card
             rounded="xl"
@@ -437,7 +439,7 @@
                 icon="mdi-file-remove"
                 style="margin-inline-start:0;"
                 color="warning"
-                @click="delRuleOverlay[index] = true"
+                @click="ruleCards.confirm(item, true)"
               >
                 <v-icon /><v-tooltip
                   activator="parent"
@@ -450,7 +452,7 @@
                 :aria-label="$t('actions.moveUp')"
                 icon="mdi-arrow-up"
                 :disabled="index == 0"
-                @click="moveRule(index, -1)"
+                @click="ruleCards.move(item, -1)"
               >
                 <v-icon /><v-tooltip
                   activator="parent"
@@ -463,7 +465,7 @@
                 icon="mdi-arrow-down"
                 style="margin-inline-start:0;"
                 :disabled="index == rules.length - 1"
-                @click="moveRule(index, 1)"
+                @click="ruleCards.move(item, 1)"
               >
                 <v-icon /><v-tooltip
                   activator="parent"
@@ -472,9 +474,10 @@
                 />
               </v-btn>
               <v-overlay
-                v-model="delRuleOverlay[index]"
+                :model-value="ruleCards.confirming(item)"
                 contained
                 class="align-center justify-center"
+                @update:model-value="ruleCards.confirm(item, $event)"
               >
                 <v-card
                   :title="$t('actions.del')"
@@ -486,14 +489,14 @@
                     <v-btn
                       color="error"
                       variant="outlined"
-                      @click="delRule(index)"
+                      @click="ruleCards.remove(item)"
                     >
                       {{ $t('yes') }}
                     </v-btn>
                     <v-btn
                       color="success"
                       variant="outlined"
-                      @click="delRuleOverlay[index] = false"
+                      @click="ruleCards.confirm(item, false)"
                     >
                       {{ $t('no') }}
                     </v-btn>
@@ -517,6 +520,7 @@ import PresentationGroup from '@/themes/nodes/components/PresentationGroup'
 import PolicyWorkspace from '@/themes/nodes/components/PolicyWorkspace'
 import ConfigConflict from '@/components/ConfigConflict.vue'
 import { useConfigDraft } from '@/composables/useConfigDraft'
+import { usePolicyCards } from '@/composables/usePolicyCards'
 import Data from '@/store/modules/data'
 import { httpClientTags, refDetour } from '@/plugins/httpClient'
 import { computed, ref } from 'vue'
@@ -575,15 +579,6 @@ const routeMark = computed({
 const clients = computed((): string[] => Data().clients.map(c => c.name))
 const route = computed((): RouteBlock => (appConfig.value.route as unknown as RouteBlock) ?? {})
 
-// A route rule has no persistent ID. Keep the card attached to the rule
-// while an operator reorders it without serializing UI keys into the config.
-const keys = new WeakMap<RuleEntry, symbol>()
-function ruleKey(item: RuleEntry) {
-  const key = keys.get(item) ?? Symbol()
-  keys.set(item, key)
-  return key
-}
-
 const rules = computed((): RuleEntry[] => {
   const data = route.value
   if (!data) return []
@@ -615,8 +610,8 @@ const inboundTags = computed((): string[] => [
   ...(Data().endpoints?.filter(e => e.listen_port > 0).map(e => e.tag) ?? [])
 ])
 
-let delRuleOverlay = ref(new Array<boolean>)
-let delRulesetOverlay = ref(new Array<boolean>)
+const ruleCards = usePolicyCards(rules)
+const rulesetCards = usePolicyCards(rulesets)
 
 const ruleModal = ref({ visible: false, index: -1, data: "" })
 const showRuleModal = (index: number) => {
@@ -630,7 +625,6 @@ const saveRuleModal = (data:RuleEntry) => {
   else rules.value[ruleModal.value.index] = data
   ruleModal.value.visible = false
 }
-const delRule = (index: number) => { rules.value.splice(index, 1); delRuleOverlay.value[index] = false }
 
 const rulesetModal = ref({ visible: false, index: -1, data: "" })
 const showRulesetModal = (index: number) => {
@@ -643,27 +637,6 @@ const saveRulesetModal = (data:ruleset) => {
   if (rulesetModal.value.index == -1) rulesets.value.push(data)
   else rulesets.value[rulesetModal.value.index] = data
   rulesetModal.value.visible = false
-}
-const delRuleset = (index: number) => { rulesets.value.splice(index, 1); delRulesetOverlay.value[index] = false }
-
-// Dragging is mouse-only: HTML5 drag and drop never starts from a touch in
-// most mobile browsers, so the buttons are the way to reorder there (#1283).
-const moveRule = (index: number, delta: number) => {
-  const target = index + delta
-  if (target < 0 || target >= rules.value.length) return
-  const [item] = rules.value.splice(index, 1)
-  rules.value.splice(target, 0, item)
-}
-
-const draggedItemIndex = ref<number | null>(null)
-const onDragStart = (index: number) => { draggedItemIndex.value = index }
-const onDrop = (index: number) => {
-  if (draggedItemIndex.value !== null) {
-    const draggedItem = rules.value[draggedItemIndex.value]
-    rules.value.splice(draggedItemIndex.value, 1)
-    rules.value.splice(index, 0, draggedItem)
-    draggedItemIndex.value = null
-  }
 }
 
 const importRulesModal = ref({ visible: false })
