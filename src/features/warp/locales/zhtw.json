@@ -14,6 +14,10 @@
     "published": "已加入訂閱",
     "kept": "僅儲存",
     "view": "檢視註冊資訊",
+    "device": "裝置 ID",
+    "token": "存取權杖",
+    "license": "授權金鑰",
+    "reserved": "保留位元組",
     "errors": {
       "invalid": "請檢查設定欄位。",
       "domain": "請輸入不含協定、連接埠和路徑的網域。",

@@ -14,6 +14,10 @@
     "published": "已加入订阅",
     "kept": "仅保存",
     "view": "查看注册信息",
+    "device": "设备 ID",
+    "token": "访问令牌",
+    "license": "许可证密钥",
+    "reserved": "保留字节",
     "errors": {
       "invalid": "请检查配置字段。",
       "domain": "请输入不含协议、端口和路径的域名。",

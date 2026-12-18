@@ -14,6 +14,10 @@
     "published": "Trong gói đăng ký",
     "kept": "Chỉ lưu trữ",
     "view": "Xem thông tin đăng ký",
+    "device": "Mã thiết bị",
+    "token": "Mã truy cập",
+    "license": "Khóa bản quyền",
+    "reserved": "Các byte dự trữ",
     "errors": {
       "invalid": "Kiểm tra các trường hồ sơ.",
       "domain": "Nhập tên miền không có giao thức, cổng hay đường dẫn.",

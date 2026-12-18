@@ -68,7 +68,7 @@ it('localizes a provider pause and preserves an open detail across status pollin
   ] }
   vi.mocked(HttpUtils.get).mockImplementation(async (path: string) => {
     if (path === 'api/warp/profiles') return { success: true, msg: '', obj: { profiles, defaults: options, servers: [options.server] } }
-    if (path === 'api/warp/detail') return { success: true, msg: '', obj: { device_id: 'test-device', private_key: 'test-private', public_key: 'test-public', peer_key: 'test-peer', reserved: [1, 2, 3] } }
+    if (path === 'api/warp/detail') return { success: true, msg: '', obj: { device_id: 'test-device', access_token: 'example', license_key: 'sample', private_key: 'test-private', public_key: 'test-public', peer_key: 'test-peer', reserved: [1, 2, 3] } }
     return { success: true, msg: '', obj: structuredClone(status) }
   })
   const client = createClient({ id: 1, warp_profiles: [1] })
@@ -87,7 +87,10 @@ it('localizes a provider pause and preserves an open detail across status pollin
   await vi.advanceTimersByTimeAsync(1500)
   await flushPromises()
   expect(fields().some(field => field.props('modelValue') === 'test-private')).toBe(true)
-  for (const [value, key] of [['test-private', 'types.wg.privKey'], ['test-public', 'tls.pubKey'], ['test-peer', 'types.wg.pubKey']]) {
+  for (const [value, key] of [
+    ['test-private', 'types.wg.privKey'], ['test-public', 'tls.pubKey'], ['test-peer', 'types.wg.pubKey'],
+    ['test-device', 'warp.device'], ['example', 'warp.token'], ['sample', 'warp.license'], ['1, 2, 3', 'warp.reserved'],
+  ]) {
     expect(fields().find(field => field.props('modelValue') === value)?.props('label')).toBe(i18n.global.t(key))
   }
   await wrapper.setProps({ client: createClient({ id: 2, warp_profiles: [1] }) })

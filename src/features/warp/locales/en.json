@@ -14,6 +14,10 @@
     "published": "In subscription",
     "kept": "Stored only",
     "view": "View registration",
+    "device": "Device ID",
+    "token": "Access token",
+    "license": "License key",
+    "reserved": "Reserved bytes",
     "errors": {
       "invalid": "Check the profile fields.",
       "domain": "Enter a domain without a scheme, port or path.",
