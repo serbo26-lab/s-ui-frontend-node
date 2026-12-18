@@ -1,10 +1,10 @@
-import { computed, ref, watch } from 'vue'
+import { computed, ref, toRaw, watch } from 'vue'
 import Data from '@/store/modules/data'
 import { FindDiff } from '@/plugins/utils'
 import type { Config } from '@/types/config'
 
 function clone(config: Config): Config {
-  return JSON.parse(JSON.stringify(config))
+  return structuredClone(toRaw(config))
 }
 
 // A whole-config form owns its original stamp until the operator explicitly

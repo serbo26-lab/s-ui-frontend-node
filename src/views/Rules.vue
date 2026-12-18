@@ -264,7 +264,7 @@
           {{ $t('rule.ruleset') }}
         </v-col>
         <v-col
-          v-for="(item, index) in <any[]>rulesets"
+          v-for="(item, index) in rulesets"
           :key="item.tag"
           cols="12"
           sm="4"
@@ -283,7 +283,7 @@
             <v-card-text>
               <v-row><v-col>{{ $t('ruleset.format') }}</v-col><v-col>{{ item.format }}</v-col></v-row>
               <v-row v-if="!isNodes || item.type === 'remote'">
-                <v-col>{{ $t('objects.outbound') }}</v-col><v-col>{{ item.http_client?.detour ?? '-' }}</v-col>
+                <v-col>{{ $t('objects.outbound') }}</v-col><v-col>{{ refDetour(item.http_client) ?? '-' }}</v-col>
               </v-row>
               <v-row v-if="!isNodes || item.type === 'remote'">
                 <v-col>{{ $t('actions.update') }}</v-col><v-col>{{ item.update_interval ?? '-' }}</v-col>
@@ -368,8 +368,8 @@
           {{ $t('pages.rules') }}
         </v-col>
         <v-col
-          v-for="(item, index) in <any[]>rules"
-          :key="item.id"
+          v-for="(item, index) in rules"
+          :key="ruleKey(item)"
           cols="12"
           sm="4"
           md="3"
@@ -518,7 +518,7 @@ import PolicyWorkspace from '@/themes/nodes/components/PolicyWorkspace'
 import ConfigConflict from '@/components/ConfigConflict.vue'
 import { useConfigDraft } from '@/composables/useConfigDraft'
 import Data from '@/store/modules/data'
-import { httpClientTags } from '@/plugins/httpClient'
+import { httpClientTags, refDetour } from '@/plugins/httpClient'
 import { computed, ref } from 'vue'
 import RuleVue from '@/layouts/modals/Rule.vue'
 import RulesetVue from '@/layouts/modals/Ruleset.vue'
@@ -559,10 +559,9 @@ interface ImportedRouteBlock {
 
 const actionMenu = ref(false)
 const { appConfig, stale, ready, reload, loading, stateChange, saveConfig } = useConfigDraft(config => {
-  if (config.route) {
-    config.route.rules ??= []
-    config.route.rule_set ??= []
-  }
+  config.route ??= { rules: [], rule_set: [] }
+  config.route.rules ??= []
+  config.route.rule_set ??= []
 })
 
 const routeMark = computed({
@@ -575,6 +574,15 @@ const routeMark = computed({
 
 const clients = computed((): string[] => Data().clients.map(c => c.name))
 const route = computed((): RouteBlock => (appConfig.value.route as unknown as RouteBlock) ?? {})
+
+// A route rule has no persistent ID. Keep the card attached to the rule
+// while an operator reorders it without serializing UI keys into the config.
+const keys = new WeakMap<RuleEntry, symbol>()
+function ruleKey(item: RuleEntry) {
+  const key = keys.get(item) ?? Symbol()
+  keys.set(item, key)
+  return key
+}
 
 const rules = computed((): RuleEntry[] => {
   const data = route.value
