@@ -10,18 +10,30 @@ import { withBackupMessages } from './backup'
 import { ipMessages } from '@/features/antiabuse/locales'
 import { nodeMessages } from '@/features/nodes/locales'
 import { backupMessages } from '@/features/backup/locales'
+import { trustedProxyMessages } from './trustedProxies'
+
+function panelMessages<T extends typeof en>(base: T, lang: keyof typeof trustedProxyMessages) {
+  return {
+    ...withBackupMessages(base, lang),
+    setting: { ...base.setting, ...trustedProxyMessages[lang] },
+    ...nodeMessages[lang],
+    ...ipMessages[lang],
+    ...backupMessages[lang],
+    ...warpMessages[lang],
+  }
+}
 
 export const i18n = createI18n({
   legacy: false,
   locale: localStorage.getItem("locale") ?? 'en',
   fallbackLocale: 'en',
   messages: {
-    en: { ...withBackupMessages(en, 'en'), ...nodeMessages.en, ...ipMessages.en, ...backupMessages.en, ...warpMessages.en },
-    fa: { ...withBackupMessages(fa, 'fa'), ...nodeMessages.fa, ...ipMessages.fa, ...backupMessages.fa, ...warpMessages.fa },
-    vi: { ...withBackupMessages(vi, 'vi'), ...nodeMessages.vi, ...ipMessages.vi, ...backupMessages.vi, ...warpMessages.vi },
-    zhHans: { ...withBackupMessages(zhcn, 'zhHans'), ...nodeMessages.zhHans, ...ipMessages.zhHans, ...backupMessages.zhHans, ...warpMessages.zhHans },
-    zhHant: { ...withBackupMessages(zhtw, 'zhHant'), ...nodeMessages.zhHant, ...ipMessages.zhHant, ...backupMessages.zhHant, ...warpMessages.zhHant },
-    ru: { ...withBackupMessages(ru, 'ru'), ...nodeMessages.ru, ...ipMessages.ru, ...backupMessages.ru, ...warpMessages.ru },
+    en: panelMessages(en, 'en'),
+    fa: panelMessages(fa, 'fa'),
+    vi: panelMessages(vi, 'vi'),
+    zhHans: panelMessages(zhcn, 'zhHans'),
+    zhHant: panelMessages(zhtw, 'zhHant'),
+    ru: panelMessages(ru, 'ru'),
   },
 })
 
