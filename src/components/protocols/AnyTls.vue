@@ -1,7 +1,7 @@
 <template>
   <v-card>
     <v-card-subtitle v-if="direction != 'out_json'">
-      AnyTls
+      AnyTLS
     </v-card-subtitle>
     <v-row v-if="direction == 'in'">
       <v-col

@@ -442,7 +442,7 @@ export default {
     vmess: {
       security: "Security",
       globalPadding: "Global Padding",
-      authLen: "Encryptrd Length",
+      authLen: "Authenticated Length",
     },
     wg: {
       privKey: "Private Key",

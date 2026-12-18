@@ -442,7 +442,7 @@ export default {
     vmess: {
       security: "امنیت",
       globalPadding: "لایه بندی کلی",
-      authLen: "رمزگذاری اندازه بسته",
+      authLen: "احراز اصالت طول بسته",
     },
     wg: {
       privKey: "کلید خصوصی",

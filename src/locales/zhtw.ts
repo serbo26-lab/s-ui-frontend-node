@@ -442,7 +442,7 @@ export default {
     vmess: {
       security: "加密方式",
       globalPadding: "全域填充",
-      authLen: "加密長度",
+      authLen: "封包長度驗證",
     },
     wg: {
       privKey: "私密金鑰",

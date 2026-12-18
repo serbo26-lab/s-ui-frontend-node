@@ -442,7 +442,7 @@ export default {
     vmess: {
       security: "Bảo mật",
       globalPadding: "Đệm Toàn cầu",
-      authLen: "Chiều dài Mã hóa",
+      authLen: "Xác thực độ dài gói tin",
     },
     wg: {
       privKey: "Khóa Riêng tư",

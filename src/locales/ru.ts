@@ -442,7 +442,7 @@ export default {
     vmess: {
       security: "Безопасность",
       globalPadding: "Глобальная подкладка",
-      authLen: "Длина шифрования",
+      authLen: "Проверять подлинность длины пакета",
     },
     wg: {
       privKey: "Приватный ключ",
