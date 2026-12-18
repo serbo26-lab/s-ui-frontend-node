@@ -510,7 +510,7 @@
 </template>
 
 <script lang="ts">
-import { createClient, randomConfigs, updateConfigs, Link, shuffleConfigs } from '@/types/clients'
+import { clientPayload, createClient, randomConfigs, updateConfigs, Link, shuffleConfigs } from '@/types/clients'
 import DatePick from '@/components/DateTime.vue'
 import { HumanReadable } from '@/plugins/utils'
 import { useClientRecord } from '@/composables/useClientRecord'
@@ -549,6 +549,7 @@ export default {
       client: createClient(),
       ipLimitValid: true,
       saving: false,
+      resetTraffic: false,
       tab: "t1",
       clientConfig: <ClientConfig>{},
       links: <Link[]>[],
@@ -618,6 +619,7 @@ export default {
       immediate: true,
       handler(value: ReturnType<typeof createClient> | undefined) {
         this.saving = false
+        this.resetTraffic = false
         this.ipLimitValid = true
         this.tab = "t1"
         this.client = createClient(value)
@@ -648,10 +650,7 @@ export default {
       this.client.links = [
                         ...this.extLinks.filter(l => l.uri != ''),
                         ...this.subLinks.filter(l => l.uri != '')]
-      const payload = { ...this.client }
-      delete payload.nodeinbounds
-      delete payload.group_nodes
-      if (payload.direct_nodes !== undefined) delete payload.nodes
+      const payload = clientPayload(this.client, this.resetTraffic)
       this.saving = true
       try {
         const success = await Data().save("clients", this.id === 0 ? "new" : "edit", payload)
@@ -670,6 +669,7 @@ export default {
       shuffleConfigs(this.clientConfig, k)
     },
     resetUsage(){
+      this.resetTraffic = true
       this.client.totalUp = (this.client.totalUp ?? 0) + this.client.up
       this.client.totalDown = (this.client.totalDown ?? 0) + this.client.down
       this.client.up = 0

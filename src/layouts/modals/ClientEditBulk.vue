@@ -125,7 +125,7 @@
 import Users from '@/components/Users.vue'
 import { i18n } from '@/locales'
 import Data from '@/store/modules/data';
-import { Client } from '@/types/clients';
+import { clientPayload, type Client } from '@/types/clients'
 import type { PropType } from 'vue'
 import NodeSelect from '@/features/nodes/components/NodeSelect.vue'
 import { directNodeIDs, setDirectNodeIDs } from '@/features/nodes/types/clientAssignments'
@@ -245,12 +245,8 @@ export default {
           return
         }
       }
-      targetClients.forEach((client) => {
-        delete client.nodeinbounds
-        delete client.group_nodes
-        if (client.direct_nodes !== undefined) delete client.nodes
-      })
-      const success = await Data().save("clients", 'editbulk', targetClients)
+      const payload = targetClients.map(client => clientPayload(client))
+      const success = await Data().save("clients", 'editbulk', payload)
       if (success) this.closeModal()
       this.loading = false
     },

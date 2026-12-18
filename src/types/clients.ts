@@ -37,6 +37,16 @@ export interface Client {
   onlineAt?: number
 }
 
+// A stale form may still show zero while the panel has already recorded
+// traffic. Only an explicit reset should clear the counters at save time.
+export function clientPayload(client: Client, resetTraffic = false) {
+  const payload = { ...client, preserveTraffic: client.id ? !resetTraffic : undefined }
+  delete payload.nodeinbounds
+  delete payload.group_nodes
+  if (payload.direct_nodes !== undefined) delete payload.nodes
+  return payload
+}
+
 const defaultClient: Client = {
   enable: true,
   name: "",

@@ -10,6 +10,7 @@ import Data from '@/store/modules/data'
 import { createClient } from '@/types/clients'
 import ClientDialog from './Client.vue'
 import QrCode from './QrCode.vue'
+import ClientEditBulk from './ClientEditBulk.vue'
 
 vi.mock('@/plugins/httputil', () => ({ default: { get: vi.fn(), post: vi.fn() } }))
 
@@ -91,5 +92,42 @@ it('does not close a different client on completion of an earlier save', async (
   await pending
   expect(wrapper.emitted('close')).toBeUndefined()
   expect(wrapper.vm.client.name).toBe('second')
+  wrapper.unmount()
+})
+
+it('preserves counters for stale zero reads but lets the operator request a reset', async () => {
+  vi.mocked(HttpUtils.get).mockResolvedValue(reply(1, 'draft'))
+  const save = vi.spyOn(Data(), 'save').mockResolvedValue(false)
+  const wrapper = edit()
+  await flushPromises()
+  await wrapper.vm.saveChanges()
+  expect(save).toHaveBeenLastCalledWith('clients', 'edit', expect.objectContaining({ preserveTraffic: true }))
+  wrapper.vm.resetUsage()
+  await wrapper.vm.saveChanges()
+  expect(save).toHaveBeenLastCalledWith('clients', 'edit', expect.objectContaining({ up: 0, down: 0, preserveTraffic: false }))
+  await wrapper.setProps({ visible: false })
+  await wrapper.setProps({ visible: true })
+  await flushPromises()
+  await wrapper.vm.saveChanges()
+  expect(save).toHaveBeenLastCalledWith('clients', 'edit', expect.objectContaining({ preserveTraffic: true }))
+  wrapper.unmount()
+})
+
+it('preserves reset schedules, traffic and group inheritance on a bulk edit', async () => {
+  const schedule = { delayStart: true, autoReset: true, resetDays: 14, nextReset: 1_800_000_000 }
+  const client = createClient({ id: 1, nodes: [4, 5], group_nodes: [4], direct_nodes: [5], ...schedule })
+  const save = vi.spyOn(Data(), 'save').mockResolvedValue(true)
+  const wrapper = shallowMount(ClientEditBulk, { global, props: { visible: true, clients: [client], inboundTags: [] } })
+  wrapper.vm.selectedClients.model = 'all'
+  wrapper.vm.actionMode = 'add_nodes'
+  wrapper.vm.editData.inboundTags = [6]
+  await wrapper.vm.saveChanges()
+  expect(save).toHaveBeenCalledWith('clients', 'editbulk', [
+    expect.objectContaining({ ...schedule, preserveTraffic: true, direct_nodes: [5, 6] }),
+  ])
+  const [submitted] = save.mock.calls[0][2] as object[]
+  expect(submitted).not.toHaveProperty('group_nodes')
+  expect(submitted).not.toHaveProperty('nodes')
+  expect(client.direct_nodes).toEqual([5])
   wrapper.unmount()
 })

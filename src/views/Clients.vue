@@ -490,7 +490,7 @@ import ClientEditBulk from '@/layouts/modals/ClientEditBulk.vue'
 import QrCode from '@/layouts/modals/QrCode.vue'
 import Stats from '@/layouts/modals/Stats.vue'
 import Sessions from '@/layouts/modals/Sessions.vue'
-import { Client } from '@/types/clients'
+import { clientPayload, type Client } from '@/types/clients'
 import { Inbound } from '@/types/inbounds'
 import { computed, ref } from 'vue'
 import { HumanReadable } from '@/plugins/utils'
@@ -610,14 +610,14 @@ const closeModal = () => {
 const toggling = ref<Record<number, boolean>>({})
 
 const toggleEnable = async (item: ClientRow, val: boolean) => {
-  if (item.enable === val) return
+  if (item.enable === val || toggling.value[item.id]) return
   toggling.value = { ...toggling.value, [item.id]: true }
-  const full = await Data().loadClients(item.id)
-  if (full?.id) {
-    full.enable = val
-    await Data().save("clients", "edit", full)
+  try {
+    const full = await Data().loadClients(item.id)
+    if (full) await Data().save("clients", "edit", clientPayload({ ...full, enable: val }))
+  } finally {
+    toggling.value = { ...toggling.value, [item.id]: false }
   }
-  toggling.value = { ...toggling.value, [item.id]: false }
 }
 
 const delClient = async (id: number) => {
