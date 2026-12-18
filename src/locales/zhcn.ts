@@ -255,10 +255,6 @@ export default {
     clashUdp: "默认启用 UDP",
   },
   client: {
-    local: "本地链接",
-    scanOnly: "仅限扫码",
-    invalidSubscription: "请检查订阅地址和客户端名称。名称不能包含“/”，也不能是“.”或“..”。",
-    loadFailed: "无法加载此客户端。",
     name: "名称",
     desc: "描述",
     group: "组",

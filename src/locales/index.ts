@@ -10,11 +10,13 @@ import { withBackupMessages } from './backup'
 import { ipMessages } from '@/features/antiabuse/locales'
 import { nodeMessages } from '@/features/nodes/locales'
 import { backupMessages } from '@/features/backup/locales'
+import { clientDialogMessages } from './clientDialogs'
 import { trustedProxyMessages } from './trustedProxies'
 
 function panelMessages<T extends typeof en>(base: T, lang: keyof typeof trustedProxyMessages) {
   return {
     ...withBackupMessages(base, lang),
+    client: { ...base.client, ...clientDialogMessages[lang] },
     setting: { ...base.setting, ...trustedProxyMessages[lang] },
     ...nodeMessages[lang],
     ...ipMessages[lang],
