@@ -53,7 +53,7 @@ it('uses the panel dialog and stages disabled AWG values without exposing their 
 })
 
 it('localizes a provider pause and preserves an open detail across status polling', async () => {
-  vi.useFakeTimers()
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
   setActivePinia(createPinia())
   const control = useIPControl()
   control.config = { revision: 1, enabled: false, default_limit: 1, activity_seconds: 60, transition_seconds: 120, trusted_proxies: [], groups: [] }

@@ -4,7 +4,7 @@ import { registerHttpHooks } from '@/plugins/httputil'
 export function registerWarpHttpHooks() {
   registerHttpHooks({
     errorMessage(message) {
-      const code = /\bwarp_([a-z]+)\b/.exec(message)?.[1]
+      const code = /\bwarp_([a-z]+(?:_[a-z]+)*)\b/.exec(message)?.[1]
       const key = 'warp.errors.' + code
       return code && i18n.global.te(key) ? i18n.global.t(key) : undefined
     },

@@ -1,8 +1,12 @@
 <template>
   <div class="py-3">
     <v-row>
-      <v-col cols="6">{{ $t('ipControl.limit') }}</v-col>
-      <v-col cols="6">{{ limit === 0 ? $t('unlimited') : limit ?? '—' }} ({{ source }})</v-col>
+      <v-col cols="6">
+        {{ $t('ipControl.limit') }}
+      </v-col>
+      <v-col cols="6">
+        {{ limit === 0 ? $t('unlimited') : limit ?? '—' }} ({{ source }})
+      </v-col>
     </v-row>
     <v-alert
       v-if="pending"
@@ -50,8 +54,12 @@
         </template>
       </div>
       <v-row class="mt-1">
-        <v-col cols="6">{{ $t('warp.count') }}</v-col>
-        <v-col cols="6">{{ entries(id).filter(e => !e.error).length }}</v-col>
+        <v-col cols="6">
+          {{ $t('warp.count') }}
+        </v-col>
+        <v-col cols="6">
+          {{ entries(id).filter(e => !e.error).length }}
+        </v-col>
       </v-row>
       <v-list>
         <v-list-item
@@ -65,8 +73,8 @@
           <template #append>
             <v-btn
               v-if="!entry.error"
-              icon="mdi-eye"
               v-tooltip:top="$t('warp.view')"
+              icon="mdi-eye"
               :aria-label="$t('warp.view')"
               @click="reveal(entry)"
             />

@@ -51,15 +51,15 @@
     </v-col>
     <v-col cols="auto">
       <v-btn
-        icon="mdi-check"
         v-tooltip:top="$t('actions.apply')"
+        icon="mdi-check"
         :aria-label="$t('actions.apply')"
         :disabled="!selected || !targets.length"
         @click="add"
       />
       <v-btn
-        icon="mdi-close"
         v-tooltip:top="$t('actions.close')"
+        icon="mdi-close"
         :aria-label="$t('actions.close')"
         @click="cancel"
       />
