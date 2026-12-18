@@ -169,6 +169,8 @@ export default {
     invalid: "必须是 http(s) URL",
   },
   login: {
+    rejected: "用户名或密码错误。",
+    locked: "登录失败次数过多，请在 {minutes} 分钟后重试。",
     title: "登录",
     username: "用户名",
     unRules: "用户名不能为空",

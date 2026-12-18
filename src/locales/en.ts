@@ -169,6 +169,8 @@ export default {
     invalid: "Must be an http(s) URL",
   },
   login: {
+    rejected: "Incorrect username or password.",
+    locked: "Too many failed sign-in attempts. Try again in {minutes} min.",
     title: "Login",
     username: "Username",
     unRules: "Username can not be empty",
