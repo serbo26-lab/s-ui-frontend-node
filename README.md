@@ -4,7 +4,7 @@
 
 The frontend for [s-ui-node](https://github.com/serbo26-lab/s-ui-node), an independent fork
 of S-UI. It manages local inbounds, remote nodes, clients, subscriptions and optional IP
-control using the matching fork backend. The current base is S-UI 1.6.10; the panel and
+control using the matching fork backend. The current base is S-UI 1.6.11. The panel and
 agents use standard sing-box.
 
 ## Differences from S-UI Frontend
@@ -23,6 +23,9 @@ agents use standard sing-box.
   and application import codes; the backend generates each client's connections.
 - Clash/Mihomo editor: visual rules, proxy groups and DNS in the Clash YAML
   template. The standard YAML editor and separate sing-box JSON settings remain.
+- [Client WARP-AWG](docs/warp.md) adds profiles, per-client registrations and
+  optional node chains to Clash/Mihomo. The effective IP limit controls how
+  many successful registrations are published, even with IP enforcement off.
 - IP control: global settings, group limits, client overrides, active IP
   counts and activity history. Works with local inbounds and nodes; disabled
   by default.
@@ -31,7 +34,7 @@ agents use standard sing-box.
 - NODES theme: responsive layout, compact navigation, tile and table views for clients, and
   a browser color palette. Fresh profiles use NODES by default. Existing theme
   preferences are preserved; Light, Dark and System remain available.
-- Separate modules: Nodes, IP control, backup export, the theme and the
+- Separate modules: Nodes, IP control, WARP-AWG, backup export, the theme and the
   Clash/Mihomo editor keep their feature code in dedicated directories.
 - Fork identity: the original S/box symbol with a Nodes wordmark, no donation
   shortcut, and update notifications for this fork's backend releases.
@@ -54,7 +57,23 @@ instructions have not been finalized. Development builds are not published relea
 
 ## Installation
 
+The [backend](https://github.com/serbo26-lab/s-ui-node) embeds the frontend. For a test
+build, use its pinned `frontend` submodule and follow the
+[backend build guide](https://github.com/serbo26-lab/s-ui-node/blob/main/CONTRIBUTING.md).
+Building these assets requires Node.js 26 and the committed npm lockfile. See
+[frontend development](CONTRIBUTING.md) to work on the UI separately.
+
 ## Updating
+
+Make a [full backup](docs/backup-compatibility.md) before updating the panel. Install
+the matching backend and UI together. The [update dialog](docs/fork-updates.md)
+uses this fork's backend releases. Remote agent updates are a separate action on
+each node.
+
+If the panel is behind a reverse proxy, review **Trusted Proxies** in Settings.
+The default trusts only loopback addresses. Enter the proxy IP addresses or CIDR
+ranges separated by commas, save and restart the panel. An empty value disables
+trust in forwarded headers. This setting is independent of client IP limits.
 
 ## Languages
 

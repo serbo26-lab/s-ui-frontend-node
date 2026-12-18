@@ -12,12 +12,26 @@ See the backend guide for [subscription formats and URL
 selection](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/subscriptions.md),
 including automatic User-Agent selection, explicit formats, Base64 and Happ.
 
+The QR dialog encodes the client name as one URL path segment. A name containing
+`/` or equal to `.` or `..` cannot identify a subscription safely. Check the subscription
+base URL and the client name if the dialog reports a problem. Individual links remain
+on the Links tab. A name change also changes the subscription URL.
+
+Both the client editor and the QR dialog show enabled local connections in the same
+order, followed by confirmed node connections. External links can be edited in the
+client editor. When a client fails to load, use Retry before copying links or saving.
+
 ## Subscription settings
 
 - Link subscriptions use the connection settings and link-subscription options.
 - sing-box JSON uses its own settings and template.
 - Clash/Mihomo YAML uses its own template and the
   [visual editor](clash-visual.md) for rules, proxy groups and DNS.
+
+Opening the sing-box JSON settings leaves the stored text unchanged. When you
+edit the form, selectors split legacy mixed site/IP rules and evaluate selected
+domains before IP sets. Review the resulting order in the JSON editor before
+saving Settings, especially when using custom routing rules.
 
 The constructor's checks inspect the Clash/Mihomo template. They do not execute client cores
 or validate another output format. Application import codes wrap subscription URLs; they are
