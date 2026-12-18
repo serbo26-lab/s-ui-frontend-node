@@ -63,27 +63,23 @@ const categoryRule = (category: RuleCategory, sets: string[]): RouteRule =>
 // setCategoryRuleSets gives a selector these sets: its domain rule takes the
 // place of the one it had, its IP rule goes after every other rule.
 export const setCategoryRuleSets = (rules: RouteRule[] | undefined, category: RuleCategory, tags: string[]): RouteRule[] => {
-  const domainSets = tags.filter((t) => !isIpRuleSet(t))
-  const ipSets = tags.filter(isIpRuleSet)
-  const result: RouteRule[] = []
-  let domainPlaced = false
-  let ipPlaced = false
-  for (const r of rules ?? []) {
-    if (!isCategoryRule(r, category)) {
-      result.push(r)
-      continue
-    }
-    const ipOnly = r.rule_set!.length > 0 && r.rule_set!.every(isIpRuleSet)
-    if (!ipOnly && !domainPlaced) {
-      domainPlaced = true
-      if (domainSets.length > 0) result.push(categoryRule(category, domainSets))
-    } else if (ipOnly && !ipPlaced) {
-      ipPlaced = true
-      if (ipSets.length > 0) result.push(categoryRule(category, ipSets))
-    }
+  const pending = {
+    domains: tags.filter(tag => !isIpRuleSet(tag)),
+    ips: tags.filter(isIpRuleSet),
   }
-  if (!domainPlaced && domainSets.length > 0) result.push(categoryRule(category, domainSets))
-  if (!ipPlaced && ipSets.length > 0) result.push(categoryRule(category, ipSets))
+  const result: RouteRule[] = []
+  function place(kind: keyof typeof pending) {
+    if (!pending[kind].length) return
+    result.push(categoryRule(category, pending[kind]))
+    pending[kind] = []
+  }
+
+  for (const rule of rules ?? []) {
+    if (isCategoryRule(rule, category)) place(isIpCategoryRule(rule) ? 'ips' : 'domains')
+    else result.push(rule)
+  }
+  place('domains')
+  place('ips')
   return sortRouteRules(result)
 }
 
