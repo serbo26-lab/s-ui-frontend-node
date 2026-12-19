@@ -14,7 +14,16 @@
         <DocLink section="tls" />
       </v-card-title>
       <v-divider />
-      <v-card-text style="padding: 0 16px;">
+      <v-alert
+        v-if="stale"
+        type="warning"
+        variant="tonal"
+        :text="$t('savedRefresh.conflict')"
+      />
+      <v-card-text
+        :inert="saving"
+        style="padding: 0 16px;"
+      >
         <v-row>
           <v-col
             cols="12"
@@ -86,8 +95,8 @@
         <v-btn
           color="primary"
           variant="tonal"
-          :loading="loading"
-          :disabled="tagError.length > 0"
+          :loading="saving"
+          :disabled="stale || tagError.length > 0"
           @click="saveChanges"
         >
           {{ $t('actions.save') }}
@@ -111,6 +120,8 @@ export default {
   components: { AcmeVue, OriginCaVue, DocLink },
   props: {
     visible: { type: Boolean, required: true },
+    saving: { type: Boolean, default: false },
+    stale: { type: Boolean, default: false },
     data: { type: String, required: true },
     index: { type: Number, required: true },
     tags: { type: Array as PropType<string[]>, required: true },
@@ -122,7 +133,6 @@ export default {
   data() {
     return {
       title: "add",
-      loading: false,
       provider: <certProvider>createCertProvider('acme'),
     }
   },
@@ -176,9 +186,8 @@ export default {
       this.$emit('close')
     },
     saveChanges() {
-      this.loading = true
+      if (this.saving || this.stale) return
       this.$emit('save', this.provider)
-      this.loading = false
     },
   },
 }

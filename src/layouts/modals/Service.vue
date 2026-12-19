@@ -13,7 +13,10 @@
         />
       </v-card-title>
       <v-divider />
-      <v-card-text style="padding: 0 16px; overflow-y: scroll;">
+      <v-card-text
+        :inert="saving"
+        style="padding: 0 16px; overflow-y: scroll;"
+      >
         <v-row>
           <v-col
             cols="12"
@@ -96,7 +99,7 @@
         <v-btn
           color="primary"
           variant="tonal"
-          :loading="loading"
+          :loading="saving"
           @click="saveChanges"
         >
           {{ $t('actions.save') }}
@@ -107,6 +110,7 @@
 </template>
 
 <script lang="ts">
+import { useDialogSave } from '@/composables/useDialogSave'
 import { PropType } from 'vue'
 import { SrvTypes, createSrv, Srv } from '@/types/services'
 import { tls } from '@/types/tls'
@@ -135,12 +139,12 @@ export default {
     tlsConfigs: { type: Array as PropType<tls[]>, default: () => [] },
   },
   emits: ['close'],
+  setup(props) { return useDialogSave(props) },
   data() {
     return {
       srv: createSrv("derp",{ "tag": "" }),
       title: "add",
       tab: "t1",
-      loading: false,
       srvTypes: SrvTypes,
       HasTls: [SrvTypes.DERP, SrvTypes.SSMAPI, SrvTypes.OCM, SrvTypes.CCM, SrvTypes.API, SrvTypes.HysteriaRealm],
       // oom-killer has no listen options at all
@@ -190,7 +194,7 @@ export default {
       this.$emit('close')
     },
     async saveChanges() {
-      if (!this.$props.visible) return
+      if (!this.visible || this.saving) return
 
       // check duplicate tag
       const isDuplicatedTag = Data().checkTag("service",this.srv.id, this.srv.tag)
@@ -205,11 +209,7 @@ export default {
         delete srv.tls_id
       }
 
-      // save data
-      this.loading = true
-      const success = await Data().save("services", this.$props.id == 0 ? "new" : "edit", this.srv)
-      if (success) this.closeModal()
-      this.loading = false
+      await this.saveDialog(() => Data().save("services", this.$props.id == 0 ? "new" : "edit", this.srv), this.closeModal)
     },
   },
 }

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { panelURL, waitForPanel } from './panelRestart'
+import { panelURL, settingsRestartURL, waitForPanel } from './panelRestart'
 
 describe('panelURL', () => {
   it('builds the address the restored settings describe', () => {
@@ -37,5 +37,32 @@ describe('waitForPanel', () => {
   it('gives up once the deadline passes', async () => {
     const fetchFn = vi.fn().mockRejectedValue(new TypeError('connection refused'))
     await expect(waitForPanel('http://panel/', { timeoutMs: 30, intervalMs: 5, fetchFn })).resolves.toBe(false)
+  })
+})
+
+describe('settingsRestartURL', () => {
+  const settings = { webURI: '', webPath: '/moved/', webDomain: '', webPort: '2098', webCertFile: '', webKeyFile: '' }
+  const current = { hostname: 'host.example', origin: 'https://host.example:8080' }
+
+  it('follows changes to the panel port, path, domain and TLS', () => {
+    expect(settingsRestartURL(settings, current)).toBe('http://host.example:2098/moved/settings')
+    const secure = { ...settings, webDomain: 'panel.example', webCertFile: 'cert', webKeyFile: 'key', webPort: '443' }
+    expect(settingsRestartURL(secure, current)).toBe('https://panel.example/moved/settings')
+  })
+
+  it('keeps the proxy origin for a path-only change, including the root path', () => {
+    const original = { ...settings, webPath: '/app/' }
+    expect(settingsRestartURL(settings, current, original)).toBe('https://host.example:8080/moved/settings')
+    expect(settingsRestartURL({ ...settings, webPath: '/' }, current, original)).toBe('https://host.example:8080/settings')
+    expect(settingsRestartURL({ ...settings, webPort: '2080' }, current, original)).toBe('http://host.example:2080/moved/settings')
+  })
+
+  it('honors an explicit public HTTP address', () => {
+    const webURI = 'https://proxy.example/public/'
+    expect(settingsRestartURL({ ...settings, webURI }, current)).toBe(webURI)
+  })
+
+  it.each(['broken', 'file:///path', 'data:text/plain,test'])('ignores a non-web panel URI %s', webURI => {
+    expect(settingsRestartURL({ ...settings, webURI }, current)).toBe('http://host.example:2098/moved/settings')
   })
 })

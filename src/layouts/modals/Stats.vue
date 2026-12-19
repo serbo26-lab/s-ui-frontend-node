@@ -173,6 +173,7 @@
 </template>
 
 <script lang="ts">
+import { useDialogRead } from '@/composables/useDialogRead'
 import { i18n } from '@/locales'
 import HttpUtils from '@/plugins/httputil'
 import { HumanReadable } from '@/plugins/utils'
@@ -236,10 +237,10 @@ export default {
     displayName: { type: String, default: '' },
   },
   emits: ['close'],
+  setup(props) { return useDialogRead(props) },
   data() {
     return {
       theme: useTheme(),
-      loading: false,
       loaded: false,
       alert: false,
       intervalId: <ReturnType<typeof setInterval> | 0>0,
@@ -351,26 +352,30 @@ export default {
       else this.stopAutoRefresh()
     }
   },
+  beforeUnmount() {
+    this.stopAutoRefresh()
+  },
   methods: {
+    statsQuery(): { params: StatsParams, span: number } | undefined {
+      const { resource, tag, limit, rangeStart: start, rangeEnd: end } = this
+      if (limit !== 0) return { params: { resource, tag, limit }, span: limit }
+      if (!start || !end || end <= start) return
+      const span = Math.max(1, Math.round((end - start) / 3600))
+      return { params: { resource, tag, start, end }, span }
+    },
     async loadData() {
-      this.loading = true
-      let params: StatsParams = { resource: this.resource, tag: this.tag }
-      let span = this.limit
-      if (this.limit === 0) {
-        if (!this.rangeStart || !this.rangeEnd || this.rangeEnd <= this.rangeStart) {
-          this.alert = true
-          this.loaded = false
-          this.loading = false
-          return
-        }
-        params.start = this.rangeStart
-        params.end = this.rangeEnd
-        span = Math.max(1, Math.round((this.rangeEnd - this.rangeStart) / 3600))
-      } else {
-        params.limit = this.limit
+      if (!this.visible) return
+      const query = this.statsQuery()
+      if (!query) {
+        this.alert = true
+        this.loaded = false
+        this.invalidateReads()
+        return
       }
-      const data = await HttpUtils.get<StatsResponse>('api/stats', params)
-      if (data.success && data.obj.stats) {
+      const { params, span } = query
+      const data = await this.readDialog(() => HttpUtils.get<StatsResponse>('api/stats', params))
+      if (!data) return
+      if (data.success && data.obj?.stats) {
         const {stats, bucketSpan, startTime} = data.obj
         const count = data.obj.numBuckets ?? 360
         const l = String(i18n.global.locale) == 'fa' ? "fa-IR" : "en-US"
@@ -417,11 +422,10 @@ export default {
         this.alert = true
         this.loaded = false
       }
-      this.loading = false
     },
     startAutoRefresh() {
       if (!this.intervalId) {
-        this.intervalId = setInterval(() => { this.loadData() }, 10000)
+        this.intervalId = setInterval(() => { if (!this.loading) void this.loadData() }, 10000)
       }
     },
     stopAutoRefresh() {

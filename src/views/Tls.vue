@@ -9,6 +9,7 @@
     :visible="modal.visible"
     :data="modal.data"
     :providers="providerTags"
+    :saving="saving"
     @close="closeModal"
     @save="saveModal"
   />
@@ -18,6 +19,8 @@
     :index="providerModal.index"
     :data="providerModal.data"
     :tags="providerTags"
+    :saving="savingProvider"
+    :stale="stale"
     @close="closeProviderModal"
     @save="saveProviderModal"
   />
@@ -342,6 +345,7 @@
 import TlsVue from '@/layouts/modals/Tls.vue'
 import CertProviderVue from '@/layouts/modals/CertProvider.vue'
 import ConfigConflict from '@/components/ConfigConflict.vue'
+import { useDialogSave } from '@/composables/useDialogSave'
 import { useConfigDraft } from '@/composables/useConfigDraft'
 import Data from '@/store/modules/data'
 import { computed, ref } from 'vue'
@@ -384,15 +388,14 @@ const clone = (obj: tls) => {
   while (tlsConfigs.value.findIndex(t => t.name == data.name) != -1){
     data.name += "-copy"
   }
-  saveModal(data)
+  void Data().save("tls", "new", data)
 }
 const closeModal = () => {
   modal.value.visible = false
 }
-const saveModal = async (data:tls) => {
-  const success = await Data().save("tls", data.id > 0 ? "edit" : "new", data)
-  if (success) modal.value.visible = false
-}
+const { saving, saveDialog } = useDialogSave(modal.value)
+const saveModal = (data: tls) =>
+  saveDialog(() => Data().save("tls", data.id > 0 ? "edit" : "new", data), closeModal)
 
 const delTls = async (id: number) => {
   const index = tlsConfigs.value.findIndex(t => t.id == id)
@@ -429,13 +432,13 @@ const showProviderModal = (index: number) => {
 }
 const closeProviderModal = () => { providerModal.value.visible = false }
 
+const { saving: savingProvider, saveDialog: saveProviderDialog } = useDialogSave(providerModal.value)
 const saveProviderModal = async (data: certProvider) => {
   const index = providerModal.value.index
   const updated = [...providers.value]
   if (index == -1) updated.push(data)
   else updated[index] = data
-  const success = await saveProviders(updated)
-  if (success) providerModal.value.visible = false
+  await saveProviderDialog(() => saveProviders(updated), closeProviderModal)
 }
 
 const cloneProvider = async (index: number) => {

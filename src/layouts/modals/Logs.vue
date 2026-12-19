@@ -81,6 +81,7 @@
 </template>
 
 <script setup lang="ts">
+import { useDialogRead } from '@/composables/useDialogRead'
 import { ref, watch } from 'vue'
 import HttpUtils from '@/plugins/httputil'
 
@@ -97,7 +98,7 @@ const props = defineProps<{
   visible: boolean
 }>()
 
-const loading = ref(false)
+const { loading, readDialog } = useDialogRead(props)
 const lines = ref<string[]>([])
 const logLevel = ref('info')
 const logLevels = [
@@ -118,12 +119,8 @@ watch(() => props.visible, (v) => {
 })
 
 async function loadData() {
-  loading.value = true
-  const data = await HttpUtils.get<string[]>('api/logs',{ c: logCount.value, l: logLevel.value })
-  if (data.success) {
-    lines.value = data.obj?? []
-    loading.value = false
-  }
+  const data = await readDialog(() => HttpUtils.get<string[]>('api/logs', { c: logCount.value, l: logLevel.value }))
+  if (data) lines.value = data.success ? (data.obj ?? []) : []
 }
 </script>
 

@@ -10,7 +10,10 @@
       </v-card-title>
       <v-divider />
       <v-card-text style="padding: 0 16px; overflow-y: scroll;">
-        <v-row v-if="outbounds.length==0">
+        <v-row
+          v-if="outbounds.length==0"
+          :inert="loading"
+        >
           <v-col cols="12">
             <v-text-field
               v-model="link"
@@ -102,7 +105,7 @@
           color="primary"
           variant="tonal"
           :loading="loading"
-          :disabled="outbounds.length==0"
+          :disabled="loading || !outChecks.some(status => status !== 1)"
           @click="saveChanges"
         >
           {{ $t('actions.save') }}
@@ -159,48 +162,53 @@ export default {
       this.$emit('close')
     },
     async linkCheck() {
+      if (!this.visible || this.loading) return
       this.loading = true
       this.outbounds = []
-      const msg = await HttpUtils.post<Outbound[]>('api/subConvert', { link: this.link })
-      if (msg.success) {
-        if (msg.obj?.length>0) {
-          msg.obj.forEach((o:Outbound, index:number) => {
-            if (this.newOutboundTags.includes(o.tag)) o.tag = o.tag + "-" + (index+1)
-            this.outbounds.push(createOutbound(o.type, o))
-            this.outChecks.push(0)
-          })
-          if (this.addUrlTest) {
-            const urlTestTsg = "urltest-" + RandomUtil.randomSeq(3)
-            this.outbounds.push(createOutbound("urltest", {
-              tag: urlTestTsg,
-              outbounds: this.outbounds.map((o:Outbound) => o.tag),
-              interrupt_exist_connections: false,
-              interval: "30s"
-            }))
-          }
+      this.outChecks = []
+      const draft = this.outbounds
+      try {
+        const msg = await HttpUtils.post<Outbound[]>('api/subConvert', { link: this.link })
+        if (this.outbounds !== draft || !msg.success || !msg.obj?.length) return
+        msg.obj.forEach((o:Outbound, index:number) => {
+          if (this.newOutboundTags.includes(o.tag)) o.tag = o.tag + "-" + (index+1)
+          draft.push(createOutbound(o.type, o))
+        })
+        if (this.addUrlTest) {
+          draft.push(createOutbound("urltest", {
+            tag: "urltest-" + RandomUtil.randomSeq(3),
+            outbounds: this.newOutboundTags,
+            interrupt_exist_connections: false,
+            interval: "30s"
+          }))
         }
+        this.outChecks = draft.map(() => 0)
+      } finally {
+        if (this.outbounds === draft) this.loading = false
       }
-      this.loading = false
     },
     async saveChanges() {
-      if (!this.$props.visible) return
-      // check duplicate tag
-      this.outbounds.forEach((o:Outbound, index:number) => {
-        const isDuplicatedTag = Data().checkTag("outbound",0, o.tag)
-        this.outChecks[index] = isDuplicatedTag ? 2 : 0
-      })
-
-      // save data
+      if (!this.visible || this.loading) return
+      const checks = this.outChecks
+      const entries = this.outbounds
       this.loading = true
-      this.outbounds.forEach(async (o:Outbound, index:number) => {
-        if (this.outChecks[index] == 2) return
-        this.outChecks[index] = 3
-        const success = await Data().save("outbounds",  "new", o)
-        if (success) this.outChecks[index] = 1
-        else this.outChecks[index] = 2
-      })
-      this.loading = false
-    }
+      try {
+        // A generated URL test references the preceding outbounds. Submit
+        // in order and leave successful rows alone when retrying a batch.
+        for (const [index, outbound] of entries.entries()) {
+          if (checks[index] === 1) continue
+          if (Data().checkTag('outbound', 0, outbound.tag)) {
+            checks[index] = 2
+            continue
+          }
+          checks[index] = 3
+          const saved = await Data().save('outbounds', 'new', outbound)
+          checks[index] = saved ? 1 : 2
+        }
+      } finally {
+        if (checks === this.outChecks) this.loading = false
+      }
+    },
   },
 }
 </script>

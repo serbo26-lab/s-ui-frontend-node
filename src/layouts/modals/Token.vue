@@ -103,6 +103,7 @@
         </v-table>
         <v-btn
           color="primary"
+          :disabled="loading"
           @click="showAddToken()"
         >
           {{ $t('actions.add') }}
@@ -159,6 +160,7 @@
               <v-btn
                 color="primary"
                 variant="tonal"
+                :loading="loading"
                 @click="addToken"
               >
                 {{ $t('actions.add') }}
@@ -213,6 +215,7 @@ export default {
     return {
       loading: false,
       tokens: <ApiToken[]>[],
+      priorIDs: new Set<number>(),
       showNewToken: false,
       newToken: {
         desc: '',
@@ -237,10 +240,9 @@ export default {
   },
   watch: {
     visible(v) {
-      if (v) {
-        this.resetNewToken()
-        this.loadData()
-      }
+      this.resetNewToken()
+      this.showNewToken = false
+      if (v) this.loadData()
     },
   },
   methods: {
@@ -265,23 +267,34 @@ export default {
       this.showNewToken = true
     },
     async addToken() {
+      if (this.loading) return
       this.loading = true
-      this.newToken.expiry = this.newToken.expiry>0 ? this.newToken.expiry : 0
-      const response = await HttpUtils.post<string>('api/addToken', { desc: this.newToken.desc, expiry: this.newToken.expiry })
-      if (response.success) {
-        this.newToken.token = response.obj
-        this.loadData()
-        this.showNewToken = false
+      const draft = this.newToken
+      this.priorIDs = new Set(this.tokens.map(token => token.id))
+      try {
+        const response = await HttpUtils.post<string>('api/addToken', { desc: draft.desc, expiry: Math.max(0, draft.expiry) })
+        if (response.success && this.newToken === draft) {
+          draft.token = response.obj
+          this.showNewToken = false
+          await this.loadData()
+        }
+      } finally {
+        this.loading = false
       }
-      this.loading = false
     },
     async deleteToken(id: number) {
+      if (this.loading) return
       this.loading = true
-      const response = await HttpUtils.post('api/deleteToken', { id: id })
-      if (response.success) {
-        this.loadData()
+      try {
+        const response = await HttpUtils.post('api/deleteToken', { id })
+        if (!response.success) return
+        // The list is masked. Only a token that predates issuance is
+        // unambiguously different from the one in the copy prompt.
+        if (!this.priorIDs.has(id)) this.resetNewToken()
+        await this.loadData()
+      } finally {
+        this.loading = false
       }
-      this.loading = false
     },
     dateFormatted(expiry: number) {
       if (expiry == 0) return i18n.global.t('unlimited')

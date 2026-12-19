@@ -8,7 +8,10 @@
         {{ $t('actions.addbulk') }}
       </v-card-title>
       <v-divider />
-      <v-card-text style="padding: 0 16px; overflow-y: scroll;">
+      <v-card-text
+        :inert="saving"
+        style="padding: 0 16px; overflow-y: scroll;"
+      >
         <v-container style="padding: 0;">
           <v-row>
             <v-col
@@ -22,7 +25,8 @@
                 min="1"
                 max="100"
                 :label="$t('count')"
-                hide-details
+                :error-messages="validCount ? [] : [$t('error.invalidData')]"
+                hide-details="auto"
               />
             </v-col>
           </v-row>
@@ -178,7 +182,8 @@
         <v-btn
           color="primary"
           variant="tonal"
-          :loading="loading"
+          :loading="saving"
+          :disabled="!validCount"
           @click="saveChanges"
         >
           {{ $t('actions.save') }}
@@ -189,6 +194,7 @@
 </template>
 
 <script lang="ts">
+import { useDialogSave } from '@/composables/useDialogSave'
 import DatePick from '@/components/DateTime.vue'
 import NodeSelect from '@/features/nodes/components/NodeSelect.vue'
 import { push } from 'notivue'
@@ -220,6 +226,7 @@ export default {
     groups: { type: Array as PropType<string[]>, required: true },
   },
   emits: ['close'],
+  setup(props) { return useDialogSave(props) },
   data() {
     return {
       count: 1,
@@ -240,10 +247,13 @@ export default {
         { title: i18n.global.t("bulk.random"), value: "random" },
         { title: i18n.global.t("bulk.order"), value: "order" },
       ],
-      loading: false,
     }
   },
-  computed: {},
+  computed: {
+    validCount(): boolean {
+      return Number.isInteger(this.count) && this.count >= 1 && this.count <= 100
+    },
+  },
   watch: {
     visible(newValue) {
       if (newValue) {
@@ -272,13 +282,12 @@ export default {
       this.$emit('close')
     },
     async saveChanges() {
-      if (!this.$props.visible) return
+      if (!this.visible || this.saving || !this.validCount) return
       if (this.bulkData.name.findIndex(n => typeof(n) == 'object') == -1) {
         push.error(i18n.global.t('error.dplData'))
         return
       }
       this.clients = []
-      this.loading = true
       for(let i=0;i<this.count;i++){
         const name = this.genByPattern(this.bulkData.name, i)
         this.clients.push(createClient({
@@ -303,9 +312,7 @@ export default {
       // Check duplicate names
       const isDuplicateName = Data().checkBulkClientNames(this.clients.map(c => c.name))
       if (isDuplicateName) return
-      const success = await Data().save("clients", "addbulk", this.clients)
-      if (success) this.closeModal()
-      this.loading = false
+      await this.saveDialog(() => Data().save("clients", "addbulk", this.clients), this.closeModal)
     },
     genByPattern(pattern: PatternPart[], order :number){
       if (pattern.length == 0) return RandomUtil.randomSeq(8)
