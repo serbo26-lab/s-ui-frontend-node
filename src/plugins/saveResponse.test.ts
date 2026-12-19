@@ -113,6 +113,75 @@ describe('successful save with a failed follow-up read', () => {
 describe('deleting a resource with a reused tag', () => {
   const target = { id: 1, tag: 'shared' }
   const replacement = { ...target, id: 2 }
+  const removed = { success: true, msg: '', obj: { inbounds: [], clients: [] } }
+  const latest = { ...full, obj: { ...full.obj, changeStamp: 'after', inbounds: [replacement] } }
+
+  it('keeps a replacement seen by a poll before the deletion response arrives', async () => {
+    const store = Data()
+    store.changeStamp = 'old'
+    const delayed = Promise.withResolvers<typeof removed>()
+    const post = vi.spyOn(HttpUtils, 'post').mockReturnValueOnce(delayed.promise)
+    const get = vi.spyOn(HttpUtils, 'get').mockResolvedValueOnce(latest)
+      .mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce(latest)
+    const pending = store.save('inbounds', 'deleteIfCurrent', target)
+    await store.loadData()
+    expect(store.inbounds).toEqual([replacement])
+    delayed.resolve(removed)
+    expect(await pending).toBe(true)
+    expect(store.inbounds).toEqual([replacement])
+    expect(store.refreshPending).toBe(true)
+    expect(get).toHaveBeenLastCalledWith('api/load', {})
+    await store.loadData()
+    expect(get).toHaveBeenLastCalledWith('api/load', {})
+    expect(store.changeStamp).toBe('after')
+    expect(store.refreshPending).toBe(false)
+    expect(post).toHaveBeenCalledTimes(1)
+    expect(push.success).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      message: i18n.global.t('actions.del') + ' ' + i18n.global.t('objects.inbound'),
+    }))
+  })
+
+  it('reconciles overlapping writes once without applying the late partial list', async () => {
+    const store = Data()
+    const delayed = Promise.withResolvers<typeof removed>()
+    const post = vi.spyOn(HttpUtils, 'post').mockReturnValueOnce(delayed.promise)
+      .mockResolvedValueOnce({ ...removed, obj: { inbounds: [replacement] } })
+    const get = vi.spyOn(HttpUtils, 'get').mockResolvedValueOnce(latest)
+    const pending = store.save('inbounds', 'deleteIfCurrent', target)
+    expect(await store.save('inbounds', 'new', { tag: target.tag })).toBe(true)
+    expect(store.inbounds).toEqual([replacement])
+    delayed.resolve(removed)
+    expect(await pending).toBe(true)
+    expect(get).toHaveBeenCalledExactlyOnceWith('api/load', {})
+    expect(store.inbounds).toEqual([replacement])
+    expect(post).toHaveBeenCalledTimes(2)
+    expect(push.success).toHaveBeenCalledTimes(2)
+  })
+
+  it('ignores a delayed older poll after a full read accepted a new cursor', async () => {
+    const store = Data()
+    const delayed = Promise.withResolvers<typeof latest>()
+    vi.spyOn(HttpUtils, 'get').mockReturnValueOnce(delayed.promise).mockResolvedValueOnce(latest)
+    const pending = store.loadData()
+    await store.loadData()
+    delayed.resolve({ ...latest, obj: { ...latest.obj, changeStamp: 'old', inbounds: [target] } })
+    await pending
+    expect(store.changeStamp).toBe('after')
+    expect(store.inbounds).toEqual([replacement])
+  })
+
+  it('accepts a partial response after a status-only poll without reloading', async () => {
+    const store = Data()
+    const delayed = Promise.withResolvers<typeof removed>()
+    vi.spyOn(HttpUtils, 'post').mockReturnValueOnce(delayed.promise)
+    const get = vi.spyOn(HttpUtils, 'get').mockResolvedValueOnce({ ...full, obj: { onlines: {} } })
+    const pending = store.save('inbounds', 'deleteIfCurrent', target)
+    await store.loadData()
+    delayed.resolve(removed)
+    expect(await pending).toBe(true)
+    expect(get).toHaveBeenCalledTimes(1)
+    expect(store.refreshPending).toBe(false)
+  })
 
   it('explains HTTP 412 once and reloads the replacement without resubmitting', async () => {
     const store = Data()

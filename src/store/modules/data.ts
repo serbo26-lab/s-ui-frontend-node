@@ -136,6 +136,9 @@ const Data = defineStore('Data', {
       this.update = msg.success && msg.obj?.hasUpdate && isProjectRelease(msg.obj.url) ? msg.obj : null
     },
     setNewData(data: LoadedData) {
+      // Both a full read and a partial write reply supersede earlier reads.
+      // Polls carrying only runtime status do not change this snapshot.
+      this.loadEpoch++
       // A partial save response cannot replace a missing full read.
       if (!this.refreshPending) this.lastLoad = Math.floor(Date.now() / 1000)
       if (data.subURI) this.subURI = data.subURI
@@ -191,6 +194,7 @@ const Data = defineStore('Data', {
         // write its old config, rules and all, over the stored one (#1374).
         configBase: object === 'config' ? configBase ?? this.configStamp : undefined,
       }
+      const epoch = this.loadEpoch
       const msg = await HttpUtils.post<SaveResult<LoadedData>>('api/save', postData)
       if (!msg.success) {
         if ([clientConflict, resourceConflict].includes(msg.msg)) {
@@ -202,15 +206,16 @@ const Data = defineStore('Data', {
         }
         return false
       }
-      this.loadEpoch++
       const updated = savedData(msg)
-      if (!updated) {
+      if (updated) notifySave(object, action)
+      if (!updated || epoch !== this.loadEpoch) {
+        // A missing or late partial reply cannot safely update the list.
+        // Another save or poll may already show a different row under the
+        // same tag. Reconcile without replaying the committed write.
         this.invalidateData()
-        // The next poll also requests the full panel if this read fails.
         await this.loadData().catch(() => undefined)
         return true
       }
-      notifySave(object, action)
       this.setNewData(updated)
       return true
     },
