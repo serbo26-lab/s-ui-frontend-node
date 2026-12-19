@@ -2,6 +2,10 @@
 
 [English](CONTRIBUTING.md) | [Русский](CONTRIBUTING.ru.md)
 
+<!-- navigation -->
+[Начало](README.ru.md) · [Документация](docs/index.ru.md)
+<!-- /navigation -->
+
 Направляйте изменения интерфейса в
 [s-ui-frontend-node](https://github.com/serbo26-lab/s-ui-frontend-node), а изменения API
 согласовывайте с [бэкендом](https://github.com/serbo26-lab/s-ui-node). Отделяйте разработку

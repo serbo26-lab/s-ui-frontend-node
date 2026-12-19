@@ -2,6 +2,10 @@
 
 [English](subscriptions.md) | [Русский](subscriptions.ru.md)
 
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
 The client QR dialog provides the general subscription URL, sing-box JSON, Clash/Mihomo
 YAML, application import codes and individual connection links. Happ-compatible output is
 available through its application import code. Choose the output supported by the receiving

@@ -2,6 +2,10 @@
 
 [English](backup-compatibility.md) | [Русский](backup-compatibility.ru.md)
 
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
 ## Moving to the fork
 
 Back up the original panel and external TLS files. Test **Restore** with the original

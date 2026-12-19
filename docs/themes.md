@@ -2,6 +2,10 @@
 
 [English](themes.md) | [Русский](themes.ru.md)
 
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
 NODES is an optional frontend theme. Light, Dark and System keep the shared S-UI layout.
 Selecting a theme does not change backend settings or API payloads. Fresh browser profiles
 use NODES by default. A saved Light, Dark, System or NODES preference takes priority;

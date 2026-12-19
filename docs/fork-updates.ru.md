@@ -2,6 +2,10 @@
 
 [English](fork-updates.md) | [Русский](fork-updates.ru.md)
 
+<!-- navigation -->
+[Начало](../README.ru.md) · [Документация](index.ru.md)
+<!-- /navigation -->
+
 Источник релизов:
 [serbo26-lab/s-ui-node](https://github.com/serbo26-lab/s-ui-node/releases). Диалог
 обновления показывает этот репозиторий. Релизы исходной S-UI не являются обновлениями этого

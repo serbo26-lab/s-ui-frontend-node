@@ -2,6 +2,10 @@
 
 [English](backup-compatibility.md) | [Русский](backup-compatibility.ru.md)
 
+<!-- navigation -->
+[Начало](../README.ru.md) · [Документация](index.ru.md)
+<!-- /navigation -->
+
 <a id="moving-to-the-fork"></a>
 
 ## Переход на форк
