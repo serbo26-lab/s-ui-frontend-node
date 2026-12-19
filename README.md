@@ -117,6 +117,12 @@ fields you need before choosing **Discard draft and reload**. Leaving a screen
 discards its unsaved draft. Reload browser tabs after updating the panel so
 the client forms and backend use the same revision checks.
 
+On the TLS page, a configuration conflict cancels a pending provider deletion.
+You can still copy unsaved values from the provider editor. Discarding the
+draft closes the editor. Select the provider again before editing, duplicating
+or deleting it. If a TLS profile starts using the provider, the panel cancels
+the pending deletion, even when the provider list stays the same.
+
 Settings sends only the fields you change. With a panel that supports
 `settingsBase`, two administrators can save different fields independently.
 A concurrent change to any submitted field blocks the whole save and keeps

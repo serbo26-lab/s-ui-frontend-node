@@ -163,8 +163,11 @@ export default {
     },
   },
   watch: {
-    visible(newValue) {
-      if (newValue) this.updateData()
+    visible: {
+      immediate: true,
+      handler(newValue: boolean) {
+        if (newValue) this.updateData()
+      },
     },
   },
   methods: {

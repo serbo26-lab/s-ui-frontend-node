@@ -14,10 +14,11 @@
     @save="saveModal"
   />
   <CertProviderVue
+    :key="providerModal.opening"
     v-model="providerModal.visible"
     :visible="providerModal.visible"
-    :index="providerModal.index"
-    :data="providerModal.data"
+    :index="providerIndex"
+    :data="providerData"
     :tags="providerTags"
     :saving="savingProvider"
     :stale="stale"
@@ -193,7 +194,7 @@
         color="primary"
         :loading="providerLoading"
         :disabled="stale"
-        @click="showProviderModal(-1)"
+        @click="showProviderModal()"
       >
         {{ $t('actions.add') }}
       </v-btn>
@@ -201,7 +202,7 @@
   </v-row>
   <v-row class="nodes-object-grid nodes-objects nodes-certificate">
     <v-col
-      v-for="(item, index) in <any[]>providers"
+      v-for="item in <any[]>providers"
       :key="item.tag"
       cols="12"
       sm="4"
@@ -267,7 +268,7 @@
             :aria-label="$t('actions.edit')"
             icon="mdi-file-edit"
             :disabled="providerLoading || stale"
-            @click="showProviderModal(index)"
+            @click="showProviderModal(item)"
           >
             <v-icon />
             <v-tooltip
@@ -285,7 +286,7 @@
             style="margin-inline-start:0;"
             color="warning"
             :disabled="providerLoading || stale"
-            @click="delProviderOverlay[index] = true"
+            @click="requestProviderDelete(item)"
           >
             <v-icon />
             <v-tooltip
@@ -295,11 +296,13 @@
             />
           </v-btn>
           <v-overlay
-            v-model="delProviderOverlay[index]"
+            :model-value="pendingProviderDelete?.target === item"
             contained
             class="align-center justify-center"
+            @update:model-value="cancelProviderDelete(item)"
           >
             <v-card
+              v-if="pendingProviderDelete?.target === item"
               :title="$t('actions.del')"
               rounded="lg"
             >
@@ -309,14 +312,14 @@
                 <v-btn
                   color="error"
                   variant="outlined"
-                  @click="delProvider(index)"
+                  @click="pendingProviderDelete?.confirm"
                 >
                   {{ $t('yes') }}
                 </v-btn>
                 <v-btn
                   color="success"
                   variant="outlined"
-                  @click="delProviderOverlay[index] = false"
+                  @click="cancelProviderDelete(item)"
                 >
                   {{ $t('no') }}
                 </v-btn>
@@ -327,7 +330,7 @@
             :aria-label="$t('actions.clone')"
             icon="mdi-content-duplicate"
             :disabled="providerLoading || stale"
-            @click="cloneProvider(index)"
+            @click="cloneProvider(item)"
           >
             <v-icon />
             <v-tooltip
@@ -350,7 +353,7 @@ import { useDialogSave } from '@/composables/useDialogSave'
 import { useConfigDraft } from '@/composables/useConfigDraft'
 import Data from '@/store/modules/data'
 import { openResourceEditor, useResourceDelete, resourceUnavailable } from './resourceEditor'
-import { computed, ref } from 'vue'
+import { computed, ref, shallowRef, watch, watchSyncEffect } from 'vue'
 import { Inbound } from '@/types/inbounds'
 import { tls, certProvider } from '@/types/tls'
 import { Config } from '@/types/config'
@@ -417,36 +420,67 @@ const providerTypeNames: Record<string, string> = {
 }
 const providerTypeName = (type: string): string => providerTypeNames[type] ?? type
 
-const delProviderOverlay = ref(new Array<boolean>(providers.value.length).fill(false))
-const providerModal = ref({ visible: false, index: -1, data: "" })
+// A reload replaces the entire draft, even when tags and positions match.
+// Derive the index from the selected object for validation and saving.
+const providerModal = ref<{ visible: boolean; opening: number; target?: certProvider }>({
+  visible: false, opening: 0,
+})
+const providerIndex = computed(() => providerModal.value.target ? providers.value.indexOf(providerModal.value.target) : -1)
+const providerData = computed(() => providerModal.value.target ? JSON.stringify(providerModal.value.target) : '')
 
-const showProviderModal = (index: number) => {
-  if (index !== -1 && !providers.value[index]) return resourceUnavailable()
-  providerModal.value.index = index
-  providerModal.value.data = index == -1 ? '' : JSON.stringify(providers.value[index])
+const showProviderModal = (target?: certProvider) => {
+  if (providerLoading.value || stale.value) return
+  if (target && !providers.value.includes(target)) return resourceUnavailable()
+  providerModal.value.target = target
+  providerModal.value.opening++
   providerModal.value.visible = true
 }
-const closeProviderModal = () => { providerModal.value.visible = false }
+const closeProviderModal = () => {
+  providerModal.value.visible = false
+  providerModal.value.target = undefined
+}
+watch(providers, closeProviderModal, { flush: 'sync' })
 
 const { saving: savingProvider, saveDialog: saveProviderDialog } = useDialogSave(providerModal.value)
 const saveProviderModal = async (data: certProvider) => {
-  const index = providerModal.value.index
   const updated = [...providers.value]
-  if (index == -1) updated.push(data)
-  else updated[index] = data
+  if (providerModal.value.target) {
+    if (providerIndex.value < 0) return resourceUnavailable()
+    updated[providerIndex.value] = data
+  } else updated.push(data)
   await saveProviderDialog(() => saveProviders(updated), closeProviderModal)
 }
 
-const cloneProvider = async (index: number) => {
-  if (!providers.value[index]) return resourceUnavailable()
-  const copy = <certProvider>JSON.parse(JSON.stringify(providers.value[index]))
+const cloneProvider = async (target: certProvider) => {
+  if (!providers.value.includes(target)) return resourceUnavailable()
+  const copy = <certProvider>JSON.parse(JSON.stringify(target))
   while (providerTags.value.includes(copy.tag)) copy.tag += "-copy"
   await saveProviders([...providers.value, copy])
 }
 
-const delProvider = async (index: number) => {
-  const success = await saveProviders(providers.value.filter((_, i) => i !== index))
-  if (success) delProviderOverlay.value[index] = false
+const pendingProviderDelete = shallowRef<{ target: certProvider; confirm: () => void }>()
+const canDeleteProvider = (target: certProvider) =>
+  !stale.value && !providerLoading.value && providers.value.includes(target) && !providerUsers(target.tag).length
+
+const cancelProviderDelete = (target: certProvider) => {
+  if (pendingProviderDelete.value?.target === target) pendingProviderDelete.value = undefined
+}
+
+// A TLS profile can start referencing a provider without a configStamp change.
+watchSyncEffect(() => {
+  const target = pendingProviderDelete.value?.target
+  if (target && !canDeleteProvider(target)) pendingProviderDelete.value = undefined
+})
+
+const requestProviderDelete = (target: certProvider) => {
+  if (!canDeleteProvider(target)) return
+  // A delayed click must not confirm a later opening, even for the same row.
+  const confirm = () => {
+    if (pendingProviderDelete.value?.confirm !== confirm || !canDeleteProvider(target)) return
+    pendingProviderDelete.value = undefined
+    return saveProviders(providers.value.filter(provider => provider !== target))
+  }
+  pendingProviderDelete.value = { target, confirm }
 }
 
 const saveProviders = (updated: certProvider[]): Promise<boolean> => {
