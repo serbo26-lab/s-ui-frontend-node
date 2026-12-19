@@ -23,7 +23,7 @@ export interface Options {
   disable_cookies: boolean
 }
 export interface Profile { id: number; tag: string; options: Options }
-export interface Entry { profile_id: number; number: number; error?: string; uncertain?: boolean; published: boolean }
+export interface Entry { profile_id: number; number: number; error?: string; uncertain?: boolean; revision?: string; published: boolean }
 export interface Status {
   retry_after?: number
   limit: number

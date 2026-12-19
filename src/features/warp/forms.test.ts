@@ -402,3 +402,26 @@ it('dismisses the retry prompt if the affected slots or client change', async ()
   expect(visible()).toBe(false)
   expect(post).not.toHaveBeenCalled()
 })
+
+it('expires a confirmation after another attempt with the same uncertain outcome', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  const { status, open, post } = registrationFixture()
+  status.busy = [2]
+  status.entries[0].uncertain = true
+  status.entries[0].revision = 'previous'
+  const { wrapper, retry } = await open()
+  const selector = 'button[color="warning"]'
+  await retry().trigger('click')
+  expect(wrapper.find(selector).exists()).toBe(true)
+  status.entries[0].revision = 'latest'
+  await vi.advanceTimersByTimeAsync(1500)
+  await flushPromises()
+  expect(wrapper.find(selector).exists()).toBe(false)
+  expect(post).not.toHaveBeenCalled()
+  await retry().trigger('click')
+  await wrapper.get(selector).trigger('click')
+  await flushPromises()
+  expect(post).toHaveBeenCalledExactlyOnceWith('api/warp/register', {
+    client: 1, profile: 1, manual: false, retryPlan: [{ number: 1, uncertain: true, revision: 'latest' }],
+  }, expect.anything())
+})

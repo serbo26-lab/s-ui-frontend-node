@@ -293,13 +293,13 @@ function reload() {
   void refresh()
 }
 function retryPlan(id: number) {
-  const slots = entries(id).filter(e => e.error).map(e => ({ number: e.number, uncertain: !!e.uncertain }))
+  const slots = entries(id).filter(e => e.error).map(e => ({ number: e.number, uncertain: !!e.uncertain, revision: e.revision }))
   return { id, slots, unknown: slots.filter(e => e.uncertain).length }
 }
 function samePlan(target: ReturnType<typeof retryPlan>) {
   const { slots } = retryPlan(target.id)
   return slots.length === target.slots.length && slots.every((e, i) =>
-    e.number === target.slots[i].number && e.uncertain === target.slots[i].uncertain)
+    e.number === target.slots[i].number && e.uncertain === target.slots[i].uncertain && e.revision === target.slots[i].revision)
 }
 function request(profile: number, manual: boolean) {
   const client = props.client.id

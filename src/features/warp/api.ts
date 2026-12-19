@@ -9,7 +9,7 @@ export const post = (action: string, value: object) =>
 const submitting = shallowReactive(new Set<number>())
 export const registrationPending = (client: number) => submitting.has(client)
 
-type Registration = { manual: true } | { manual: false; retryPlan: { number: number; uncertain: boolean }[] }
+type Registration = { manual: true } | { manual: false; retryPlan: { number: number; uncertain: boolean; revision?: string }[] }
 
 export async function register(client: number, profile: number, command: Registration) {
   if (submitting.has(client)) return
