@@ -13,6 +13,16 @@ import { Config } from '@/types/config'
 import { tls } from '@/types/tls'
 import { isProjectRelease } from '@/config/project'
 
+function notifySave(object: string, action: string) {
+  const actionName = action === deleteIfCurrent ? 'del' : action
+  const objectName = ['tls', 'config'].includes(object) ? object : object.slice(0, -1)
+  push.success({
+    title: i18n.global.t('success'),
+    duration: 5000,
+    message: i18n.global.t('actions.' + actionName) + " " + i18n.global.t('objects.' + objectName)
+  })
+}
+
 // Online tags, by kind. The backend marks each list `omitempty`, so a poll
 // with nobody online answers with {} rather than three empty lists. Every
 // reader guards accordingly.
@@ -182,34 +192,27 @@ const Data = defineStore('Data', {
         configBase: object === 'config' ? configBase ?? this.configStamp : undefined,
       }
       const msg = await HttpUtils.post<SaveResult<LoadedData>>('api/save', postData)
-      if (!msg.success && [clientConflict, resourceConflict].includes(msg.msg)) {
-        this.invalidateData()
-        await this.loadData().catch(() => undefined)
-      }
-      if (!msg.success && object === 'config') {
-        // Refused, most likely as stale: fetch everything on the next poll.
-        this.invalidateData()
-      }
-      if (msg.success) {
-        // A poll started before the write may still return the old row.
-        this.loadEpoch++
-        const updated = savedData(msg)
-        if (!updated) {
+      if (!msg.success) {
+        if ([clientConflict, resourceConflict].includes(msg.msg)) {
           this.invalidateData()
-          // The next poll also requests the full panel if this read fails.
           await this.loadData().catch(() => undefined)
-          return true
+        } else if (object === 'config') {
+          // A refused config write can mean the page is stale.
+          this.invalidateData()
         }
-        const actionName = action === deleteIfCurrent ? 'del' : action
-        const objectName = ['tls', 'config'].includes(object) ? object : object.substring(0, object.length - 1)
-        push.success({
-          title: i18n.global.t('success'),
-          duration: 5000,
-          message: i18n.global.t('actions.' + actionName) + " " + i18n.global.t('objects.' + objectName)
-        })
-        this.setNewData(updated)
+        return false
       }
-      return msg.success
+      this.loadEpoch++
+      const updated = savedData(msg)
+      if (!updated) {
+        this.invalidateData()
+        // The next poll also requests the full panel if this read fails.
+        await this.loadData().catch(() => undefined)
+        return true
+      }
+      notifySave(object, action)
+      this.setNewData(updated)
+      return true
     },
     // Check duplicate client name
     checkClientName (id: number, newName: string): boolean {
