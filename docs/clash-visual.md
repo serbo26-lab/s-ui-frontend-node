@@ -2,12 +2,26 @@
 
 [English](clash-visual.md) | [Русский](clash-visual.ru.md)
 
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [WARP-AWG](#topic-1)
+1. [Build a small template](#topic-2)
+1. [Groups and expansion](#topic-3)
+1. [Rule and DNS checks](#topic-4)
+1. [Save and verify](#topic-5)
+<!-- /contents -->
+
 This editor belongs to the Clash/Mihomo YAML subscription settings. Ordinary link
 subscriptions and sing-box JSON use their own settings; see [client
 subscriptions](subscriptions.md). It edits client configuration, not server or node
 settings.
 
-Open **Settings → Clash → Constructor** to edit the subscription template. Rules, proxy
+Open **Settings → Clash Subscription → Constructor** to edit the subscription template. Rules, proxy
 groups and DNS share one YAML document. The original YAML editor remains available. Applying
 a draft updates the settings form; **Save** persists it. Closing a changed draft asks before
 discarding it.
@@ -31,6 +45,63 @@ constraints; it does not change subscription generation.
 The feature and its six-language text are contained in `src/features/clashVisual`.
 Integration uses one dialog in Settings and one entry button in the Clash form.
 
+<a id="topic-1"></a>
+
 ## WARP-AWG
 
 **Chains** links [WARP-AWG profiles](warp.md) to nodes. These selections share the draft and Save actions but are stored outside the YAML template. The backend filters WARP and chains from automatic groups when generating the subscription.
+
+<a id="topic-2"></a>
+
+## Build a small template
+
+Keep the previous YAML and all switches, including the chain selection, in a protected backup. Work with a test subscription. Changes to a shared template can affect every client refreshing this format. Open [the constructor](interface.md) and inspect **Other Options** on the settings form before relying on generated groups.
+
+1. In **Groups** add a `select` group called `Example`. Add `DIRECT` and `REJECT` as members. For a routed service choose a tested outbound or generated group instead. Give each group its own name. Avoid a chain of references back to the same group.
+2. In **Rules** choose **Add**. Use type `DOMAIN-SUFFIX`, condition `example.test` and target `Example`. Add a final `MATCH` targeting `REJECT`. Move specific exceptions above broad rules. The first matching rule wins. The example deliberately rejects unmatched traffic.
+3. In **DNS** add the section if absent. Pick resolvers suitable for the deployment. The following **standalone editing exercise** leaves DNS disabled and uses no external provider. It does not configure a working VPN. Use **Editor** to compare the equivalent YAML.
+
+```yaml
+mode: rule
+dns:
+  enable: false
+proxy-groups:
+  - name: Example
+    type: select
+    proxies:
+      - DIRECT
+      - REJECT
+rules:
+  - DOMAIN-SUFFIX,example.test,Example
+  - MATCH,REJECT
+```
+
+<a id="topic-3"></a>
+
+## Groups and expansion
+
+| Choice | Use and consequence |
+| --- | --- |
+| `select` | The user chooses. Check membership and `default-selected` after renaming |
+| `url-test` | Probes members. Configure a permitted URL, interval in seconds, timeout in milliseconds and tolerance. Probing can generate external traffic |
+| `fallback` | Member order matters for failover. Check health checks and the first usable route |
+| `load-balance` | Review `strategy`, e.g. `round-robin` or `consistent-hashing`, before relying on a stable path |
+| `use` and filters | Reference existing providers. Check actual resolved members and exclusions, especially after renaming |
+| Default groups | Unless disabled, the backend normally adds `Proxy` and `Auto`. A custom `Auto` suppresses the generated duplicate. Groups of the same name can merge members. Avoid naming collisions |
+| `all` and `filter` | Enable **Support 'all'** for case-insensitive expansion of that member. Backend `filter` uses regular expressions against generated proxy names. Check the final membership even if YAML parses |
+
+WARP-only output can suppress default groups. Automatic groups must not probe WARP devices through nested selectors. Check for an empty selection or `REJECT` after filtering. See [chain behavior](warp.md).
+
+<a id="topic-4"></a>
+
+## Rule and DNS checks
+
+- Match domains, keywords, networks, CIDR ranges, ports or named sets. `RULE-SET` needs a matching provider. `SUB-RULE` needs the corresponding rule list. Build compound conditions with `AND`, `OR` or `NOT`. Use `no-resolve` only on applicable rules when the IP decision should avoid a DNS lookup. Review the rendered YAML after duplicating or moving a condition.
+- Use IPs for bootstrap in `default-nameserver`. `nameserver` supplies ordinary answers, `fallback` alternatives and `proxy-server-nameserver` the resolver for proxy hosts. Avoid a dependency on the very proxy being resolved. Review `nameserver-policy` overlap, `enhanced-mode` and fake-IP exclusions for the intended application. A listening resolver must not be exposed unintentionally.
+- Choose **Check**. Fix duplicate names, missing targets, cycles, invalid DNS fields and unreachable rules. A dynamic reference warning requires a generated example. If a form cannot represent an anchor, merge or special rule, keep the original and inspect the full YAML. Never replace unsupported structures with an empty list just to clear a warning.
+
+<a id="topic-5"></a>
+
+## Save and verify
+
+Apply the draft, save Settings and reopen it in a fresh tab. Confirm rules, groups, DNS and chains. Download the private `?format=clash` output for a test client. Verify its actual proxy list, rule order and DNS, and validate it with the intended client version in isolation. If another tab changed the template, reload and compare before saving. To roll back, restore the previous YAML, switches and chains together, save again and refresh a test subscription. Already downloaded files stay on devices.

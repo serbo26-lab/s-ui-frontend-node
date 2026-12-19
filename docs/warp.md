@@ -2,10 +2,25 @@
 
 [English](warp.md) | [Русский](warp.ru.md)
 
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Create a profile](#topic-1)
+1. [Assign devices](#topic-2)
+1. [Link nodes](#topic-3)
+1. [Backups and compatibility](#topic-4)
+<!-- /contents -->
+
 Use one Clash/Mihomo subscription to offer a client direct node connections, standalone
 WARP and selected nodes reached through WARP. The panel prepares the subscription.
 Mihomo runs the tunnels on the client device. Configure the matching backend and
 frontend together.
+
+<a id="topic-1"></a>
 
 ## Create a profile
 
@@ -42,6 +57,8 @@ WireGuard. A compatible core and peer are required. For example, an ordinary Wir
 peer may discard a handshake with a random trailer. Profile edits apply on subscription
 refresh and reuse the saved keys.
 
+<a id="topic-2"></a>
+
 ## Assign devices
 
 In **Clients**, select one or more **Warp** profiles below **Nodes** and save.
@@ -72,7 +89,7 @@ even when IP enforcement is off.
   confirmation dialog. Check the profile, total retries and number of unknown
   results. **Close** cancels the command. Confirm only after checking Cloudflare.
 - Use matching panel and frontend versions and reload older tabs. On **Retry**
-  the panel checks the failed registration numbers and their unknown-result flags
+  the panel checks the failed registration numbers, attempt revisions (`revision` when present) and unknown-result flags
   against the list reviewed in this tab. If they differ, the panel rejects the
   request and the tab reloads the status. Review the updated list before trying
   again. Older tabs and panels do not provide this check.
@@ -84,6 +101,8 @@ even when IP enforcement is off.
   registrations on each client. A newly created profile has a new identity. Deleting
   a client deletes its local registrations. None of these actions revokes a device
   in Cloudflare or invalidates previously downloaded keys.
+
+<a id="topic-3"></a>
 
 ## Link nodes
 
@@ -110,6 +129,8 @@ A custom automatic group that would lose every route and has no providers uses
 REJECT. A separate client-side test of every proxy can still contact other devices'
 tunnels. Avoid global latency sweeps. Inspect the final client subscription after
 changing groups or rules.
+
+<a id="topic-4"></a>
 
 ## Backups and compatibility
 
