@@ -17,6 +17,15 @@
     >
       {{ $t('warp.pending') }}
     </v-alert>
+    <v-alert
+      v-if="resumeTime"
+      class="mt-3"
+      density="compact"
+      variant="tonal"
+      type="warning"
+    >
+      {{ t('warp.resumeAfter', { time: resumeTime }) }}
+    </v-alert>
     <v-btn
       v-if="failed || loadError"
       @click="reload"
@@ -126,7 +135,7 @@ import { post, useProfiles } from './api'
 import type { Entry, Status } from './types'
 
 const props = defineProps<{ client: Client }>()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const control = useIPControl()
 const { profiles, failed, load } = useProfiles()
 const status = ref<Status>()
@@ -156,7 +165,17 @@ const pending = computed(() => {
 const entries = (id: number) => status.value?.entries.filter(row => row.profile_id === id) ?? []
 const title = (id: number) => profiles.value.find(p => p.id === id)?.tag ?? 'WARP #' + id
 const busy = (id: number) => requesting.value || pending.value || status.value?.busy.includes(id)
+const resumeTime = computed(() => {
+  const deadline = status.value?.retry_after
+  if (!deadline || !Number.isSafeInteger(deadline) || deadline <= Date.now()) return ''
+  // Round up to seconds so the displayed time never precedes Retry-After.
+  const resume = new Date(Math.ceil(deadline / 1000) * 1000)
+  if (Number.isNaN(resume.getTime())) return ''
+  const tags: Record<string, string> = { zhHans: 'zh-Hans', zhHant: 'zh-Hant' }
+  return resume.toLocaleString(tags[locale.value] ?? locale.value, { dateStyle: 'medium', timeStyle: 'long' })
+})
 function state(row: Entry) {
+  if (row.error === 'registration' && row.uncertain) return t('warp.errors.uncertain')
   if (row.error) return t(row.error === 'rate_limited' ? 'warp.errors.rate_limited' : 'warp.errors.registration')
   return t(row.published ? 'warp.published' : 'warp.kept')
 }

@@ -10,6 +10,7 @@
     "customI1": "Custom I1",
     "domain": "I1 domain",
     "needs": "Create an AWG profile and a node first.",
+    "resumeAfter": "Cloudflare has paused the registration queue. Registrations will resume no earlier than {time}.",
     "pending": "Save the client to apply these assignments and limits.",
     "count": "Registrations",
     "published": "In subscription",
@@ -33,6 +34,7 @@
       "keepalive": "Use an integer from 1 to 65535.",
       "reference": "Refresh the list and check for missing or duplicate profiles and nodes.",
       "busy": "Registration in progress or profile unassigned. Refresh the client.",
+      "uncertain": "The registration result is unknown. Check your devices with Cloudflare before retrying. Another attempt could create a second device.",
       "registration": "Cloudflare registration failed. Check connectivity and retry.",
       "rate_limited": "Cloudflare rate limit reached. Registrations will resume automatically after the waiting period."
     }

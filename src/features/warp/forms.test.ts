@@ -132,3 +132,39 @@ it('keeps hidden numeric inputs decodable and submits once while validation is p
   }), expect.anything())
   wrapper.unmount()
 })
+
+it('shows a localized queue deadline and distinguishes an uncertain device from an ordinary failure', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  setActivePinia(createPinia())
+  const deadline = Date.now() + 120001
+  const status: Status = {
+    limit: 1, source: 'default', assigned: [1], busy: [1], retry_after: deadline,
+    entries: [{ profile_id: 1, number: 1, published: false, error: 'registration', uncertain: true }],
+  }
+  vi.mocked(HttpUtils.get).mockImplementation(async (path: string) => {
+    const obj = path === 'api/warp/profiles' ? { profiles, defaults: options, servers: [options.server] } : structuredClone(status)
+    return { success: true, msg: '', obj }
+  })
+  const client = createClient({ id: 1, warp_profiles: [1] })
+  const wrapper = mount(WarpRegistrations, { props: { client }, global: globalOptions })
+  await flushPromises()
+  const resume = new Date(Math.ceil(deadline / 1000) * 1000)
+  const tags: Record<string, string> = { zhHans: 'zh-Hans', zhHant: 'zh-Hant' }
+  for (const language of languages) {
+    i18n.global.locale.value = language.value as typeof i18n.global.locale.value
+    await flushPromises()
+    const time = resume.toLocaleString(tags[language.value] ?? language.value, { dateStyle: 'medium', timeStyle: 'long' })
+    expect(wrapper.text()).toContain(time)
+    expect(wrapper.text()).toContain(i18n.global.t('warp.errors.uncertain'))
+    expect(wrapper.text()).not.toContain(i18n.global.t('warp.errors.registration'))
+  }
+  status.entries[0].uncertain = false
+  delete status.retry_after
+  await vi.advanceTimersByTimeAsync(1500)
+  await flushPromises()
+  expect(wrapper.text()).toContain(i18n.global.t('warp.errors.registration'))
+  expect(wrapper.text()).not.toContain(i18n.global.t('warp.errors.uncertain'))
+  expect(wrapper.text()).not.toContain(String(resume.getFullYear()))
+  expect(HttpUtils.post).not.toHaveBeenCalled()
+  wrapper.unmount()
+})

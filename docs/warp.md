@@ -64,6 +64,10 @@ even when IP enforcement is off.
   entire registration queue pauses until `Retry-After` expires (one minute when
   absent). The pause survives a panel restart. A failed details request resumes the
   saved device registration. Reopening a subscription never registers a device.
+- When the panel reports the end of a queue pause, the WARP tab shows the
+  earliest resume time in your local time zone. Older panels may omit this time.
+  If a registration result is unknown, check your device list with Cloudflare
+  before retrying. A second attempt could create another device.
 - Copying a client does not copy keys. Detaching a profile keeps keys available for
   reassignment. Deleting a profile removes assignments and chains but retains the
   registrations on each client. A newly created profile has a new identity. Deleting

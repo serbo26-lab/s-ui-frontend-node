@@ -10,6 +10,7 @@
     "customI1": "I1 tùy chỉnh",
     "domain": "Tên miền I1",
     "needs": "Trước tiên hãy tạo hồ sơ AWG và một nút.",
+    "resumeAfter": "Cloudflare đã tạm dừng hàng đợi đăng ký. Quá trình đăng ký sẽ tiếp tục sớm nhất vào {time}.",
     "pending": "Lưu máy khách để áp dụng lựa chọn và giới hạn.",
     "count": "Đăng ký",
     "published": "Trong gói đăng ký",
@@ -33,6 +34,7 @@
       "keepalive": "Nhập số nguyên từ 1 đến 65535.",
       "reference": "Tải lại và kiểm tra hồ sơ và nút bị thiếu hoặc trùng.",
       "busy": "Đang đăng ký hoặc đã bỏ gán hồ sơ. Tải lại máy khách.",
+      "uncertain": "Chưa rõ kết quả đăng ký. Hãy kiểm tra danh sách thiết bị trên Cloudflare trước khi thử lại. Lần thử tiếp theo có thể tạo thêm một thiết bị.",
       "registration": "Đăng ký Cloudflare thất bại. Kiểm tra kết nối và thử lại.",
       "rate_limited": "Đã đạt giới hạn yêu cầu của Cloudflare. Việc đăng ký sẽ tự động tiếp tục sau thời gian chờ."
     }
