@@ -453,7 +453,8 @@ const saveProviderModal = async (data: certProvider) => {
 
 const cloneProvider = async (target: certProvider) => {
   if (!providers.value.includes(target)) return resourceUnavailable()
-  const copy = <certProvider>JSON.parse(JSON.stringify(target))
+  // Only the tag changes here. commit() deep-copies the entire draft.
+  const copy = { ...target }
   while (providerTags.value.includes(copy.tag)) copy.tag += "-copy"
   await saveProviders([...providers.value, copy])
 }
