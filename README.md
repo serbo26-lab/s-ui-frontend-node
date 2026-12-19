@@ -129,6 +129,12 @@ a request is in progress leaves the submitted operation running. Check the
 list before trying again. During a bulk outbound import, wait for the results
 before closing the dialog. Saving again retries only the unsuccessful rows.
 
+Traffic charts and live sessions show the latest request for the open
+window. Closing a client's connections clears the list even when an older
+refresh is still in flight. If a log request fails, use **Refresh** to retry.
+Wait for key generation or link conversion to finish before editing those
+fields. Closing the form discards the pending result.
+
 In Rules and DNS, a delete confirmation stays with the selected card when
 you move it with the arrows or drag it. Replacing the list or reloading a draft
 clears the confirmation. Select the card again before deleting it.

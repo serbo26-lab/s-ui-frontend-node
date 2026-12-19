@@ -150,10 +150,12 @@
 </template>
 
 <script lang="ts" setup>
+import { useDialogRead } from '@/composables/useDialogRead'
 import HttpUtils from '@/plugins/httputil'
 import { HumanReadable } from '@/plugins/utils'
 import { i18n } from '@/locales'
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { useDialogSave } from '@/composables/useDialogSave'
 import { useDisplay } from 'vuetify'
 
 // One live connection as api/sessions reports it, mirroring the core's
@@ -180,8 +182,8 @@ defineEmits(['close'])
 
 const { smAndDown } = useDisplay()
 
-const loading = ref(false)
-const closing = ref(false)
+const { loading, readDialog, invalidateReads } = useDialogRead(props)
+const { saving: closing, saveDialog } = useDialogSave(props)
 const sessions = ref(<Session[]>[])
 const autoRefresh = ref(localStorage.getItem('sessionsAutoRefresh') === 'true')
 let intervalId: ReturnType<typeof setInterval> | 0 = 0
@@ -212,20 +214,18 @@ const headers = computed(() => {
 })
 
 const loadData = async () => {
-  loading.value = true
-  const msg = await HttpUtils.get<Session[]>('api/sessions', { resource: props.resource, tag: props.tag })
-  sessions.value = msg.success ? (msg.obj ?? []) : []
-  loading.value = false
+  if (closing.value) return
+  const msg = await readDialog(() => HttpUtils.get<Session[]>('api/sessions', { resource: props.resource, tag: props.tag }))
+  if (msg) sessions.value = msg.success ? (msg.obj ?? []) : []
 }
 
-const closeSessions = async () => {
-  closing.value = true
-  const msg = await HttpUtils.post('api/closeSessions', { u: props.tag })
-  // Empty the list now rather than waiting for the next poll, so it matches
-  // what the operator just did even with auto refresh off.
-  if (msg.success) sessions.value = []
-  closing.value = false
-}
+const closeSessions = () => saveDialog(
+  async () => (await HttpUtils.post('api/closeSessions', { u: props.tag })).success,
+  () => {
+    invalidateReads()
+    sessions.value = []
+  },
+)
 
 const fmt = (v: number) => HumanReadable.sizeFormat(v)
 
@@ -237,7 +237,7 @@ const duration = (createdAt: number) => {
 }
 
 const startAutoRefresh = () => {
-  if (!intervalId) intervalId = setInterval(() => { loadData() }, 5000)
+  if (!intervalId) intervalId = setInterval(() => { if (!loading.value) void loadData() }, 5000)
 }
 const stopAutoRefresh = () => {
   if (intervalId) {
@@ -245,6 +245,8 @@ const stopAutoRefresh = () => {
     intervalId = 0
   }
 }
+
+onBeforeUnmount(stopAutoRefresh)
 
 watch(() => props.visible, (v) => {
   if (v) {

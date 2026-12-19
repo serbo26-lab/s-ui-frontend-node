@@ -15,7 +15,7 @@
       </v-card-title>
       <v-divider />
       <v-card-text
-        :inert="saving"
+        :inert="saving || loading"
         style="padding: 0 16px; overflow-y: scroll;"
       >
         <v-card class="rounded-lg">
@@ -766,6 +766,7 @@
 </template>
 
 <script lang="ts">
+import { useDialogRead } from '@/composables/useDialogRead'
 import { tls, iTls, defaultInTls, oTls, defaultOutTls, spoofMethods } from '@/types/tls'
 import DocLink from '@/components/DocLink.vue'
 import EchVue from '@/components/tls/Ech.vue'
@@ -794,11 +795,11 @@ export default {
     allowReality: { type: Boolean, default: true },
   },
   emits: ['close', 'save'],
+  setup(props) { return useDialogRead(props) },
   data() {
     return {
       tls: <tls>{ id: 0, name: '', server: <iTls>{ enabled: true }, client: <oTls>{} },
       title: "add",
-      loading: false,
       menu: false,
       tlsType: 0,
       realityTargetTouched: false,
@@ -1096,13 +1097,12 @@ export default {
       this.$emit('close')
     },
     saveChanges() {
-      if (this.saving) return
+      if (this.saving || this.loading) return
       this.$emit('save', this.tls)
     },
     async genSelfSigned(){
-      this.loading = true
-      const msg = await HttpUtils.get<string[]>('api/keypairs', { k: "tls", o: this.inTls.server_name?? "''" })
-      this.loading = false
+      const msg = await this.readDialog(() => HttpUtils.get<string[]>('api/keypairs', { k: "tls", o: this.inTls.server_name?? "''" }))
+      if (!msg) return
       if (msg.success) {
         this.inTls.key_path=undefined
         this.inTls.certificate_path=undefined
@@ -1145,9 +1145,8 @@ export default {
       }
     },
     async genRealityKey(){
-      this.loading = true
-      const msg = await HttpUtils.get<string[]>('api/keypairs', { k: "reality" })
-      this.loading = false
+      const msg = await this.readDialog(() => HttpUtils.get<string[]>('api/keypairs', { k: "reality" }))
+      if (!msg) return
       if (msg.success) {
         msg.obj.forEach((line:string) => {
           if (this.inTls.reality && this.outTls.reality){
