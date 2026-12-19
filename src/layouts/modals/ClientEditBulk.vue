@@ -67,7 +67,7 @@
                 >
                   <v-switch
                     v-model="editData.enable"
-                    :label="$t('enable')"
+                    :label="$t('bulk.enableEligible')"
                     color="primary"
                     hide-details
                   />
@@ -162,7 +162,7 @@ export default {
         { title: i18n.global.t('actions.delbulk'), value: 'delete_bulk' },
       ],
       editData: {
-        enable: true,
+        enable: false,
         addDays: 0,
         addVolume: 0,
         inboundTags: [] as number[],
@@ -182,7 +182,7 @@ export default {
         this.snapshot = open ? [...this.clients] : []
         if (open) {
           this.actionMode = 'change_limits'
-          this.editData = { enable: true, addDays: 0, addVolume: 0, inboundTags: [] }
+          this.editData = { enable: false, addDays: 0, addVolume: 0, inboundTags: [] }
           this.selectedClients = { model: 'none', values: [] }
         }
       },
@@ -223,8 +223,6 @@ export default {
               c.volume += this.editData.addVolume*(1024 ** 3)
             if (this.editData.addDays != 0 && c.expiry > 0)
               c.expiry += this.editData.addDays*(24 * 60 * 60)
-            if (this.editData.enable)
-              c.enable = (c.volume == 0 || c.up + c.down < c.volume) && (c.expiry == 0 || c.expiry > Date.now()/1000)
           })
           break
         case 'add_inbounds':
@@ -250,7 +248,15 @@ export default {
           break
       }
       const deleting = this.actionMode === 'delete_bulk'
-      const payload = deleting ? targetClients : targetClients.map(client => clientPayload(client))
+      const payload = deleting ? targetClients : targetClients.map(client => {
+        const payload: Partial<Client> = clientPayload(client)
+        // Omission preserves both the current state and a pending quota reset.
+        delete payload.enable
+        if (this.actionMode === 'change_limits' && this.editData.enable
+            && (!client.volume || client.up + client.down < client.volume)
+            && (!client.expiry || client.expiry > Date.now() / 1000)) payload.enable = true
+        return payload
+      })
       await this.saveDialog(() => Data().save("clients", deleting ? 'delbulk' : 'editbulk', payload), this.closeModal)
     },
   },

@@ -10,7 +10,10 @@ import Data from '@/store/modules/data'
 import Settings from './Settings.vue'
 
 vi.mock('notivue', () => ({ push: { success: vi.fn() } }))
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
 
 const initial = {
   success: true, msg: '',
@@ -32,8 +35,45 @@ async function form() {
     await action().trigger('click')
     await flushPromises()
   }
-  return { wrapper, listen, action, submit }
+  const age = () => wrapper.findAllComponents({ name: 'VTextField' }).find(field => field.props('label') === i18n.global.t('setting.trafficAge'))!
+  return { wrapper, listen, action, submit, age }
 }
+
+it.each(['', null, '-1', '0.5', '12x', '1e3', '00', '2147483648'])('blocks invalid history age %s without clearing the draft', async value => {
+  vi.spyOn(HttpUtils, 'get').mockResolvedValue(structuredClone(initial))
+  const post = vi.spyOn(HttpUtils, 'post').mockResolvedValue({ success: false, msg: 'error', obj: null })
+  const { wrapper, age, action, submit } = await form()
+  age().vm.$emit('update:modelValue', value)
+  await submit('localhost')
+  expect(action().props('disabled')).toBe(true)
+  expect(post).not.toHaveBeenCalled()
+  wrapper.unmount()
+})
+
+it('requires explicit consent on each retry and preserves other fields on cancel and failure', async () => {
+  vi.spyOn(HttpUtils, 'get').mockResolvedValue(structuredClone(initial))
+  const confirm = vi.fn().mockReturnValueOnce(false).mockReturnValue(true)
+  vi.stubGlobal('confirm', confirm)
+  const post = vi.spyOn(HttpUtils, 'post').mockResolvedValueOnce({ success: false, msg: 'error', obj: null })
+    .mockResolvedValue({ ...initial, obj: { ...initial.obj, webListen: 'localhost', trafficAge: '0' } })
+  const { wrapper, age, action, submit, listen } = await form()
+  age().vm.$emit('update:modelValue', '0')
+  await submit('localhost')
+  expect(confirm).toHaveBeenCalledWith(i18n.global.t('setting.trafficAgeConfirm'))
+  expect(post).not.toHaveBeenCalled()
+  for (let i = 1; i <= 2; i++) {
+    expect(listen().props('modelValue')).toBe('localhost')
+    expect(age().props('modelValue')).toBe('0')
+    await action().trigger('click')
+    await flushPromises()
+    expect(post).toHaveBeenCalledTimes(i)
+    expect(JSON.parse((post.mock.calls[i-1][1] as { data: string }).data)).toEqual({ webListen: 'localhost', trafficAge: '0' })
+  }
+  await submit('new')
+  expect(confirm).toHaveBeenCalledTimes(3)
+  expect(JSON.parse((post.mock.calls[2][1] as { data: string }).data)).toEqual({ webListen: 'new' })
+  wrapper.unmount()
+})
 
 it('reads committed settings immediately and uses the returned values as the next diff baseline', async () => {
   const get = vi.spyOn(HttpUtils, 'get').mockResolvedValueOnce(structuredClone(initial)).mockResolvedValue(structuredClone(refreshed))

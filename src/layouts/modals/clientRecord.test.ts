@@ -115,6 +115,28 @@ it('preserves counters for stale zero reads but lets the operator request a rese
   wrapper.unmount()
 })
 
+it('only enables eligible bulk targets on explicit request and resets intent on reopen', async () => {
+  const clients = [createClient({ id: 1, enable: false }), createClient({ id: 2, enable: false, expiry: 1 }),
+    createClient({ id: 3, enable: false, volume: 5, up: 5 })]
+  const save = vi.spyOn(Data(), 'save').mockResolvedValue(false)
+  const wrapper = shallowMount(ClientEditBulk, { global, props: { visible: true, clients, inboundTags: [] } })
+  wrapper.vm.selectedClients.model = 'all'
+  wrapper.vm.editData.addDays = 1
+  await wrapper.vm.saveChanges()
+  for (const record of save.mock.calls[0][2] as object[]) expect(record).not.toHaveProperty('enable')
+  wrapper.vm.editData.enable = true
+  await wrapper.vm.saveChanges()
+  const [active, expired, exhausted] = save.mock.calls[1][2] as object[]
+  expect(active).toHaveProperty('enable', true)
+  expect(expired).not.toHaveProperty('enable')
+  expect(exhausted).not.toHaveProperty('enable')
+  await wrapper.setProps({ visible: false })
+  await wrapper.setProps({ visible: true })
+  expect(wrapper.vm.editData.enable).toBe(false)
+  expect(clients[0].enable).toBe(false)
+  wrapper.unmount()
+})
+
 it('preserves reset schedules, traffic and group inheritance on a bulk edit', async () => {
   const schedule = { delayStart: true, autoReset: true, resetDays: 14, nextReset: 1_800_000_000 }
   const client = createClient({ id: 1, nodes: [4, 5], group_nodes: [4], direct_nodes: [5], ...schedule })
@@ -128,6 +150,7 @@ it('preserves reset schedules, traffic and group inheritance on a bulk edit', as
     expect.objectContaining({ ...schedule, preserveTraffic: true, direct_nodes: [5, 6] }),
   ])
   const [submitted] = save.mock.calls[0][2] as object[]
+  expect(submitted).not.toHaveProperty('enable')
   expect(submitted).not.toHaveProperty('group_nodes')
   expect(submitted).not.toHaveProperty('nodes')
   expect(client.direct_nodes).toEqual([5])
