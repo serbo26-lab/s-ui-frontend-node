@@ -12,6 +12,7 @@ import { createInbound } from '@/types/inbounds'
 import ClientDialog from './Client.vue'
 import QrCode from './QrCode.vue'
 import ClientEditBulk from './ClientEditBulk.vue'
+import ClientAddBulk from './ClientAddBulk.vue'
 
 vi.mock('@/plugins/httputil', () => ({ default: { get: vi.fn(), post: vi.fn() } }))
 
@@ -204,5 +205,65 @@ it('does not expand a pending bulk delete or replace its revisions on a poll', a
   await wrapper.vm.saveChanges()
   expect(save).toHaveBeenCalledWith('clients', 'delbulk', [expect.objectContaining({ id: 1, editRevision: 'original' })])
   expect(wrapper.emitted('close')).toBeUndefined()
+  wrapper.unmount()
+})
+
+async function openBulkAdd() {
+  const wrapper = shallowMount(ClientAddBulk, { global, props: { visible: false, groups: [], inboundTags: [] } })
+  await wrapper.setProps({ visible: true })
+  return wrapper
+}
+
+it.each([0, -1, 1.5, 101])('refuses invalid bulk count %i before building any records', async count => {
+  const save = vi.spyOn(Data(), 'save').mockResolvedValue(true)
+  const wrapper = await openBulkAdd()
+  wrapper.vm.count = count
+  await wrapper.vm.saveChanges()
+  expect(save).not.toHaveBeenCalled()
+  expect(wrapper.vm.saving).toBe(false)
+  expect(wrapper.vm.clients).toHaveLength(0)
+  wrapper.unmount()
+})
+
+it('allows a retry after duplicate names and ignores a late bulk creation result in a new draft', async () => {
+  const response = Promise.withResolvers<boolean>()
+  const save = vi.spyOn(Data(), 'save').mockReturnValue(response.promise)
+  vi.spyOn(Data(), 'checkBulkClientNames').mockReturnValueOnce(true)
+  const wrapper = await openBulkAdd()
+  await wrapper.vm.saveChanges()
+  expect(save).not.toHaveBeenCalled()
+  expect(wrapper.vm.saving).toBe(false)
+  wrapper.vm.count = 100
+  const submitted = wrapper.vm.saveChanges()
+  expect(wrapper.vm.clients).toHaveLength(100)
+  await wrapper.vm.saveChanges()
+  expect(save).toHaveBeenCalledTimes(1)
+  await wrapper.setProps({ visible: false })
+  await wrapper.setProps({ visible: true })
+  wrapper.vm.count = 2
+  response.resolve(true)
+  await submitted
+  expect(wrapper.emitted('close')).toBeUndefined()
+  expect(wrapper.vm.count).toBe(2)
+  expect(wrapper.vm.saving).toBe(false)
+  wrapper.unmount()
+})
+
+it.each(['change_limits', 'delete_bulk'])('protects the next bulk draft from a delayed %s response', async action => {
+  const response = Promise.withResolvers<boolean>()
+  vi.spyOn(Data(), 'save').mockReturnValueOnce(response.promise)
+  const clients = [createClient({ id: 1, editRevision: 'first' })]
+  const wrapper = shallowMount(ClientEditBulk, { global, props: { visible: true, clients, inboundTags: [] } })
+  wrapper.vm.selectedClients.model = 'all'
+  wrapper.vm.actionMode = action
+  const submitted = wrapper.vm.saveChanges()
+  await wrapper.setProps({ visible: false })
+  await wrapper.setProps({ visible: true })
+  wrapper.vm.editData.addDays = 30
+  response.resolve(true)
+  await submitted
+  expect(wrapper.emitted('close')).toBeUndefined()
+  expect(wrapper.vm.editData.addDays).toBe(30)
+  expect(wrapper.vm.saving).toBe(false)
   wrapper.unmount()
 })

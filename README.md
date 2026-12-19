@@ -115,6 +115,20 @@ fields you need before choosing **Discard draft and reload**. Leaving a screen
 discards its unsaved draft. Reload browser tabs after updating the panel so
 the client forms and backend use the same revision checks.
 
+Settings sends only the fields you change. With a panel that supports
+`settingsBase`, two administrators can save different fields independently.
+A concurrent change to any submitted field blocks the whole save and keeps
+your draft open. Copy the values you need before choosing **Discard draft
+and reload**. Older panels accept changes without checking field revisions.
+Upgrade both components and reload any open tabs to enable this protection.
+Behind a reverse proxy, set the public Panel URI before changing the listener
+so the browser can find the panel after a restart.
+
+Bulk client creation accepts 1 to 100 clients per request. Closing a form while
+a request is in progress leaves the submitted operation running. Check the
+list before trying again. During a bulk outbound import, wait for the results
+before closing the dialog. Saving again retries only the unsuccessful rows.
+
 In Rules and DNS, a delete confirmation stays with the selected card when
 you move it with the arrows or drag it. Replacing the list or reloading a draft
 clears the confirmation. Select the card again before deleting it.

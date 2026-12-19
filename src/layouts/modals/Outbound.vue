@@ -13,7 +13,10 @@
         />
       </v-card-title>
       <v-divider />
-      <v-card-text style="padding: 0 16px; overflow-y: scroll;">
+      <v-card-text
+        :inert="saving"
+        style="padding: 0 16px; overflow-y: scroll;"
+      >
         <v-container style="padding: 0;">
           <v-tabs
             v-model="tab"
@@ -220,7 +223,7 @@
         <v-btn
           color="primary"
           variant="tonal"
-          :loading="loading"
+          :loading="loading || saving"
           @click="saveChanges"
         >
           {{ $t('actions.save') }}
@@ -231,6 +234,7 @@
 </template>
 
 <script lang="ts">
+import { useDialogSave } from '@/composables/useDialogSave'
 import { PropType } from 'vue'
 import { OutTypes, createOutbound, Outbound } from '@/types/outbounds'
 import DocLink from '@/components/DocLink.vue'
@@ -272,6 +276,7 @@ export default {
     tags: { type: Array as PropType<string[]>, default: () => [] },
   },
   emits: ['close'],
+  setup(props) { return useDialogSave(props) },
   data() {
     return {
       outbound: createOutbound("direct",{ "tag": "" }),
@@ -322,16 +327,12 @@ export default {
       this.$emit('close')
     },
     async saveChanges() {
-      if (!this.$props.visible) return
+      if (!this.visible || this.saving || this.loading) return
       // check duplicate tag
       const isDuplicatedTag = Data().checkTag("outbound",this.$props.id, this.outbound.tag)
       if (isDuplicatedTag) return
 
-      // save data
-      this.loading = true
-      const success = await Data().save("outbounds", this.$props.id == 0 ? "new" : "edit", this.outbound)
-      if (success) this.closeModal()
-      this.loading = false
+      await this.saveDialog(() => Data().save("outbounds", this.$props.id == 0 ? "new" : "edit", this.outbound), this.closeModal)
     },
     async linkConvert() {
       if (this.link.length>0){

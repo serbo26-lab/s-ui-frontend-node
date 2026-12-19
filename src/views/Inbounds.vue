@@ -290,17 +290,20 @@ const toggleEnable = async (item: Inbound, val: boolean) => {
 let cloneLoading = ref(false)
 
 const clone = async (id: number) => {
+  if (cloneLoading.value) return
   cloneLoading.value = true
-  const inboundArray = await Data().loadInbounds([id])
-  const inbound = inboundArray[0]
-  let newTag = inbound.type + "-" + RandomUtil.randomSeq(3)
-  const newInbound = createInbound(inbound.type, { ...inbound,
-    id: 0,
-    tag: newTag,
-    listen_port: RandomUtil.randomIntRange(10000, 60000),
-  })
-  await Data().save("inbounds", "new", newInbound)
-  cloneLoading.value = false
+  try {
+    const [inbound] = await Data().loadInbounds([id])
+    if (inbound?.id !== id) return
+    const newInbound = createInbound(inbound.type, { ...inbound,
+      id: 0,
+      tag: inbound.type + "-" + RandomUtil.randomSeq(3),
+      listen_port: RandomUtil.randomIntRange(10000, 60000),
+    })
+    await Data().save("inbounds", "new", newInbound)
+  } finally {
+    cloneLoading.value = false
+  }
 }
 
 const stats = ref({

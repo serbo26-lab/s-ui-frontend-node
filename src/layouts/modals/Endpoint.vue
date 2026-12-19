@@ -13,7 +13,10 @@
         />
       </v-card-title>
       <v-divider />
-      <v-card-text style="padding: 0 16px; overflow-y: scroll;">
+      <v-card-text
+        :inert="saving"
+        style="padding: 0 16px; overflow-y: scroll;"
+      >
         <v-row>
           <v-col
             cols="12"
@@ -96,7 +99,7 @@
         <v-btn
           color="primary"
           variant="tonal"
-          :loading="loading"
+          :loading="loading || saving"
           @click="saveChanges"
         >
           {{ $t('actions.save') }}
@@ -107,6 +110,7 @@
 </template>
 
 <script lang="ts">
+import { useDialogSave } from '@/composables/useDialogSave'
 import { PropType } from 'vue'
 import { EpTypes, createEndpoint } from '@/types/endpoints'
 import DocLink from '@/components/DocLink.vue'
@@ -133,6 +137,7 @@ export default {
     tags: { type: Array as PropType<string[]>, default: () => [] },
   },
   emits: ['close'],
+  setup(props) { return useDialogSave(props) },
   data() {
     return {
       endpoint: createEndpoint("wireguard",{ "tag": "" }),
@@ -217,7 +222,6 @@ export default {
       this.endpoint = createEndpoint(this.endpoint.type, prevConfig)
     },
     closeModal() {
-      this.updateData(0) // reset
       this.$emit('close')
     },
     // Drops empty strings, empty lists and objects left empty by the above,
@@ -234,7 +238,7 @@ export default {
       }
     },
     async saveChanges() {
-      if (!this.$props.visible) return
+      if (!this.visible || this.saving || this.loading) return
       
       // check duplicate tag
       const isDuplicatedTag = Data().checkTag("endpoint",this.endpoint.id, this.endpoint.tag)
@@ -249,11 +253,7 @@ export default {
         if (Object.keys(this.endpoint.tls).length == 0) delete this.endpoint.tls
       }
 
-      // save data
-      this.loading = true
-      const success = await Data().save("endpoints", this.$props.id == 0 ? "new" : "edit", this.endpoint)
-      if (success) this.closeModal()
-      this.loading = false
+      await this.saveDialog(() => Data().save("endpoints", this.$props.id == 0 ? "new" : "edit", this.endpoint), this.closeModal)
     },
     async genWgKey(){
       this.loading = true

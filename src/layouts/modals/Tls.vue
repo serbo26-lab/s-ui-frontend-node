@@ -14,7 +14,10 @@
         <DocLink section="tls" />
       </v-card-title>
       <v-divider />
-      <v-card-text style="padding: 0 16px; overflow-y: scroll;">
+      <v-card-text
+        :inert="saving"
+        style="padding: 0 16px; overflow-y: scroll;"
+      >
         <v-card class="rounded-lg">
           <v-row v-if="showName || allowReality">
             <v-col
@@ -751,7 +754,7 @@
         <v-btn
           color="primary"
           variant="tonal"
-          :loading="loading"
+          :loading="loading || saving"
           :disabled="!!realityTargetError"
           @click="saveChanges"
         >
@@ -775,6 +778,7 @@ export default {
   components: { DocLink, EchVue },
   props: {
     visible: { type: Boolean, required: true },
+    saving: { type: Boolean, default: false },
     data: { type: String, required: true },
     id: { type: Number, required: true },
     providers: { type: Array as PropType<string[]>, required: true },
@@ -1092,9 +1096,8 @@ export default {
       this.$emit('close')
     },
     saveChanges() {
-      this.loading = true
+      if (this.saving) return
       this.$emit('save', this.tls)
-      this.loading = false
     },
     async genSelfSigned(){
       this.loading = true
