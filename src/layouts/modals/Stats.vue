@@ -356,23 +356,23 @@ export default {
     this.stopAutoRefresh()
   },
   methods: {
+    statsQuery(): { params: StatsParams, span: number } | undefined {
+      const { resource, tag, limit, rangeStart: start, rangeEnd: end } = this
+      if (limit !== 0) return { params: { resource, tag, limit }, span: limit }
+      if (!start || !end || end <= start) return
+      const span = Math.max(1, Math.round((end - start) / 3600))
+      return { params: { resource, tag, start, end }, span }
+    },
     async loadData() {
       if (!this.visible) return
-      let params: StatsParams = { resource: this.resource, tag: this.tag }
-      let span = this.limit
-      if (this.limit === 0) {
-        if (!this.rangeStart || !this.rangeEnd || this.rangeEnd <= this.rangeStart) {
-          this.alert = true
-          this.loaded = false
-          this.invalidateReads()
-          return
-        }
-        params.start = this.rangeStart
-        params.end = this.rangeEnd
-        span = Math.max(1, Math.round((this.rangeEnd - this.rangeStart) / 3600))
-      } else {
-        params.limit = this.limit
+      const query = this.statsQuery()
+      if (!query) {
+        this.alert = true
+        this.loaded = false
+        this.invalidateReads()
+        return
       }
+      const { params, span } = query
       const data = await this.readDialog(() => HttpUtils.get<StatsResponse>('api/stats', params))
       if (!data) return
       if (data.success && data.obj?.stats) {

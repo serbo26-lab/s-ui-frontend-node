@@ -76,3 +76,17 @@ it('skips auto refresh while loading and stops the polling timer on unmount', as
   await vi.advanceTimersByTimeAsync(20000)
   expect(read).toHaveBeenCalledTimes(2)
 })
+
+it('uses the exact custom interval and rounds the chart span to at least one hour', () => {
+  const view = mountDialog()
+  view.vm.limit = 0
+  view.vm.rangeStart = 100
+  view.vm.rangeEnd = 120
+  expect(view.vm.statsQuery()).toEqual({
+    params: { resource: 'user', tag: 'first', start: 100, end: 120 },
+    span: 1,
+  })
+  view.vm.rangeEnd = 100
+  expect(view.vm.statsQuery()).toBeUndefined()
+  view.unmount()
+})
