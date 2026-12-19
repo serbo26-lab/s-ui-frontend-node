@@ -41,7 +41,7 @@
   </v-row>
   <v-row class="nodes-object-grid nodes-objects nodes-certificate">
     <v-col
-      v-for="(item, index) in <any[]>tlsConfigs"
+      v-for="item in <any[]>tlsConfigs"
       :key="item.id"
       cols="12"
       sm="4"
@@ -116,7 +116,7 @@
             icon="mdi-file-remove"
             style="margin-inline-start:0;"
             color="warning"
-            @click="delOverlay[index] = true"
+            @click="pendingDelete = item"
           >
             <v-icon />
             <v-tooltip
@@ -126,9 +126,10 @@
             />
           </v-btn>
           <v-overlay
-            v-model="delOverlay[index]"
+            :model-value="pendingDelete === item"
             contained
             class="align-center justify-center"
+            @update:model-value="pendingDelete = $event ? item : undefined"
           >
             <v-card
               :title="$t('actions.del')"
@@ -140,14 +141,14 @@
                 <v-btn
                   color="error"
                   variant="outlined"
-                  @click="delTls(item.id)"
+                  @click="confirmDelete(item)"
                 >
                   {{ $t('yes') }}
                 </v-btn>
                 <v-btn
                   color="success"
                   variant="outlined"
-                  @click="delOverlay[index] = false"
+                  @click="pendingDelete = undefined"
                 >
                   {{ $t('no') }}
                 </v-btn>
@@ -348,6 +349,7 @@ import ConfigConflict from '@/components/ConfigConflict.vue'
 import { useDialogSave } from '@/composables/useDialogSave'
 import { useConfigDraft } from '@/composables/useConfigDraft'
 import Data from '@/store/modules/data'
+import { openResourceEditor, useResourceDelete, resourceUnavailable } from './resourceEditor'
 import { computed, ref } from 'vue'
 import { Inbound } from '@/types/inbounds'
 import { tls, certProvider } from '@/types/tls'
@@ -375,15 +377,15 @@ const modal = ref({
   data: "",
 })
 
-const delOverlay = ref(new Array<boolean>(tlsConfigs.value.length).fill(false))
+const { pendingDelete, confirmDelete } = useResourceDelete(tlsConfigs, 'tls')
 
 const showModal = (id: number) => {
-  modal.value.id = id
-  modal.value.data = id == 0 ? '{}' : JSON.stringify(tlsConfigs.value.findLast(t => t.id == id))
-  modal.value.visible = true
+  openResourceEditor(modal.value, tlsConfigs.value, id, '{}')
 }
 const clone = (obj: tls) => {
-  const data = <tls>JSON.parse(JSON.stringify(obj))
+  const source = tlsConfigs.value.find(t => t.id === obj.id)
+  if (!source) return resourceUnavailable()
+  const data = <tls>JSON.parse(JSON.stringify(source))
   data.id = 0
   while (tlsConfigs.value.findIndex(t => t.name == data.name) != -1){
     data.name += "-copy"
@@ -396,12 +398,6 @@ const closeModal = () => {
 const { saving, saveDialog } = useDialogSave(modal.value)
 const saveModal = (data: tls) =>
   saveDialog(() => Data().save("tls", data.id > 0 ? "edit" : "new", data), closeModal)
-
-const delTls = async (id: number) => {
-  const index = tlsConfigs.value.findIndex(t => t.id == id)
-  const success = await Data().save("tls", "del", id)
-  if (success) delOverlay.value[index] = false
-}
 
 // Certificate providers live in the base config, so each change is written
 // back through the config object as a whole, the same way the rules page does.
@@ -426,6 +422,7 @@ const delProviderOverlay = ref(new Array<boolean>(providers.value.length).fill(f
 const providerModal = ref({ visible: false, index: -1, data: "" })
 
 const showProviderModal = (index: number) => {
+  if (index !== -1 && !providers.value[index]) return resourceUnavailable()
   providerModal.value.index = index
   providerModal.value.data = index == -1 ? '' : JSON.stringify(providers.value[index])
   providerModal.value.visible = true
@@ -442,6 +439,7 @@ const saveProviderModal = async (data: certProvider) => {
 }
 
 const cloneProvider = async (index: number) => {
+  if (!providers.value[index]) return resourceUnavailable()
   const copy = <certProvider>JSON.parse(JSON.stringify(providers.value[index]))
   while (providerTags.value.includes(copy.tag)) copy.tag += "-copy"
   await saveProviders([...providers.value, copy])

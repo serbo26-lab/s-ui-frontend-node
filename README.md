@@ -128,8 +128,31 @@ so the browser can find the panel after a restart.
 
 Bulk client creation accepts 1 to 100 clients per request. Closing a form while
 a request is in progress leaves the submitted operation running. Check the
-list before trying again. During a bulk outbound import, wait for the results
-before closing the dialog. Saving again retries only the unsuccessful rows.
+list before trying again.
+
+For bulk outbound imports, keep the dialog open until the results arrive.
+Closing it stops the remaining submissions. **Add URLTest** requires a
+matching panel version. The group is only submitted after each member has
+been confirmed. A matching tag already on the panel cannot substitute for
+a failed import. Resolve tag conflicts, then save again in the same dialog
+to retry unsuccessful rows. If a response was lost, check the panel first.
+A saved row without confirmation or an edited member requires manual review.
+Reimport with unused tags or create the group manually after checking each
+member.
+
+If an inbound cannot be loaded, choose **Retry** in the editor or close it
+and refresh the list. Saving, cloning and toggling require a successful read
+of the selected inbound. If the panel replaces a list of inbounds, outbounds,
+endpoints, services or TLS profiles, it clears the pending delete confirmation.
+Review the updated list and select the item again.
+
+For inbounds, outbounds, endpoints and services the panel checks the selected
+ID and tag together on deletion. If the item disappeared or another item
+took its tag, the panel cancels the deletion and requests the current list.
+Changes that keep both the ID and tag do not trigger this check. Update the
+backend and frontend together and reload open tabs. Older backends reject
+`deleteIfCurrent`, and the updated UI never retries by tag alone. TLS
+profiles still use their ID.
 
 Traffic charts and live sessions show the latest request for the open
 window. Closing a client's connections clears the list even when an older

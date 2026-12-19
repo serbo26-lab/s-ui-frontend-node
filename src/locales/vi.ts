@@ -33,6 +33,8 @@ export default {
     dplData: "Dữ liệu trùng lặp",
     core: "Lỗi Sing-Box",
     invalidData: "Dữ liệu khỏ hợp lệ",
+    resourceUnavailable: "Không thể tải mục này. Hãy làm mới danh sách và kiểm tra xem mục này đã bị xóa chưa.",
+    resourceConflict: "Mục đã chọn đã thay đổi hoặc không còn tồn tại. Không có mục nào bị xóa. Hãy kiểm tra danh sách hiện tại.",
   },
   update: {
     available: "Phiên bản mới v{version}",
@@ -586,6 +588,7 @@ export default {
     addr: "Địa chỉ Máy chủ",
     port: "Cổng Máy chủ",
     addUrlTest: "Thêm URLTest",
+    urlTestIncomplete: "Chưa xác nhận được việc tạo URLTest. Kiểm tra lỗi và thẻ trùng trong danh sách. Khắc phục xung đột rồi lưu lại. Cần cập nhật bảng điều khiển để tạo nhóm tự động.",
     delay: "Độ trễ",
   },
   rule: {

@@ -64,7 +64,7 @@
   </v-row>
   <v-row class="nodes-object-grid nodes-objects nodes-destination">
     <v-col
-      v-for="(item, index) in <any[]>outbounds"
+      v-for="item in <any[]>outbounds"
       :key="item.tag"
       cols="12"
       sm="4"
@@ -201,7 +201,7 @@
             icon="mdi-file-remove"
             style="margin-inline-start:0;"
             color="warning"
-            @click="delOverlay[index] = true"
+            @click="pendingDelete = item"
           >
             <v-icon />
             <v-tooltip
@@ -211,9 +211,10 @@
             />
           </v-btn>
           <v-overlay
-            v-model="delOverlay[index]"
+            :model-value="pendingDelete === item"
             contained
             class="align-center justify-center"
+            @update:model-value="pendingDelete = $event ? item : undefined"
           >
             <v-card
               :title="$t('actions.del')"
@@ -225,14 +226,14 @@
                 <v-btn
                   color="error"
                   variant="outlined"
-                  @click="delOutbound(item.tag)"
+                  @click="confirmDelete(item)"
                 >
                   {{ $t('yes') }}
                 </v-btn>
                 <v-btn
                   color="success"
                   variant="outlined"
-                  @click="delOverlay[index] = false"
+                  @click="pendingDelete = undefined"
                 >
                   {{ $t('no') }}
                 </v-btn>
@@ -261,6 +262,7 @@
 <script lang="ts" setup>
 import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
 import Data from '@/store/modules/data'
+import { openResourceEditor, useResourceDelete } from './resourceEditor'
 import HttpUtils from '@/plugins/httputil'
 import OutboundVue from '@/layouts/modals/Outbound.vue'
 import OutboundBulk from '@/layouts/modals/OutboundBulk.vue'
@@ -335,12 +337,10 @@ const modal = ref({
   data: "",
 })
 
-let delOverlay = ref(new Array<boolean>)
+const { pendingDelete, confirmDelete } = useResourceDelete(outbounds, 'outbounds')
 
 const showModal = (id: number) => {
-  modal.value.id = id
-  modal.value.data = id == 0 ? '' : JSON.stringify(outbounds.value.findLast(o => o.id == id))
-  modal.value.visible = true
+  openResourceEditor(modal.value, outbounds.value, id)
 }
 
 const closeModal = () => {
@@ -362,12 +362,6 @@ const stats = ref({
   resource: "outbound",
   tag: "",
 })
-
-const delOutbound = async (tag: string) => {
-  const index = outbounds.value.findIndex(i => i.tag == tag)
-  const success = await Data().save("outbounds", "del", tag)
-  if (success) delOverlay.value[index] = false
-}
 
 const showStats = (tag: string) => {
   stats.value.tag = tag

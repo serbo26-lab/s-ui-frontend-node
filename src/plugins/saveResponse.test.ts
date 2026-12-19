@@ -109,3 +109,41 @@ describe('successful save with a failed follow-up read', () => {
     expect(store.failed).toBe(false)
   })
 })
+
+describe('deleting a resource with a reused tag', () => {
+  const target = { id: 1, tag: 'shared' }
+  const replacement = { ...target, id: 2 }
+
+  it('explains HTTP 412 once and reloads the replacement without resubmitting', async () => {
+    const store = Data()
+    store.changeStamp = 'old'
+    const post = vi.spyOn(api, 'post').mockRejectedValue({ response: { status: 412, data: { msg: 'resource_conflict' } } })
+    const get = vi.spyOn(api, 'get').mockResolvedValue({ data: {
+      success: true, msg: '', obj: { config: {}, inbounds: [replacement], changeStamp: 'after' },
+    } })
+    expect(await store.save('inbounds', 'deleteIfCurrent', target)).toBe(false)
+    expect(post).toHaveBeenCalledExactlyOnceWith('api/save', expect.objectContaining({
+      object: 'inbounds', action: 'deleteIfCurrent', data: JSON.stringify(target, null, 2),
+    }), undefined)
+    expect(get).toHaveBeenCalledExactlyOnceWith('api/load', { params: {} })
+    expect(store.inbounds).toEqual([replacement])
+    expect(push.error).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ message: i18n.global.t('error.resourceConflict') }))
+    expect(push.success).not.toHaveBeenCalled()
+  })
+
+  it('does not retry by tag when an older panel rejects the new action', async () => {
+    const post = vi.spyOn(api, 'post').mockResolvedValue({ data: { ...failure, msg: 'unknown action' } })
+    expect(await Data().save('services', 'deleteIfCurrent', target)).toBe(false)
+    expect(post).toHaveBeenCalledTimes(1)
+    expect(push.success).not.toHaveBeenCalled()
+  })
+
+  it('retains the translated delete notice when the ID and tag match', async () => {
+    const post = vi.spyOn(api, 'post').mockResolvedValue({ data: full })
+    expect(await Data().save('outbounds', 'deleteIfCurrent', target)).toBe(true)
+    expect(post).toHaveBeenCalledTimes(1)
+    expect(push.success).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      message: i18n.global.t('actions.del') + ' ' + i18n.global.t('objects.outbound'),
+    }))
+  })
+})

@@ -25,7 +25,7 @@
       />
       <v-card-text v-if="loadFailed">
         <v-alert type="error">
-          {{ $t('nodeUI.configuration.loadFailed') }}
+          {{ $t('error.resourceUnavailable') }}
           <v-btn
             variant="text"
             @click="loadData(id)"
@@ -239,7 +239,7 @@
           color="primary"
           variant="tonal"
           :loading="loading || saving"
-          :disabled="loadFailed || !validate"
+          :disabled="loading || loadFailed || !validate"
           @click="saveChanges"
         >
           {{ $t('actions.save') }}
@@ -346,6 +346,9 @@ export default {
     }
   },
   computed: {
+    visibleId(): number | null {
+      return this.visible ? this.id : null
+    },
     validate() {
       if (this.inbound == undefined) return false
       if (this.inbound.tag == "") return false
@@ -366,21 +369,24 @@ export default {
     },
   },
   watch: {
-    visible(newValue) {
+    visibleId(id, previous) {
       this.readGeneration++
       this.loadFailed = false
-      this.loading = newValue
+      this.loading = id !== null
+      // An already open dialog has no second after-enter transition.
+      if (id !== null && previous !== null) this.updateData(id)
     },
   },
   methods: {
     async loadData(id: number) {
+      if (!this.visible || id !== this.id) return
       const current = ++this.readGeneration
       this.loading = true
       this.loadFailed = false
-      const [inbound] = await Data().loadInbounds([id])
+      const inbound = await Data().loadInbound(id)
       if (current !== this.readGeneration || !this.visible || id !== this.id) return
       this.loading = false
-      if (inbound?.id !== id) {
+      if (!inbound) {
         this.loadFailed = true
         return
       }
@@ -439,11 +445,12 @@ export default {
       this.inbound.addrs?.push(<Addr>{ server: location.hostname, server_port: this.inbound.listen_port })
     },
     closeModal() {
+      this.readGeneration++
       this.updateData(0) // reset
       this.$emit('close')
     },
     async saveChanges() {
-      if (!this.visible || this.saving || this.loading || this.loadFailed || !this.validate) return
+      if (!this.visible || this.saving || this.loading || this.loadFailed || this.inbound.id !== this.id || !this.validate) return
       // check duplicate tag
       const isDuplicatedTag = Data().checkTag("inbound", this.inbound.id, this.inbound.tag)
       if (isDuplicatedTag) return

@@ -1,6 +1,6 @@
 import HttpUtils from '@/plugins/httputil'
 import { clientConflict, clientWrite } from '@/plugins/clientSave'
-import { savedData, type SaveResult } from '@/plugins/saveResponse'
+import { deleteIfCurrent, resourceConflict, savedData, type SaveResult } from '@/plugins/saveResponse'
 import { defineStore } from 'pinia'
 import { push } from 'notivue'
 import { i18n } from '@/locales'
@@ -145,11 +145,16 @@ const Data = defineStore('Data', {
     },
     async loadInbounds(ids: number[]): Promise<Inbound[]> {
       const options = ids.length > 0 ? {id: ids.join(",")} : {}
-      const msg = await HttpUtils.get<{ inbounds: Inbound[] }>('api/inbounds', options)
-      if(msg.success) {
-        return msg.obj.inbounds
-      }
-      return <Inbound[]>[]
+      // A filtered read with no matches serializes the Go slice as null.
+      const msg = await HttpUtils.get<{ inbounds: Inbound[] | null }>('api/inbounds', options, { timeout: 30_000 })
+      const rows = msg.success ? msg.obj?.inbounds : null
+      return Array.isArray(rows) ? rows : []
+    },
+    async loadInbound(id: number): Promise<Inbound | undefined> {
+      if (!Number.isSafeInteger(id) || id <= 0) return
+      const rows = await this.loadInbounds([id]).catch(() => undefined)
+      const row = rows?.[0]
+      return row?.id === id && row.type && row.tag ? row : undefined
     },
     async loadClients(id: number): Promise<Client | undefined> {
       if (!Number.isSafeInteger(id) || id <= 0) return
@@ -177,7 +182,7 @@ const Data = defineStore('Data', {
         configBase: object === 'config' ? configBase ?? this.configStamp : undefined,
       }
       const msg = await HttpUtils.post<SaveResult<LoadedData>>('api/save', postData)
-      if (!msg.success && msg.msg === clientConflict) {
+      if (!msg.success && (msg.msg === clientConflict || msg.msg === resourceConflict)) {
         this.invalidateData()
         await this.loadData().catch(() => undefined)
       }
@@ -195,11 +200,12 @@ const Data = defineStore('Data', {
           await this.loadData().catch(() => undefined)
           return true
         }
+        const actionName = action === deleteIfCurrent ? 'del' : action
         const objectName = ['tls', 'config'].includes(object) ? object : object.substring(0, object.length - 1)
         push.success({
           title: i18n.global.t('success'),
           duration: 5000,
-          message: i18n.global.t('actions.' + action) + " " + i18n.global.t('objects.' + objectName)
+          message: i18n.global.t('actions.' + actionName) + " " + i18n.global.t('objects.' + objectName)
         })
         this.setNewData(updated)
       }

@@ -1,6 +1,6 @@
 import api from './api'
 import { clientConflict } from './clientSave'
-import { savedRefreshRequired, settingsConflict } from './saveResponse'
+import { resourceConflict, savedRefreshRequired, settingsConflict } from './saveResponse'
 import { i18n } from '@/locales'
 import router from '@/router'
 import { push } from 'notivue'
@@ -125,14 +125,14 @@ function isMsg(obj: unknown): obj is Msg {
   return Object.hasOwn(obj as object,'success') && Object.hasOwn(obj as object,'msg') && Object.hasOwn(obj as object, 'obj')
 }
 
-// The settings editor shows its own persistent conflict panel. A client
-// conflict uses the existing notification and refreshes the list.
+// Settings use a dedicated conflict panel. Lists notify and refresh on conflict.
 function saveConflict<T>(url: string, response: RequestError['response']): Msg<T> | undefined {
   if (url !== 'api/save' || response?.status !== 412) return
   const reason = response.data?.msg
   if (reason === settingsConflict) return _objectlessMsg<T>(false, reason)
-  if (reason === clientConflict) {
-    push.error({ message: i18n.global.t('client.conflict'), duration: 10000 })
+  if (reason === clientConflict || reason === resourceConflict) {
+    const key = reason === clientConflict ? 'client.conflict' : 'error.resourceConflict'
+    push.error({ message: i18n.global.t(key), duration: 10000 })
     return _objectlessMsg<T>(false, reason)
   }
 }

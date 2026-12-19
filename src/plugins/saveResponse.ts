@@ -1,7 +1,10 @@
 import type { Msg } from './httputil'
 
-// The transaction committed. Only the read that normally supplies the response failed.
 export const settingsConflict = 'settings_conflict'
+export const resourceConflict = 'resource_conflict'
+export const deleteIfCurrent = 'deleteIfCurrent'
+
+// The transaction committed. Only the read that normally supplies the response failed.
 export const savedRefreshRequired = 'saved_refresh_required'
 export type SaveResult<T> = T | { reloadRequired: true }
 

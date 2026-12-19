@@ -64,7 +64,7 @@
   </v-row>
   <v-row class="nodes-object-grid nodes-objects nodes-endpoint">
     <v-col
-      v-for="(item, index) in <any[]>endpoints"
+      v-for="item in <any[]>endpoints"
       :key="item.tag"
       cols="12"
       sm="4"
@@ -198,7 +198,7 @@
             icon="mdi-file-remove"
             style="margin-inline-start:0;"
             color="warning"
-            @click="delOverlay[index] = true"
+            @click="pendingDelete = item"
           >
             <v-icon />
             <v-tooltip
@@ -208,9 +208,10 @@
             />
           </v-btn>
           <v-overlay
-            v-model="delOverlay[index]"
+            :model-value="pendingDelete === item"
             contained
             class="align-center justify-center"
+            @update:model-value="pendingDelete = $event ? item : undefined"
           >
             <v-card
               :title="$t('actions.del')"
@@ -222,14 +223,14 @@
                 <v-btn
                   color="error"
                   variant="outlined"
-                  @click="delEndpoint(item.tag)"
+                  @click="confirmDelete(item)"
                 >
                   {{ $t('yes') }}
                 </v-btn>
                 <v-btn
                   color="success"
                   variant="outlined"
-                  @click="delOverlay[index] = false"
+                  @click="pendingDelete = undefined"
                 >
                   {{ $t('no') }}
                 </v-btn>
@@ -267,6 +268,7 @@
 <script lang="ts" setup>
 import WarpProfiles from '@/features/warp/WarpProfiles.vue'
 import Data from '@/store/modules/data'
+import { openResourceEditor, useResourceDelete, resourceUnavailable } from './resourceEditor'
 import HttpUtils from '@/plugins/httputil'
 import EndpointVue from '@/layouts/modals/Endpoint.vue'
 import Stats from '@/layouts/modals/Stats.vue'
@@ -340,12 +342,10 @@ const modal = ref({
   data: "",
 })
 
-let delOverlay = ref(new Array<boolean>)
+const { pendingDelete, confirmDelete } = useResourceDelete(endpoints, 'endpoints')
 
 const showModal = (id: number) => {
-  modal.value.id = id
-  modal.value.data = id == 0 ? '' : JSON.stringify(endpoints.value.findLast(o => o.id == id))
-  modal.value.visible = true
+  openResourceEditor(modal.value, endpoints.value, id)
 }
 
 const closeModal = () => {
@@ -357,12 +357,6 @@ const stats = ref({
   resource: "endpoint",
   tag: "",
 })
-
-const delEndpoint = async (tag: string) => {
-  const index = endpoints.value.findIndex(i => i.tag == tag)
-  const success = await Data().save("endpoints", "del", tag)
-  if (success) delOverlay.value[index] = false
-}
 
 const showStats = (tag: string) => {
   stats.value.tag = tag
@@ -391,7 +385,9 @@ const qrcode = ref({
 })
 
 const showQrCode = (id: number) => {
-  qrcode.value.data = <Endpoint>endpoints.value.findLast(o => o.id == id)
+  const endpoint = endpoints.value.findLast(o => o.id === id)
+  if (!endpoint) return resourceUnavailable()
+  qrcode.value.data = endpoint
   qrcode.value.visible = true
 }
 const closeQrCode = () => {

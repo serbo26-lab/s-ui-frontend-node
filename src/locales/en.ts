@@ -33,6 +33,8 @@ export default {
     dplData: "Duplicate Data",
     core: "Sing-Box Error",
     invalidData: "Invalid Data",
+    resourceUnavailable: "Could not load this item. Refresh the list and check whether it was deleted.",
+    resourceConflict: "The selected item changed or no longer exists. Nothing was deleted. Check the current list.",
   },
   update: {
     available: "New version v{version}",
@@ -586,6 +588,7 @@ export default {
     addr: "Server Address",
     port: "Server Port",
     addUrlTest: "Add URLTest",
+    urlTestIncomplete: "URLTest creation could not be confirmed. Check the list for errors and duplicate tags. Resolve conflicts before saving again. Automatic groups require an updated panel.",
     delay: "Delay",
   },
   rule: {

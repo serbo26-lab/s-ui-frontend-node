@@ -33,6 +33,8 @@ export default {
     dplData: "資料重複",
     core: "Sing-Box 錯誤",
     invalidData: "資料無效",
+    resourceUnavailable: "無法載入此項目。請重新整理清單，確認該項目是否已刪除。",
+    resourceConflict: "所選項目已變更或不存在。未刪除任何項目。請檢查目前的清單。",
   },
   update: {
     available: "新版本 v{version}",
@@ -586,6 +588,7 @@ export default {
     addr: "伺服器位址",
     port: "伺服器連接埠",
     addUrlTest: "新增 URLTest",
+    urlTestIncomplete: "無法確認是否已建立 URLTest。請檢查清單中的錯誤和重複標籤，解決衝突後再儲存。自動分組需要更新面板。",
     delay: "延遲",
   },
   rule: {
