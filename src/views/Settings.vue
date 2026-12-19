@@ -25,6 +25,10 @@
       </v-tab>
     </v-tabs>
     <v-card-text>
+      <ConfigConflict
+        v-if="stale"
+        @reload="loadData"
+      />
       <v-alert
         v-if="refreshPending"
         class="mb-4"
@@ -57,7 +61,7 @@
           <v-btn
             color="primary"
             :loading="loading"
-            :disabled="!stateChange"
+            :disabled="stale || !stateChange"
             @click="save"
           >
             {{ $t('actions.save') }}
@@ -68,7 +72,7 @@
             variant="outlined"
             color="warning"
             :loading="loading"
-            :disabled="!ready || stateChange"
+            :disabled="!ready || stale || stateChange"
             @click="restartApp"
           >
             {{ $t('actions.restartApp') }}
@@ -81,7 +85,7 @@
             variant="outlined"
             :color="maintenance ? 'success' : 'error'"
             :loading="loading"
-            :disabled="!ready || stateChange"
+            :disabled="!ready || stale || stateChange"
             @click="toggleMaintenance"
           >
             {{ maintenance ? $t('actions.startCore') : $t('actions.stopCore') }}
@@ -449,7 +453,9 @@ import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
 import { i18n } from '@/locales'
 import { Ref, computed, inject, onMounted, ref } from 'vue'
 import HttpUtils from '@/plugins/httputil'
-import { savedData, type SaveResult } from '@/plugins/saveResponse'
+import ConfigConflict from '@/components/ConfigConflict.vue'
+import { settingsRestartURL } from '@/plugins/panelRestart'
+import { savedData, settingsConflict, type SaveResult } from '@/plugins/saveResponse'
 import { FindDiff } from '@/plugins/utils'
 import SubJsonExtVue from '@/components/SubJsonExt.vue'
 import SubClashExtVue from '@/components/SubClashExt.vue'
@@ -500,6 +506,10 @@ const settings = ref({
 // The panel settings, exactly as the block above spells them out.
 type PanelSettings = typeof settings.value
 
+type EditorSettings = { settings: PanelSettings; settingsBase?: Record<string, string> }
+const stamps = ref<Record<string, string>>()
+let initialSettings: PanelSettings | undefined
+const stale = ref(false)
 const ready = ref(false)
 const refreshPending = ref(false)
 
@@ -509,7 +519,13 @@ const usableSettings = (data?: PanelSettings): data is PanelSettings => {
   return keys.every(key => typeof data?.[key] === 'string')
 }
 
-const setData = (data: PanelSettings) => {
+const validStamps = (response: EditorSettings) =>
+  Object.keys(response.settings).every(key => !!response.settingsBase?.[key])
+
+const setData = (data: PanelSettings, base?: Record<string, string>) => {
+  initialSettings ??= { ...data }
+  stamps.value = base
+  stale.value = false
   settings.value = data
   oldSettings.value = { ...data }
   ready.value = true
@@ -519,8 +535,16 @@ const setData = (data: PanelSettings) => {
 const loadData = async () => {
   loading.value = true
   try {
-    const msg = await HttpUtils.get<PanelSettings>('api/settings')
-    if (msg.success && usableSettings(msg.obj)) setData(msg.obj)
+    const msg = await HttpUtils.get<PanelSettings | EditorSettings>('api/settings', { editor: 1 }, {
+      headers: { 'Cache-Control': 'no-cache' },
+    })
+    if (!msg.success || !msg.obj) return
+    if ('settings' in msg.obj) {
+      if (usableSettings(msg.obj.settings) && validStamps(msg.obj)) setData(msg.obj.settings, msg.obj.settingsBase)
+    } else if (usableSettings(msg.obj)) {
+      // A server predating editor stamps returns the original flat map.
+      setData(msg.obj)
+    }
   } finally {
     loading.value = false
   }
@@ -529,17 +553,23 @@ const loadData = async () => {
 onMounted(loadData)
 
 const save = async () => {
-  if (!ready.value || loading.value || !stateChange.value) return
+  if (!ready.value || loading.value || stale.value || !stateChange.value) return
   loading.value = true
   try {
     // Post only the changed fields so another tab's edits are preserved.
     const changed = FindDiff.changed(settings.value, oldSettings.value)
-    const msg = await HttpUtils.post<SaveResult<{ settings: PanelSettings }>>('api/save', {
+    const base = stamps.value
+    const guard = base ? Object.fromEntries(Object.keys(changed).map(key => [key, base[key]])) : undefined
+    const msg = await HttpUtils.post<SaveResult<EditorSettings>>('api/save', {
       object: 'settings', action: 'set', data: JSON.stringify(changed),
+      ...(guard && { settingsBase: JSON.stringify(guard) }),
     })
-    if (!msg.success) return
+    if (!msg.success) {
+      if (msg.msg === settingsConflict) stale.value = true
+      return
+    }
     const updated = savedData(msg)
-    if (!usableSettings(updated?.settings)) {
+    if (!updated || !usableSettings(updated.settings) || (base && !validStamps(updated))) {
       // The settings are already stored. Only allow another GET until the
       // server supplies a fresh baseline for the next field-level diff.
       ready.value = false
@@ -548,7 +578,7 @@ const save = async () => {
       await loadData().catch(() => undefined)
       return
     }
-    setData(updated.settings)
+    setData(updated.settings, updated.settingsBase)
     push.success({
       title: i18n.global.t('success'),
       duration: 5000,
@@ -583,33 +613,18 @@ const toggleMaintenance = async () => {
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 
 const restartApp = async () => {
+  if (loading.value || !ready.value || stale.value || stateChange.value) return
   loading.value = true
-  const msg = await HttpUtils.post('api/restartApp',{})
-  if (msg.success) {
-    let url = settings.value.webURI
-    if (url !== "") {
-      const isTLS = settings.value.webCertFile !== "" || settings.value.webKeyFile !== ""
-      url = buildURL(settings.value.webDomain,settings.value.webPort.toString(),isTLS, settings.value.webPath)
-    }
-    await sleep(3000)
-    window.location.replace(url)
+  try {
+    const msg = await HttpUtils.post('api/restartApp', {})
+    if (!msg.success) return
+    const target = settingsRestartURL(settings.value, window.location, initialSettings)
+    // The server schedules the restart three seconds after its response.
+    await sleep(4000)
+    window.location.replace(target)
+  } finally {
+    loading.value = false
   }
-  loading.value = false
-}
-
-const buildURL = (host: string, port: string, isTLS: boolean, path: string) => {
-  if (!host || host.length == 0) host = window.location.hostname
-  if (!port || port.length == 0) port = window.location.port
-
-  const protocol = isTLS ? "https:" : "http:"
-
-  if (port === "" || (isTLS && port === "443") || (!isTLS && port === "80")) {
-      port = ""
-  } else {
-      port = `:${port}`
-  }
-
-  return `${protocol}//${host}${port}${path}settings`
 }
 
 const subEncode = computed({

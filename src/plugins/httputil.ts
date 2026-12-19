@@ -1,6 +1,6 @@
 import api from './api'
 import { clientConflict } from './clientSave'
-import { savedRefreshRequired } from './saveResponse'
+import { savedRefreshRequired, settingsConflict } from './saveResponse'
 import { i18n } from '@/locales'
 import router from '@/router'
 import { push } from 'notivue'
@@ -158,9 +158,12 @@ const HttpUtils = {
         }
     } catch (e: unknown) {
         const response = (e as RequestError)?.response
-        if (url === 'api/save' && response?.status === 412 && response.data?.msg === clientConflict) {
-            push.error({ message: i18n.global.t('client.conflict'), duration: 10000 })
-            return _objectlessMsg<T>(false, clientConflict)
+        if (url === 'api/save' && response?.status === 412) {
+            if (response.data?.msg === settingsConflict) return _objectlessMsg<T>(false, settingsConflict)
+            if (response.data?.msg === clientConflict) {
+                push.error({ message: i18n.global.t('client.conflict'), duration: 10000 })
+                return _objectlessMsg<T>(false, clientConflict)
+            }
         }
         if (axios.isCancel(e)) {
             return _objectlessMsg<T>(false, "")

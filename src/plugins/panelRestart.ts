@@ -53,3 +53,42 @@ export async function waitForPanel(
   }
   return probe()
 }
+
+interface WebSettings {
+  webURI: string
+  webPath: string
+  webDomain: string
+  webPort: string
+  webCertFile: string
+  webKeyFile: string
+}
+
+// A reverse proxy can publish a different panel address. Only navigate to
+// HTTP(S) addresses, never to an arbitrary scheme from a restored database.
+export function settingsRestartURL(
+  settings: WebSettings,
+  current: Pick<Location, 'hostname' | 'origin'>,
+  initial?: WebSettings,
+): string {
+  const preferred = URL.parse(settings.webURI)
+  if (preferred && ['http:', 'https:'].includes(preferred.protocol) && !preferred.username && !preferred.password) {
+    return preferred.href
+  }
+  const segments = settings.webPath.split('/').filter(Boolean)
+  const path = '/' + [...segments, 'settings'].join('/')
+  // With the same listener, keep the browser's external scheme and port.
+  if (initial && initial.webDomain === settings.webDomain && initial.webPort === settings.webPort
+    && tlsEnabled(initial) === tlsEnabled(settings)) {
+    return current.origin + path
+  }
+  return panelURL({
+    domain: settings.webDomain,
+    port: Number(settings.webPort),
+    path,
+    tls: tlsEnabled(settings),
+  }, current.hostname)
+}
+
+function tlsEnabled(settings: WebSettings) {
+  return !!settings.webCertFile && !!settings.webKeyFile
+}
