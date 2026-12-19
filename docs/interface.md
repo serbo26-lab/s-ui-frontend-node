@@ -18,6 +18,8 @@
 1. [Optional WARP-AWG](#topic-7)
 <!-- /contents -->
 
+> The safeguards below require [frontend #37](https://github.com/serbo26-lab/s-ui-frontend-node/pull/37) and [panel #52](https://github.com/serbo26-lab/s-ui-node/pull/52). Earlier builds may enable suspended clients or convert an empty retention field to zero. Verify the installed pair before bulk work.
+
 These screens show the embedded 1.6.11 interface in the NODES theme with fictional data, local listeners and blank forms. Use a private HTTPS session after [installation](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/install.md). Confirm the full address before entering credentials. Language and [theme](themes.md) are browser preferences. A compact screen may put the same pages in a menu.
 
 <a id="topic-1"></a>
@@ -66,7 +68,13 @@ In the node's **Clients** tab, add `LabBasic` in **Groups**, confirm the entry a
 
 ![Client tiles with test quotas, group names and disabled access](../media/guides/clients-en.png)
 
-Use **Filter** and confirm the selected clients before any bulk action in **Tools**. Do not equate the visible page with the entire directory. Preserve traffic unless a reset is intended. A stale edit needs a fresh read and comparison. If a save succeeded but refresh failed, reload without submitting it again.
+**Choose the scope in Tools → Edit Bulk.** The list filter, search and page affect display only. Opening the editor captures the loaded directory. **All** includes every record in that snapshot, including other pages and hidden clients. **Groups** selects members by the group names in the snapshot. **Clients** selects the individual IDs. A later refresh cannot expand the selection. Close and reopen after a concurrent change, then review the targets again.
+
+Choose one action. In the revised interface the activation switch starts off. Leave it off to preserve status when adding days or traffic. Turn it on only to enable selected clients whose resulting expiry and quota allow access. Assignment changes leave activation alone. Check an affected record and a record outside the selection. Preserve traffic unless a reset is intended. If saving succeeded but refresh failed, reload before any further action.
+
+**Delete** removes the selected client records and their links. Existing subscription addresses stop working. Save a recovery point first. Deleting a client does not settle a bot order or revoke a registration at the WARP provider.
+
+**Reset All Traffic** acts on the entire current directory, including clients outside the snapshot. It moves current usage to totals and clears current counters. In the revised panel a valid quota pause can end. A manual disable or an expired term is never lifted by the reset. In **Settings → Interface**, explicitly saving zero days for traffic history deletes the stored chart history for everyone. Cancel to keep the draft, then set a positive whole number of days.
 
 <a id="topic-5"></a>
 
