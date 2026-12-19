@@ -1,5 +1,8 @@
 {
   "warp": {
+    "refreshStatus": "Refresh status",
+    "statusUnavailable": "Could not refresh WARP data. Refresh the status before adding or retrying registrations.",
+    "retrySummary": "Retry {total} registration requests for {profile}? The result is unknown for {unknown} of them.",
     "chains": "Chains",
     "remove": "Remove this profile from all clients and chains? Their registrations will be kept.",
     "remoteDns": "Remote DNS Resolve",

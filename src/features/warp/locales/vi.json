@@ -1,5 +1,8 @@
 {
   "warp": {
+    "refreshStatus": "Cập nhật trạng thái",
+    "statusUnavailable": "Không thể cập nhật dữ liệu WARP. Hãy cập nhật trạng thái trước khi thêm đăng ký hoặc thử lại.",
+    "retrySummary": "Thử lại các yêu cầu đăng ký cho hồ sơ {profile}? Có {total} yêu cầu cần thử lại, trong đó {unknown} yêu cầu chưa rõ kết quả.",
     "chains": "Chuỗi",
     "remove": "Xóa hồ sơ khỏi mọi máy khách và chuỗi? Dữ liệu đăng ký được giữ lại.",
     "remoteDns": "Phân giải DNS qua WARP",

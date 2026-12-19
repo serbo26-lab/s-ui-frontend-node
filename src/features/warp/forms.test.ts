@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { i18n, languages } from '@/locales'
-import HttpUtils from '@/plugins/httputil'
+import HttpUtils, { type Msg } from '@/plugins/httputil'
 import { useIPControl } from '@/features/antiabuse/state'
 import { createClient } from '@/types/clients'
 import WarpEditor from './WarpEditor.vue'
@@ -206,4 +206,182 @@ it('refreshes an idle queue once at the deadline and cancels pending waits on cl
   wrapper.unmount()
   expect(vi.getTimerCount()).toBe(0)
   expect(HttpUtils.post).not.toHaveBeenCalled()
+})
+
+function registrationFixture() {
+  setActivePinia(createPinia())
+  const status: Status = {
+    limit: 1, source: 'default', assigned: [1], busy: [],
+    entries: [{ profile_id: 1, number: 1, published: false, error: 'registration' }],
+  }
+  const saved = () => ({ success: true, msg: '', obj: structuredClone(status) })
+  const read = vi.fn<() => Promise<Msg<unknown>>>(async () => saved())
+  vi.mocked(HttpUtils.get).mockImplementation(async path => {
+    if (path === 'api/warp/status') return read()
+    return { success: true, msg: '', obj: { profiles, defaults: options, servers: [options.server] } }
+  })
+  const post = vi.mocked(HttpUtils.post).mockResolvedValue({ success: true, msg: '', obj: null })
+  const client = createClient({ id: 1, warp_profiles: [1] })
+  async function open() {
+    const wrapper = mount(WarpRegistrations, { props: { client }, global: globalOptions })
+    await flushPromises()
+    const button = (label: string) => wrapper.findAll('button').find(b => b.text() === label)!
+    return {
+      wrapper, button,
+      add: () => button(i18n.global.t('actions.add') + ' WARP'),
+      retry: () => button(i18n.global.t('nodes.retry')),
+      refresh: () => button(i18n.global.t('warp.refreshStatus')),
+    }
+  }
+  return { open, status, read, saved, post }
+}
+
+it('blocks add and retry after an accepted request until the status read succeeds', async () => {
+  const { open, read, saved, post } = registrationFixture()
+  const { wrapper, add, retry, refresh } = await open()
+  read.mockResolvedValueOnce({ success: false, msg: '', obj: null })
+  await Promise.all([add().trigger('click'), add().trigger('click')])
+  await flushPromises()
+  expect(post).toHaveBeenCalledTimes(1)
+  expect(post).toHaveBeenCalledWith('api/warp/register', { client: 1, profile: 1, manual: true }, expect.anything())
+  expect(add().element.disabled).toBe(true)
+  expect(retry().element.disabled).toBe(true)
+  expect(wrapper.text()).toContain(i18n.global.t('warp.statusUnavailable'))
+  await retry().trigger('click')
+  const response = Promise.withResolvers<Msg<unknown>>()
+  read.mockReturnValueOnce(response.promise)
+  await refresh().trigger('click')
+  expect(add().element.disabled).toBe(true)
+  expect(refresh().element.disabled).toBe(true)
+  response.resolve(saved())
+  await flushPromises()
+  expect(post).toHaveBeenCalledTimes(1)
+  expect(wrapper.text()).not.toContain(i18n.global.t('warp.statusUnavailable'))
+  expect(add().element.disabled).toBe(false)
+  await retry().trigger('click')
+  await flushPromises()
+  expect(post).toHaveBeenCalledTimes(2)
+  expect(post).toHaveBeenLastCalledWith('api/warp/register', { client: 1, profile: 1, manual: false }, expect.anything())
+  wrapper.unmount()
+})
+
+it('keeps a reopened card from sending a second command while the first is in flight', async () => {
+  const { open, read, status, post } = registrationFixture()
+  const first = await open()
+  const response = Promise.withResolvers<Msg<unknown>>()
+  post.mockReturnValueOnce(response.promise)
+  await first.add().trigger('click')
+  first.wrapper.unmount()
+  const next = await open()
+  const readsWhilePending = read.mock.calls.length
+  await next.add()?.trigger('click')
+  status.busy = [1]
+  response.resolve({ success: true, msg: '', obj: null })
+  await flushPromises()
+  expect(readsWhilePending).toBe(1)
+  expect(read).toHaveBeenCalledTimes(2)
+  expect(post).toHaveBeenCalledTimes(1)
+  expect(next.add().element.disabled).toBe(true)
+  next.wrapper.unmount()
+})
+
+it('ignores a late failure after changing clients and recovers from an empty response', async () => {
+  const { open, read, post } = registrationFixture()
+  const { wrapper, add, refresh } = await open()
+  const response = Promise.withResolvers<Msg<unknown>>()
+  read.mockReturnValueOnce(response.promise)
+  await add().trigger('click')
+  await flushPromises()
+  await wrapper.setProps({ client: createClient({ id: 2, warp_profiles: [1] }) })
+  await flushPromises()
+  expect(add().element.disabled).toBe(false)
+  response.resolve({ success: false, msg: '', obj: null })
+  await flushPromises()
+  expect(refresh()).toBeUndefined()
+  read.mockResolvedValueOnce({ success: true, msg: '', obj: null })
+  await add().trigger('click')
+  await flushPromises()
+  expect(add().element.disabled).toBe(true)
+  await refresh().trigger('click')
+  await flushPromises()
+  expect(add().element.disabled).toBe(false)
+  expect(post).toHaveBeenLastCalledWith('api/warp/register', { client: 2, profile: 1, manual: true }, expect.anything())
+  wrapper.unmount()
+})
+
+it('asks before retrying uncertain results, counts this profile only and submits just once', async () => {
+  const { status, open, post } = registrationFixture()
+  status.entries.push(
+    { profile_id: 1, number: 2, published: false, error: 'registration', uncertain: true },
+    { profile_id: 1, number: 3, published: true },
+    { profile_id: 2, number: 1, published: false, error: 'registration', uncertain: true },
+  )
+  const { wrapper, retry, button } = await open()
+  await retry().trigger('click')
+  expect(post).not.toHaveBeenCalled()
+  const prompt = () => wrapper.findAllComponents({ name: 'VDialog' }).find(d => d.props('modelValue'))!
+  const confirm = () => prompt().get('button[color="warning"]')
+  for (const language of languages) {
+    i18n.global.locale.value = language.value as typeof i18n.global.locale.value
+    await flushPromises()
+    expect(prompt().text()).toContain(i18n.global.t('warp.retrySummary', { profile: 'example', total: 2, unknown: 1 }))
+    expect(prompt().text()).toContain(i18n.global.t('warp.errors.uncertain'))
+  }
+  await button(i18n.global.t('actions.close')).trigger('click')
+  expect(post).not.toHaveBeenCalled()
+  await retry().trigger('click')
+  await Promise.all([confirm().trigger('click'), confirm().trigger('click')])
+  await flushPromises()
+  expect(post).toHaveBeenCalledTimes(1)
+  expect(post).toHaveBeenCalledWith('api/warp/register', { client: 1, profile: 1, manual: false }, expect.anything())
+  wrapper.unmount()
+})
+
+it('retains the queue deadline through a failed poll and reads again without resubmitting', async () => {
+  vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] })
+  const { status, open, read, post } = registrationFixture()
+  status.retry_after = Date.now() + 3000
+  status.busy = [1]
+  const { wrapper, add, refresh } = await open()
+  read.mockRejectedValueOnce(new Error('offline'))
+  await vi.advanceTimersByTimeAsync(1500)
+  await flushPromises()
+  expect(wrapper.text()).toContain('no earlier than')
+  expect(refresh().element.disabled).toBe(false)
+  expect(add().element.disabled).toBe(true)
+  status.busy = []
+  delete status.retry_after
+  await vi.advanceTimersByTimeAsync(1499)
+  expect(read).toHaveBeenCalledTimes(2)
+  await vi.advanceTimersByTimeAsync(1)
+  await flushPromises()
+  expect(read).toHaveBeenCalledTimes(3)
+  expect(post).not.toHaveBeenCalled()
+  expect(refresh()).toBeUndefined()
+  expect(add().element.disabled).toBe(false)
+  wrapper.unmount()
+})
+
+it('dismisses the retry prompt if the affected slots or client change', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  const { status, open, post } = registrationFixture()
+  status.busy = [2]
+  status.entries[0].uncertain = true
+  const { wrapper, retry } = await open()
+  const visible = () => wrapper.find('button[color="warning"]').exists()
+  await retry().trigger('click')
+  expect(visible()).toBe(true)
+  await vi.advanceTimersByTimeAsync(1500)
+  await flushPromises()
+  expect(visible()).toBe(true)
+  status.entries[0].number++
+  await vi.advanceTimersByTimeAsync(1500)
+  await flushPromises()
+  expect(visible()).toBe(false)
+  await retry().trigger('click')
+  await wrapper.setProps({ client: createClient({ id: 2, warp_profiles: [1] }) })
+  await flushPromises()
+  expect(visible()).toBe(false)
+  expect(post).not.toHaveBeenCalled()
+  wrapper.unmount()
 })

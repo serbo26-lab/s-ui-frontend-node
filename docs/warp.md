@@ -68,6 +68,12 @@ even when IP enforcement is off.
   earliest resume time in your local time zone. Older panels may omit this time.
   If a registration result is unknown, check your device list with Cloudflare
   before retrying. A second attempt could create another device.
+- If the panel identifies unconfirmed registrations, **Retry** opens a
+  confirmation dialog. Check the profile, total retries and number of unknown
+  results. **Close** cancels the command. Confirm only after checking Cloudflare.
+- If the status cannot be read, **Add WARP** and **Retry** stay disabled until a
+  successful refresh. **Refresh status** only reads the panel. Reopening the tab
+  while a command is pending waits for its result before reloading the status.
 - Copying a client does not copy keys. Detaching a profile keeps keys available for
   reassignment. Deleting a profile removes assignments and chains but retains the
   registrations on each client. A newly created profile has a new identity. Deleting
