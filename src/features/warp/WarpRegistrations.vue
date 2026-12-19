@@ -139,6 +139,7 @@ const { t, locale } = useI18n()
 const control = useIPControl()
 const { profiles, failed, load } = useProfiles()
 const status = ref<Status>()
+const retryDeadline = ref<number>()
 const loadError = ref(false)
 const requesting = ref(false)
 const detail = ref<Record<string, unknown>>()
@@ -166,11 +167,10 @@ const entries = (id: number) => status.value?.entries.filter(row => row.profile_
 const title = (id: number) => profiles.value.find(p => p.id === id)?.tag ?? 'WARP #' + id
 const busy = (id: number) => requesting.value || pending.value || status.value?.busy.includes(id)
 const resumeTime = computed(() => {
-  const deadline = status.value?.retry_after
-  if (!deadline || !Number.isSafeInteger(deadline) || deadline <= Date.now()) return ''
+  const deadline = retryDeadline.value
+  if (!deadline) return ''
   // Round up to seconds so the displayed time never precedes Retry-After.
   const resume = new Date(Math.ceil(deadline / 1000) * 1000)
-  if (Number.isNaN(resume.getTime())) return ''
   const tags: Record<string, string> = { zhHans: 'zh-Hans', zhHant: 'zh-Hant' }
   return resume.toLocaleString(tags[locale.value] ?? locale.value, { dateStyle: 'medium', timeStyle: 'long' })
 })
@@ -192,6 +192,24 @@ function reset() {
   clearTimeout(timer)
   hide()
   status.value = undefined
+  retryDeadline.value = undefined
+}
+function waitForResume() {
+  const remaining = (retryDeadline.value ?? 0) - Date.now()
+  if (remaining > 0) {
+    // Browser timers accept a signed 32-bit delay. Recheck the clock after a long wait.
+    timer = setTimeout(waitForResume, Math.min(remaining, 2_147_483_647))
+    return
+  }
+  retryDeadline.value = undefined
+  void refresh()
+}
+function scheduleRefresh(result: Status) {
+  const until = result.retry_after
+  retryDeadline.value = until && Number.isSafeInteger(until) && until > Date.now() &&
+    !Number.isNaN(new Date(until).getTime()) ? until : undefined
+  if (result.busy.length) timer = setTimeout(refresh, 1500)
+  else if (retryDeadline.value) waitForResume()
 }
 async function refresh() {
   const client = props.client.id
@@ -201,9 +219,12 @@ async function refresh() {
   const msg = await HttpUtils.get<Status>('api/warp/status', { client })
   if (current !== generation) return
   loadError.value = !msg.success
-  if (!msg.success) return
+  if (!msg.success) {
+    retryDeadline.value = undefined
+    return
+  }
   status.value = msg.obj
-  if (msg.obj.busy.length) timer = setTimeout(refresh, 1500)
+  scheduleRefresh(msg.obj)
 }
 function reload() {
   void load()

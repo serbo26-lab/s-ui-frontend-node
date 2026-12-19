@@ -168,3 +168,42 @@ it('shows a localized queue deadline and distinguishes an uncertain device from 
   expect(HttpUtils.post).not.toHaveBeenCalled()
   wrapper.unmount()
 })
+
+it('refreshes an idle queue once at the deadline and cancels pending waits on close or client change', async () => {
+  vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] })
+  setActivePinia(createPinia())
+  const maxDelay = 2_147_483_647
+  const status: Status = {
+    limit: 1, source: 'default', assigned: [1], busy: [], entries: [],
+    retry_after: Date.now() + maxDelay + 1100,
+  }
+  const reads = vi.fn(() => structuredClone(status))
+  vi.mocked(HttpUtils.get).mockImplementation(async (path: string) => {
+    const obj = path === 'api/warp/status' ? reads() : { profiles, defaults: options, servers: [options.server] }
+    return { success: true, msg: '', obj }
+  })
+  const client = createClient({ id: 1, warp_profiles: [1] })
+  const wrapper = mount(WarpRegistrations, { props: { client }, global: globalOptions })
+  await flushPromises()
+  expect(wrapper.text()).toContain('no earlier than')
+  await vi.advanceTimersByTimeAsync(maxDelay + 1099)
+  expect(reads).toHaveBeenCalledTimes(1)
+  await vi.advanceTimersByTimeAsync(1)
+  await flushPromises()
+  expect(reads).toHaveBeenCalledTimes(2)
+  expect(wrapper.text()).not.toContain('no earlier than')
+  expect(vi.getTimerCount()).toBe(0)
+
+  status.retry_after = Date.now() + 10000
+  await wrapper.setProps({ client: createClient({ id: 2, warp_profiles: [1] }) })
+  await flushPromises()
+  expect(vi.getTimerCount()).toBe(1)
+  await wrapper.setProps({ client: createClient({ id: 0 }) })
+  expect(vi.getTimerCount()).toBe(0)
+  await wrapper.setProps({ client })
+  await flushPromises()
+  expect(vi.getTimerCount()).toBe(1)
+  wrapper.unmount()
+  expect(vi.getTimerCount()).toBe(0)
+  expect(HttpUtils.post).not.toHaveBeenCalled()
+})
