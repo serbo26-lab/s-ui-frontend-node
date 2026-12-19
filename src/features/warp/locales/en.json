@@ -1,5 +1,8 @@
 {
   "warp": {
+    "refreshStatus": "Refresh status",
+    "statusUnavailable": "Could not refresh WARP data. Refresh the status before adding or retrying registrations.",
+    "retrySummary": "Retry {total} registration requests for {profile}? The result is unknown for {unknown} of them.",
     "chains": "Chains",
     "remove": "Remove this profile from all clients and chains? Their registrations will be kept.",
     "remoteDns": "Remote DNS Resolve",
@@ -10,6 +13,7 @@
     "customI1": "Custom I1",
     "domain": "I1 domain",
     "needs": "Create an AWG profile and a node first.",
+    "resumeAfter": "Cloudflare has paused the registration queue. Registrations will resume no earlier than {time}.",
     "pending": "Save the client to apply these assignments and limits.",
     "count": "Registrations",
     "published": "In subscription",
@@ -33,6 +37,8 @@
       "keepalive": "Use an integer from 1 to 65535.",
       "reference": "Refresh the list and check for missing or duplicate profiles and nodes.",
       "busy": "Registration in progress or profile unassigned. Refresh the client.",
+      "retry_changed": "The registration list changed. No retry was queued. Review the latest status before trying again.",
+      "uncertain": "The registration result is unknown. Check your devices with Cloudflare before retrying. Another attempt could create a second device.",
       "registration": "Cloudflare registration failed. Check connectivity and retry.",
       "rate_limited": "Cloudflare rate limit reached. Registrations will resume automatically after the waiting period."
     }

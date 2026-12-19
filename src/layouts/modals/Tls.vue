@@ -14,7 +14,10 @@
         <DocLink section="tls" />
       </v-card-title>
       <v-divider />
-      <v-card-text style="padding: 0 16px; overflow-y: scroll;">
+      <v-card-text
+        :inert="saving || loading"
+        style="padding: 0 16px; overflow-y: scroll;"
+      >
         <v-card class="rounded-lg">
           <v-row v-if="showName || allowReality">
             <v-col
@@ -751,7 +754,7 @@
         <v-btn
           color="primary"
           variant="tonal"
-          :loading="loading"
+          :loading="loading || saving"
           :disabled="!!realityTargetError"
           @click="saveChanges"
         >
@@ -763,6 +766,7 @@
 </template>
 
 <script lang="ts">
+import { useDialogRead } from '@/composables/useDialogRead'
 import { tls, iTls, defaultInTls, oTls, defaultOutTls, spoofMethods } from '@/types/tls'
 import DocLink from '@/components/DocLink.vue'
 import EchVue from '@/components/tls/Ech.vue'
@@ -775,6 +779,7 @@ export default {
   components: { DocLink, EchVue },
   props: {
     visible: { type: Boolean, required: true },
+    saving: { type: Boolean, default: false },
     data: { type: String, required: true },
     id: { type: Number, required: true },
     providers: { type: Array as PropType<string[]>, required: true },
@@ -790,11 +795,11 @@ export default {
     allowReality: { type: Boolean, default: true },
   },
   emits: ['close', 'save'],
+  setup(props) { return useDialogRead(props) },
   data() {
     return {
       tls: <tls>{ id: 0, name: '', server: <iTls>{ enabled: true }, client: <oTls>{} },
       title: "add",
-      loading: false,
       menu: false,
       tlsType: 0,
       realityTargetTouched: false,
@@ -1092,14 +1097,12 @@ export default {
       this.$emit('close')
     },
     saveChanges() {
-      this.loading = true
+      if (this.saving || this.loading) return
       this.$emit('save', this.tls)
-      this.loading = false
     },
     async genSelfSigned(){
-      this.loading = true
-      const msg = await HttpUtils.get<string[]>('api/keypairs', { k: "tls", o: this.inTls.server_name?? "''" })
-      this.loading = false
+      const msg = await this.readDialog(() => HttpUtils.get<string[]>('api/keypairs', { k: "tls", o: this.inTls.server_name?? "''" }))
+      if (!msg) return
       if (msg.success) {
         this.inTls.key_path=undefined
         this.inTls.certificate_path=undefined
@@ -1142,9 +1145,8 @@ export default {
       }
     },
     async genRealityKey(){
-      this.loading = true
-      const msg = await HttpUtils.get<string[]>('api/keypairs', { k: "reality" })
-      this.loading = false
+      const msg = await this.readDialog(() => HttpUtils.get<string[]>('api/keypairs', { k: "reality" }))
+      if (!msg) return
       if (msg.success) {
         msg.obj.forEach((line:string) => {
           if (this.inTls.reality && this.outTls.reality){

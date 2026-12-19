@@ -147,31 +147,29 @@ interface CredentialChange {
 
 const users = ref(<AdminRow[]>[])
 
-onMounted(async () => {
-  loading.value = true
-  await loadData()
-  loading.value = false
-})
-
 const loadData = async () => {
   loading.value = true
-  const msg = await HttpUtils.get<AdminAccount[]>('api/users')
-  loading.value = false
-  if (msg.success) {
-    msg.obj.forEach(u => {
+  try {
+    const msg = await HttpUtils.get<AdminAccount[]>('api/users')
+    if (!msg.success) return
+    users.value = msg.obj.map(u => {
       const lastLogin = u.lastLogin.split(" ")
       const localLastLogin = lastLogin.length > 2 ? dateFormatted(Date.parse(lastLogin[0] + " " + lastLogin[1])) : "- -"
       const loginDateTime = localLastLogin.split(" ")
-      users.value.push({
+      return {
         id: u.id,
         username: u.username,
         loginDate: loginDateTime[0],
         loginTime: loginDateTime[1],
         ip: lastLogin[2]?? "-",
-      })
+      }
     })
+  } finally {
+    loading.value = false
   }
 }
+
+onMounted(loadData)
 
 const dateFormatted = (dt: number): string => {
   const locale = i18n.global.locale.value.replace('zh', 'zh-')
@@ -192,16 +190,16 @@ const closeEditModal = () => {
   editModal.value.visible = false
   editModal.value.user = {}
 }
-const saveEditModal = async (data:CredentialChange) => {
-  loading.value=true
-  const response = await HttpUtils.post('api/changePass',data)
-  if(response.success){
-    setTimeout(() => {
-      loading.value=false
-      editModal.value.visible = false
-    }, 500)
-  } else {
-    loading.value=false
+const saveEditModal = async (data: CredentialChange) => {
+  if (loading.value) return
+  loading.value = true
+  try {
+    const response = await HttpUtils.post('api/changePass', { ...data })
+    if (!response.success) return
+    closeEditModal()
+    await loadData()
+  } finally {
+    loading.value = false
   }
 }
 

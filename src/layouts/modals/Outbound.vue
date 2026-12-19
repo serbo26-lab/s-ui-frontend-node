@@ -13,7 +13,10 @@
         />
       </v-card-title>
       <v-divider />
-      <v-card-text style="padding: 0 16px; overflow-y: scroll;">
+      <v-card-text
+        :inert="saving || loading"
+        style="padding: 0 16px; overflow-y: scroll;"
+      >
         <v-container style="padding: 0;">
           <v-tabs
             v-model="tab"
@@ -220,7 +223,7 @@
         <v-btn
           color="primary"
           variant="tonal"
-          :loading="loading"
+          :loading="loading || saving"
           @click="saveChanges"
         >
           {{ $t('actions.save') }}
@@ -231,6 +234,8 @@
 </template>
 
 <script lang="ts">
+import { useDialogRead } from '@/composables/useDialogRead'
+import { useDialogSave } from '@/composables/useDialogSave'
 import { PropType } from 'vue'
 import { OutTypes, createOutbound, Outbound } from '@/types/outbounds'
 import DocLink from '@/components/DocLink.vue'
@@ -272,13 +277,13 @@ export default {
     tags: { type: Array as PropType<string[]>, default: () => [] },
   },
   emits: ['close'],
+  setup(props) { return { ...useDialogSave(props), ...useDialogRead(props) } },
   data() {
     return {
       outbound: createOutbound("direct",{ "tag": "" }),
       title: "add",
       tab: "t1",
       link: "",
-      loading: false,
       outTypes: OutTypes,
       NoDial: [OutTypes.Selector, OutTypes.URLTest],
       NoServer: [OutTypes.Direct, OutTypes.Selector, OutTypes.URLTest, OutTypes.Tor],
@@ -299,6 +304,7 @@ export default {
   },
   methods: {
     updateData(id: number) {
+      this.link = ""
       if (id > 0) {
         const newData = JSON.parse(this.$props.data)
         this.outbound = createOutbound(newData.type, newData)
@@ -322,29 +328,21 @@ export default {
       this.$emit('close')
     },
     async saveChanges() {
-      if (!this.$props.visible) return
+      if (!this.visible || this.saving || this.loading) return
       // check duplicate tag
       const isDuplicatedTag = Data().checkTag("outbound",this.$props.id, this.outbound.tag)
       if (isDuplicatedTag) return
 
-      // save data
-      this.loading = true
-      const success = await Data().save("outbounds", this.$props.id == 0 ? "new" : "edit", this.outbound)
-      if (success) this.closeModal()
-      this.loading = false
+      await this.saveDialog(() => Data().save("outbounds", this.$props.id == 0 ? "new" : "edit", this.outbound), this.closeModal)
     },
     async linkConvert() {
-      if (this.link.length>0){
-        this.loading = true
-        const msg = await HttpUtils.post<Outbound>('api/linkConvert', { link: this.link })
-        this.loading = false
-        if (msg.success) {
-          this.outbound = msg.obj
-          if (this.$props.id > 0) this.outbound.id = this.$props.id
-          this.tab = "t1"
-          this.link = ""
-        }
-      }
+      if (!this.link || this.saving || this.loading) return
+      const msg = await this.readDialog(() => HttpUtils.post<Outbound>('api/linkConvert', { link: this.link }))
+      if (!msg?.success) return
+      this.outbound = msg.obj
+      if (this.$props.id > 0) this.outbound.id = this.$props.id
+      this.tab = "t1"
+      this.link = ""
     }
   }
 }

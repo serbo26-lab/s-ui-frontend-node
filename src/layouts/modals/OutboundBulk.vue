@@ -10,7 +10,10 @@
       </v-card-title>
       <v-divider />
       <v-card-text style="padding: 0 16px; overflow-y: scroll;">
-        <v-row v-if="outbounds.length==0">
+        <v-row
+          v-if="outbounds.length==0"
+          :inert="loading"
+        >
           <v-col cols="12">
             <v-text-field
               v-model="link"
@@ -40,6 +43,14 @@
             </v-btn>
           </v-col>
         </v-row>
+        <v-alert
+          v-if="addUrlTest && outChecks.at(-1) === 2"
+          type="warning"
+          variant="tonal"
+          class="my-2"
+        >
+          {{ $t('out.urlTestIncomplete') }}
+        </v-alert>
         <v-data-table
           v-if="outbounds.length>0"
           :items="outbounds"
@@ -55,19 +66,19 @@
             { title: $t('objects.tls'), value: 'tls' }
           ]"
         >
-          <template #[`item.check`]="{ index }">
+          <template #[`item.check`]="{ internalItem }">
             <v-icon
-              v-if="outChecks[index]==1"
+              v-if="outChecks[internalItem.index]==1"
               color="success"
               icon="mdi-check"
             />
             <v-icon
-              v-else-if="outChecks[index]==2"
+              v-else-if="outChecks[internalItem.index]==2"
               color="error"
               icon="mdi-close"
             />
             <v-progress-circular
-              v-else-if="outChecks[index]==3"
+              v-else-if="outChecks[internalItem.index]==3"
               indeterminate
             />
             <v-icon
@@ -102,7 +113,7 @@
           color="primary"
           variant="tonal"
           :loading="loading"
-          :disabled="outbounds.length==0"
+          :disabled="loading || !outChecks.some(status => status !== 1)"
           @click="saveChanges"
         >
           {{ $t('actions.save') }}
@@ -119,6 +130,19 @@ import Data from '@/store/modules/data'
 import { createOutbound, Outbound } from '@/types/outbounds'
 import type { PropType } from 'vue'
 
+// Do not match against the panel's existing tags here. Conflicts with
+// existing entries need an explicit decision, not a silently changed name.
+function distinctTag(tag: string, used: Set<string>, suffix: number): string {
+  let candidate = tag
+  while (used.has(candidate)) candidate = tag + '-' + suffix++
+  used.add(candidate)
+  return candidate
+}
+
+function membersConfirmed(checks: number[], groupIndex: number): boolean {
+  return checks.slice(0, groupIndex).every(status => status === 1)
+}
+
 export default {
   props: {
     visible: { type: Boolean, required: true },
@@ -131,25 +155,23 @@ export default {
       link: "",
       outbounds: <Outbound[]>[],
       outChecks: <number[]>[],
+      revisions: <string[]>[],
       addUrlTest: false,
     }
   },
-  computed: {
-    newOutboundTags(): string[] {
-      return this.outbounds.map((o:Outbound) => o.tag)
-    }
-  },
   watch: {
-    visible(v) {
-      if (v) {
-        this.resetData()
-      }
+    visible() {
+      this.resetData()
     },
+  },
+  beforeUnmount() {
+    this.resetData()
   },
   methods: {
     resetData() {
       this.outbounds = []
       this.outChecks = []
+      this.revisions = []
       this.link = ""
       this.addUrlTest = false
       this.loading = false
@@ -159,48 +181,79 @@ export default {
       this.$emit('close')
     },
     async linkCheck() {
+      if (!this.visible || this.loading) return
       this.loading = true
       this.outbounds = []
-      const msg = await HttpUtils.post<Outbound[]>('api/subConvert', { link: this.link })
-      if (msg.success) {
-        if (msg.obj?.length>0) {
-          msg.obj.forEach((o:Outbound, index:number) => {
-            if (this.newOutboundTags.includes(o.tag)) o.tag = o.tag + "-" + (index+1)
-            this.outbounds.push(createOutbound(o.type, o))
-            this.outChecks.push(0)
-          })
-          if (this.addUrlTest) {
-            const urlTestTsg = "urltest-" + RandomUtil.randomSeq(3)
-            this.outbounds.push(createOutbound("urltest", {
-              tag: urlTestTsg,
-              outbounds: this.outbounds.map((o:Outbound) => o.tag),
-              interrupt_exist_connections: false,
-              interval: "30s"
-            }))
-          }
+      this.outChecks = []
+      this.revisions = []
+      const draft = this.outbounds
+      try {
+        const msg = await HttpUtils.post<Outbound[]>('api/subConvert', { link: this.link })
+        if (this.outbounds !== draft || !msg.success || !msg.obj?.length) return
+        const tags = new Set<string>()
+        msg.obj.forEach((o:Outbound, index:number) => {
+          const outbound = createOutbound(o.type, o)
+          outbound.tag = distinctTag(o.tag, tags, index + 1)
+          // A subscription's local IDs do not identify records in this panel.
+          delete outbound.id
+          draft.push(outbound)
+        })
+        if (this.addUrlTest) {
+          draft.push(createOutbound("urltest", {
+            tag: distinctTag("urltest-" + RandomUtil.randomSeq(3), new Set([...tags, ...this.outboundTags]), 1),
+            outbounds: [...tags],
+            interrupt_exist_connections: false,
+            interval: "30s"
+          }))
         }
+        this.outChecks = draft.map(() => 0)
+      } finally {
+        if (this.outbounds === draft) this.loading = false
       }
-      this.loading = false
     },
     async saveChanges() {
-      if (!this.$props.visible) return
-      // check duplicate tag
-      this.outbounds.forEach((o:Outbound, index:number) => {
-        const isDuplicatedTag = Data().checkTag("outbound",0, o.tag)
-        this.outChecks[index] = isDuplicatedTag ? 2 : 0
-      })
-
-      // save data
+      if (!this.visible || this.loading || this.outChecks.every(status => status === 1)) return
+      const checks = this.outChecks
+      const entries = this.outbounds
+      const autoGroup = this.addUrlTest
+      const revisions = autoGroup ? this.revisions : undefined
       this.loading = true
-      this.outbounds.forEach(async (o:Outbound, index:number) => {
-        if (this.outChecks[index] == 2) return
-        this.outChecks[index] = 3
-        const success = await Data().save("outbounds",  "new", o)
-        if (success) this.outChecks[index] = 1
-        else this.outChecks[index] = 2
-      })
-      this.loading = false
-    }
+      try {
+        for (const [index, outbound] of entries.entries()) {
+          if (!this.visible || checks !== this.outChecks) return
+          if (checks[index] === 1) continue
+          const group = autoGroup && index === entries.length - 1
+          if (group && !membersConfirmed(checks, index)) {
+            checks[index] = 2
+            break
+          }
+          checks[index] = 3
+          const saved = await this.saveRow(outbound, index, revisions, group)
+          checks[index] = saved ? 1 : 2
+        }
+      } finally {
+        if (autoGroup) {
+          Data().invalidateData()
+          await Data().loadData().catch(() => undefined)
+        }
+        if (checks === this.outChecks) this.loading = false
+      }
+    },
+    async saveRow(outbound: Outbound, index: number, revisions: string[] | undefined, group: boolean): Promise<boolean> {
+      if (Data().checkTag('outbound', 0, outbound.tag)) return false
+      if (!revisions) return Data().save('outbounds', 'new', outbound)
+      if (this.outboundTags.includes(outbound.tag)) return false
+      // Only a confirmation for this exact write can authorize membership.
+      // A tag found after a lost response may belong to a different import.
+      const msg = await HttpUtils.post<{ outboundRevision: string }>('api/save', {
+        object: 'outbounds', action: 'import', data: JSON.stringify(outbound),
+        memberRevisions: group ? JSON.stringify(revisions) : undefined
+      }).catch(() => undefined)
+      const revision = msg?.obj?.outboundRevision
+      if (!msg?.success || typeof revision !== 'string' || !/^[0-9a-f]{64}$/.test(revision)) return false
+      if (!group) revisions[index] = revision
+      return true
+    },
   },
 }
 </script>

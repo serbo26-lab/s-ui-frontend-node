@@ -38,7 +38,7 @@
   </v-row>
   <v-row class="nodes-object-grid nodes-objects nodes-socket">
     <v-col
-      v-for="(item, index) in <any[]>inbounds"
+      v-for="item in <any[]>inbounds"
       :key="item.tag"
       cols="12"
       sm="4"
@@ -155,7 +155,7 @@
             icon="mdi-file-remove"
             style="margin-inline-start:0;"
             color="warning"
-            @click="delOverlay[index] = true"
+            @click="pendingDelete = item"
           >
             <v-icon />
             <v-tooltip
@@ -165,9 +165,10 @@
             />
           </v-btn>
           <v-overlay
-            v-model="delOverlay[index]"
+            :model-value="pendingDelete === item"
             contained
             class="align-center justify-center"
+            @update:model-value="pendingDelete = $event ? item : undefined"
           >
             <v-card
               :title="$t('actions.del')"
@@ -179,14 +180,14 @@
                 <v-btn
                   color="error"
                   variant="outlined"
-                  @click="delInbound(item.id)"
+                  @click="confirmDelete(item)"
                 >
                   {{ $t('yes') }}
                 </v-btn>
                 <v-btn
                   color="success"
                   variant="outlined"
-                  @click="delOverlay[index] = false"
+                  @click="pendingDelete = undefined"
                 >
                   {{ $t('no') }}
                 </v-btn>
@@ -227,6 +228,7 @@
 
 <script lang="ts" setup>
 import Data from '@/store/modules/data'
+import { useResourceDelete, resourceUnavailable } from './resourceEditor'
 import InboundVue from '@/layouts/modals/Inbound.vue'
 import Stats from '@/layouts/modals/Stats.vue'
 import Sessions from '@/layouts/modals/Sessions.vue'
@@ -256,7 +258,7 @@ const modal = ref({
   id: 0,
 })
 
-let delOverlay = ref(new Array<boolean>)
+const { pendingDelete, confirmDelete } = useResourceDelete(inbounds, 'inbounds')
 
 const showModal = (id: number) => {
   modal.value.id = id
@@ -266,41 +268,43 @@ const closeModal = () => {
   modal.value.visible = false
 }
 
-const delInbound = async (id: number) => {
-  const index = inbounds.value.findIndex(i => i.id == id)
-  const tag = inbounds.value[index].tag
-
-  const success = await Data().save("inbounds", "del", tag)
-  if (success) delOverlay.value[index] = false
-}
-
 const toggling = ref<Record<number, boolean>>({})
 
+// A poll may have removed the source while its older full read was in flight.
+const actionSource = async (id: number) => {
+  const full = await Data().loadInbound(id)
+  if (full && inbounds.value.some(row => row.id === id && row.tag === full.tag)) return full
+}
+
 const toggleEnable = async (item: Inbound, val: boolean) => {
-  if ((item.enable !== false) === val) return
+  if ((item.enable !== false) === val || toggling.value[item.id]) return
   toggling.value = { ...toggling.value, [item.id]: true }
-  const full = (await Data().loadInbounds([item.id]))[0]
-  if (full?.id) {
-    full.enable = val
-    await Data().save("inbounds", "edit", full)
+  try {
+    const full = await actionSource(item.id)
+    if (!full) return resourceUnavailable()
+    await Data().save("inbounds", "edit", { ...full, enable: val })
+  } finally {
+    toggling.value = { ...toggling.value, [item.id]: false }
   }
-  toggling.value = { ...toggling.value, [item.id]: false }
 }
 
 let cloneLoading = ref(false)
 
 const clone = async (id: number) => {
+  if (cloneLoading.value) return
   cloneLoading.value = true
-  const inboundArray = await Data().loadInbounds([id])
-  const inbound = inboundArray[0]
-  let newTag = inbound.type + "-" + RandomUtil.randomSeq(3)
-  const newInbound = createInbound(inbound.type, { ...inbound,
-    id: 0,
-    tag: newTag,
-    listen_port: RandomUtil.randomIntRange(10000, 60000),
-  })
-  await Data().save("inbounds", "new", newInbound)
-  cloneLoading.value = false
+  try {
+    const inbound = await actionSource(id)
+    if (!inbound) return resourceUnavailable()
+    const newInbound = createInbound(inbound.type, { ...inbound,
+      id: 0,
+      tag: inbound.type + "-" + RandomUtil.randomSeq(3),
+      listen_port: RandomUtil.randomIntRange(10000, 60000),
+    })
+    await Data().save("inbounds", "new", newInbound)
+  } finally {
+    cloneLoading.value = false
+  }
 }
 
 const stats = ref({

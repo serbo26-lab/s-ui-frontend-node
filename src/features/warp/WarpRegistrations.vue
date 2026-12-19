@@ -17,11 +17,31 @@
     >
       {{ $t('warp.pending') }}
     </v-alert>
+    <v-alert
+      v-if="resumeTime"
+      class="mt-3"
+      density="compact"
+      variant="tonal"
+      type="warning"
+    >
+      {{ t('warp.resumeAfter', { time: resumeTime }) }}
+    </v-alert>
+    <v-alert
+      v-if="failed || loadError"
+      type="warning"
+      class="mt-3"
+      density="compact"
+      variant="tonal"
+    >
+      {{ $t('warp.statusUnavailable') }}
+    </v-alert>
     <v-btn
       v-if="failed || loadError"
+      class="mt-2"
+      :disabled="refreshing || requesting"
       @click="reload"
     >
-      {{ $t('nodes.retry') }}
+      {{ $t('warp.refreshStatus') }}
     </v-btn>
     <template
       v-for="id in ids"
@@ -114,6 +134,42 @@
       </v-card-actions>
     </v-card>
   </v-dialog>
+  <v-dialog
+    :model-value="!!confirmation"
+    max-width="480"
+    scrollable
+    @update:model-value="confirmation = undefined"
+  >
+    <v-card
+      v-if="confirmation"
+      rounded="lg"
+    >
+      <v-card-title>{{ $t('nodes.retry') }} WARP</v-card-title>
+      <v-card-text class="text-break">
+        {{ t('warp.retrySummary', { profile: title(confirmation.id), total: confirmation.slots.length, unknown: confirmation.unknown }) }}
+        <v-alert
+          class="mt-3"
+          type="warning"
+          variant="tonal"
+        >
+          {{ $t('warp.errors.uncertain') }}
+        </v-alert>
+      </v-card-text>
+      <v-card-actions>
+        <v-spacer />
+        <v-btn @click="confirmation = undefined">
+          {{ $t('actions.close') }}
+        </v-btn>
+        <v-btn
+          color="warning"
+          :disabled="busy(confirmation.id)"
+          @click="confirmRetry"
+        >
+          {{ $t('nodes.retry') }}
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
 </template>
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue'
@@ -122,16 +178,19 @@ import HttpUtils from '@/plugins/httputil'
 import { useIPControl } from '@/features/antiabuse/state'
 import { effectiveLimit } from '@/features/antiabuse/types'
 import type { Client } from '@/types/clients'
-import { post, useProfiles } from './api'
+import { register, registrationPending, useProfiles } from './api'
 import type { Entry, Status } from './types'
 
 const props = defineProps<{ client: Client }>()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const control = useIPControl()
 const { profiles, failed, load } = useProfiles()
 const status = ref<Status>()
+const retryDeadline = ref<number>()
 const loadError = ref(false)
-const requesting = ref(false)
+const refreshing = ref(false)
+const requesting = computed(() => !!props.client.id && registrationPending(props.client.id))
+const confirmation = ref<ReturnType<typeof retryPlan>>()
 const detail = ref<Record<string, unknown>>()
 const heading = ref('')
 const fieldLabels = computed<Record<string, string>>(() => ({
@@ -155,8 +214,18 @@ const pending = computed(() => {
 })
 const entries = (id: number) => status.value?.entries.filter(row => row.profile_id === id) ?? []
 const title = (id: number) => profiles.value.find(p => p.id === id)?.tag ?? 'WARP #' + id
-const busy = (id: number) => requesting.value || pending.value || status.value?.busy.includes(id)
+const busy = (id: number) => requesting.value || refreshing.value || failed.value || loadError.value ||
+  pending.value || !status.value?.assigned.includes(id) || status.value.busy.includes(id)
+const resumeTime = computed(() => {
+  const deadline = retryDeadline.value
+  if (!deadline) return ''
+  // Round up to seconds so the displayed time never precedes Retry-After.
+  const resume = new Date(Math.ceil(deadline / 1000) * 1000)
+  const tags: Record<string, string> = { zhHans: 'zh-Hans', zhHant: 'zh-Hant' }
+  return resume.toLocaleString(tags[locale.value] ?? locale.value, { dateStyle: 'medium', timeStyle: 'long' })
+})
 function state(row: Entry) {
+  if (row.error === 'registration' && row.uncertain) return t('warp.errors.uncertain')
   if (row.error) return t(row.error === 'rate_limited' ? 'warp.errors.rate_limited' : 'warp.errors.registration')
   return t(row.published ? 'warp.published' : 'warp.kept')
 }
@@ -172,34 +241,81 @@ function reset() {
   generation++
   clearTimeout(timer)
   hide()
+  confirmation.value = undefined
+  loadError.value = false
+  refreshing.value = false
   status.value = undefined
+  retryDeadline.value = undefined
+}
+function waitForResume() {
+  const remaining = (retryDeadline.value ?? 0) - Date.now()
+  if (remaining > 0) {
+    // Browser timers accept a signed 32-bit delay. Recheck the clock after a long wait.
+    timer = setTimeout(waitForResume, Math.min(remaining, 2_147_483_647))
+    return
+  }
+  retryDeadline.value = undefined
+  void refresh()
+}
+function scheduleRefresh(result: Status) {
+  const until = result.retry_after
+  retryDeadline.value = until && Number.isSafeInteger(until) && until > Date.now() &&
+    !Number.isNaN(new Date(until).getTime()) ? until : undefined
+  if (result.busy.length) timer = setTimeout(refresh, 1500)
+  else if (retryDeadline.value) waitForResume()
 }
 async function refresh() {
   const client = props.client.id
-  if (!client) return
+  if (!client || requesting.value) return
   const current = ++generation
   clearTimeout(timer)
-  const msg = await HttpUtils.get<Status>('api/warp/status', { client })
+  refreshing.value = true
+  const msg = await HttpUtils.get<Status>('api/warp/status', { client }).catch(() => undefined)
   if (current !== generation) return
-  loadError.value = !msg.success
-  if (!msg.success) return
-  status.value = msg.obj
-  if (msg.obj.busy.length) timer = setTimeout(refresh, 1500)
+  refreshing.value = false
+  const result = msg?.success && msg.obj
+  if (!result || !Array.isArray(result.entries) || !Array.isArray(result.assigned) || !Array.isArray(result.busy)) {
+    loadError.value = true
+    confirmation.value = undefined
+    if (retryDeadline.value && retryDeadline.value > Date.now()) waitForResume()
+    else retryDeadline.value = undefined
+    return
+  }
+  loadError.value = false
+  status.value = result
+  scheduleRefresh(result)
+  const target = confirmation.value
+  if (target && (busy(target.id) || !samePlan(target))) confirmation.value = undefined
 }
 function reload() {
-  void load()
+  if (refreshing.value || requesting.value) return
+  if (failed.value) void load()
   void refresh()
 }
-async function request(profile: number, manual: boolean) {
-  if (busy(profile)) return
-  requesting.value = true
+function retryPlan(id: number) {
+  const slots = entries(id).filter(e => e.error).map(e => ({ number: e.number, uncertain: !!e.uncertain, revision: e.revision }))
+  return { id, slots, unknown: slots.filter(e => e.uncertain).length }
+}
+function samePlan(target: ReturnType<typeof retryPlan>) {
+  const { slots } = retryPlan(target.id)
+  return slots.length === target.slots.length && slots.every((e, i) =>
+    e.number === target.slots[i].number && e.uncertain === target.slots[i].uncertain && e.revision === target.slots[i].revision)
+}
+function request(profile: number, manual: boolean) {
   const client = props.client.id
-  try {
-    await post('register', { client, profile, manual })
-    if (client === props.client.id && status.value) await refresh()
-  } finally {
-    requesting.value = false
-  }
+  if (!client || confirmation.value || busy(profile)) return
+  if (manual) return register(client, profile, { manual: true })
+  const plan = retryPlan(profile)
+  if (!plan.slots.length) return
+  if (plan.unknown) confirmation.value = plan
+  else void register(client, profile, { manual: false, retryPlan: plan.slots })
+}
+function confirmRetry() {
+  const client = props.client.id
+  const target = confirmation.value
+  if (!client || !target || busy(target.id)) return
+  confirmation.value = undefined
+  void register(client, target.id, { manual: false, retryPlan: target.slots })
 }
 async function reveal(row: Entry) {
   const current = ++revealId
@@ -210,6 +326,11 @@ async function reveal(row: Entry) {
   heading.value = title(row.profile_id) + ' #' + row.number
   detail.value = msg.obj
 }
-watch(() => props.client.id, () => { reset(); void refresh() }, { immediate: true })
+// Reconcile only the open client, including after a POST started by a previous card.
+watch([() => props.client.id, requesting], ([client, posting], [previous]) => {
+  if (client !== previous) reset()
+  if (posting) clearTimeout(timer)
+  else void refresh()
+}, { immediate: true })
 onUnmounted(reset)
 </script>

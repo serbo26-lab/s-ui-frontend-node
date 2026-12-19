@@ -13,7 +13,10 @@
         />
       </v-card-title>
       <v-divider />
-      <v-card-text style="padding: 0 16px; overflow-y: scroll;">
+      <v-card-text
+        :inert="saving || loading"
+        style="padding: 0 16px; overflow-y: scroll;"
+      >
         <v-row>
           <v-col
             cols="12"
@@ -96,7 +99,7 @@
         <v-btn
           color="primary"
           variant="tonal"
-          :loading="loading"
+          :loading="loading || saving"
           @click="saveChanges"
         >
           {{ $t('actions.save') }}
@@ -107,6 +110,8 @@
 </template>
 
 <script lang="ts">
+import { useDialogRead } from '@/composables/useDialogRead'
+import { useDialogSave } from '@/composables/useDialogSave'
 import { PropType } from 'vue'
 import { EpTypes, createEndpoint } from '@/types/endpoints'
 import DocLink from '@/components/DocLink.vue'
@@ -133,12 +138,12 @@ export default {
     tags: { type: Array as PropType<string[]>, default: () => [] },
   },
   emits: ['close'],
+  setup(props) { return { ...useDialogSave(props), ...useDialogRead(props) } },
   data() {
     return {
       endpoint: createEndpoint("wireguard",{ "tag": "" }),
       title: "add",
       tab: "t1",
-      loading: false,
       epTypes: EpTypes,
       // openvpn-server listens rather than dials, so it takes no dialer options.
       NoDial: [EpTypes.OpenVPNServer],
@@ -179,7 +184,8 @@ export default {
       let prevConfig = {}
       switch (this.endpoint.type) {
         case EpTypes.Wireguard: {
-          const wgKeys = (await this.genWgKey())
+          const wgKeys = await this.genWgKey()
+          if (!wgKeys) return
           const randomIPoctet = RandomUtil.randomIntRange(1, 255)
           prevConfig = {
             tag: tag,
@@ -217,7 +223,6 @@ export default {
       this.endpoint = createEndpoint(this.endpoint.type, prevConfig)
     },
     closeModal() {
-      this.updateData(0) // reset
       this.$emit('close')
     },
     // Drops empty strings, empty lists and objects left empty by the above,
@@ -234,7 +239,7 @@ export default {
       }
     },
     async saveChanges() {
-      if (!this.$props.visible) return
+      if (!this.visible || this.saving || this.loading) return
       
       // check duplicate tag
       const isDuplicatedTag = Data().checkTag("endpoint",this.endpoint.id, this.endpoint.tag)
@@ -249,16 +254,11 @@ export default {
         if (Object.keys(this.endpoint.tls).length == 0) delete this.endpoint.tls
       }
 
-      // save data
-      this.loading = true
-      const success = await Data().save("endpoints", this.$props.id == 0 ? "new" : "edit", this.endpoint)
-      if (success) this.closeModal()
-      this.loading = false
+      await this.saveDialog(() => Data().save("endpoints", this.$props.id == 0 ? "new" : "edit", this.endpoint), this.closeModal)
     },
     async genWgKey(){
-      this.loading = true
-      const msg = await HttpUtils.get<string[]>('api/keypairs', { k: "wireguard" })
-      this.loading = false
+      const msg = await this.readDialog(() => HttpUtils.get<string[]>('api/keypairs', { k: "wireguard" }))
+      if (!msg) return
       let result = { private_key: "", public_key: "" }
       if (msg.success) {
         msg.obj.forEach(line => {
@@ -277,33 +277,29 @@ export default {
       return result
     },
     async newWgKey(){
-      this.loading = true
       const newKeys = await this.genWgKey()
+      if (!newKeys?.private_key || !newKeys.public_key) return
       this.endpoint.private_key = newKeys.private_key
       if (!this.endpoint.ext) this.endpoint.ext = {keys: []}
       this.endpoint.ext.public_key = newKeys.public_key
-      this.loading = false
     },
     async getWgPubKey(private_key: string) {
       if (!this.endpoint.ext) this.endpoint.ext = {keys: []}
-      this.loading = true
-      const msg = await HttpUtils.get<string[]>('api/keypairs', { k: "wireguard", o: private_key })
-      if (msg.success) {
+      const msg = await this.readDialog(() => HttpUtils.get<string[]>('api/keypairs', { k: "wireguard", o: private_key }))
+      if (msg?.success && this.endpoint.private_key === private_key) {
         this.endpoint.ext.public_key = msg.obj[0]
       }
-      this.loading = false
     },
     async addWgPeer(){
       if (this.endpoint.type != EpTypes.Wireguard) return
-      this.loading = true
       const newKeys = await this.genWgKey()
+      if (!newKeys?.private_key || !newKeys.public_key) return
       if (!this.endpoint.ext) this.endpoint.ext = {keys: []}
       this.endpoint.ext.keys.push(newKeys)
       this.endpoint.peers.push({
         public_key: newKeys.public_key,
         allowed_ips: [this.findFreeIP()]
       })
-      this.loading = false
     },
     findFreeIP(): string{
       const peerAllowedIPs = this.endpoint.peers.map((peer: { allowed_ips?: string[] }) => peer.allowed_ips).flat()
@@ -319,13 +315,12 @@ export default {
       this.endpoint.peers.splice(index, 1)
     },
     async refreshWgPeerKey(index: number) {
-      this.loading = true
       const newKeys = await this.genWgKey()
+      if (!newKeys?.private_key || !newKeys.public_key) return
       if (!this.endpoint.ext) this.endpoint.ext = {keys: []}
       const indexKeys = this.endpoint.ext.keys.findIndex((key: { public_key: string }) => key.public_key == this.endpoint.peers[index].public_key)
       this.endpoint.ext.keys[indexKeys == -1 ? this.endpoint.ext.keys.length : indexKeys] = newKeys
       this.endpoint.peers[index].public_key = newKeys.public_key
-      this.loading = false
     },
   }
 }

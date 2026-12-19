@@ -27,7 +27,7 @@
   </v-row>
   <v-row class="nodes-object-grid nodes-objects nodes-service">
     <v-col
-      v-for="(item, index) in <any[]>services"
+      v-for="item in <any[]>services"
       :key="item.tag"
       cols="12"
       sm="4"
@@ -84,7 +84,7 @@
             icon="mdi-file-remove"
             style="margin-inline-start:0;"
             color="warning"
-            @click="delOverlay[index] = true"
+            @click="pendingDelete = item"
           >
             <v-icon />
             <v-tooltip
@@ -94,9 +94,10 @@
             />
           </v-btn>
           <v-overlay
-            v-model="delOverlay[index]"
+            :model-value="pendingDelete === item"
             contained
             class="align-center justify-center"
+            @update:model-value="pendingDelete = $event ? item : undefined"
           >
             <v-card
               :title="$t('actions.del')"
@@ -108,14 +109,14 @@
                 <v-btn
                   color="error"
                   variant="outlined"
-                  @click="delSrv(item.id)"
+                  @click="confirmDelete(item)"
                 >
                   {{ $t('yes') }}
                 </v-btn>
                 <v-btn
                   color="success"
                   variant="outlined"
-                  @click="delOverlay[index] = false"
+                  @click="pendingDelete = undefined"
                 >
                   {{ $t('no') }}
                 </v-btn>
@@ -130,6 +131,7 @@
 
 <script lang="ts" setup>
 import Data from '@/store/modules/data'
+import { openResourceEditor, useResourceDelete } from './resourceEditor'
 import { Srv } from '@/types/services'
 import { tls } from '@/types/tls'
 import { computed, ref } from 'vue'
@@ -163,23 +165,13 @@ const modal = ref({
   data: "",
 })
 
-let delOverlay = ref(new Array<boolean>)
+const { pendingDelete, confirmDelete } = useResourceDelete(services, 'services')
 
 const showModal = (id: number) => {
-  modal.value.id = id
-  modal.value.data = id == 0 ? '' : JSON.stringify(services.value.findLast(o => o.id == id))
-  modal.value.visible = true
+  openResourceEditor(modal.value, services.value, id)
 }
 
 const closeModal = () => {
   modal.value.visible = false
-}
-
-const delSrv = async (id: number) => {
-  const index = services.value.findIndex(i => i.id == id)
-  const tag = services.value[index].tag
-
-  const success = await Data().save("services", "del", tag)
-  if (success) delOverlay.value[index] = false
 }
 </script>

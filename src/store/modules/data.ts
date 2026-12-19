@@ -1,6 +1,6 @@
 import HttpUtils from '@/plugins/httputil'
 import { clientConflict, clientWrite } from '@/plugins/clientSave'
-import { savedData, type SaveResult } from '@/plugins/saveResponse'
+import { deleteIfCurrent, resourceConflict, savedData, type SaveResult } from '@/plugins/saveResponse'
 import { defineStore } from 'pinia'
 import { push } from 'notivue'
 import { i18n } from '@/locales'
@@ -12,6 +12,16 @@ import { Endpoint } from '@/types/endpoints'
 import { Config } from '@/types/config'
 import { tls } from '@/types/tls'
 import { isProjectRelease } from '@/config/project'
+
+function notifySave(object: string, action: string) {
+  const actionName = action === deleteIfCurrent ? 'del' : action
+  const objectName = ['tls', 'config'].includes(object) ? object : object.slice(0, -1)
+  push.success({
+    title: i18n.global.t('success'),
+    duration: 5000,
+    message: i18n.global.t('actions.' + actionName) + " " + i18n.global.t('objects.' + objectName)
+  })
+}
 
 // Online tags, by kind. The backend marks each list `omitempty`, so a poll
 // with nobody online answers with {} rather than three empty lists. Every
@@ -126,6 +136,9 @@ const Data = defineStore('Data', {
       this.update = msg.success && msg.obj?.hasUpdate && isProjectRelease(msg.obj.url) ? msg.obj : null
     },
     setNewData(data: LoadedData) {
+      // Both a full read and a partial write reply supersede earlier reads.
+      // Polls carrying only runtime status do not change this snapshot.
+      this.loadEpoch++
       // A partial save response cannot replace a missing full read.
       if (!this.refreshPending) this.lastLoad = Math.floor(Date.now() / 1000)
       if (data.subURI) this.subURI = data.subURI
@@ -145,11 +158,16 @@ const Data = defineStore('Data', {
     },
     async loadInbounds(ids: number[]): Promise<Inbound[]> {
       const options = ids.length > 0 ? {id: ids.join(",")} : {}
-      const msg = await HttpUtils.get<{ inbounds: Inbound[] }>('api/inbounds', options)
-      if(msg.success) {
-        return msg.obj.inbounds
-      }
-      return <Inbound[]>[]
+      // A filtered read with no matches serializes the Go slice as null.
+      const msg = await HttpUtils.get<{ inbounds: Inbound[] | null }>('api/inbounds', options, { timeout: 30_000 })
+      const rows = msg.success ? msg.obj?.inbounds : null
+      return Array.isArray(rows) ? rows : []
+    },
+    async loadInbound(id: number): Promise<Inbound | undefined> {
+      if (!Number.isSafeInteger(id) || id <= 0) return
+      const rows = await this.loadInbounds([id]).catch(() => undefined)
+      const row = rows?.[0]
+      return row?.id === id && row.type && row.tag ? row : undefined
     },
     async loadClients(id: number): Promise<Client | undefined> {
       if (!Number.isSafeInteger(id) || id <= 0) return
@@ -176,34 +194,30 @@ const Data = defineStore('Data', {
         // write its old config, rules and all, over the stored one (#1374).
         configBase: object === 'config' ? configBase ?? this.configStamp : undefined,
       }
+      const epoch = this.loadEpoch
       const msg = await HttpUtils.post<SaveResult<LoadedData>>('api/save', postData)
-      if (!msg.success && msg.msg === clientConflict) {
+      if (!msg.success) {
+        if ([clientConflict, resourceConflict].includes(msg.msg)) {
+          this.invalidateData()
+          await this.loadData().catch(() => undefined)
+        } else if (object === 'config') {
+          // A refused config write can mean the page is stale.
+          this.invalidateData()
+        }
+        return false
+      }
+      const updated = savedData(msg)
+      if (updated) notifySave(object, action)
+      if (!updated || epoch !== this.loadEpoch) {
+        // A missing or late partial reply cannot safely update the list.
+        // Another save or poll may already show a different row under the
+        // same tag. Reconcile without replaying the committed write.
         this.invalidateData()
         await this.loadData().catch(() => undefined)
+        return true
       }
-      if (!msg.success && object === 'config') {
-        // Refused, most likely as stale: fetch everything on the next poll.
-        this.invalidateData()
-      }
-      if (msg.success) {
-        // A poll started before the write may still return the old row.
-        this.loadEpoch++
-        const updated = savedData(msg)
-        if (!updated) {
-          this.invalidateData()
-          // The next poll also requests the full panel if this read fails.
-          await this.loadData().catch(() => undefined)
-          return true
-        }
-        const objectName = ['tls', 'config'].includes(object) ? object : object.substring(0, object.length - 1)
-        push.success({
-          title: i18n.global.t('success'),
-          duration: 5000,
-          message: i18n.global.t('actions.' + action) + " " + i18n.global.t('objects.' + objectName)
-        })
-        this.setNewData(updated)
-      }
-      return msg.success
+      this.setNewData(updated)
+      return true
     },
     // Check duplicate client name
     checkClientName (id: number, newName: string): boolean {

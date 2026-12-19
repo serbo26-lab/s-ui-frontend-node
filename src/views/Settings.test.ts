@@ -43,7 +43,7 @@ it('reads committed settings immediately and uses the returned values as the nex
   Data().lastLoad = 55
   await submit('127.0.0.1')
   expect(Data().lastLoad).toBe(0)
-  expect(get).toHaveBeenNthCalledWith(2, 'api/settings')
+  expect(get).toHaveBeenNthCalledWith(2, 'api/settings', { editor: 1 }, { headers: { 'Cache-Control': 'no-cache' } })
   expect(listen().props('modelValue')).toBe('127.0.0.1')
   expect(post).toHaveBeenCalledTimes(1)
   await submit('localhost')
@@ -69,5 +69,36 @@ it.each(['offline', 'incomplete'])('offers only a GET retry after an %s settings
   expect(post).toHaveBeenCalledTimes(1)
   expect(action().text()).toBe(i18n.global.t('actions.save'))
   expect(action().props('disabled')).toBe(true)
+  wrapper.unmount()
+})
+
+function editor(snapshot: typeof initial, stamp: string) {
+  const settingsBase = Object.fromEntries(Object.keys(snapshot.obj).map(key => [key, key + stamp]))
+  return { ...snapshot, obj: { settings: { ...snapshot.obj }, settingsBase } }
+}
+
+it('keeps stale settings until explicit reload and submits only the original stamps of the changed fields', async () => {
+  const get = vi.spyOn(HttpUtils, 'get').mockResolvedValueOnce(editor(initial, '-first'))
+    .mockResolvedValueOnce(editor(refreshed, '-second'))
+  const post = vi.spyOn(HttpUtils, 'post').mockResolvedValueOnce({ success: false, msg: 'settings_conflict', obj: null })
+    .mockResolvedValue(editor(initial, '-third'))
+  const { wrapper, submit, listen, action } = await form()
+  await submit('localhost')
+  expect(post).toHaveBeenCalledWith('api/save', {
+    object: 'settings', action: 'set', data: JSON.stringify({ webListen: 'localhost' }),
+    settingsBase: JSON.stringify({ webListen: 'webListen-first' }),
+  })
+  expect(listen().props('modelValue')).toBe('localhost')
+  expect(action().props('disabled')).toBe(true)
+  await action().trigger('click')
+  expect(post).toHaveBeenCalledTimes(1)
+  expect(get).toHaveBeenCalledTimes(1)
+  wrapper.getComponent({ name: 'ConfigConflict' }).vm.$emit('reload')
+  await flushPromises()
+  expect(listen().props('modelValue')).toBe('127.0.0.1')
+  await submit('localhost')
+  expect(post).toHaveBeenLastCalledWith('api/save', expect.objectContaining({ settingsBase: JSON.stringify({ webListen: 'webListen-second' }) }))
+  await submit('localhost')
+  expect(post).toHaveBeenLastCalledWith('api/save', expect.objectContaining({ settingsBase: JSON.stringify({ webListen: 'webListen-third' }) }))
   wrapper.unmount()
 })

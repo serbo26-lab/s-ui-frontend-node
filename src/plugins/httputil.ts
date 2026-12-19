@@ -1,6 +1,6 @@
 import api from './api'
 import { clientConflict } from './clientSave'
-import { savedRefreshRequired } from './saveResponse'
+import { resourceConflict, savedRefreshRequired, settingsConflict } from './saveResponse'
 import { i18n } from '@/locales'
 import router from '@/router'
 import { push } from 'notivue'
@@ -125,6 +125,18 @@ function isMsg(obj: unknown): obj is Msg {
   return Object.hasOwn(obj as object,'success') && Object.hasOwn(obj as object,'msg') && Object.hasOwn(obj as object, 'obj')
 }
 
+// Settings use a dedicated conflict panel. Lists notify and refresh on conflict.
+function saveConflict<T>(url: string, response: RequestError['response']): Msg<T> | undefined {
+  if (url !== 'api/save' || response?.status !== 412) return
+  const reason = response.data?.msg
+  if (reason === settingsConflict) return _objectlessMsg<T>(false, reason)
+  if (reason === clientConflict || reason === resourceConflict) {
+    const key = reason === clientConflict ? 'client.conflict' : 'error.resourceConflict'
+    push.error({ message: i18n.global.t(key), duration: 10000 })
+    return _objectlessMsg<T>(false, reason)
+  }
+}
+
 const HttpUtils = {
   async get<T = unknown>(url: string, data: object = {}, options: object = {}): Promise<Msg<T>> {
     let msg: Msg<T>
@@ -157,11 +169,8 @@ const HttpUtils = {
           msg.msg = loginError(msg.msg)
         }
     } catch (e: unknown) {
-        const response = (e as RequestError)?.response
-        if (url === 'api/save' && response?.status === 412 && response.data?.msg === clientConflict) {
-            push.error({ message: i18n.global.t('client.conflict'), duration: 10000 })
-            return _objectlessMsg<T>(false, clientConflict)
-        }
+        const conflict = saveConflict<T>(url, (e as RequestError)?.response)
+        if (conflict) return conflict
         if (axios.isCancel(e)) {
             return _objectlessMsg<T>(false, "")
         }

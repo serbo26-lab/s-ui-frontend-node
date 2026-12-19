@@ -8,7 +8,10 @@
         {{ $t('actions.editbulk') }}
       </v-card-title>
       <v-divider />
-      <v-card-text style="padding: 0 16px; overflow-y: scroll;">
+      <v-card-text
+        :inert="saving"
+        style="padding: 0 16px; overflow-y: scroll;"
+      >
         <v-container style="padding: 0;">
           <v-card
             :subtitle="$t('actions.action')"
@@ -110,7 +113,7 @@
         <v-btn
           color="primary"
           variant="tonal"
-          :loading="loading"
+          :loading="saving"
           :disabled="selectedClients.model != 'all' && selectedClients.values.length == 0"
           @click="saveChanges"
         >
@@ -122,6 +125,7 @@
 </template>
 
 <script lang="ts">
+import { useDialogSave } from '@/composables/useDialogSave'
 import Users from '@/components/Users.vue'
 import { i18n } from '@/locales'
 import Data from '@/store/modules/data';
@@ -144,10 +148,10 @@ export default {
     inboundTags: { type: Array as PropType<InboundTag[]>, required: true },
   },
   emits: ['close'],
+  setup(props) { return useDialogSave(props) },
   data() {
     return {
       snapshot: [] as Client[],
-      loading: false,
       actionMode: 'change_limits',
       actionModes: [
         { title: i18n.global.t('bulk.changeLimits'), value: 'change_limits' },
@@ -206,8 +210,7 @@ export default {
       }
     },
     async saveChanges() {
-      if (this.loading || !this.visible) return
-      this.loading = true
+      if (this.saving || !this.visible) return
       // Deep copies. getTargetClients returns the store's own objects, so the
       // edits below were applied to the live list the moment they were typed:
       // a cancelled dialog, or a save that failed, left the table showing
@@ -245,17 +248,10 @@ export default {
         case 'remove_nodes':
           targetClients.forEach((c: Client) => setDirectNodeIDs(c, directNodeIDs(c).filter(id => !this.editData.inboundTags.includes(id))))
           break
-        case 'delete_bulk': {
-          const success = await Data().save("clients", "delbulk", targetClients)
-          if (success) this.closeModal()
-          this.loading = false
-          return
-        }
       }
-      const payload = targetClients.map(client => clientPayload(client))
-      const success = await Data().save("clients", 'editbulk', payload)
-      if (success) this.closeModal()
-      this.loading = false
+      const deleting = this.actionMode === 'delete_bulk'
+      const payload = deleting ? targetClients : targetClients.map(client => clientPayload(client))
+      await this.saveDialog(() => Data().save("clients", deleting ? 'delbulk' : 'editbulk', payload), this.closeModal)
     },
   },
 }

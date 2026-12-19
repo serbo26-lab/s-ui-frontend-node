@@ -485,6 +485,7 @@ import { useClientView } from '@/themes/nodes/clientView'
 import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
 import IPControlDialog from '@/features/antiabuse/components/IPControlDialog.vue'
 import Data from '@/store/modules/data'
+import { resourceUnavailable } from './resourceEditor'
 import ClientModal from '@/layouts/modals/Client.vue'
 import ClientAddBulk from '@/layouts/modals/ClientAddBulk.vue'
 import ClientEditBulk from '@/layouts/modals/ClientEditBulk.vue'
@@ -611,8 +612,9 @@ const toggleEnable = async (item: ClientRow, val: boolean) => {
   if (item.enable === val || toggling.value[item.id]) return
   toggling.value = { ...toggling.value, [item.id]: true }
   try {
-    const full = await Data().loadClients(item.id)
-    if (full) await Data().save("clients", "edit", clientPayload({ ...full, enable: val, editRevision: item.editRevision }))
+    const full = await Data().loadClients(item.id).catch(() => undefined)
+    if (!full) return resourceUnavailable()
+    await Data().save("clients", "edit", clientPayload({ ...full, enable: val, editRevision: item.editRevision }))
   } finally {
     toggling.value = { ...toggling.value, [item.id]: false }
   }

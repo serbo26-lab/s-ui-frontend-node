@@ -6,7 +6,7 @@
   >
     <v-card
       class="rounded-lg"
-      :loading="loading"
+      :loading="loading || saving"
     >
       <v-card-title class="d-flex align-center">
         {{ $t('actions.' + title) + " " + $t('objects.inbound') }}
@@ -23,7 +23,22 @@
         width="95%"
         type="card, text, divider, list-item-two-line"
       />
-      <v-card-text style="padding: 0 16px; overflow-y: scroll;">
+      <v-card-text v-if="loadFailed">
+        <v-alert type="error">
+          {{ $t('error.resourceUnavailable') }}
+          <v-btn
+            variant="text"
+            @click="loadData(id)"
+          >
+            {{ $t('nodes.retry') }}
+          </v-btn>
+        </v-alert>
+      </v-card-text>
+      <v-card-text
+        v-else
+        :inert="saving"
+        style="padding: 0 16px; overflow-y: scroll;"
+      >
         <v-container
           style="padding: 0;"
           :hidden="loading"
@@ -223,8 +238,8 @@
         <v-btn
           color="primary"
           variant="tonal"
-          :loading="loading"
-          :disabled="!validate"
+          :loading="loading || saving"
+          :disabled="loading || loadFailed || !validate"
           @click="saveChanges"
         >
           {{ $t('actions.save') }}
@@ -235,6 +250,7 @@
 </template>
 
 <script lang="ts">
+import { useDialogSave } from '@/composables/useDialogSave'
 import { PropType } from 'vue'
 import { InTypes, createInbound, Addr, ShadowTLS } from '@/types/inbounds'
 import { tls } from '@/types/tls'
@@ -275,11 +291,14 @@ export default {
     tlsConfigs: { type: Array as PropType<tls[]>, default: () => [] },
   },
   emits: ['close'],
+  setup(props) { return useDialogSave(props) },
   data() {
     return {
       inbound: createInbound("direct",{ id:0, "tag": "" }),
       title: "add",
       loading: false,
+      loadFailed: false,
+      readGeneration: 0,
       side: "s",
       inTypes: InTypes,
       inboundWithUsers: ['mixed', 'socks', 'http', 'shadowsocks', 'vmess', 'trojan', 'naive', 'hysteria', 'shadowtls', 'tuic', 'hysteria2', 'vless', 'anytls', 'snell'],
@@ -327,6 +346,9 @@ export default {
     }
   },
   computed: {
+    visibleId(): number | null {
+      return this.visible ? this.id : null
+    },
     validate() {
       if (this.inbound == undefined) return false
       if (this.inbound.tag == "") return false
@@ -347,21 +369,31 @@ export default {
     },
   },
   watch: {
-    visible(newValue) {
-      if (newValue) {
-        this.loading = true
-      }
+    visibleId(id, previous) {
+      this.readGeneration++
+      this.loadFailed = false
+      this.loading = id !== null
+      // An already open dialog has no second after-enter transition.
+      if (id !== null && previous !== null) this.updateData(id)
     },
   },
   methods: {
     async loadData(id: number) {
+      if (!this.visible || id !== this.id) return
+      const current = ++this.readGeneration
       this.loading = true
-      const inboundArray = await Data().loadInbounds([id])
-      this.inbound = inboundArray[0]
+      this.loadFailed = false
+      const inbound = await Data().loadInbound(id)
+      if (current !== this.readGeneration || !this.visible || id !== this.id) return
+      this.loading = false
+      if (!inbound) {
+        this.loadFailed = true
+        return
+      }
+      this.inbound = inbound
       if (this.HasInData.includes(this.inbound.type) && this.inbound.out_json == null) {
         this.inbound.out_json = {}
       }
-      this.loading = false
     },
     updateData(id: number) {
       if (id > 0) {
@@ -413,17 +445,16 @@ export default {
       this.inbound.addrs?.push(<Addr>{ server: location.hostname, server_port: this.inbound.listen_port })
     },
     closeModal() {
+      this.readGeneration++
       this.updateData(0) // reset
       this.$emit('close')
     },
     async saveChanges() {
-      if (!this.$props.visible) return
+      if (!this.visible || this.saving || this.loading || this.loadFailed || this.inbound.id !== this.id || !this.validate) return
       // check duplicate tag
       const isDuplicatedTag = Data().checkTag("inbound", this.inbound.id, this.inbound.tag)
       if (isDuplicatedTag) return
 
-      // save data
-      this.loading = true
       // Persisted clients always carry an id, and in 'client' mode the
       // selection holds ids rather than group names.
       let clientIds: number[] = []
@@ -439,9 +470,7 @@ export default {
             clientIds = this.initUsers.values as number[]
         }
       }
-      const success = await Data().save("inbounds", this.$props.id == 0 ? "new" : "edit", this.inbound, clientIds)
-      if (success) this.closeModal()
-      this.loading = false
+      await this.saveDialog(() => Data().save("inbounds", this.$props.id == 0 ? "new" : "edit", this.inbound, clientIds), this.closeModal)
     },
   }
 }
