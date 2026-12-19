@@ -37,6 +37,7 @@
       "keepalive": "請輸入 1 到 65535 的整數。",
       "reference": "重新整理並檢查設定或節點是否遺失或重複。",
       "busy": "正在註冊或設定已取消指派。請重新整理用戶端。",
+      "retry_changed": "註冊清單已變更，重試要求未加入佇列。請先檢查最新狀態再試一次。",
       "uncertain": "註冊結果不明。請先在 Cloudflare 查看裝置清單，再決定是否重試。重試可能會建立第二部裝置。",
       "registration": "Cloudflare 註冊失敗。請檢查連線並重試。",
       "rate_limited": "已達到 Cloudflare 請求頻率限制。等待結束後將自動繼續註冊。"

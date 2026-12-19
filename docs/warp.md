@@ -71,6 +71,11 @@ even when IP enforcement is off.
 - If the panel identifies unconfirmed registrations, **Retry** opens a
   confirmation dialog. Check the profile, total retries and number of unknown
   results. **Close** cancels the command. Confirm only after checking Cloudflare.
+- Use matching panel and frontend versions and reload older tabs. On **Retry**
+  the panel checks the failed registration numbers and their unknown-result flags
+  against the list reviewed in this tab. If they differ, the panel rejects the
+  request and the tab reloads the status. Review the updated list before trying
+  again. Older tabs and panels do not provide this check.
 - If the status cannot be read, **Add WARP** and **Retry** stay disabled until a
   successful refresh. **Refresh status** only reads the panel. Reopening the tab
   while a command is pending waits for its result before reloading the status.

@@ -37,6 +37,7 @@
       "keepalive": "Use an integer from 1 to 65535.",
       "reference": "Refresh the list and check for missing or duplicate profiles and nodes.",
       "busy": "Registration in progress or profile unassigned. Refresh the client.",
+      "retry_changed": "The registration list changed. No retry was queued. Review the latest status before trying again.",
       "uncertain": "The registration result is unknown. Check your devices with Cloudflare before retrying. Another attempt could create a second device.",
       "registration": "Cloudflare registration failed. Check connectivity and retry.",
       "rate_limited": "Cloudflare rate limit reached. Registrations will resume automatically after the waiting period."

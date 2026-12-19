@@ -146,7 +146,7 @@
     >
       <v-card-title>{{ $t('nodes.retry') }} WARP</v-card-title>
       <v-card-text class="text-break">
-        {{ t('warp.retrySummary', { profile: title(confirmation.id), total: confirmation.total, unknown: confirmation.unknown }) }}
+        {{ t('warp.retrySummary', { profile: title(confirmation.id), total: confirmation.slots.length, unknown: confirmation.unknown }) }}
         <v-alert
           class="mt-3"
           type="warning"
@@ -285,7 +285,7 @@ async function refresh() {
   status.value = result
   scheduleRefresh(result)
   const target = confirmation.value
-  if (target && (busy(target.id) || target.slots !== retryPlan(target.id).slots)) confirmation.value = undefined
+  if (target && (busy(target.id) || !samePlan(target))) confirmation.value = undefined
 }
 function reload() {
   if (refreshing.value || requesting.value) return
@@ -293,31 +293,29 @@ function reload() {
   void refresh()
 }
 function retryPlan(id: number) {
-  const errors = entries(id).filter(e => e.error)
-  return {
-    id, total: errors.length, unknown: errors.filter(e => e.uncertain).length,
-    slots: errors.map(e => e.number + (e.uncertain ? '?' : '')).join(','),
-  }
+  const slots = entries(id).filter(e => e.error).map(e => ({ number: e.number, uncertain: !!e.uncertain }))
+  return { id, slots, unknown: slots.filter(e => e.uncertain).length }
+}
+function samePlan(target: ReturnType<typeof retryPlan>) {
+  const { slots } = retryPlan(target.id)
+  return slots.length === target.slots.length && slots.every((e, i) =>
+    e.number === target.slots[i].number && e.uncertain === target.slots[i].uncertain)
 }
 function request(profile: number, manual: boolean) {
   const client = props.client.id
   if (!client || confirmation.value || busy(profile)) return
-  if (!manual) {
-    const plan = retryPlan(profile)
-    if (!plan.total) return
-    if (plan.unknown) {
-      confirmation.value = plan
-      return
-    }
-  }
-  void register(client, profile, manual)
+  if (manual) return register(client, profile, { manual: true })
+  const plan = retryPlan(profile)
+  if (!plan.slots.length) return
+  if (plan.unknown) confirmation.value = plan
+  else void register(client, profile, { manual: false, retryPlan: plan.slots })
 }
 function confirmRetry() {
   const client = props.client.id
   const target = confirmation.value
   if (!client || !target || busy(target.id)) return
   confirmation.value = undefined
-  void register(client, target.id, false)
+  void register(client, target.id, { manual: false, retryPlan: target.slots })
 }
 async function reveal(row: Entry) {
   const current = ++revealId

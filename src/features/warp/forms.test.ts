@@ -1,4 +1,4 @@
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { i18n, languages } from '@/locales'
@@ -224,6 +224,7 @@ function registrationFixture() {
   const client = createClient({ id: 1, warp_profiles: [1] })
   async function open() {
     const wrapper = mount(WarpRegistrations, { props: { client }, global: globalOptions })
+    onTestFinished(() => { if (wrapper.exists()) wrapper.unmount() })
     await flushPromises()
     const button = (label: string) => wrapper.findAll('button').find(b => b.text() === label)!
     return {
@@ -261,8 +262,27 @@ it('blocks add and retry after an accepted request until the status read succeed
   await retry().trigger('click')
   await flushPromises()
   expect(post).toHaveBeenCalledTimes(2)
-  expect(post).toHaveBeenLastCalledWith('api/warp/register', { client: 1, profile: 1, manual: false }, expect.anything())
-  wrapper.unmount()
+  expect(post).toHaveBeenLastCalledWith('api/warp/register', {
+    client: 1, profile: 1, manual: false, retryPlan: [{ number: 1, uncertain: false }],
+  }, expect.anything())
+})
+
+it('sends the reviewed retry plan and refreshes a stale refusal without silently retrying', async () => {
+  const { open, status, read, post } = registrationFixture()
+  const { wrapper, retry } = await open()
+  // Another panel lost the provider response after this tab saw a definite failure.
+  status.entries[0].uncertain = true
+  post.mockResolvedValueOnce({ success: false, msg: 'warp_retry_changed', obj: null })
+  await retry().trigger('click')
+  await flushPromises()
+  expect(post).toHaveBeenCalledWith('api/warp/register', {
+    client: 1, profile: 1, manual: false, retryPlan: [{ number: 1, uncertain: false }],
+  }, expect.anything())
+  expect(read).toHaveBeenCalledTimes(2)
+  expect(wrapper.text()).toContain(i18n.global.t('warp.errors.uncertain'))
+  await retry().trigger('click')
+  expect(wrapper.find('button[color="warning"]').exists()).toBe(true)
+  expect(post).toHaveBeenCalledTimes(1)
 })
 
 it('keeps a reopened card from sending a second command while the first is in flight', async () => {
@@ -282,7 +302,6 @@ it('keeps a reopened card from sending a second command while the first is in fl
   expect(read).toHaveBeenCalledTimes(2)
   expect(post).toHaveBeenCalledTimes(1)
   expect(next.add().element.disabled).toBe(true)
-  next.wrapper.unmount()
 })
 
 it('ignores a late failure after changing clients and recovers from an empty response', async () => {
@@ -306,7 +325,6 @@ it('ignores a late failure after changing clients and recovers from an empty res
   await flushPromises()
   expect(add().element.disabled).toBe(false)
   expect(post).toHaveBeenLastCalledWith('api/warp/register', { client: 2, profile: 1, manual: true }, expect.anything())
-  wrapper.unmount()
 })
 
 it('asks before retrying uncertain results, counts this profile only and submits just once', async () => {
@@ -333,8 +351,9 @@ it('asks before retrying uncertain results, counts this profile only and submits
   await Promise.all([confirm().trigger('click'), confirm().trigger('click')])
   await flushPromises()
   expect(post).toHaveBeenCalledTimes(1)
-  expect(post).toHaveBeenCalledWith('api/warp/register', { client: 1, profile: 1, manual: false }, expect.anything())
-  wrapper.unmount()
+  expect(post).toHaveBeenCalledWith('api/warp/register', {
+    client: 1, profile: 1, manual: false, retryPlan: [{ number: 1, uncertain: false }, { number: 2, uncertain: true }],
+  }, expect.anything())
 })
 
 it('retains the queue deadline through a failed poll and reads again without resubmitting', async () => {
@@ -359,7 +378,6 @@ it('retains the queue deadline through a failed poll and reads again without res
   expect(post).not.toHaveBeenCalled()
   expect(refresh()).toBeUndefined()
   expect(add().element.disabled).toBe(false)
-  wrapper.unmount()
 })
 
 it('dismisses the retry prompt if the affected slots or client change', async () => {
@@ -383,5 +401,4 @@ it('dismisses the retry prompt if the affected slots or client change', async ()
   await flushPromises()
   expect(visible()).toBe(false)
   expect(post).not.toHaveBeenCalled()
-  wrapper.unmount()
 })
