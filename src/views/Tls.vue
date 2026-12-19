@@ -42,7 +42,7 @@
   </v-row>
   <v-row class="nodes-object-grid nodes-objects nodes-certificate">
     <v-col
-      v-for="item in <any[]>tlsConfigs"
+      v-for="item in tlsConfigs"
       :key="item.id"
       cols="12"
       sm="4"
@@ -56,7 +56,7 @@
         :title="item.name"
       >
         <v-card-subtitle style="margin-top: -15px;">
-          {{ item.server?.server_name?.length>0 ? item.server.server_name : "-" }}
+          {{ item.server?.server_name || "-" }}
         </v-card-subtitle>
         <v-card-text>
           <v-row>
@@ -202,7 +202,7 @@
   </v-row>
   <v-row class="nodes-object-grid nodes-objects nodes-certificate">
     <v-col
-      v-for="item in <any[]>providers"
+      v-for="item in providers"
       :key="item.tag"
       cols="12"
       sm="4"
@@ -222,7 +222,7 @@
           <v-row>
             <v-col>{{ $t('rule.domain') }}</v-col>
             <v-col>
-              <template v-if="item.domain?.length > 0">
+              <template v-if="'domain' in item && item.domain?.length">
                 <v-tooltip
                   activator="parent"
                   dir="ltr"
