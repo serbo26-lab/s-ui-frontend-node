@@ -77,7 +77,7 @@ export function settingsRestartURL(
   const segments = settings.webPath.split('/').filter(Boolean)
   const path = '/' + [...segments, 'settings'].join('/')
   // With the same listener, keep the browser's external scheme and port.
-  if (initial && initial.webDomain === settings.webDomain && initial.webPort === settings.webPort
+  if (initial?.webPort === settings.webPort && initial.webDomain === settings.webDomain
     && tlsEnabled(initial) === tlsEnabled(settings)) {
     return current.origin + path
   }

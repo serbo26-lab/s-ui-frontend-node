@@ -125,6 +125,18 @@ function isMsg(obj: unknown): obj is Msg {
   return Object.hasOwn(obj as object,'success') && Object.hasOwn(obj as object,'msg') && Object.hasOwn(obj as object, 'obj')
 }
 
+// The settings editor shows its own persistent conflict panel. A client
+// conflict uses the existing notification and refreshes the list.
+function saveConflict<T>(url: string, response: RequestError['response']): Msg<T> | undefined {
+  if (url !== 'api/save' || response?.status !== 412) return
+  const reason = response.data?.msg
+  if (reason === settingsConflict) return _objectlessMsg<T>(false, reason)
+  if (reason === clientConflict) {
+    push.error({ message: i18n.global.t('client.conflict'), duration: 10000 })
+    return _objectlessMsg<T>(false, reason)
+  }
+}
+
 const HttpUtils = {
   async get<T = unknown>(url: string, data: object = {}, options: object = {}): Promise<Msg<T>> {
     let msg: Msg<T>
@@ -157,14 +169,8 @@ const HttpUtils = {
           msg.msg = loginError(msg.msg)
         }
     } catch (e: unknown) {
-        const response = (e as RequestError)?.response
-        if (url === 'api/save' && response?.status === 412) {
-            if (response.data?.msg === settingsConflict) return _objectlessMsg<T>(false, settingsConflict)
-            if (response.data?.msg === clientConflict) {
-                push.error({ message: i18n.global.t('client.conflict'), duration: 10000 })
-                return _objectlessMsg<T>(false, clientConflict)
-            }
-        }
+        const conflict = saveConflict<T>(url, (e as RequestError)?.response)
+        if (conflict) return conflict
         if (axios.isCancel(e)) {
             return _objectlessMsg<T>(false, "")
         }
