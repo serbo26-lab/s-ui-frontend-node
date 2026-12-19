@@ -229,7 +229,7 @@
                 inputmode="numeric"
                 :label="$t('setting.trafficAge')"
                 :suffix="$t('date.d')"
-                :error-messages="validTrafficAge ? [] : [$t('setting.trafficAgeInvalid')]"
+                :error-messages="validTrafficAge ? [] : [$t('trafficActions.ageInvalid')]"
                 hide-details="auto"
               />
             </v-col>
@@ -555,7 +555,7 @@ onMounted(loadData)
 const save = async () => {
   if (!ready.value || loading.value || stale.value || !stateChange.value || !validTrafficAge.value) return
   if (settings.value.trafficAge === '0' && oldSettings.value.trafficAge !== '0'
-      && !confirm(i18n.global.t('setting.trafficAgeConfirm'))) return
+      && !confirm(i18n.global.t('trafficActions.ageConfirm'))) return
   loading.value = true
   try {
     // Post only the changed fields so another tab's edits are preserved.

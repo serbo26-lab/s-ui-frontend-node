@@ -56,7 +56,7 @@
       :title="$t('actions.resetTraffic')"
     >
       <v-divider />
-      <v-card-text>{{ $t('actions.resetTrafficConfirm') }}</v-card-text>
+      <v-card-text>{{ $t('trafficActions.resetConfirm') }}</v-card-text>
       <v-card-actions>
         <v-btn
           color="error"

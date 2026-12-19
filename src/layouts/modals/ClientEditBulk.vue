@@ -67,7 +67,7 @@
                 >
                   <v-switch
                     v-model="editData.enable"
-                    :label="$t('bulk.enableEligible')"
+                    :label="$t('trafficActions.enableEligible')"
                     color="primary"
                     hide-details
                   />

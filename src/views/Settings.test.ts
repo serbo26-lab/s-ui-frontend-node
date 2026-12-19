@@ -59,7 +59,7 @@ it('requires explicit consent on each retry and preserves other fields on cancel
   const { wrapper, age, action, submit, listen } = await form()
   age().vm.$emit('update:modelValue', '0')
   await submit('localhost')
-  expect(confirm).toHaveBeenCalledWith(i18n.global.t('setting.trafficAgeConfirm'))
+  expect(confirm).toHaveBeenCalledWith(i18n.global.t('trafficActions.ageConfirm'))
   expect(post).not.toHaveBeenCalled()
   for (let i = 1; i <= 2; i++) {
     expect(listen().props('modelValue')).toBe('localhost')
