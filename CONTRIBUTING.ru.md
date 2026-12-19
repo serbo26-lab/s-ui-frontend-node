@@ -7,8 +7,8 @@
 <!-- /navigation -->
 
 Направляйте изменения интерфейса в
-[s-ui-frontend-node](https://github.com/serbo26-lab/s-ui-frontend-node), а изменения API
-согласовывайте с [бэкендом](https://github.com/serbo26-lab/s-ui-node). Отделяйте разработку
+[s-ui-frontend-node](https://github.com/serbo26-lab/s-ui-frontend-node/blob/main/README.ru.md), а изменения API
+согласовывайте с [бэкендом](https://github.com/serbo26-lab/s-ui-node/blob/main/README.ru.md). Отделяйте разработку
 функций от синхронизации с оригинальным проектом.
 
 <a id="development-environment"></a>
