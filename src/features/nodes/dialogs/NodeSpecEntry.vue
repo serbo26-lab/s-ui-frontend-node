@@ -446,7 +446,7 @@ const props = defineProps<{
   tlsProfiles: NodeTLSProfile[]
   nodeAddress?: string
   nodeDomain?: string
-  nodeIP?: string
+  nodeIp?: string
   detourTargets?: { title: string; value: string }[]
 }>()
 const emit = defineEmits<{ close: []; save: [SpecEntry]; reload: [] }>()
@@ -586,7 +586,7 @@ function handshakeLoops(source: ValueSource | undefined, server: string, port: n
   const target = handshakeTarget(mode, server)
   const local =
     localSource ||
-    [props.nodeDomain, props.nodeAddress, props.nodeIP].some(
+    [props.nodeDomain, props.nodeAddress, props.nodeIp].some(
       (address) => !!address && normalizeRealityHost(address) === normalizeRealityHost(target),
     )
   return realityTargetIsListener(
@@ -595,7 +595,7 @@ function handshakeLoops(source: ValueSource | undefined, server: string, port: n
     port,
     target,
     local,
-    local ? props.nodeIP : undefined,
+    local ? props.nodeIp : undefined,
   )
 }
 

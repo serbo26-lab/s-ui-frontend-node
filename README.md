@@ -15,7 +15,9 @@ before updating a remote node.
 - Nodes: node cards, SSH setup and fingerprint confirmation, server recovery,
   explicit agent updates with rollback, removal and operation status.
 - Templates, domains and TLS: reusable node inbounds, per-node overrides,
-  TLS/REALITY, DNS profiles, domains and certificate status.
+  TLS/REALITY, DNS profiles, domains and certificate status. The override editor
+  checks the node domain against the installed IP to prevent a REALITY
+  handshake from targeting its own listener. A separate TLS port is allowed.
 - Node configuration: a JSON editor for node inbounds, DNS, routing and
   outbounds, with a separate read-only runtime view; IPv4 address pools and
   rotation; optional node website settings.

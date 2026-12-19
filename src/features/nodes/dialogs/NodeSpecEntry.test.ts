@@ -20,7 +20,7 @@ it('disables the current node as a REALITY target at the assigned listener port'
   const wrapper = mount(NodeSpecEntry, {
     props: {
       visible: true, value: entry, nodeOverride: true, tlsProfiles: [],
-      nodeDomain: 'node.example', nodeAddress: 'node.example', nodeIP: '192.0.2.20',
+      nodeDomain: 'node.example', nodeAddress: 'node.example', nodeIp: '192.0.2.20',
     },
     global: {
       plugins: [i18n],
