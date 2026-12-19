@@ -182,7 +182,7 @@ const Data = defineStore('Data', {
         configBase: object === 'config' ? configBase ?? this.configStamp : undefined,
       }
       const msg = await HttpUtils.post<SaveResult<LoadedData>>('api/save', postData)
-      if (!msg.success && (msg.msg === clientConflict || msg.msg === resourceConflict)) {
+      if (!msg.success && [clientConflict, resourceConflict].includes(msg.msg)) {
         this.invalidateData()
         await this.loadData().catch(() => undefined)
       }

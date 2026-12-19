@@ -30,7 +30,7 @@ export function useResourceDelete<T extends object>(
   const pendingDelete = shallowRef<T>()
   watch(rows, () => { pendingDelete.value = undefined }, { flush: 'sync' })
 
-  async function confirmDelete(row: T) {
+  function confirmDelete(row: T) {
     if (pendingDelete.value !== row || !rows.value.includes(row)) return
     pendingDelete.value = undefined
     const id = 'id' in row ? row.id : undefined

@@ -139,6 +139,10 @@ function distinctTag(tag: string, used: Set<string>, suffix: number): string {
   return candidate
 }
 
+function membersConfirmed(checks: number[], groupIndex: number): boolean {
+  return checks.slice(0, groupIndex).every(status => status === 1)
+}
+
 export default {
   props: {
     visible: { type: Boolean, required: true },
@@ -212,19 +216,19 @@ export default {
       const checks = this.outChecks
       const entries = this.outbounds
       const autoGroup = this.addUrlTest
-      const revisions = this.revisions
+      const revisions = autoGroup ? this.revisions : undefined
       this.loading = true
       try {
         for (const [index, outbound] of entries.entries()) {
           if (!this.visible || checks !== this.outChecks) return
           if (checks[index] === 1) continue
           const group = autoGroup && index === entries.length - 1
-          if (group && checks.slice(0, index).some(status => status !== 1)) {
+          if (group && !membersConfirmed(checks, index)) {
             checks[index] = 2
             break
           }
           checks[index] = 3
-          const saved = await this.saveRow(outbound, index, autoGroup ? revisions : undefined, group)
+          const saved = await this.saveRow(outbound, index, revisions, group)
           checks[index] = saved ? 1 : 2
         }
       } finally {

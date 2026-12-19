@@ -385,8 +385,7 @@ const showModal = (id: number) => {
 const clone = (obj: tls) => {
   const source = tlsConfigs.value.find(t => t.id === obj.id)
   if (!source) return resourceUnavailable()
-  const data = <tls>JSON.parse(JSON.stringify(source))
-  data.id = 0
+  const data = { ...source, id: 0 }
   while (tlsConfigs.value.findIndex(t => t.name == data.name) != -1){
     data.name += "-copy"
   }
