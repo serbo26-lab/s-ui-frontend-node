@@ -7,6 +7,8 @@
     "errors": "Resolve these issues before exporting.",
     "changed": "The report has changed. Review it before downloading.",
     "failed": "Unable to export the backup.",
+    "lostNodeAccess": "Node access will be lost. No enabled local inbound.",
+    "additionalClients": "Additional clients losing node access without an enabled local inbound",
     "codes": {
       "extension": "Fork data",
       "client_protocol": "Unsupported client protocol",

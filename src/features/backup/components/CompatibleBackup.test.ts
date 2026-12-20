@@ -56,3 +56,23 @@ it('requires a new review if download returns a changed report', async () => {
   expect(wrapper.text()).toContain(i18n.global.t('backupCompatibility.codes.client_protocol'))
   wrapper.unmount()
 })
+
+it('identifies clients losing their node routes and distinguishes the remaining count', async () => {
+  const field = 'node_access_without_enabled_local_inbound'
+  report.omitted.push(
+    { code: 'extension', table: 'clients', field, id: 27 },
+    { code: 'extension', table: 'clients', field, count: 4 },
+    { code: 'missing_inbound', table: 'clients', field: 'inbounds', id: 20 },
+  )
+  const wrapper = open()
+  await wrapper.find('button').trigger('click')
+  await flushPromises()
+  const rows = wrapper.findAll('tr').map(row => row.text())
+  expect(rows[1]).toContain('#27')
+  expect(rows[1]).toContain(i18n.global.t('backupCompatibility.lostNodeAccess'))
+  expect(rows[2]).toContain(i18n.global.t('backupCompatibility.additionalClients'))
+  expect(rows[2]).toContain('4')
+  expect(rows[3]).toContain('inbounds')
+  expect(wrapper.text()).not.toContain(field)
+  wrapper.unmount()
+})

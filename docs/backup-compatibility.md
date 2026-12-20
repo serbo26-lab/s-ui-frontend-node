@@ -44,6 +44,8 @@ panel terminology is reused through linked translations. The backend owns projec
 validation and snapshot consistency; the frontend does not rewrite configuration,
 credentials or subscriptions.
 
+Before exporting, review the client IDs that will lose node assignments and have no enabled local inbound. The report lists up to 100 IDs and counts any additional affected clients. An assignment can be lost even if the client is currently disabled. External links can still exist. Review the report again if the affected set changes.
+
 ## WARP-AWG
 
 Normal fork backups include [WARP-AWG](warp.md) profiles, assignments, chains and sensitive device credentials. Export for original S-UI omits these tables. Excluding clients also excludes their WARP assignments and credentials.

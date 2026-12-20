@@ -7,6 +7,8 @@
     "errors": "Khắc phục các vấn đề này trước khi xuất.",
     "changed": "Báo cáo đã thay đổi. Hãy xem lại trước khi tải xuống.",
     "failed": "Không thể xuất bản sao lưu.",
+    "lostNodeAccess": "Sẽ mất kết nối qua nút. Không có đầu vào cục bộ đang bật.",
+    "additionalClients": "Các khách hàng khác sẽ mất kết nối qua nút và không có đầu vào cục bộ đang bật",
     "codes": {
       "extension": "Dữ liệu của bản fork",
       "client_protocol": "Giao thức máy khách không được hỗ trợ",
