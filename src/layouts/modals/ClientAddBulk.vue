@@ -71,7 +71,15 @@
                 :items="groups"
                 :label="$t('client.group')"
                 hide-details
-              />
+              >
+                <template #item="{ props: option, item }">
+                  <v-list-item
+                    v-bind="option"
+                    role="option"
+                    :title="groupLabel(item)"
+                  />
+                </template>
+              </v-combobox>
             </v-col>
             <v-col
               cols="12"
@@ -195,6 +203,7 @@
 </template>
 
 <script lang="ts">
+import { groupLabel } from '@/composables/clientGroups'
 import { useDialogSave } from '@/composables/useDialogSave'
 import DatePick from '@/components/DateTime.vue'
 import NodeSelect from '@/features/nodes/components/NodeSelect.vue'
@@ -264,6 +273,7 @@ export default {
     },
   },
   methods: {
+    groupLabel,
     resetData() {
       this.count = 1
       this.clients = []

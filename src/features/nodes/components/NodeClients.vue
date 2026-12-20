@@ -9,6 +9,7 @@
   <v-combobox
     v-model="groups"
     :items="availableGroups"
+    :item-title="groupLabel"
     :label="$t('nodes.groups')"
     :rules="[validGroups]"
     :disabled="saving"
@@ -71,6 +72,7 @@
 </template>
 
 <script setup lang="ts">
+import { groupLabel } from '@/composables/clientGroups'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Data from '@/store/modules/data'
