@@ -24,6 +24,7 @@
           multiple
           chips
           :items="groupNames"
+          :list-props="{ class: 'client-name-list' }"
           :label="$t('client.group')"
           hide-details
         />
@@ -38,6 +39,7 @@
           multiple
           chips
           :items="clientNames"
+          :list-props="{ class: 'client-name-list' }"
           :label="$t('pages.clients')"
           hide-details
         />
@@ -47,6 +49,7 @@
 </template>
 
 <script setup lang="ts">
+import { groupOption } from '@/composables/clientGroups'
 import { computed } from 'vue'
 import { i18n } from '@/locales'
 import { Client } from '@/types/clients'
@@ -75,7 +78,7 @@ const initUsersModels = [
 
 const clientNames = computed(() => props.clients.map(c => { return { title: c.name, value: c.id } }))
 
-const groupNames = computed(() => Array.from(new Set(props.clients.map(c => c.group))))
+const groupNames = computed(() => Array.from(new Set(props.clients.map(c => c.group)), groupOption))
 
 // The two selects put different things in the same list — group names on one
 // side, client ids on the other — so each gets its own view of it.

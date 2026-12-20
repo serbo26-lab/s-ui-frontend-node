@@ -87,10 +87,19 @@
                     <v-combobox
                       v-model="rule.group"
                       :items="groupOptions(index)"
+                      :list-props="{ class: 'client-name-list' }"
                       :label="$t('client.group')"
                       :rules="[requiredGroup]"
                       hide-details="auto"
-                    />
+                    >
+                      <template #item="{ props: option, item }">
+                        <v-list-item
+                          v-bind="option"
+                          role="option"
+                          :title="groupLabel(item)"
+                        />
+                      </template>
+                    </v-combobox>
                   </v-col>
                   <v-col
                     cols="9"
@@ -266,6 +275,7 @@
 </template>
 
 <script setup lang="ts">
+import { groupLabel } from '@/composables/clientGroups'
 import { computed, ref, watch } from 'vue'
 import { i18n, locale } from '@/locales'
 import Data from '@/store/modules/data'

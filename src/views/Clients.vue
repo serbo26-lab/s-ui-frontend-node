@@ -190,7 +190,8 @@
                   :variant="isNodes ? 'solo-filled' : 'underlined'"
                   density="compact"
                   :label="$t('client.group')"
-                  :items="[ {title: $t('all'), value: null}, ...groups.map(g => ({ title: g.length>0 ? g : $t('none'), value: g}))]"
+                  :items="[ {title: $t('all'), value: null}, ...groups.map(groupOption)]"
+                  :list-props="{ class: 'client-name-list' }"
                 />
               </v-col>
             </v-row>
@@ -297,6 +298,9 @@
             hide-details
             @update:model-value="(val:any) => toggleEnable(item, !!val)"
           />
+        </template>
+        <template #item.group="{ item }">
+          <bdi>{{ groupLabel(item.group) }}</bdi>
         </template>
         <template #item.nodes="{ item }">
           {{ nodeCount(item) }}
@@ -481,6 +485,7 @@
   </v-row>
 </template>
 <script lang="ts" setup>
+import { groupLabel, groupOption } from '@/composables/clientGroups'
 import TableSortMenu from '@/themes/nodes/components/TableSortMenu.vue'
 import ClientViewToggle from '@/themes/nodes/components/ClientViewToggle.vue'
 import { useClientView } from '@/themes/nodes/clientView'
