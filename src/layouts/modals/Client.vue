@@ -166,11 +166,12 @@
                   md="4"
                 >
                   <v-text-field
-                    v-model.number="resetDays"
+                    v-model.number="client.resetDays"
                     type="number"
                     min="1"
                     :label="$t('client.resetDays')"
-                    hide-details
+                    :error-messages="schedule ? [] : [$t('error.invalidData')]"
+                    hide-details="auto"
                   />
                 </v-col>
               </v-row>
@@ -181,7 +182,7 @@
                   md="4"
                 >
                   <v-switch
-                    v-model="delayStart"
+                    v-model="client.delayStart"
                     color="primary"
                     :disabled="client.up+client.down>0"
                     :label="$t('client.delayStart')"
@@ -194,7 +195,7 @@
                   md="4"
                 >
                   <v-switch
-                    v-model="autoReset"
+                    v-model="client.autoReset"
                     color="primary"
                     :label="$t('client.autoReset')"
                     hide-details
@@ -504,7 +505,7 @@
           color="primary"
           variant="tonal"
           :loading="loadingRecord || saving"
-          :disabled="!record || !ipLimitValid"
+          :disabled="!record || !ipLimitValid || !schedule"
           @click="saveChanges"
         >
           {{ $t('actions.save') }}
@@ -516,7 +517,7 @@
 
 <script lang="ts">
 import { usageColor, usagePercent } from '@/types/clientUsage'
-import { clientPayload, createClient, randomConfigs, updateConfigs, Link, shuffleConfigs } from '@/types/clients'
+import { clientPayload, clientSchedule, createClient, randomConfigs, updateConfigs, Link, shuffleConfigs } from '@/types/clients'
 import DatePick from '@/components/DateTime.vue'
 import { HumanReadable } from '@/plugins/utils'
 import { useClientRecord } from '@/composables/useClientRecord'
@@ -581,31 +582,11 @@ export default {
       get() { return this.client.volume == 0 ? 0 : (this.client.volume / (1024 ** 3)) },
       set(v:number) { this.client.volume = v > 0 ? v*(1024 ** 3) : 0 }
     },
-    delayStart: {
-      get() { return this.client.delayStart?? false },
-      set(v:boolean) {
-        this.client.delayStart = v
-        this.client.resetDays = v ? 1 : 0
-        if (v && !this.autoReset) this.client.expiry = 0
-      }
-    },
-    autoReset: {
-      get() { return this.client.autoReset?? false },
-      set(v:boolean) {
-        this.client.autoReset = v
-        this.client.resetDays = v ? 1 : 0
-        if (!v) this.client.nextReset = 0
-      }
-    },
-    resetDays: {
-      get() { return this.client.resetDays?? 1 },
-      set(v:number|null) {
-        if (!v) v = 1
-        if (this.client.nextReset && this.client.nextReset > 0) {
-          this.client.nextReset += (v-(this.client.resetDays?? 0))*24*60*60
-        }
-        this.client.resetDays = v
-      }
+    schedule() { return clientSchedule(this.client) },
+    nextReset(): number {
+      const anchor = this.record?.nextReset
+      if (!this.client.autoReset || !anchor || !this.schedule) return 0
+      return anchor + (this.schedule.resetDays - (this.record?.resetDays ?? 0)) * 86400
     },
     up() :string { return HumanReadable.sizeFormat(this.client.up) },
     down() :string { return HumanReadable.sizeFormat(this.client.down) },
@@ -613,7 +594,7 @@ export default {
     totalUp() :string { return HumanReadable.sizeFormat((this.client.totalUp ?? 0) + this.client.up) },
     totalDown() :string { return HumanReadable.sizeFormat((this.client.totalDown ?? 0) + this.client.down) },
     nextResetFormatted() :string {
-      const ts = this.client.nextReset?? 0
+      const ts = this.nextReset
       if (ts == 0) return '-'
       const date = new Date(ts*1000)
       return date.toLocaleString(locale)
@@ -631,6 +612,7 @@ export default {
         this.ipLimitValid = true
         this.tab = "t1"
         this.client = createClient(value)
+        if (!this.client.delayStart && !this.client.autoReset) this.client.resetDays = 1
         this.clientConfig = this.client.config!
         this.extLinks = this.client.links?.filter(l => l.type === 'external') ?? []
         this.subLinks = this.client.links?.filter(l => l.type === 'sub') ?? []
@@ -643,14 +625,12 @@ export default {
     },
     async saveChanges() {
       const record = this.record
-      if (!this.visible || !record || this.saving || !this.ipLimitValid) return
+      const schedule = this.schedule
+      if (!this.visible || !record || this.saving || !this.ipLimitValid || !schedule) return
       if ((this.client.id ?? 0) !== this.id) return
       // check duplicate name
       const isDuplicateName = Data().checkClientName(this.$props.id, this.client.name)
       if (isDuplicateName) return
-
-      // check if delayStart is true and autoReset is false, set expiry to 0
-      if (this.client.delayStart && !this.client.autoReset) this.client.expiry = 0
 
       // save data
       this.client.config = updateConfigs(this.clientConfig, this.client.name)
@@ -658,7 +638,7 @@ export default {
                         ...this.extLinks.filter(l => l.uri != ''),
                         ...this.subLinks.filter(l => l.uri != '')]
       // Switching back to off is an explicit disable, even on a paused card.
-      const payload = clientPayload(this.client, {
+      const payload = clientPayload({ ...this.client, ...schedule, nextReset: this.nextReset }, {
         resetTraffic: this.resetTraffic,
         enableExplicit: this.enableExplicit,
       })

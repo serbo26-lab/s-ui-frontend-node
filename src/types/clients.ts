@@ -38,6 +38,15 @@ export interface Client {
   onlineAt?: number
 }
 
+// Delay Start and Auto Reset share one interval. Keep hidden values in
+// the draft while switching modes and clear unused fields only on save.
+export function clientSchedule({ delayStart, autoReset, resetDays, expiry }: Pick<Client,
+  'delayStart' | 'autoReset' | 'resetDays' | 'expiry'>) {
+  if (!delayStart && !autoReset) return { resetDays: 0, expiry }
+  if (!resetDays || !Number.isSafeInteger(resetDays) || resetDays < 1) return
+  return { resetDays, expiry: autoReset ? expiry : 0 }
+}
+
 // A stale form may still show zero while the panel has already recorded
 // traffic. Only an explicit reset should clear the counters at save time.
 export function clientPayload(client: Client, options: { resetTraffic?: boolean; enableExplicit?: boolean } = {}) {
