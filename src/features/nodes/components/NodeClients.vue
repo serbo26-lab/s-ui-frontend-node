@@ -9,6 +9,7 @@
   <v-combobox
     v-model="groups"
     :items="availableGroups"
+    :list-props="{ class: 'client-name-list' }"
     :item-title="groupLabel"
     :label="$t('nodes.groups')"
     :rules="[validGroups]"

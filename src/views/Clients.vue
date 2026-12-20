@@ -191,6 +191,7 @@
                   density="compact"
                   :label="$t('client.group')"
                   :items="[ {title: $t('all'), value: null}, ...groups.map(groupOption)]"
+                  :list-props="{ class: 'client-name-list' }"
                 />
               </v-col>
             </v-row>

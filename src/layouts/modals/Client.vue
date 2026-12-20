@@ -81,6 +81,7 @@
                   <v-combobox
                     v-model="client.group"
                     :items="groups"
+                    :list-props="{ class: 'client-name-list' }"
                     :label="$t('client.group')"
                     hide-details
                   >

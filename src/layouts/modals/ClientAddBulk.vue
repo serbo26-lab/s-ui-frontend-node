@@ -69,6 +69,7 @@
               <v-combobox
                 v-model="bulkData.group"
                 :items="groups"
+                :list-props="{ class: 'client-name-list' }"
                 :label="$t('client.group')"
                 hide-details
               >

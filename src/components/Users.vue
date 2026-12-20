@@ -24,6 +24,7 @@
           multiple
           chips
           :items="groupNames"
+          :list-props="{ class: 'client-name-list' }"
           :label="$t('client.group')"
           hide-details
         />
@@ -38,6 +39,7 @@
           multiple
           chips
           :items="clientNames"
+          :list-props="{ class: 'client-name-list' }"
           :label="$t('pages.clients')"
           hide-details
         />
