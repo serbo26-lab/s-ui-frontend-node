@@ -39,6 +39,7 @@
   </v-alert>
 </template>
 <script setup lang="ts">
+import { groupLabel } from '@/composables/clientGroups'
 import { isManagedNode } from '@/features/nodes/types/nodes'
 import { computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -56,7 +57,7 @@ const inherited = computed(() => store.nodes.flatMap(node =>
 const selected = computed(() => [...new Set([...props.modelValue, ...inherited.value])].sort((a, b) => a - b))
 const items = computed(() => {
   const result = assignable.value.map(item => inherited.value.includes(item.value)
-    ? { ...item, props: { disabled: true, subtitle: t('client.group') + ': ' + props.group } } : item)
+    ? { ...item, props: { disabled: true, subtitle: t('client.group') + ': ' + groupLabel(props.group ?? '') } } : item)
   for (const id of props.modelValue) {
     if (!result.some(item => item.value === id)) result.push({ value: id, title: t('nodes.unavailable') + ' #' + id })
   }

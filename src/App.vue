@@ -37,4 +37,10 @@ document.title = projectName + ' ' + document.location.hostname
 .v-field__input {
   direction: ltr;
 }
+
+/* Similar client and group names may differ only at the end. */
+.client-name-list .v-list-item-title {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 </style>

@@ -81,9 +81,19 @@
                   <v-combobox
                     v-model="client.group"
                     :items="groups"
+                    :list-props="{ class: 'client-name-list' }"
                     :label="$t('client.group')"
                     hide-details
-                  />
+                  >
+                    <template #item="{ props: option, item }">
+                      <v-list-item
+                        v-bind="option"
+                        role="option"
+                        :aria-selected="item === client.group"
+                        :title="groupLabel(item)"
+                      />
+                    </template>
+                  </v-combobox>
                 </v-col>
                 <v-col
                   cols="12"
@@ -516,6 +526,7 @@
 </template>
 
 <script lang="ts">
+import { groupLabel } from '@/composables/clientGroups'
 import { usageColor, usagePercent } from '@/types/clientUsage'
 import { clientPayload, clientSchedule, createClient, randomConfigs, updateConfigs, Link, shuffleConfigs } from '@/types/clients'
 import DatePick from '@/components/DateTime.vue'
@@ -620,6 +631,7 @@ export default {
     },
   },
   methods: {
+    groupLabel,
     closeModal() {
       this.$emit('close')
     },

@@ -25,6 +25,7 @@
 </template>
 
 <script setup lang="ts">
+import { groupLabel } from '@/composables/clientGroups'
 import { computed, ref, watch } from 'vue'
 import { i18n } from '@/locales'
 import { useIPControl } from '../state'
@@ -45,7 +46,7 @@ const sourceText = computed(() => {
   if (unavailable.value || !store.config) return t('ipControl.errors.unavailable')
   let source = t('ipControl.defaultLimit')
   if (props.modelValue?.limit != null) source = t('objects.client')
-  else if (store.config.groups.some(rule => rule.group === props.group)) source = t('client.group') + ': ' + props.group
+  else if (store.config.groups.some(rule => rule.group === props.group)) source = t('client.group') + ': ' + groupLabel(props.group)
   return source + ' — ' + t('ipControl.states.' + (store.config.enabled ? 'enabled' : 'disabled'))
 })
 function validate(value: unknown): true | string {
