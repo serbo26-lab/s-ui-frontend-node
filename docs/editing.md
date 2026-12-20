@@ -1,0 +1,76 @@
+# Concurrent changes and recovery
+
+[English](editing.md) | [Русский](editing.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+A change in another tab or through APIV2 can invalidate a client form. The panel
+rejects the stale edit or deletion, refreshes the list and keeps an open draft
+available to copy. Reopen the client, check the current access and quota, then
+reapply only the intended changes. A conflict in a bulk operation cancels the
+entire batch. Reopen the bulk form to review its targets. Traffic and last
+online updates alone do not invalidate a draft.
+
+Basics, Rules, DNS and TLS certificate providers each edit a local copy of the
+base configuration. A background refresh cannot replace the draft or silently
+save it from another screen. If the stored configuration changes, copy any
+fields you need before choosing **Discard draft and reload**. Leaving a screen
+discards its unsaved draft. Reload browser tabs after updating the panel so
+the client forms and backend use the same revision checks.
+
+On the TLS page, a configuration conflict cancels a pending provider deletion.
+You can still copy unsaved values from the provider editor. Discarding the
+draft closes the editor. Select the provider again before editing, duplicating
+or deleting it. If a TLS profile starts using the provider, the panel cancels
+the pending deletion, even when the provider list stays the same.
+
+Settings sends only the fields you change. With a panel that supports
+`settingsBase`, two administrators can save different fields independently.
+A concurrent change to any submitted field blocks the whole save and keeps
+your draft open. Copy the values you need before choosing **Discard draft
+and reload**. Older panels accept changes without checking field revisions.
+Upgrade both components and reload any open tabs to enable this protection.
+Behind a reverse proxy, set the public Panel URI before changing the listener
+so the browser can find the panel after a restart.
+
+Bulk client creation accepts 1 to 100 clients per request. Closing a form while
+a request is in progress leaves the submitted operation running. Check the
+list before trying again.
+
+For bulk outbound imports, keep the dialog open until the results arrive.
+Closing it stops the remaining submissions. **Add URLTest** requires a
+matching panel version. The group is only submitted after each member has
+been confirmed. A matching tag already on the panel cannot substitute for
+a failed import. Resolve tag conflicts, then save again in the same dialog
+to retry unsuccessful rows. If a response was lost, check the panel first.
+A saved row without confirmation or an edited member requires manual review.
+Reimport with unused tags or create the group manually after checking each
+member.
+
+If an inbound cannot be loaded, choose **Retry** in the editor or close it
+and refresh the list. Saving, cloning and toggling require a successful read
+of the selected inbound. If the panel replaces a list of inbounds, outbounds,
+endpoints, services or TLS profiles, it clears the pending delete confirmation.
+Review the updated list and select the item again.
+
+For inbounds, outbounds, endpoints and services the panel checks the selected
+ID and tag together on deletion. If the item disappeared or another item
+took its tag, the panel cancels the deletion and requests the current list.
+Changes that keep both the ID and tag do not trigger this check. Update the
+backend and frontend together and reload open tabs. Older backends reject
+`deleteIfCurrent`, and the updated UI never retries by tag alone. TLS
+profiles still use their ID.
+
+Traffic charts and live sessions show the latest request for the open
+window. Closing a client's connections clears the list even when an older
+refresh is still in flight. If a log request fails, use **Refresh** to retry.
+Wait for key generation or link conversion to finish before editing those
+fields. Closing the form discards the pending result.
+
+In Rules and DNS, a delete confirmation stays with the selected card when
+you move it with the arrows or drag it. Replacing the list or reloading a draft
+clears the confirmation. Select the card again before deleting it.
+
+Check the result in the [interface guide](interface.md). For an uncertain outcome use [troubleshooting](troubleshooting.md).

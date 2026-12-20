@@ -2,12 +2,16 @@
 
 [English](screenshots.md) | [Русский](screenshots.ru.md)
 
-Reference images of the shared interface. The NODES theme and its client layouts are
+<!-- navigation -->
+[Overview](README.md) · [All guides](docs/index.md)
+<!-- /navigation -->
+
+See the [interface walkthrough](docs/interface.md) for the current NODES theme. This page also retains reference views of the classic interface. The NODES theme and its client layouts are
 described in [Themes](docs/themes.md).
 
 ## Dashboard
 
-![Dashboard](./media/main.png)
+![Dashboard](./media/guides/dashboard-en.png)
 
 ## Inbounds
 
@@ -15,7 +19,7 @@ described in [Themes](docs/themes.md).
 
 ## Clients
 
-![Clients](./media/clients.png)
+![Clients](./media/guides/clients-en.png)
 
 ## Edit client
 

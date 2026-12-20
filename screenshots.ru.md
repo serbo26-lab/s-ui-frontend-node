@@ -2,14 +2,18 @@
 
 [English](screenshots.md) | [Русский](screenshots.ru.md)
 
-Справочные изображения общего интерфейса. Тема NODES и отображение клиентов описаны в
+<!-- navigation -->
+[Начало](README.ru.md) · [Документация](docs/index.ru.md)
+<!-- /navigation -->
+
+Пошаговое [руководство по интерфейсу](docs/interface.ru.md) показывает текущую тему NODES. Ниже также сохранены справочные изображения классического интерфейса. Тема NODES и отображение клиентов описаны в
 разделе [Темы](docs/themes.ru.md).
 
 <a id="dashboard"></a>
 
 ## Обзор
 
-![Обзор](./media/main.png)
+![Обзор](./media/guides/dashboard-ru.png)
 
 <a id="inbounds"></a>
 
@@ -21,7 +25,7 @@
 
 ## Клиенты
 
-![Клиенты](./media/clients.png)
+![Клиенты](./media/guides/clients-ru.png)
 
 <a id="edit-client"></a>
 

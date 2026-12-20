@@ -2,6 +2,10 @@
 
 [English](CONTRIBUTING.md) | [Русский](CONTRIBUTING.ru.md)
 
+<!-- navigation -->
+[Overview](README.md) · [All guides](docs/index.md)
+<!-- /navigation -->
+
 Submit interface changes to
 [s-ui-frontend-node](https://github.com/serbo26-lab/s-ui-frontend-node) and coordinate API
 changes with its [backend](https://github.com/serbo26-lab/s-ui-node). Keep feature work

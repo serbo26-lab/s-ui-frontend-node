@@ -2,6 +2,10 @@
 
 [English](fork-updates.md) | [Русский](fork-updates.ru.md)
 
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
 The release source is
 [serbo26-lab/s-ui-node](https://github.com/serbo26-lab/s-ui-node/releases). The update
 dialog displays this repository. Upstream S-UI releases are not updates for this fork.
