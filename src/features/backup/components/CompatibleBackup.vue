@@ -90,7 +90,11 @@ const sections = [
 
 function issueLocation(issue: CompatibilityIssue): string {
   const table = issue.table ? i18n.global.t(`backupCompatibility.tables.${issue.table}`) : ''
-  return [table, issue.id ? `#${issue.id}` : '', issue.field].filter(Boolean).join(' ')
+  let field = issue.field
+  if (issue.table === 'clients' && field === 'node_access_without_enabled_local_inbound') {
+    field = i18n.global.t(issue.id ? 'backupCompatibility.lostNodeAccess' : 'backupCompatibility.additionalClients')
+  }
+  return [table, issue.id ? `#${issue.id}` : '', field].filter(Boolean).join(' ')
 }
 
 async function review() {
