@@ -3,7 +3,8 @@ import { i18n, languages } from './index'
 
 it.each(languages)('localizes client and QR actions alongside WARP in $value', ({ value }) => {
   const keys = [
-    'client.name', 'client.local', 'client.scanOnly', 'client.invalidSubscription',
+    'trafficActions.resetConfirm', 'trafficActions.ageInvalid', 'trafficActions.ageConfirm',
+    'trafficActions.enableEligible', 'client.name', 'client.local', 'client.scanOnly', 'client.invalidSubscription',
     'client.conflict', 'client.loadFailed', 'nodes.retry', 'warp.errors.rate_limited',
   ]
   for (const key of keys) {

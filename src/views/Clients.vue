@@ -48,14 +48,15 @@
   />
   <v-dialog
     v-model="resetTrafficModal"
-    width="auto"
+    :persistent="resetTrafficLoading"
+    max-width="480"
   >
     <v-card
       rounded="lg"
       :title="$t('actions.resetTraffic')"
     >
       <v-divider />
-      <v-card-text>{{ $t('confirm') }}</v-card-text>
+      <v-card-text>{{ $t('trafficActions.resetConfirm') }}</v-card-text>
       <v-card-actions>
         <v-btn
           color="error"
@@ -68,6 +69,7 @@
         <v-btn
           color="success"
           variant="outlined"
+          :disabled="resetTrafficLoading"
           @click="resetTrafficModal = false"
         >
           {{ $t('no') }}
@@ -614,7 +616,8 @@ const toggleEnable = async (item: ClientRow, val: boolean) => {
   try {
     const full = await Data().loadClients(item.id).catch(() => undefined)
     if (!full) return resourceUnavailable()
-    await Data().save("clients", "edit", clientPayload({ ...full, enable: val, editRevision: item.editRevision }))
+    const draft = { ...full, enable: val, editRevision: item.editRevision }
+    await Data().save("clients", "edit", clientPayload(draft, { enableExplicit: true }))
   } finally {
     toggling.value = { ...toggling.value, [item.id]: false }
   }
@@ -709,12 +712,16 @@ const confirmResetTraffic = () => {
 }
 
 const resetTraffic = async () => {
+  if (resetTrafficLoading.value) return
   resetTrafficLoading.value = true
-  const msg = await HttpUtils.post('api/resetTraffic', {})
-  resetTrafficLoading.value = false
-  if (msg.success) {
-    resetTrafficModal.value = false
-    await Data().loadData()
+  try {
+    const msg = await HttpUtils.post('api/resetTraffic', {})
+    if (msg.success) {
+      resetTrafficModal.value = false
+      await Data().loadData()
+    }
+  } finally {
+    resetTrafficLoading.value = false
   }
 }
 
