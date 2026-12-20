@@ -115,6 +115,44 @@ it('preserves counters for stale zero reads but lets the operator request a rese
   wrapper.unmount()
 })
 
+it('distinguishes a disabled snapshot from an explicit switch back to off', async () => {
+  const paused = reply(1, 'paused')
+  paused.obj.clients[0].enable = false
+  vi.mocked(HttpUtils.get).mockResolvedValue(paused)
+  const save = vi.spyOn(Data(), 'save').mockResolvedValue(false)
+  const field = { inheritAttrs: false, template: '<div />' }
+  const wrapper = shallowMount(ClientDialog, {
+    props: { ...props, inboundTags: [], groups: [] },
+    global: {
+      ...global,
+      stubs: {
+        ...global.stubs, VContainer: content, VWindow: content, VWindowItem: content, VRow: content,
+        VCol: content, VTextField: field, VCombobox: field, VSelect: field,
+      },
+    },
+  })
+  await flushPromises()
+  wrapper.vm.client.remark = 'edited'
+  const snapshot = expect.objectContaining({ enable: false, enableExplicit: false, preserveTraffic: true })
+  await wrapper.vm.saveChanges()
+  expect(save).toHaveBeenLastCalledWith('clients', 'edit', snapshot)
+
+  const toggle = wrapper.findComponent(components.VSwitch)
+  toggle.vm.$emit('update:modelValue', true)
+  toggle.vm.$emit('update:modelValue', false)
+  wrapper.vm.resetUsage()
+  await wrapper.vm.saveChanges()
+  expect(save).toHaveBeenLastCalledWith('clients', 'edit',
+    expect.objectContaining({ enable: false, enableExplicit: true, preserveTraffic: false }))
+
+  await wrapper.setProps({ visible: false })
+  await wrapper.setProps({ visible: true })
+  await flushPromises()
+  await wrapper.vm.saveChanges()
+  expect(save).toHaveBeenLastCalledWith('clients', 'edit', snapshot)
+  wrapper.unmount()
+})
+
 it('only enables eligible bulk targets on explicit request and resets intent on reopen', async () => {
   const clients = [createClient({ id: 1, enable: false }), createClient({ id: 2, enable: false, expiry: 1 }),
     createClient({ id: 3, enable: false, volume: 5, up: 5 })]
