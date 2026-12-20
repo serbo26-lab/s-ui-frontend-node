@@ -115,13 +115,9 @@ it('preserves counters for stale zero reads but lets the operator request a rese
   wrapper.unmount()
 })
 
-it('distinguishes a disabled snapshot from an explicit switch back to off', async () => {
-  const paused = reply(1, 'paused')
-  paused.obj.clients[0].enable = false
-  vi.mocked(HttpUtils.get).mockResolvedValue(paused)
-  const save = vi.spyOn(Data(), 'save').mockResolvedValue(false)
+function editWithFields() {
   const field = { inheritAttrs: false, template: '<div />' }
-  const wrapper = shallowMount(ClientDialog, {
+  return shallowMount(ClientDialog, {
     props: { ...props, inboundTags: [], groups: [] },
     global: {
       ...global,
@@ -131,6 +127,14 @@ it('distinguishes a disabled snapshot from an explicit switch back to off', asyn
       },
     },
   })
+}
+
+it('distinguishes a disabled snapshot from an explicit switch back to off', async () => {
+  const paused = reply(1, 'paused')
+  paused.obj.clients[0].enable = false
+  vi.mocked(HttpUtils.get).mockResolvedValue(paused)
+  const save = vi.spyOn(Data(), 'save').mockResolvedValue(false)
+  const wrapper = editWithFields()
   await flushPromises()
   wrapper.vm.client.remark = 'edited'
   const snapshot = expect.objectContaining({ enable: false, enableExplicit: false, preserveTraffic: true })
@@ -150,6 +154,39 @@ it('distinguishes a disabled snapshot from an explicit switch back to off', asyn
   await flushPromises()
   await wrapper.vm.saveChanges()
   expect(save).toHaveBeenLastCalledWith('clients', 'edit', snapshot)
+  wrapper.unmount()
+})
+
+it('preserves the reset interval, anchor and expiry when switching schedule modes', async () => {
+  const draft = reply(1, 'scheduled')
+  const schedule = { delayStart: false, autoReset: true, resetDays: 30, nextReset: 1_900_000_000, expiry: 2_000_000_000 }
+  Object.assign(draft.obj.clients[0], schedule)
+  vi.mocked(HttpUtils.get).mockResolvedValue(draft)
+  const save = vi.spyOn(Data(), 'save').mockResolvedValue(false)
+  const wrapper = editWithFields()
+  await flushPromises()
+  const [, delay, automatic] = wrapper.findAllComponents(components.VSwitch)
+  delay.vm.$emit('update:modelValue', true)
+  expect(wrapper.vm.client.resetDays).toBe(30)
+  automatic.vm.$emit('update:modelValue', false)
+  await wrapper.vm.saveChanges()
+  expect(save).toHaveBeenLastCalledWith('clients', 'edit', expect.objectContaining({
+    delayStart: true, autoReset: false, resetDays: 30, nextReset: 0, expiry: 0,
+  }))
+  automatic.vm.$emit('update:modelValue', true)
+  delay.vm.$emit('update:modelValue', false)
+  await wrapper.vm.saveChanges()
+  expect(save).toHaveBeenLastCalledWith('clients', 'edit', expect.objectContaining(schedule))
+  wrapper.vm.client.resetDays = 0
+  await wrapper.vm.saveChanges()
+  expect(save).toHaveBeenCalledTimes(2)
+  wrapper.vm.client.resetDays = 31
+  await wrapper.vm.saveChanges()
+  expect(save).toHaveBeenLastCalledWith('clients', 'edit',
+    expect.objectContaining({ resetDays: 31, nextReset: schedule.nextReset + 86400 }))
+  automatic.vm.$emit('update:modelValue', false)
+  await wrapper.vm.saveChanges()
+  expect(save).toHaveBeenLastCalledWith('clients', 'edit', expect.objectContaining({ resetDays: 0, nextReset: 0 }))
   wrapper.unmount()
 })
 
@@ -274,6 +311,34 @@ async function openBulkAdd() {
   await wrapper.setProps({ visible: true })
   return wrapper
 }
+
+it.each([0, -1, 1.5, ''])('rejects invalid reset interval %s for individual and bulk drafts', async days => {
+  const save = vi.spyOn(Data(), 'save').mockResolvedValue(true)
+  vi.mocked(HttpUtils.get).mockResolvedValue(reply(1, 'trial'))
+  const wrapper = edit()
+  const bulk = await openBulkAdd()
+  await flushPromises()
+  Object.assign(wrapper.vm.client, { autoReset: true, resetDays: days })
+  Object.assign(bulk.vm.bulkData, { delayStart: true, resetDays: days })
+  await wrapper.vm.saveChanges()
+  await bulk.vm.saveChanges()
+  expect(save).not.toHaveBeenCalled()
+  expect(bulk.vm.clients).toHaveLength(0)
+  wrapper.unmount()
+  bulk.unmount()
+})
+
+it('starts bulk schedules at one day and clears the interval for unscheduled clients', async () => {
+  const save = vi.spyOn(Data(), 'save').mockResolvedValue(false)
+  const bulk = await openBulkAdd()
+  bulk.vm.bulkData.delayStart = true
+  await bulk.vm.saveChanges()
+  expect(save).toHaveBeenLastCalledWith('clients', 'addbulk', [expect.objectContaining({ resetDays: 1 })])
+  bulk.vm.bulkData.delayStart = false
+  await bulk.vm.saveChanges()
+  expect(save).toHaveBeenLastCalledWith('clients', 'addbulk', [expect.objectContaining({ resetDays: 0 })])
+  bulk.unmount()
+})
 
 it.each([0, -1, 1.5, 101])('refuses invalid bulk count %i before building any records', async count => {
   const save = vi.spyOn(Data(), 'save').mockResolvedValue(true)

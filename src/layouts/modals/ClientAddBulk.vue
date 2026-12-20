@@ -135,7 +135,8 @@
                 type="number"
                 min="1"
                 :label="$t('client.resetDays')"
-                hide-details
+                :error-messages="schedule ? [] : [$t('error.invalidData')]"
+                hide-details="auto"
               />
             </v-col>
           </v-row>
@@ -183,7 +184,7 @@
           color="primary"
           variant="tonal"
           :loading="saving"
-          :disabled="!validCount"
+          :disabled="!validCount || !schedule"
           @click="saveChanges"
         >
           {{ $t('actions.save') }}
@@ -199,7 +200,7 @@ import DatePick from '@/components/DateTime.vue'
 import NodeSelect from '@/features/nodes/components/NodeSelect.vue'
 import { push } from 'notivue'
 import RandomUtil from '@/plugins/randomUtil'
-import { Client, createClient, randomConfigs } from '@/types/clients'
+import { Client, clientSchedule, createClient, randomConfigs } from '@/types/clients'
 import { i18n } from '@/locales'
 import Data from '@/store/modules/data'
 import type { PropType } from 'vue'
@@ -241,7 +242,7 @@ export default {
         Volume: 0,
         delayStart: false,
         autoReset: false,
-        resetDays: 0,
+        resetDays: 1,
       },
       patterns: [
         { title: i18n.global.t("bulk.random"), value: "random" },
@@ -250,6 +251,7 @@ export default {
     }
   },
   computed: {
+    schedule() { return clientSchedule(this.bulkData) },
     validCount(): boolean {
       return Number.isInteger(this.count) && this.count >= 1 && this.count <= 100
     },
@@ -275,14 +277,15 @@ export default {
         Volume: 0,
         delayStart: false,
         autoReset: false,
-        resetDays: 0,
+        resetDays: 1,
       }
     },
     closeModal() {
       this.$emit('close')
     },
     async saveChanges() {
-      if (!this.visible || this.saving || !this.validCount) return
+      const schedule = this.schedule
+      if (!this.visible || this.saving || !this.validCount || !schedule) return
       if (this.bulkData.name.findIndex(n => typeof(n) == 'object') == -1) {
         push.error(i18n.global.t('error.dplData'))
         return
@@ -299,14 +302,13 @@ export default {
           direct_nodes: [...this.bulkData.nodes].sort((a, b) => a - b),
           links: [],
           volume: this.bulkData.Volume*(1024 ** 3),
-          expiry: (this.bulkData.delayStart && !this.bulkData.autoReset) ? 0 : this.bulkData.expiry,
+          ...schedule,
           up: 0,
           down: 0,
           desc: this.genByPattern(this.bulkData.desc, i),
           group: this.bulkData.group,
           delayStart: this.bulkData.delayStart,
           autoReset: this.bulkData.autoReset,
-          resetDays: this.bulkData.resetDays,
         }))
       }
       // Check duplicate names
