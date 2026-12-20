@@ -616,7 +616,8 @@ const toggleEnable = async (item: ClientRow, val: boolean) => {
   try {
     const full = await Data().loadClients(item.id).catch(() => undefined)
     if (!full) return resourceUnavailable()
-    await Data().save("clients", "edit", clientPayload({ ...full, enable: val, editRevision: item.editRevision }))
+    const draft = { ...full, enable: val, editRevision: item.editRevision }
+    await Data().save("clients", "edit", clientPayload(draft, { enableExplicit: true }))
   } finally {
     toggling.value = { ...toggling.value, [item.id]: false }
   }

@@ -70,6 +70,7 @@
                     color="primary"
                     :label="$t('enable')"
                     hide-details
+                    @update:model-value="enableExplicit = true"
                   />
                 </v-col>
                 <v-col
@@ -555,6 +556,7 @@ export default {
       ipLimitValid: true,
       saving: false,
       resetTraffic: false,
+      enableExplicit: false,
       tab: "t1",
       clientConfig: <ClientConfig>{},
       extLinks: <Link[]>[],
@@ -625,6 +627,7 @@ export default {
       handler(value: ReturnType<typeof createClient> | undefined) {
         this.saving = false
         this.resetTraffic = false
+        this.enableExplicit = false
         this.ipLimitValid = true
         this.tab = "t1"
         this.client = createClient(value)
@@ -654,7 +657,11 @@ export default {
       this.client.links = [
                         ...this.extLinks.filter(l => l.uri != ''),
                         ...this.subLinks.filter(l => l.uri != '')]
-      const payload = clientPayload(this.client, this.resetTraffic)
+      // Switching back to off is an explicit disable, even on a paused card.
+      const payload = clientPayload(this.client, {
+        resetTraffic: this.resetTraffic,
+        enableExplicit: this.enableExplicit,
+      })
       this.saving = true
       try {
         const success = await Data().save("clients", this.id === 0 ? "new" : "edit", payload)
