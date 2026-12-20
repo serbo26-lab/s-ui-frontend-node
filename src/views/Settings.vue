@@ -61,7 +61,7 @@
           <v-btn
             color="primary"
             :loading="loading"
-            :disabled="stale || !stateChange"
+            :disabled="stale || !stateChange || !validTrafficAge"
             @click="save"
           >
             {{ $t('actions.save') }}
@@ -225,12 +225,12 @@
               md="4"
             >
               <v-text-field
-                v-model.number="trafficAge"
-                type="number"
-                min="0"
+                v-model="settings.trafficAge"
+                inputmode="numeric"
                 :label="$t('setting.trafficAge')"
                 :suffix="$t('date.d')"
-                hide-details
+                :error-messages="validTrafficAge ? [] : [$t('trafficActions.ageInvalid')]"
+                hide-details="auto"
               />
             </v-col>
             <v-col
@@ -553,7 +553,9 @@ const loadData = async () => {
 onMounted(loadData)
 
 const save = async () => {
-  if (!ready.value || loading.value || stale.value || !stateChange.value) return
+  if (!ready.value || loading.value || stale.value || !stateChange.value || !validTrafficAge.value) return
+  if (settings.value.trafficAge === '0' && oldSettings.value.trafficAge !== '0'
+      && !confirm(i18n.global.t('trafficActions.ageConfirm'))) return
   loading.value = true
   try {
     // Post only the changed fields so another tab's edits are preserved.
@@ -652,9 +654,10 @@ const sessionMaxAge = computed({
   set: (v:number) => { settings.value.sessionMaxAge = v>0 ? v.toString() : "0" }
 })
 
-const trafficAge = computed({
-  get: () => { return settings.value.trafficAge.length>0 ? parseInt(settings.value.trafficAge) : 0 },
-  set: (v:number) => { settings.value.trafficAge = v>0 ? v.toString() : "0" }
+// Keep the raw text until validation. Only a literal zero requests deletion.
+const validTrafficAge = computed(() => {
+  const age = settings.value.trafficAge
+  return typeof age === 'string' && /^(0|[1-9]\d*)$/.test(age) && Number(age) <= 2147483647
 })
 
 const statsBucketSeconds = computed({

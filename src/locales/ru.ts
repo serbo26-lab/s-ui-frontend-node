@@ -874,7 +874,3 @@ export default {
     ms: "мс",
   },
 }
- 
-
-
-
