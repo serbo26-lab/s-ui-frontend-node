@@ -96,6 +96,7 @@
                         <v-list-item
                           v-bind="option"
                           role="option"
+                          :aria-selected="item === rule.group"
                           :title="groupLabel(item)"
                         />
                       </template>
