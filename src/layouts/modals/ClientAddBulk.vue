@@ -77,6 +77,7 @@
                   <v-list-item
                     v-bind="option"
                     role="option"
+                    :aria-selected="item === bulkData.group"
                     :title="groupLabel(item)"
                   />
                 </template>
