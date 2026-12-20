@@ -7,6 +7,8 @@
     "errors": "请先解决以下问题再导出。",
     "changed": "报告已更改，请在下载前重新检查。",
     "failed": "无法导出备份。",
+    "lostNodeAccess": "将失去节点访问权限。没有已启用的本地入站。",
+    "additionalClients": "其他将失去节点访问权限且无已启用本地入站的客户端",
     "codes": {
       "extension": "分支扩展数据",
       "client_protocol": "不支持的客户端协议",

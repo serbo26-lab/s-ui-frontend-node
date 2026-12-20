@@ -7,6 +7,8 @@
     "errors": "請先解決以下問題再匯出。",
     "changed": "報告已變更，請在下載前重新檢查。",
     "failed": "無法匯出備份。",
+    "lostNodeAccess": "將失去節點存取權。沒有已啟用的本機入站。",
+    "additionalClients": "其他將失去節點存取權且無已啟用本機入站的用戶端",
     "codes": {
       "extension": "分支擴充資料",
       "client_protocol": "不支援的用戶端協定",
