@@ -1,0 +1,33 @@
+# Shadowrocket subscriptions and rule editor
+
+[English](shadowrocket.md) | [Русский](shadowrocket.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+Shadowrocket publishing is off by default. It requires a matching backend. The panel prepares an experimental YAML server list and a separate remote `.conf`. Check each import, refresh and connection on the intended app version before relying on it. Opening the app only requests an import.
+
+## Prepare a shared template
+
+1. In **Settings**, set the public subscription URL for your reverse proxy, including the external port and base path. For a direct listener use its subscription domain or fill in the public IP under **Shadowrocket Subscription**. Use HTTPS with a matching certificate. The preview masks the client token.
+2. Open **Shadowrocket Subscription** next to Clash and enable publishing. Start with an empty editor, paste text or import a UTF-8 `.conf` (up to 512 KiB). All eligible clients get this template. Keep personal credentials, private proxy definitions, scripts and privileged URLs out of it.
+3. Switch between the editor, visual editor and preview. Search or filter **Rules**. Use the row actions to insert above, edit, duplicate, move or remove. Check the proposed lines before bulk insertion. Put specific matches before broader ones and the fallback `FINAL` last.
+4. Choose DNS, bypass and route options under **General**. Clearing an optional value removes the directive. An explicit `false` remains a setting. Check group membership and policy references. A named proxy may be absent from another client's list. Built-in `PROXY` is the candidate for the selected server without copying credentials. Verify the actual selection on device.
+5. Follow the line numbers in diagnostics. Errors block applying the draft. Warnings include possible overlaps, unknown fields and unresolved names. Unknown blocks stay in the document. Review them as text. The editor does not run scripts, evaluate regexes, fetch rule sets or simulate the device.
+6. Review any `update-url` in `[General]`. Delivery substitutes the recipient's rules address for that value alone. Remove the directive to omit it. The original source is retained in the draft and file export. External references elsewhere remain visible to recipients.
+7. Use undo/redo as needed. Cancel discards dialog changes. **Apply** copies the draft into Settings. **Save** persists the settings. Reopen to check the stored source. On a conflict, export your draft, reload the current settings and reconcile the edits.
+
+## Give the client access
+
+Open the saved client's **Shadowrocket** tab in the editor or QR dialog. Check the eligible count and omissions. Remote subscription sources are deferred until download. Each QR contains the same URL as its copy button. If copying is blocked or a QR is too large, select the URL field and copy manually.
+
+Send only the personal installation page through a private channel. Anyone with it can read the connection list. Do not put links or QR images in tickets or public logs.
+
+1. Choose **Add subscription**, inspect the server list in Shadowrocket and return. If the action is unavailable, copy the servers URL and add it as a subscription.
+2. Confirm you checked the list. Choose **Add configuration** or copy the rules URL into the remote configuration importer. Inspect the active configuration and global routing before selecting the new file. No action on the page initiates a VPN switch or verifies success.
+3. Refresh the two objects separately. After an assignment change only the server list should change. After a rule edit refresh the remote configuration at the same address. Check the other object, the selected server and global routing after each step.
+
+If rules are missing, save a non-empty template. For an access error check publishing, client status, quota, expiration, URL, certificate and proxy path. A rename requires new links. Check the device's network and DNS if refresh fails with the selected proxy. The panel adds no bypass routes. No automatic WARP chains are generated. Unsupported options are reported in the client tab. AWG field retention and actual routing require device tests.
+
+See also [other subscription formats](subscriptions.md).

@@ -6,6 +6,8 @@
 [Overview](../README.md) · [All guides](index.md)
 <!-- /navigation -->
 
+[Shadowrocket server list and separate routing rules](shadowrocket.md)
+
 The client QR dialog provides the general subscription URL, sing-box JSON, Clash/Mihomo
 YAML, application import codes and individual connection links. Happ-compatible output is
 available through its application import code. Choose the output supported by the receiving

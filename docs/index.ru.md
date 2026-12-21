@@ -29,6 +29,7 @@
 ## Администратор сервиса
 
 - [Настройка выдачи для клиентов](subscriptions.ru.md)
+- [Подключения и отдельные правила Shadowrocket](shadowrocket.ru.md)
 - [Редактирование правил, групп, DNS и цепочек](clash-visual.ru.md)
 - [Подготовка и назначение профилей WARP-AWG клиентам](warp.ru.md)
 - [Применение наследуемого лимита](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/ip-control.ru.md)

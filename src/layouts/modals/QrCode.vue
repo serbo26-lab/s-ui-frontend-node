@@ -49,7 +49,7 @@
         <v-tabs
           v-model="tab"
           density="compact"
-          fixed-tabs
+          show-arrows
           align-tabs="center"
         >
           <v-tab value="sub">
@@ -57,6 +57,12 @@
           </v-tab>
           <v-tab value="link">
             {{ $t('client.links') }}
+          </v-tab>
+          <v-tab
+            value="shadowrocket"
+            data-testid="sr-qr-tab"
+          >
+            Shadowrocket
           </v-tab>
         </v-tabs>
         <v-window
@@ -164,6 +170,12 @@
               </v-col>
             </v-row>
           </v-window-item>
+          <v-window-item value="shadowrocket">
+            <ShadowrocketLinks
+              v-if="visible && tab === 'shadowrocket'"
+              :client-id="id"
+            />
+          </v-window-item>
           <v-window-item value="link">
             <NodeClientLinks
               v-slot="{ links: displayedLinks }"
@@ -195,6 +207,7 @@
 </template>
 
 <script lang="ts">
+import ShadowrocketLinks from '@/features/shadowrocketLinks/ShadowrocketLinks.vue'
 import QrcodeVue from 'qrcode.vue'
 import NodeClientLinks from '@/features/nodes/components/NodeClientLinks.vue'
 import { useClientRecord } from '@/composables/useClientRecord'
@@ -204,7 +217,7 @@ import { i18n } from '@/locales'
 import { push } from 'notivue'
 
 export default {
-  components: { QrcodeVue, NodeClientLinks },
+  components: { ShadowrocketLinks, QrcodeVue, NodeClientLinks },
   props: {
     id: { type: Number, required: true },
     visible: { type: Boolean, required: true },

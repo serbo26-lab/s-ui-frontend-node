@@ -23,6 +23,13 @@
       <v-tab value="t4">
         {{ $t('setting.clashSub') }}
       </v-tab>
+      <v-tab
+        v-if="settings.subShadowrocket !== undefined"
+        value="shadowrocket"
+        data-testid="sr-tab"
+      >
+        {{ $t('sr.tab') }}
+      </v-tab>
     </v-tabs>
     <v-card-text>
       <ConfigConflict
@@ -61,7 +68,7 @@
           <v-btn
             color="primary"
             :loading="loading"
-            :disabled="stale || !stateChange || !validTrafficAge"
+            :disabled="stale || !stateChange || !srValid || !validTrafficAge"
             @click="save"
           >
             {{ $t('actions.save') }}
@@ -443,12 +450,65 @@
             @open-constructor="visualOpen=true"
           />
         </v-window-item>
+        <v-window-item
+          v-if="settings.subShadowrocket !== undefined"
+          value="shadowrocket"
+        >
+          <v-alert
+            class="mb-4"
+            variant="tonal"
+            type="info"
+            :text="$t('sr.note')"
+          />
+          <v-row align="center">
+            <v-col
+              cols="12"
+              md="5"
+            >
+              <v-switch
+                v-model="settings.subShadowrocket"
+                data-testid="sr-enable"
+                color="primary"
+                true-value="true"
+                false-value="false"
+                hide-details
+                :label="$t('sr.enable')"
+              />
+            </v-col>
+            <v-col
+              cols="12"
+              md="7"
+            >
+              <v-text-field
+                v-model="settings.subShadowrocketIP"
+                :label="$t('sr.ip')"
+                :hint="$t('sr.hint')"
+                persistent-hint
+                dir="ltr"
+              />
+            </v-col>
+          </v-row>
+          <v-alert
+            v-if="!srBase || srBase.startsWith('http:')"
+            class="my-4"
+            variant="tonal"
+            type="warning"
+            :text="$t(srBase ? 'sr.http' : 'sr.base')"
+          />
+          <ShadowrocketEditor
+            v-model="settings.subShadowrocketConf"
+            :update-u-r-l="(srBase || 'https://subscription.invalid/') + '{client-token}/shadowrocket.conf'"
+            @validity="srValid = $event"
+          />
+        </v-window-item>
       </v-window>
     </v-card-text>
   </v-card>
 </template>
 
 <script lang="ts" setup>
+import ShadowrocketEditor from '@/features/shadowrocket/ShadowrocketEditor.vue'
+import { previewBase } from '@/features/shadowrocketLinks/urls'
 import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
 import { i18n } from '@/locales'
 import { Ref, computed, inject, onMounted, ref } from 'vue'
@@ -496,6 +556,9 @@ const settings = ref({
 	subCustomHeaders: "",
   subJsonExt: "",
   subClashExt: "",
+  subShadowrocket: "false",
+  subShadowrocketConf: "",
+  subShadowrocketIP: "",
   warpChains: "[]",
   subClashNoDefGrp: "false",
   subClashSprtAll: "false",
@@ -505,6 +568,8 @@ const settings = ref({
 
 // The panel settings, exactly as the block above spells them out.
 type PanelSettings = typeof settings.value
+const srValid = ref(true)
+const srBase = computed(() => previewBase(settings.value))
 
 type EditorSettings = { settings: PanelSettings; settingsBase?: Record<string, string> }
 const stamps = ref<Record<string, string>>()
@@ -553,7 +618,7 @@ const loadData = async () => {
 onMounted(loadData)
 
 const save = async () => {
-  if (!ready.value || loading.value || stale.value || !stateChange.value || !validTrafficAge.value) return
+  if (!ready.value || loading.value || stale.value || !stateChange.value || !srValid.value || !validTrafficAge.value) return
   if (settings.value.trafficAge === '0' && oldSettings.value.trafficAge !== '0'
       && !confirm(i18n.global.t('trafficActions.ageConfirm'))) return
   loading.value = true
