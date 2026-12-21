@@ -1,4 +1,5 @@
 import {beforeEach,expect,it,vi} from 'vitest'
+import { nextTick } from 'vue'
 import {mount} from '@vue/test-utils'
 import {createPinia,setActivePinia} from 'pinia'
 import {i18n} from '@/locales'
@@ -62,6 +63,7 @@ it('selects all assignable nodes and excludes stale selections and unsupported n
   await all.trigger('keydown', { key: 'Enter' })
   expect(wrapper.emitted('update:modelValue')).toEqual([[[1, 3]], [[1, 3]]])
   store.failed = true
+  await nextTick()
   await all.trigger('click')
   expect(wrapper.emitted('update:modelValue')).toHaveLength(2)
   wrapper.unmount()
