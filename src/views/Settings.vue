@@ -430,6 +430,12 @@
               />
             </v-col>
           </v-row>
+          <SubImportSettings
+            v-if="settings.subImportApps && settings.subImportEnabled"
+            v-model="settings.subImportApps"
+            v-model:enabled="settings.subImportEnabled"
+            :disabled="loading"
+          />
         </v-window-item>
 
         <v-window-item value="t3">
@@ -457,6 +463,7 @@ import ConfigConflict from '@/components/ConfigConflict.vue'
 import { settingsRestartURL } from '@/plugins/panelRestart'
 import { savedData, settingsConflict, type SaveResult } from '@/plugins/saveResponse'
 import { FindDiff } from '@/plugins/utils'
+import SubImportSettings from '@/components/SubImportSettings.vue'
 import SubJsonExtVue from '@/components/SubJsonExt.vue'
 import SubClashExtVue from '@/components/SubClashExt.vue'
 import ClashVisualDialog from '@/features/clashVisual/ClashVisualDialog.vue'
@@ -494,6 +501,8 @@ const settings = ref({
 	subRemarkPrefix: "true",
 	subURI: "",
 	subCustomHeaders: "",
+  subImportEnabled: "",
+  subImportApps: "",
   subJsonExt: "",
   subClashExt: "",
   warpChains: "[]",
