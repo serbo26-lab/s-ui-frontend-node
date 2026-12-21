@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readImports, updateImport, validDownload } from './subImport'
+import { invalidApps, restoreApp, validLaunch, readImports, updateImport, validDownload } from './subImport'
 
 const source = JSON.stringify({
   happ: { launch: 'happ://add/{url}', android: 'https://downloads.example.test/stable.apk', ios: 'https://store.example.test/app' },
@@ -27,5 +27,27 @@ describe('subscription import settings', () => {
     expect(validDownload('https://store.example.test/app')).toBe(true)
     expect(validDownload('http://store.example.test/app')).toBe(false)
     expect(validDownload('https://user:pass@store.example.test/')).toBe(false)
+  })
+})
+
+describe('import actions', () => {
+  it('only accepts commands for the selected app', () => {
+    expect(validLaunch('happ', 'happ://add/{url}')).toBe(true)
+    expect(validLaunch('clash', 'clashmi://install-config?name=Work&url={encoded}&overwrite=false')).toBe(true)
+    for (const query of ['url={url}', 'url={encoded}&url=x', 'name={encoded}', 'url={encoded}#x', 'url={encoded}&name=%']) {
+      expect(validLaunch('clash', 'clashmi://install-config?' + query)).toBe(false)
+    }
+    expect(validLaunch('happ', 'happ://other/{url}')).toBe(false)
+    expect(validLaunch('clash', 'clashmi://other?url={encoded}')).toBe(false)
+  })
+
+  it('reports all invalid apps even when collapsed or disabled', () => {
+    const changed = updateImport(source, 'clash', { launch: '' })
+    const both = updateImport(changed, 'happ', { ios: 'https:invalid' })
+    expect(invalidApps(both)).toEqual(['clash', 'happ'])
+    const reset = restoreApp(both, source, 'clash')
+    expect(invalidApps(reset)).toEqual(['happ'])
+    expect(readImports(reset)?.clash.disabled).toBe(true)
+    expect(readImports(reset)?.happ.ios).toBe('https:invalid')
   })
 })
