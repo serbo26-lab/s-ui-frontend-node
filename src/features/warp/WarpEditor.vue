@@ -52,8 +52,20 @@
               />
             </v-col>
             <v-col
+              cols="12"
+              sm="4"
+            >
+              <v-select
+                :model-value="preset"
+                :items="awgPresets"
+                :label="$t('warp.preset.label')"
+                hide-details="auto"
+                @update:model-value="choosePreset"
+              />
+            </v-col>
+            <v-col
               cols="6"
-              sm="3"
+              sm="2"
             >
               <v-switch
                 v-bind="switchAppearance"
@@ -64,7 +76,7 @@
             </v-col>
             <v-col
               cols="6"
-              sm="3"
+              sm="2"
             >
               <v-switch
                 v-bind="switchAppearance"
@@ -75,7 +87,7 @@
             </v-col>
             <v-col
               cols="12"
-              sm="6"
+              sm="4"
             >
               <v-text-field
                 v-model.number="o.mtu"
@@ -104,7 +116,7 @@
             >
               <v-select
                 v-model="o.dns_mode"
-                :items="presets"
+                :items="dnsPresets"
                 label="DNS"
                 hide-details
               />
@@ -304,12 +316,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { post } from './api'
-import { numeric, rangeValid, splitDNS, type Profile } from './types'
+import { applyPreset, detectPreset, presetNames, type Preset } from './presets'
+import { numeric, rangeValid, splitDNS, type Options, type Profile } from './types'
 
-const props = defineProps<{ draft: Profile; servers: string[] }>()
+const props = defineProps<{ draft: Profile; servers: string[]; defaults: Options }>()
 const emit = defineEmits<{ close: []; saved: [] }>()
 const { t } = useI18n()
 // The NODES surface and Vuetify's default switch thumb otherwise blend together.
@@ -317,10 +330,20 @@ const switchAppearance = { color: 'primary', baseColor: 'rgb(var(--v-theme-on-su
 const form = ref<{ validate(): Promise<{ valid: boolean }> }>()
 const profile = props.draft
 const o = profile.options
+const awgPresets = computed(() => presetNames.map(value => ({
+  title: t('warp.preset.' + value), value,
+})))
+const detected = computed(() => detectPreset(o, props.defaults))
+const preset = ref<Preset>(detected.value)
+watch(detected, value => { preset.value = value })
+function choosePreset(value: Preset) {
+  preset.value = value
+  if (value !== 'custom') applyPreset(o, props.defaults, value)
+}
 const original = { jc: o.jc, jmin: o.jmin, jmax: o.jmax, keepalive: o.keepalive }
 const dns = ref(o.custom_dns?.join(', ') ?? '')
 const saving = ref(false)
-const presets = ['Google', 'Cloudflare', 'Quad9', 'Custom'].map(name => ({
+const dnsPresets = ['Google', 'Cloudflare', 'Quad9', 'Custom'].map(name => ({
   title: name === 'Custom' ? t('warp.custom') : name, value: name.toLowerCase(),
 }))
 const intervals = Array.from({ length: 12 }, (_, i) => (i + 1) * 5)

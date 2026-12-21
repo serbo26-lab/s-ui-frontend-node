@@ -43,7 +43,20 @@ device nor starts a server tunnel. It cannot be selected as a server route.
   usable address is required when remote resolution is enabled. These settings apply
   to each WireGuard proxy. Global Clash DNS policy remains independent.
 
-All four options start enabled. They are independent.
+Under the tag, choose a **Preset**. All three presets use 6/10/50 for AWG 1.0,
+the standard I1 for AWG 2.0 and `disable-cookies` for AWG 3.1.
+
+| Preset | AWG 3.0 | `random-trailers` |
+| --- | --- | --- |
+| Default (new profiles) | Default ranges | On |
+| Alternative | Default ranges | Off |
+| Minimal | Off | Off |
+
+Choose **Custom** to edit the current values. Changing the preset leaves the
+server, port, MTU, DNS, IPv6, UDP, keepalive and client registrations intact.
+The editor matches the active AWG settings to a preset when you open a profile
+or edit a field. If none matches, it shows **Custom**. You can edit all fields
+regardless of the selected preset.
 
 | Set | Fields |
 | --- | --- |
