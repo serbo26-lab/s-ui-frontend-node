@@ -49,7 +49,7 @@ Integration uses one dialog in Settings and one entry button in the Clash form.
 
 ## WARP-AWG
 
-**Chains** links [WARP-AWG profiles](warp.md) to nodes. These selections share the draft and Save actions but are stored outside the YAML template. The backend filters WARP and chains from automatic groups when generating the subscription.
+In **Chains**, select local inbounds, nodes, or both for a [WARP-AWG profile](warp.md). The editor lists these assignments above the YAML. Apply the draft and save Settings. The panel adds `dialer-proxy` to eligible connections when it generates a client’s subscription. The backend filters WARP and chains from automatic groups when generating the subscription.
 
 <a id="topic-2"></a>
 
