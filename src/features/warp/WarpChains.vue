@@ -18,9 +18,15 @@
   >
     <thead>
       <tr>
-        <th scope="col">WARP-AWG</th>
-        <th scope="col">{{ $t('client.inboundTags') }}</th>
-        <th scope="col">{{ $t('nodes.title') }}</th>
+        <th scope="col">
+          WARP-AWG
+        </th>
+        <th scope="col">
+          {{ $t('client.inboundTags') }}
+        </th>
+        <th scope="col">
+          {{ $t('nodes.title') }}
+        </th>
       </tr>
     </thead>
     <tbody>
