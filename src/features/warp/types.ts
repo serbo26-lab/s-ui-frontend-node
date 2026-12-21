@@ -23,8 +23,10 @@ export interface Options {
   disable_cookies: boolean
 }
 export interface Profile { id: number; tag: string; options: Options }
-export interface Entry { profile_id: number; number: number; error?: string; uncertain?: boolean; revision?: string; published: boolean }
+export type RevokeAction = 'remove' | 'replace'
+export interface Entry { action?: RevokeAction | 'expire'; revoke_after?: number; profile_id: number; number: number; error?: string; uncertain?: boolean; revision?: string; published: boolean }
 export interface Status {
+  removed?: number[]
   retry_after?: number
   limit: number
   source: 'single' | 'client' | 'group' | 'default'

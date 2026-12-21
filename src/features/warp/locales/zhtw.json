@@ -47,6 +47,13 @@
     "byIP": "依用戶的 IP 上限註冊",
     "assign": "指派 WARP 設定檔",
     "detach": "移除 WARP 設定檔",
-    "delay": "WARP 閘道未回應 ICMP 請求。"
+    "delay": "WARP 閘道未回應 ICMP 請求。",
+    "revoke": "撤銷",
+    "replace": "替換",
+    "confirmRemove": "撤銷 Cloudflare 註冊？使用此金鑰的裝置將失去存取權。",
+    "confirmReplace": "撤銷註冊並產生新金鑰？裝置需要更新訂閱。",
+    "revoking": "等待撤銷",
+    "replacing": "正在取得新金鑰",
+    "revokeFailed": "撤銷失敗，面板將自動重試。"
   }
 }

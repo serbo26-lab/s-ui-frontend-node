@@ -47,6 +47,13 @@
     "byIP": "Use the client’s IP limit",
     "assign": "Assign WARP profiles",
     "detach": "Remove WARP profiles",
-    "delay": "No ICMP reply from the WARP gateway."
+    "delay": "No ICMP reply from the WARP gateway.",
+    "revoke": "Revoke",
+    "replace": "Replace",
+    "confirmRemove": "Revoke this registration at Cloudflare? Devices using this key will lose access.",
+    "confirmReplace": "Revoke this registration and issue a new key? Devices will need to refresh their subscriptions.",
+    "revoking": "Revocation pending",
+    "replacing": "Requesting a new key",
+    "revokeFailed": "Revocation failed. The panel will retry automatically."
   }
 }

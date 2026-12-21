@@ -425,3 +425,19 @@ it('expires a confirmation after another attempt with the same uncertain outcome
     client: 1, profile: 1, manual: false, retryPlan: [{ number: 1, uncertain: true, revision: 'latest' }],
   }, expect.anything())
 })
+
+it.each([
+  ['mdi-delete', 'remove', 'warp.revoke'],
+  ['mdi-refresh', 'replace', 'warp.replace'],
+])('confirms %s against the displayed registration', async (icon, action, label) => {
+  const { open, status, post } = registrationFixture()
+  status.entries = [{ profile_id: 1, number: 7, revision: 'current', published: true }]
+  const { wrapper, button } = await open()
+  await wrapper.get('button[icon="' + icon + '"]').trigger('click')
+  expect(post).not.toHaveBeenCalled()
+  await button(i18n.global.t(label)).trigger('click')
+  await flushPromises()
+  expect(post).toHaveBeenCalledWith('api/warp/revoke', {
+    client: 1, profile: 1, number: 7, revision: 'current', action,
+  }, expect.anything())
+})

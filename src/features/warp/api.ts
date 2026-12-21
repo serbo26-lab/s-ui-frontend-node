@@ -1,6 +1,6 @@
 import { ref, onMounted, shallowReactive } from 'vue'
 import HttpUtils from '@/plugins/httputil'
-import type { Options, Profile } from './types'
+import type { Options, Profile, RevokeAction } from './types'
 
 export const post = (action: string, value: object) =>
   HttpUtils.post('api/warp/' + action, value, { headers: { 'Content-Type': 'application/json' } })
@@ -11,11 +11,19 @@ export const registrationPending = (client: number) => submitting.has(client)
 
 type Registration = { manual: true } | { manual: false; retryPlan: { number: number; uncertain: boolean; revision?: string }[] }
 
-export async function register(client: number, profile: number, command: Registration) {
+export function register(client: number, profile: number, command: Registration) {
+  return submit(client, 'register', { profile, ...command })
+}
+
+export function revoke(client: number, profile: number, slot: number, revision: string, action: RevokeAction) {
+  return submit(client, 'revoke', { profile, number: slot, revision, action })
+}
+
+async function submit(client: number, route: string, command: object) {
   if (submitting.has(client)) return
   submitting.add(client)
   try {
-    await post('register', { client, profile, ...command })
+    await post(route, { client, ...command })
   } finally {
     submitting.delete(client)
   }

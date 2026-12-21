@@ -47,6 +47,13 @@
     "byIP": "Theo giới hạn IP của khách hàng",
     "assign": "Gán hồ sơ WARP",
     "detach": "Gỡ hồ sơ WARP",
-    "delay": "Cổng WARP không phản hồi ICMP."
+    "delay": "Cổng WARP không phản hồi ICMP.",
+    "revoke": "Thu hồi",
+    "replace": "Thay thế",
+    "confirmRemove": "Thu hồi đăng ký tại Cloudflare? Các thiết bị dùng khóa này sẽ mất quyền truy cập.",
+    "confirmReplace": "Thu hồi đăng ký và tạo khóa mới? Các thiết bị cần cập nhật gói đăng ký.",
+    "revoking": "Đang chờ thu hồi",
+    "replacing": "Đang lấy khóa mới",
+    "revokeFailed": "Thu hồi thất bại. Hệ thống sẽ tự động thử lại."
   }
 }
