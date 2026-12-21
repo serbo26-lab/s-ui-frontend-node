@@ -207,6 +207,7 @@
 </template>
 
 <script lang="ts">
+import { isHttpUrl } from '@/plugins/httpUrl'
 import ShadowrocketLinks from '@/features/shadowrocketLinks/ShadowrocketLinks.vue'
 import QrcodeVue from 'qrcode.vue'
 import NodeClientLinks from '@/features/nodes/components/NodeClientLinks.vue'
@@ -235,7 +236,7 @@ export default {
       // The subscription handler accepts a single /:subid path segment.
       if (!name || name.includes('/') || name === '.' || name === '..') return ''
       const base = Data().subURI
-      if (!URL.canParse(base) || !['https:', 'http:'].includes(new URL(base).protocol)) return ''
+      if (!isHttpUrl(base)) return ''
       return base + encodeURIComponent(name)
     },
     singbox() {

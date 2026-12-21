@@ -1,0 +1,56 @@
+"""Playwright regression for an isolated, disposable panel on loopback.
+
+Call exercise(page, admin, saved) with an authenticated English-language
+Playwright page, a trailing-slash panel URL and the preloaded synthetic
+template (LF). Enable Shadowrocket and seed one synthetic client first.
+The test edits the saved template and never navigates to a subscription.
+"""
+from urllib.parse import urlsplit
+
+
+def exercise(page, admin, saved):
+    if urlsplit(admin).hostname != "127.0.0.1" or not admin.endswith("/"):
+        raise ValueError("Use a disposable loopback panel")
+    for marker in ("IP-CIDR,2001:db8:", "IP-CIDR,192.0.2.", "RULE-SET,https://",
+                   "DOMAIN-SET,https://", "FINAL,PROXY"):
+        assert marker in saved, marker
+    errors = []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
+    page.add_init_script("Object.defineProperty(URL, 'canParse', {value: undefined})")
+    find = page.get_by_test_id
+
+    def reopen(expected):
+        page.goto(admin + "settings")
+        assert page.evaluate("typeof URL.canParse === 'undefined'")
+        find("sr-tab").click()
+        find("sr-edit").click()
+        assert find("sr-source").input_value() == expected
+        find("sr-tab-rules").click()
+        search = page.locator(".filter-row input").first
+        for prefix in ("IP-CIDR,2001:db8:", "IP-CIDR,192.0.2.", "RULE-SET,", "DOMAIN-SET,"):
+            search.fill(prefix)
+            line = next(i for i, row in enumerate(expected.splitlines(), 1) if row.startswith(prefix))
+            find(f"sr-rule-edit-{line}").wait_for(state="visible")
+        find("sr-tab-text").click()
+
+    def check_qr():
+        page.goto(admin + "clients")
+        page.locator(".mdi-qrcode").first.click()
+        find("sr-qr-tab").click()
+        for kind in ("servers", "rules", "install"):
+            find("sr-qr-" + kind).wait_for(state="visible")
+
+    try:
+        reopen(saved)
+        edited = saved.replace("FINAL,PROXY", "FINAL,DIRECT", 1)
+        find("sr-source").fill(edited)
+        find("sr-apply").click()
+        with page.expect_response("**/api/save") as response:
+            page.get_by_role("button", name="Save", exact=True).first.click()
+        assert response.value.json()["success"]
+        reopen(edited)
+        check_qr()
+    finally:
+        assert not errors, errors[:3]
+    return edited

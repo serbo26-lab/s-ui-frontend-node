@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   changeLine, formatEntry, formatGroup, formatRule, insertLines, maxBytes, normalize, parseDocument,
   parseRule, preview, reconcile, removeLine, replaceSection, rows, sectionBody, splitFields, swapLines, updateLines,
@@ -179,4 +179,27 @@ describe('Shadowrocket draft operations', () => {
     expect(proposeGroup(doc, groupEdit, { ...value, members: ['Group'] }).diagnostics[0].code).toBe('cycle')
     expect(proposeGroup(doc, groupEdit, { ...value, name: 'a=b' }).diagnostics[0].error).toBe(true)
   })
+})
+
+it('validates CIDRs and remote sets without URL.canParse', () => {
+  vi.stubGlobal('URL', new Proxy(URL, {
+    get: (target, key) => key === 'canParse' ? undefined : Reflect.get(target, key),
+  }))
+  try {
+    const source = '[Rule]\nIP-CIDR,2001:db8::/32,PROXY\nIP-CIDR,192.0.2.0/24,DIRECT\n' +
+      'RULE-SET,https://example.invalid/r,PROXY\nDOMAIN-SET,http://example.invalid/d,DIRECT\n'
+    expect(inspectText(source)).toEqual([])
+    for (const value of ['2001:::1/128', '2001:db8::/129', '192.0.2.257/24', '192.0.2.0/33']) {
+      expect(inspectText('[Rule]\nIP-CIDR,' + value + ',DIRECT')).toContainEqual(
+        expect.objectContaining({ code: 'badCidr', error: true }),
+      )
+    }
+    for (const row of ['RULE-SET,https://example.invalid:bad', 'DOMAIN-SET,ftp://example.invalid']) {
+      expect(inspectText('[Rule]\n' + row + ',PROXY')).toContainEqual(
+        expect.objectContaining({ code: 'badSet', error: false }),
+      )
+    }
+  } finally {
+    vi.unstubAllGlobals()
+  }
 })

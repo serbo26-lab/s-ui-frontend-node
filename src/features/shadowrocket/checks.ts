@@ -1,3 +1,4 @@
+import { isHttpUrl } from '@/plugins/httpUrl'
 import { dependencyCycles } from '@/features/clashVisual/validationUtils'
 import {
   builtins, generalFields, ipTypes, maxBytes, rows, splitFields, toggles, udpKey, updateKey,
@@ -24,7 +25,7 @@ function validCidr(value: string) {
   if (extra !== undefined || !/^\d{1,3}$/.test(bits)) return false
   if (addr.includes(':')) {
     if (!/^[\da-f:.]{2,45}$/i.test(addr) || Number(bits) > 128) return false
-    return URL.canParse('https://[' + addr + ']/')
+    return isHttpUrl('https://[' + addr + ']/')
   }
   const bytes = addr.split('.')
   return bytes.length === 4 && Number(bits) <= 32 &&
@@ -32,7 +33,7 @@ function validCidr(value: string) {
 }
 
 function validSet(value: string) {
-  return /^https?:\/\//i.test(value) && URL.canParse(value)
+  return /^https?:\/\//i.test(value) && isHttpUrl(value)
 }
 
 function checkValue(index: number, rule: Rule): Issue | undefined {
