@@ -179,6 +179,9 @@
               />
             </v-col>
           </v-row>
+          <v-row>
+            <v-col><WarpSelect v-model="bulkData.warp" /></v-col>
+          </v-row>
         </v-container>
       </v-card-text>
       <v-card-actions>
@@ -208,6 +211,7 @@
 import { groupLabel } from '@/composables/clientGroups'
 import { useDialogSave } from '@/composables/useDialogSave'
 import DatePick from '@/components/DateTime.vue'
+import WarpSelect from '@/features/warp/WarpSelect.vue'
 import NodeSelect from '@/features/nodes/components/NodeSelect.vue'
 import { push } from 'notivue'
 import RandomUtil from '@/plugins/randomUtil'
@@ -231,7 +235,7 @@ interface PatternToken {
 type PatternPart = string | PatternToken
 
 export default {
-  components: { DatePick, NodeSelect },
+  components: { DatePick, NodeSelect, WarpSelect },
   props: {
     visible: { type: Boolean, required: true },
     inboundTags: { type: Array as PropType<InboundTag[]>, required: true },
@@ -249,6 +253,7 @@ export default {
         group: '',
         clientInbounds: <number[]>[],
         nodes: <number[]>[],
+        warp: <number[]>[],
         expiry: 0,
         Volume: 0,
         delayStart: false,
@@ -285,6 +290,7 @@ export default {
         group: '',
         clientInbounds: [],
         nodes: [],
+        warp: [],
         expiry: 0,
         Volume: 0,
         delayStart: false,
@@ -311,6 +317,7 @@ export default {
           config: randomConfigs(name),
           inbounds: this.bulkData.clientInbounds.length > 0 ? this.bulkData.clientInbounds.sort() : [],
           nodes: [...this.bulkData.nodes].sort((a, b) => a - b),
+          warp_profiles: [...this.bulkData.warp],
           direct_nodes: [...this.bulkData.nodes].sort((a, b) => a - b),
           links: [],
           volume: this.bulkData.Volume*(1024 ** 3),

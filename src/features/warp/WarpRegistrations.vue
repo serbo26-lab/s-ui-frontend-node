@@ -1,6 +1,9 @@
 <template>
   <div class="py-3">
-    <v-row>
+    <v-row v-if="status?.source === 'single'">
+      <v-col>{{ $t('warp.single') }}</v-col>
+    </v-row>
+    <v-row v-else>
       <v-col cols="6">
         {{ $t('ipControl.limit') }}
       </v-col>
@@ -58,13 +61,14 @@
         />
         <template v-if="status?.assigned.includes(id) && selected.includes(id)">
           <v-btn
-            v-if="entries(id).some(e => e.error)"
+            v-if="canRetry(id)"
             :disabled="busy(id)"
             @click="request(id, false)"
           >
             {{ $t('nodes.retry') }}
           </v-btn>
           <v-btn
+            v-if="status.source !== 'single'"
             :disabled="busy(id)"
             color="primary"
             @click="request(id, true)"
@@ -203,16 +207,22 @@ const ids = computed(() => [...new Set([...selected.value, ...(status.value?.ent
 const limit = computed(() => control.config
   ? effectiveLimit(props.client.ip_control, props.client.group, control.config) : status.value?.limit)
 const source = computed(() => {
+  if (status.value?.source === 'single') return t('warp.single')
   if (!control.config) return status.value ? t({ client: 'objects.client', group: 'client.group', default: 'ipControl.defaultLimit' }[status.value.source]) : '—'
   if (props.client.ip_control?.limit != null) return t('objects.client')
   return control.config.groups.some(g => g.group === props.client.group) ? t('client.group') : t('ipControl.defaultLimit')
 })
 const pending = computed(() => {
   const saved = status.value
-  return !props.client.id || (!!saved && (saved.limit !== limit.value || saved.assigned.length !== selected.value.length ||
+  return !props.client.id || (!!saved && ((saved.source !== 'single' && saved.limit !== limit.value) || saved.assigned.length !== selected.value.length ||
     selected.value.some(id => !saved.assigned.includes(id))))
 })
 const entries = (id: number) => status.value?.entries.filter(row => row.profile_id === id) ?? []
+function canRetry(id: number) {
+  const rows = entries(id)
+  if (status.value?.source === 'single' && rows.some(e => e.published)) return false
+  return rows.some(e => e.error)
+}
 const title = (id: number) => profiles.value.find(p => p.id === id)?.tag ?? 'WARP #' + id
 const busy = (id: number) => requesting.value || refreshing.value || failed.value || loadError.value ||
   pending.value || !status.value?.assigned.includes(id) || status.value.busy.includes(id)

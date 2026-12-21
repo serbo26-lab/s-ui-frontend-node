@@ -10,28 +10,44 @@
     <v-card
       rounded="xl"
       elevation="5"
-      min-width="200"
+      min-width="0"
       :title="profile.tag"
-      subtitle="WARP-AWG"
     >
+      <v-card-subtitle style="margin-top: -15px;">
+        <v-row>
+          <v-col>WARP-AWG</v-col>
+        </v-row>
+      </v-card-subtitle>
       <v-card-text>
         <v-row>
-          <v-col>{{ $t('out.addr') }}</v-col>
-          <v-col class="text-break">
+          <v-col>{{ $t('in.addr') }}</v-col>
+          <v-col
+            class="text-truncate"
+            :title="profile.options.server"
+          >
             {{ profile.options.server }}
           </v-col>
         </v-row>
         <v-row>
-          <v-col>{{ $t('out.port') }}</v-col>
+          <v-col>{{ $t('in.port') }}</v-col>
           <v-col>{{ profile.options.port }}</v-col>
         </v-row>
         <v-row>
           <v-col>MTU</v-col>
           <v-col>{{ profile.options.mtu }}</v-col>
         </v-row>
+        <v-row>
+          <v-col>{{ $t('out.delay') }} (ICMP)</v-col>
+          <v-col>
+            <EndpointDelay
+              :result="results[profile.id]"
+              @check="check(profile)"
+            />
+          </v-col>
+        </v-row>
       </v-card-text>
       <v-divider />
-      <v-card-actions>
+      <v-card-actions style="padding: 0;">
         <v-btn
           v-tooltip:top="$t('actions.edit')"
           :aria-label="$t('actions.edit')"
@@ -42,6 +58,8 @@
           v-tooltip:top="$t('actions.del')"
           :aria-label="$t('actions.del')"
           icon="mdi-file-remove"
+          color="warning"
+          style="margin-inline-start: 0;"
           @click="removing = profile"
         />
       </v-card-actions>
@@ -88,11 +106,14 @@
     :draft="draft"
     :servers="servers"
     @close="draft = undefined"
-    @saved="load"
+    @saved="results = {}; load()"
   />
 </template>
 <script setup lang="ts">
-import { ref, toRaw } from 'vue'
+import { computed, ref, toRaw } from 'vue'
+import EndpointDelay, { type CheckReply, type CheckResult } from '@/components/EndpointDelay.vue'
+import HttpUtils from '@/plugins/httputil'
+import { useI18n } from 'vue-i18n'
 import { post, useProfiles } from './api'
 import type { Profile } from './types'
 import WarpEditor from './WarpEditor.vue'
@@ -101,6 +122,28 @@ const { profiles, defaults, servers, load, failed } = useProfiles()
 const draft = ref<Profile>()
 const removing = ref<Profile>()
 const saving = ref(false)
+
+const { t } = useI18n()
+const results = ref<Record<number, CheckResult>>({})
+
+async function check(profile: Profile) {
+  const id = profile.id
+  if (results.value[id]?.loading) return
+  results.value[id] = { loading: true, success: false }
+  const pending = results.value[id]
+  try {
+    const msg = await HttpUtils.get<CheckReply>('api/warp/delay', { profile: id })
+    if (profiles.value.includes(profile)) {
+      results.value[id] = { loading: false, success: msg.success && !!msg.obj?.OK, data: msg.obj, errorMessage: t('warp.delay') }
+    }
+  } finally {
+    if (results.value[id] === pending) delete results.value[id]
+  }
+}
+
+async function checkAll() {
+  for (const profile of profiles.value) await check(profile)
+}
 
 function edit(profile: Profile) {
   draft.value = structuredClone(toRaw(profile))
@@ -121,5 +164,5 @@ async function remove() {
     saving.value = false
   }
 }
-defineExpose({ open })
+defineExpose({ open, checkAll, count: computed(() => profiles.value.length) })
 </script>

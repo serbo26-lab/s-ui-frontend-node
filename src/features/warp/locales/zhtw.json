@@ -12,7 +12,7 @@
     "seconds": "間隔（秒）",
     "customI1": "自訂 I1",
     "domain": "I1 網域",
-    "needs": "請先建立 AWG 設定和節點。",
+    "needs": "請先建立 WARP 設定檔和至少一個節點或入站。",
     "resumeAfter": "Cloudflare 已暫停註冊佇列。註冊最早將於 {time} 恢復。",
     "pending": "儲存用戶端以套用指派及限制。",
     "count": "註冊數量",
@@ -35,12 +35,18 @@
       "range": "輸入遞增的整數範圍，例如 6-9。",
       "initial": "無法產生 I1。請檢查網域並重試。",
       "keepalive": "請輸入 1 到 65535 的整數。",
-      "reference": "重新整理並檢查設定或節點是否遺失或重複。",
+      "reference": "請檢查設定檔、節點或入站是否遺失或重複。",
       "busy": "正在註冊或設定已取消指派。請重新整理用戶端。",
       "retry_changed": "註冊清單已變更，重試要求未加入佇列。請先檢查最新狀態再試一次。",
       "uncertain": "註冊結果不明。請先在 Cloudflare 查看裝置清單，再決定是否重試。重試可能會建立第二部裝置。",
       "registration": "Cloudflare 註冊失敗。請檢查連線並重試。",
       "rate_limited": "已達到 Cloudflare 請求頻率限制。等待結束後將自動繼續註冊。"
-    }
+    },
+    "settings": "WARP 設定",
+    "single": "每位用戶的每個 WARP 設定檔註冊一次",
+    "byIP": "依用戶的 IP 上限註冊",
+    "assign": "指派 WARP 設定檔",
+    "detach": "移除 WARP 設定檔",
+    "delay": "WARP 閘道未回應 ICMP 請求。"
   }
 }

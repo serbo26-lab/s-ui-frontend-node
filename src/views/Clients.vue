@@ -244,6 +244,9 @@
         </template>
       </v-btn>
     </v-col>
+    <v-col cols="auto">
+      <WarpPolicy :show-label="isNodes" />
+    </v-col>
     <v-col
       v-if="isNodes"
       cols="auto"
@@ -490,6 +493,7 @@ import TableSortMenu from '@/themes/nodes/components/TableSortMenu.vue'
 import ClientViewToggle from '@/themes/nodes/components/ClientViewToggle.vue'
 import { useClientView } from '@/themes/nodes/clientView'
 import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
+import WarpPolicy from '@/features/warp/WarpPolicy.vue'
 import IPControlDialog from '@/features/antiabuse/components/IPControlDialog.vue'
 import Data from '@/store/modules/data'
 import { resourceUnavailable } from './resourceEditor'

@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { languages, i18n } from '@/locales'
 import { warpMessages } from './locales'
-import { splitDNS, numeric, rangeValid, setNodes } from './types'
+import { splitDNS, numeric, rangeValid, setTargets } from './types'
 
 it('retains the order and empty slots of custom DNS input for validation', () => {
   expect(splitDNS(' 192.0.2.1, 2001:db8::1 ,192.0.2.2 ')).toEqual(['192.0.2.1', '2001:db8::1', '192.0.2.2'])
@@ -10,6 +10,8 @@ it('retains the order and empty slots of custom DNS input for validation', () =>
 })
 it('enforces interval and integer bounds', () => {
   for (const bad of ['5-4', '-1-5', '5- 6', '1.2-3', '5-', '0-2147483648']) expect(rangeValid(bad)).toBe(false)
+  expect(rangeValid('')).toBe(true)
+  expect(rangeValid(' ')).toBe(false)
   expect(rangeValid('0-0')).toBe(true)
   expect(rangeValid('27-97')).toBe(true)
   for (const bad of [0, -1, 65536, '1.5', '1e2', '15s', '']) expect(numeric(bad, 1, 65535)).toBe(false)
@@ -17,9 +19,9 @@ it('enforces interval and integer bounds', () => {
 })
 it('groups node selections by profile and removes only selected rows', () => {
   const saved = [{ profile_id: 2, node_id: 1 }]
-  const next = setNodes(saved, 1, [5, 1, 5])
-  expect(next).toEqual([{ profile_id: 1, node_id: 1 }, { profile_id: 1, node_id: 5 }, ...saved])
-  expect(setNodes(next, 1, [])).toEqual(saved)
+  const next = setTargets(saved, 1, [5, 1, 5], [1, 1])
+  expect(next).toEqual([{ profile_id: 1, inbound_id: 1 }, { profile_id: 1, node_id: 1 }, { profile_id: 1, node_id: 5 }, ...saved])
+  expect(setTargets(next, 1, [], [])).toEqual(saved)
   expect(saved).toHaveLength(1)
 })
 it('provides labels and errors in all six languages', () => {

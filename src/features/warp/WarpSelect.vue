@@ -1,7 +1,7 @@
 <template>
   <v-select
     :model-value="ids ?? []"
-    label="Warp"
+    label="WARP-AWG"
     multiple
     chips
     :items="profiles"
@@ -12,7 +12,18 @@
     :clearable="!!ids?.length"
     hide-details
     @update:model-value="ids = $event ?? []"
-  />
+  >
+    <template #append>
+      <v-icon
+        v-tooltip:top="$t('all')"
+        icon="mdi-set-all"
+        role="button"
+        :aria-label="$t('all')"
+        :disabled="loading || failed || !profiles.length"
+        @click.stop="ids = profiles.map(p => p.id)"
+      />
+    </template>
+  </v-select>
   <v-btn
     v-if="failed"
     @click="load"

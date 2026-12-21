@@ -27,24 +27,30 @@ export interface Entry { profile_id: number; number: number; error?: string; unc
 export interface Status {
   retry_after?: number
   limit: number
-  source: 'client' | 'group' | 'default'
+  source: 'single' | 'client' | 'group' | 'default'
   entries: Entry[]
   busy: number[]
   assigned: number[]
 }
-export interface Chain { profile_id: number; node_id: number }
+export type Chain = { profile_id: number } & (
+  | { node_id: number; inbound_id?: never }
+  | { inbound_id: number; node_id?: never }
+)
 
 export function splitDNS(value: string) {
   return value.trim() ? value.split(',').map(addr => addr.trim()) : []
 }
 
-export function setNodes(chains: Chain[], profile: number, nodes: number[]) {
-  return chains.filter(c => c.profile_id !== profile)
-    .concat([...new Set(nodes)].map(node_id => ({ profile_id: profile, node_id })))
-    .sort((a, b) => a.profile_id - b.profile_id || a.node_id - b.node_id)
+export function setTargets(chains: Chain[], profile: number, nodes: number[], inbounds: number[]) {
+  const next = chains.filter(c => c.profile_id !== profile)
+  for (const node_id of new Set(nodes)) next.push({ profile_id: profile, node_id })
+  for (const inbound_id of new Set(inbounds)) next.push({ profile_id: profile, inbound_id })
+  return next.sort((a, b) => a.profile_id - b.profile_id ||
+    (a.node_id ?? 0) - (b.node_id ?? 0) || (a.inbound_id ?? 0) - (b.inbound_id ?? 0))
 }
 
 export function rangeValid(input: string) {
+  if (input === '') return true
   const match = /^(\d+)-(\d+)$/.exec(input)
   return !!match && Number(match[1]) <= Number(match[2]) && Number(match[2]) <= 2147483647
 }

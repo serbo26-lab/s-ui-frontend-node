@@ -12,7 +12,7 @@
     "seconds": "间隔（秒）",
     "customI1": "自定义 I1",
     "domain": "I1 域名",
-    "needs": "请先创建 AWG 配置和节点。",
+    "needs": "请先创建 WARP 配置和至少一个节点或入站。",
     "resumeAfter": "Cloudflare 已暂停注册队列。注册最早将于 {time} 恢复。",
     "pending": "保存客户端以应用分配和限制。",
     "count": "注册数量",
@@ -35,12 +35,18 @@
       "range": "输入递增的整数范围，例如 6-9。",
       "initial": "无法生成 I1。请检查域名并重试。",
       "keepalive": "请输入 1 到 65535 的整数。",
-      "reference": "刷新并检查配置或节点是否缺失或重复。",
+      "reference": "请检查配置、节点或入站是否缺失或重复。",
       "busy": "正在注册或配置已取消分配。请刷新客户端。",
       "retry_changed": "注册列表已更改，重试请求未加入队列。请检查最新状态后再试。",
       "uncertain": "注册结果未知。请先在 Cloudflare 中查看设备列表，再决定是否重试。重试可能会创建第二台设备。",
       "registration": "Cloudflare 注册失败。请检查连接并重试。",
       "rate_limited": "已达到 Cloudflare 请求频率限制。等待结束后将自动继续注册。"
-    }
+    },
+    "settings": "WARP 设置",
+    "single": "每位客户的每个 WARP 配置注册一次",
+    "byIP": "按客户的 IP 上限注册",
+    "assign": "分配 WARP 配置",
+    "detach": "移除 WARP 配置",
+    "delay": "WARP 网关未响应 ICMP 请求。"
   }
 }
