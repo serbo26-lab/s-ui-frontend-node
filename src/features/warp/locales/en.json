@@ -12,7 +12,7 @@
     "seconds": "Interval in seconds",
     "customI1": "Custom I1",
     "domain": "I1 domain",
-    "needs": "Create an AWG profile and a node first.",
+    "needs": "Create a WARP profile and a node or inbound first.",
     "resumeAfter": "Cloudflare has paused the registration queue. Registrations will resume no earlier than {time}.",
     "pending": "Save the client to apply these assignments and limits.",
     "count": "Registrations",
@@ -35,12 +35,25 @@
       "range": "Enter an ordered integer range such as 6-9.",
       "initial": "Could not generate I1. Check the domain and retry.",
       "keepalive": "Use an integer from 1 to 65535.",
-      "reference": "Refresh the list and check for missing or duplicate profiles and nodes.",
+      "reference": "Check for missing or duplicate profiles, nodes or inbounds.",
       "busy": "Registration in progress or profile unassigned. Refresh the client.",
       "retry_changed": "The registration list changed. No retry was queued. Review the latest status before trying again.",
       "uncertain": "The registration result is unknown. Check your devices with Cloudflare before retrying. Another attempt could create a second device.",
       "registration": "Cloudflare registration failed. Check connectivity and retry.",
       "rate_limited": "Cloudflare rate limit reached. Registrations will resume automatically after the waiting period."
-    }
+    },
+    "settings": "WARP settings",
+    "single": "One registration per WARP profile per client",
+    "byIP": "Use the client’s IP limit",
+    "assign": "Assign WARP profiles",
+    "detach": "Remove WARP profiles",
+    "delay": "No ICMP reply from the WARP gateway.",
+    "revoke": "Revoke",
+    "replace": "Replace",
+    "confirmRemove": "Revoke this registration at Cloudflare? Devices using this key will lose access.",
+    "confirmReplace": "Revoke this registration and issue a new key? Devices will need to refresh their subscriptions.",
+    "revoking": "Revocation pending",
+    "replacing": "Requesting a new key",
+    "revokeFailed": "Revocation failed. The panel will retry automatically."
   }
 }

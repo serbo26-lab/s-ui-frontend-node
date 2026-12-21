@@ -152,23 +152,11 @@
           </v-row>
           <v-row>
             <v-col>
-              <v-select
+              <AssignmentSelect
                 v-model="bulkData.clientInbounds"
                 :items="inboundTags"
                 :label="$t('client.inboundTags')"
-                multiple
-                chips
-                hide-details
-              >
-                <template #append>
-                  <v-icon
-                    v-tooltip:top="$t('all')"
-                    :aria-label="$t('all')"
-                    icon="mdi-set-all"
-                    @click="setAllInbounds"
-                  />
-                </template>
-              </v-select>
+              />
             </v-col>
           </v-row>
           <v-row>
@@ -178,6 +166,9 @@
                 :group="bulkData.group"
               />
             </v-col>
+          </v-row>
+          <v-row>
+            <v-col><WarpSelect v-model="bulkData.warp" /></v-col>
           </v-row>
         </v-container>
       </v-card-text>
@@ -208,6 +199,8 @@
 import { groupLabel } from '@/composables/clientGroups'
 import { useDialogSave } from '@/composables/useDialogSave'
 import DatePick from '@/components/DateTime.vue'
+import WarpSelect from '@/features/warp/WarpSelect.vue'
+import AssignmentSelect from '@/components/AssignmentSelect.vue'
 import NodeSelect from '@/features/nodes/components/NodeSelect.vue'
 import { push } from 'notivue'
 import RandomUtil from '@/plugins/randomUtil'
@@ -231,7 +224,7 @@ interface PatternToken {
 type PatternPart = string | PatternToken
 
 export default {
-  components: { DatePick, NodeSelect },
+  components: { AssignmentSelect, DatePick, NodeSelect, WarpSelect },
   props: {
     visible: { type: Boolean, required: true },
     inboundTags: { type: Array as PropType<InboundTag[]>, required: true },
@@ -249,6 +242,7 @@ export default {
         group: '',
         clientInbounds: <number[]>[],
         nodes: <number[]>[],
+        warp: <number[]>[],
         expiry: 0,
         Volume: 0,
         delayStart: false,
@@ -285,6 +279,7 @@ export default {
         group: '',
         clientInbounds: [],
         nodes: [],
+        warp: [],
         expiry: 0,
         Volume: 0,
         delayStart: false,
@@ -311,6 +306,7 @@ export default {
           config: randomConfigs(name),
           inbounds: this.bulkData.clientInbounds.length > 0 ? this.bulkData.clientInbounds.sort() : [],
           nodes: [...this.bulkData.nodes].sort((a, b) => a - b),
+          warp_profiles: [...this.bulkData.warp],
           direct_nodes: [...this.bulkData.nodes].sort((a, b) => a - b),
           links: [],
           volume: this.bulkData.Volume*(1024 ** 3),
@@ -351,9 +347,6 @@ export default {
     setDate(v:number){
       this.bulkData.expiry = v
     },
-    setAllInbounds(){
-      this.bulkData.clientInbounds = this.inboundTags.map(i => i.value).sort()
-    }
   },
 }
 

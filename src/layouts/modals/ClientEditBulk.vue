@@ -74,19 +74,16 @@
                 </v-col>
               </v-row>
               <v-row v-if="actionMode === 'add_inbounds' || actionMode === 'remove_inbounds'">
-                <v-col
-                  cols="12"
-                  sm="8"
-                >
-                  <v-select
+                <v-col>
+                  <AssignmentSelect
                     v-model="editData.inboundTags"
                     :items="inboundTags"
                     :label="$t('client.inboundTags')"
-                    multiple
-                    chips
-                    hide-details
                   />
                 </v-col>
+              </v-row>
+              <v-row v-if="actionMode === 'add_warp' || actionMode === 'remove_warp'">
+                <v-col><WarpSelect v-model="editData.inboundTags" /></v-col>
               </v-row>
               <v-row v-if="actionMode === 'add_nodes' || actionMode === 'remove_nodes'">
                 <v-col><NodeSelect v-model="editData.inboundTags" /></v-col>
@@ -114,7 +111,7 @@
           color="primary"
           variant="tonal"
           :loading="saving"
-          :disabled="selectedClients.model != 'all' && selectedClients.values.length == 0"
+          :disabled="(selectedClients.model != 'all' && selectedClients.values.length == 0) || (actionMode.endsWith('_warp') && !editData.inboundTags.length)"
           @click="saveChanges"
         >
           {{ $t('actions.save') }}
@@ -131,6 +128,8 @@ import { i18n } from '@/locales'
 import Data from '@/store/modules/data';
 import { clientPayload, type Client } from '@/types/clients'
 import type { PropType } from 'vue'
+import WarpSelect from '@/features/warp/WarpSelect.vue'
+import AssignmentSelect from '@/components/AssignmentSelect.vue'
 import NodeSelect from '@/features/nodes/components/NodeSelect.vue'
 import { directNodeIDs, setDirectNodeIDs } from '@/features/nodes/types/clientAssignments'
 
@@ -141,7 +140,7 @@ interface InboundTag {
 }
 
 export default {
-  components: { Users, NodeSelect },
+  components: { AssignmentSelect, Users, NodeSelect, WarpSelect },
   props: {
     visible: { type: Boolean, required: true },
     clients: { type: Array as PropType<Client[]>, required: true },
@@ -159,6 +158,8 @@ export default {
         { title: i18n.global.t('bulk.removeInbounds'), value: 'remove_inbounds' },
         { title: i18n.global.t('nodeUI.addNodes'), value: 'add_nodes' },
         { title: i18n.global.t('nodeUI.removeNodes'), value: 'remove_nodes' },
+        { title: i18n.global.t('warp.assign'), value: 'add_warp' },
+        { title: i18n.global.t('warp.detach'), value: 'remove_warp' },
         { title: i18n.global.t('actions.delbulk'), value: 'delete_bulk' },
       ],
       editData: {
@@ -238,6 +239,15 @@ export default {
         case 'remove_inbounds':
           targetClients.forEach((c: Client) => {
             c.inbounds = c.inbounds.filter((i: number) => !this.editData.inboundTags.includes(i))
+          })
+          break
+        case 'add_warp':
+        case 'remove_warp':
+          targetClients.forEach(client => {
+            const current = client.warp_profiles ?? []
+            client.warp_profiles = this.actionMode === 'add_warp'
+              ? [...new Set([...current, ...this.editData.inboundTags])]
+              : current.filter(id => !this.editData.inboundTags.includes(id))
           })
           break
         case 'add_nodes':

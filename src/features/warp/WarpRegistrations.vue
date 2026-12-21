@@ -1,6 +1,9 @@
 <template>
   <div class="py-3">
-    <v-row>
+    <v-row v-if="status?.source === 'single'">
+      <v-col>{{ $t('warp.single') }}</v-col>
+    </v-row>
+    <v-row v-else>
       <v-col cols="6">
         {{ $t('ipControl.limit') }}
       </v-col>
@@ -58,13 +61,14 @@
         />
         <template v-if="status?.assigned.includes(id) && selected.includes(id)">
           <v-btn
-            v-if="entries(id).some(e => e.error)"
+            v-if="canRetry(id)"
             :disabled="busy(id)"
             @click="request(id, false)"
           >
             {{ $t('nodes.retry') }}
           </v-btn>
           <v-btn
+            v-if="status.source !== 'single' || (status.removed?.includes(id) && !entries(id).length)"
             :disabled="busy(id)"
             color="primary"
             @click="request(id, true)"
@@ -78,7 +82,7 @@
           {{ $t('warp.count') }}
         </v-col>
         <v-col cols="6">
-          {{ entries(id).filter(e => !e.error).length }}
+          {{ entries(id).filter(e => !e.error && !e.action).length }}
         </v-col>
       </v-row>
       <v-list>
@@ -92,17 +96,68 @@
           </template>
           <template #append>
             <v-btn
-              v-if="!entry.error"
+              v-if="!entry.error && !entry.action"
               v-tooltip:top="$t('warp.view')"
               icon="mdi-eye"
               :aria-label="$t('warp.view')"
               @click="reveal(entry)"
             />
+            <template v-if="entry.revision && !entry.error && !entry.action">
+              <v-btn
+                v-if="status?.assigned.includes(id)"
+                v-tooltip:top="$t('warp.replace')"
+                :aria-label="$t('warp.replace')"
+                icon="mdi-refresh"
+                :disabled="busy(id) || !client.enable"
+                @click="change = { entry, action: 'replace' }"
+              />
+              <v-btn
+                v-tooltip:top="$t('warp.revoke')"
+                :aria-label="$t('warp.revoke')"
+                icon="mdi-delete"
+                color="warning"
+                :disabled="blocked(id)"
+                @click="change = { entry, action: 'remove' }"
+              />
+            </template>
           </template>
         </v-list-item>
       </v-list>
     </template>
   </div>
+  <v-dialog
+    :model-value="!!change"
+    max-width="460"
+    scrollable
+    @update:model-value="change = undefined"
+  >
+    <v-card
+      v-if="change"
+      rounded="lg"
+    >
+      <v-card-title>{{ $t(change.action === 'replace' ? 'warp.replace' : 'warp.revoke') }}</v-card-title>
+      <v-divider />
+      <v-card-text class="text-break">
+        {{ title(change.entry.profile_id) }} #{{ change.entry.number }}
+        <div class="mt-2">
+          {{ $t(change.action === 'replace' ? 'warp.confirmReplace' : 'warp.confirmRemove') }}
+        </div>
+      </v-card-text>
+      <v-card-actions>
+        <v-spacer />
+        <v-btn @click="change = undefined">
+          {{ $t('actions.close') }}
+        </v-btn>
+        <v-btn
+          color="warning"
+          :disabled="blocked(change.entry.profile_id)"
+          @click="confirmChange"
+        >
+          {{ $t(change.action === 'replace' ? 'warp.replace' : 'warp.revoke') }}
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
   <v-dialog
     :model-value="!!detail"
     width="800"
@@ -178,8 +233,8 @@ import HttpUtils from '@/plugins/httputil'
 import { useIPControl } from '@/features/antiabuse/state'
 import { effectiveLimit } from '@/features/antiabuse/types'
 import type { Client } from '@/types/clients'
-import { register, registrationPending, useProfiles } from './api'
-import type { Entry, Status } from './types'
+import { register, revoke, registrationPending, useProfiles } from './api'
+import type { Entry, Status, RevokeAction } from './types'
 
 const props = defineProps<{ client: Client }>()
 const { t, locale } = useI18n()
@@ -191,6 +246,7 @@ const loadError = ref(false)
 const refreshing = ref(false)
 const requesting = computed(() => !!props.client.id && registrationPending(props.client.id))
 const confirmation = ref<ReturnType<typeof retryPlan>>()
+const change = ref<{ entry: Entry; action: RevokeAction }>()
 const detail = ref<Record<string, unknown>>()
 const heading = ref('')
 const fieldLabels = computed<Record<string, string>>(() => ({
@@ -203,19 +259,35 @@ const ids = computed(() => [...new Set([...selected.value, ...(status.value?.ent
 const limit = computed(() => control.config
   ? effectiveLimit(props.client.ip_control, props.client.group, control.config) : status.value?.limit)
 const source = computed(() => {
+  if (status.value?.source === 'single') return t('warp.single')
   if (!control.config) return status.value ? t({ client: 'objects.client', group: 'client.group', default: 'ipControl.defaultLimit' }[status.value.source]) : '—'
   if (props.client.ip_control?.limit != null) return t('objects.client')
   return control.config.groups.some(g => g.group === props.client.group) ? t('client.group') : t('ipControl.defaultLimit')
 })
 const pending = computed(() => {
   const saved = status.value
-  return !props.client.id || (!!saved && (saved.limit !== limit.value || saved.assigned.length !== selected.value.length ||
+  return !props.client.id || (!!saved && ((saved.source !== 'single' && saved.limit !== limit.value) || saved.assigned.length !== selected.value.length ||
     selected.value.some(id => !saved.assigned.includes(id))))
 })
 const entries = (id: number) => status.value?.entries.filter(row => row.profile_id === id) ?? []
+function canRetry(id: number) {
+  const rows = entries(id)
+  if (status.value?.source === 'single' && rows.some(e => e.published)) return false
+  return rows.some(e => e.error && e.error !== 'replacement')
+}
 const title = (id: number) => profiles.value.find(p => p.id === id)?.tag ?? 'WARP #' + id
-const busy = (id: number) => requesting.value || refreshing.value || failed.value || loadError.value ||
-  pending.value || !status.value?.assigned.includes(id) || status.value.busy.includes(id)
+const blocked = (id: number) => requesting.value || refreshing.value || failed.value || loadError.value ||
+  pending.value || !status.value || status.value.busy.includes(id)
+const busy = (id: number) => blocked(id) || !status.value?.assigned.includes(id) || entries(id).some(e => e.action)
+
+function confirmChange() {
+  const target = change.value
+  const client = props.client.id
+  if (!target || !client || !target.entry.revision || blocked(target.entry.profile_id)) return
+  const { entry, action } = target
+  change.value = undefined
+  void revoke(client, entry.profile_id, entry.number, target.entry.revision, action)
+}
 const resumeTime = computed(() => {
   const deadline = retryDeadline.value
   if (!deadline) return ''
@@ -225,6 +297,9 @@ const resumeTime = computed(() => {
   return resume.toLocaleString(tags[locale.value] ?? locale.value, { dateStyle: 'medium', timeStyle: 'long' })
 })
 function state(row: Entry) {
+  if (row.revoke_after) return t('warp.revokeFailed')
+  if (row.action) return t('warp.revoking')
+  if (row.error === 'replacement') return t('warp.replacing')
   if (row.error === 'registration' && row.uncertain) return t('warp.errors.uncertain')
   if (row.error) return t(row.error === 'rate_limited' ? 'warp.errors.rate_limited' : 'warp.errors.registration')
   return t(row.published ? 'warp.published' : 'warp.kept')
@@ -241,6 +316,7 @@ function reset() {
   generation++
   clearTimeout(timer)
   hide()
+  change.value = undefined
   confirmation.value = undefined
   loadError.value = false
   refreshing.value = false
@@ -261,7 +337,8 @@ function scheduleRefresh(result: Status) {
   const until = result.retry_after
   retryDeadline.value = until && Number.isSafeInteger(until) && until > Date.now() &&
     !Number.isNaN(new Date(until).getTime()) ? until : undefined
-  if (result.busy.length) timer = setTimeout(refresh, 1500)
+  if (result.busy.length || result.entries.some(e => e.action && !e.revoke_after)) timer = setTimeout(refresh, 1500)
+  else if (result.entries.some(e => e.action)) timer = setTimeout(refresh, 10000)
   else if (retryDeadline.value) waitForResume()
 }
 async function refresh() {
@@ -283,6 +360,9 @@ async function refresh() {
   }
   loadError.value = false
   status.value = result
+  const selectedChange = change.value?.entry
+  if (selectedChange && !result.entries.some(e => e.profile_id === selectedChange.profile_id &&
+    e.number === selectedChange.number && e.revision === selectedChange.revision && !e.action)) change.value = undefined
   scheduleRefresh(result)
   const target = confirmation.value
   if (target && (busy(target.id) || !samePlan(target))) confirmation.value = undefined
@@ -293,7 +373,7 @@ function reload() {
   void refresh()
 }
 function retryPlan(id: number) {
-  const slots = entries(id).filter(e => e.error).map(e => ({ number: e.number, uncertain: !!e.uncertain, revision: e.revision }))
+  const slots = entries(id).filter(e => e.error && e.error !== 'replacement').map(e => ({ number: e.number, uncertain: !!e.uncertain, revision: e.revision }))
   return { id, slots, unknown: slots.filter(e => e.uncertain).length }
 }
 function samePlan(target: ReturnType<typeof retryPlan>) {

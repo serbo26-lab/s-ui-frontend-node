@@ -44,11 +44,10 @@
               cols="12"
               sm="3"
             >
-              <v-combobox
+              <v-select
                 v-model="o.port"
-                :items="[2408]"
+                :items="[2408, 500, 1701, 4500]"
                 :label="$t('out.port')"
-                :rules="[v => String(v) === '2408' || problem('endpoint')]"
                 hide-details="auto"
               />
             </v-col>

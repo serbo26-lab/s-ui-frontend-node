@@ -54,7 +54,7 @@
         variant="outlined"
         :loading="testingAll"
         append-icon="mdi-speedometer"
-        :disabled="testingAll || endpoints.length === 0"
+        :disabled="testingAll || (!endpoints.length && !warpProfiles?.count)"
         @click="checkAllEndpoints"
       >
         {{ $t('actions.testAll') || 'Test all' }}
@@ -74,7 +74,7 @@
       <v-card
         rounded="xl"
         elevation="5"
-        min-width="200"
+        min-width="0"
         :title="item.tag"
       >
         <v-card-subtitle style="margin-top: -15px;">
@@ -129,53 +129,10 @@
           <v-row>
             <v-col>{{ $t('out.delay') }}</v-col>
             <v-col>
-              <v-progress-circular
-                v-if="checkResults[item.tag]?.loading"
-                indeterminate
-                size="20"
+              <EndpointDelay
+                :result="checkResults[item.tag]"
+                @check="checkEndpoint(item.tag)"
               />
-              <v-icon
-                v-else
-                :aria-label="$t('actions.test')"
-                icon="mdi-speedometer"
-                @click="checkEndpoint(item.tag)"
-              >
-                <v-tooltip
-                  activator="parent"
-                  location="top"
-                  :text="$t('actions.test')"
-                />
-              </v-icon>
-              <template v-if="checkResults[item.tag]?.loading == false">
-                <template v-if="checkResults[item.tag]">
-                  <v-chip
-                    v-if="checkResults[item.tag].success"
-                    density="compact"
-                    size="small"
-                    color="success"
-                    variant="flat"
-                  >
-                    {{ checkResults[item.tag].data?.Delay + $t('date.ms') }}
-                  </v-chip>
-                  <v-tooltip
-                    v-else
-                    location="top"
-                    :text="checkResults[item.tag].errorMessage || $t('failed')"
-                  >
-                    <template #activator="{ props }">
-                      <v-icon
-                        v-bind="props"
-                        role="img"
-                        :aria-hidden="false"
-                        :aria-label="checkResults[item.tag].errorMessage || $t('failed')"
-                        size="small"
-                        color="error"
-                        icon="mdi-close-circle"
-                      />
-                    </template>
-                  </v-tooltip>
-                </template>
-              </template>
             </v-col>
           </v-row>
         </v-card-text>
@@ -266,6 +223,7 @@
 </template>
 
 <script lang="ts" setup>
+import EndpointDelay, { type CheckResult, type CheckReply } from '@/components/EndpointDelay.vue'
 import WarpProfiles from '@/features/warp/WarpProfiles.vue'
 import Data from '@/store/modules/data'
 import { openResourceEditor, useResourceDelete, resourceUnavailable } from './resourceEditor'
@@ -278,20 +236,6 @@ import { Endpoint } from '@/types/endpoints'
 import { computed, ref } from 'vue'
 import UrlTestTarget from '@/components/UrlTestTarget.vue'
 import { useUrlTestTarget } from '@/composables/useUrlTestTarget'
-
-// What api/checkOutbound answers with.
-interface CheckReply {
-  OK: boolean
-  Delay?: number
-  Error?: string
-}
-
-interface CheckResult {
-  loading?: boolean
-  success: boolean
-  data?: CheckReply | null
-  errorMessage?: string
-}
 
 const warpProfiles = ref<InstanceType<typeof WarpProfiles>>()
 const checkResults = ref<Record<string, CheckResult>>({})
@@ -314,10 +258,10 @@ const testingAll = ref(false)
 
 const checkAllEndpoints = async () => {
   const list = endpoints.value
-  if (list.length === 0) return
+  if (testingAll.value) return
   testingAll.value = true
   try {
-    await Promise.all(list.map((e) => checkEndpoint(e.tag)))
+    await Promise.all([...list.map(e => checkEndpoint(e.tag)), warpProfiles.value?.checkAll()])
   } finally {
     testingAll.value = false
   }
