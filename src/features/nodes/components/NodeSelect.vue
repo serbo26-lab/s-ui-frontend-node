@@ -1,31 +1,14 @@
 <template>
-  <v-select
+  <AssignmentSelect
     :model-value="selected"
     :items="items"
+    :selectable="store.loaded && !store.failed ? assignable : []"
     :label="$t('nodes.title')"
-    multiple
-    chips
     :clearable="modelValue.length > 0"
     :loading="store.loading"
     :disabled="store.loading && !store.loaded"
-    hide-details
-    @update:model-value="select($event ?? [])"
-  >
-    <template #append>
-      <v-icon
-        v-tooltip:top="$t('all')"
-        icon="mdi-set-all"
-        role="button"
-        :aria-label="$t('all')"
-        :aria-disabled="!canSelectAll"
-        :tabindex="canSelectAll ? 0 : -1"
-        :class="{ 'opacity-50': !canSelectAll }"
-        @click.stop="selectAll"
-        @keydown.enter.stop.prevent="selectAll"
-        @keydown.space.stop.prevent="selectAll"
-      />
-    </template>
-  </v-select>
+    @update:model-value="select"
+  />
   <v-alert
     v-if="store.failed"
     type="error"
@@ -39,6 +22,7 @@
   </v-alert>
 </template>
 <script setup lang="ts">
+import AssignmentSelect from '@/components/AssignmentSelect.vue'
 import { groupLabel } from '@/composables/clientGroups'
 import { isManagedNode } from '@/features/nodes/types/nodes'
 import { computed, onMounted, watch } from 'vue'
@@ -63,11 +47,6 @@ const items = computed(() => {
   }
   return result
 })
-const canSelectAll = computed(() => store.loaded && !store.loading && !store.failed && assignable.value.length > 0)
-
-function selectAll() {
-  if (canSelectAll.value) select(assignable.value.map(item => item.value))
-}
 
 function select(ids: number[]) {
   emit('update:modelValue', ids.filter(id => !inherited.value.includes(id) || props.modelValue.includes(id)))

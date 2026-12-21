@@ -74,17 +74,11 @@
                 </v-col>
               </v-row>
               <v-row v-if="actionMode === 'add_inbounds' || actionMode === 'remove_inbounds'">
-                <v-col
-                  cols="12"
-                  sm="8"
-                >
-                  <v-select
+                <v-col>
+                  <AssignmentSelect
                     v-model="editData.inboundTags"
                     :items="inboundTags"
                     :label="$t('client.inboundTags')"
-                    multiple
-                    chips
-                    hide-details
                   />
                 </v-col>
               </v-row>
@@ -135,6 +129,7 @@ import Data from '@/store/modules/data';
 import { clientPayload, type Client } from '@/types/clients'
 import type { PropType } from 'vue'
 import WarpSelect from '@/features/warp/WarpSelect.vue'
+import AssignmentSelect from '@/components/AssignmentSelect.vue'
 import NodeSelect from '@/features/nodes/components/NodeSelect.vue'
 import { directNodeIDs, setDirectNodeIDs } from '@/features/nodes/types/clientAssignments'
 
@@ -145,7 +140,7 @@ interface InboundTag {
 }
 
 export default {
-  components: { Users, NodeSelect, WarpSelect },
+  components: { AssignmentSelect, Users, NodeSelect, WarpSelect },
   props: {
     visible: { type: Boolean, required: true },
     clients: { type: Array as PropType<Client[]>, required: true },

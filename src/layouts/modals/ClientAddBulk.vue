@@ -152,23 +152,11 @@
           </v-row>
           <v-row>
             <v-col>
-              <v-select
+              <AssignmentSelect
                 v-model="bulkData.clientInbounds"
                 :items="inboundTags"
                 :label="$t('client.inboundTags')"
-                multiple
-                chips
-                hide-details
-              >
-                <template #append>
-                  <v-icon
-                    v-tooltip:top="$t('all')"
-                    :aria-label="$t('all')"
-                    icon="mdi-set-all"
-                    @click="setAllInbounds"
-                  />
-                </template>
-              </v-select>
+              />
             </v-col>
           </v-row>
           <v-row>
@@ -212,6 +200,7 @@ import { groupLabel } from '@/composables/clientGroups'
 import { useDialogSave } from '@/composables/useDialogSave'
 import DatePick from '@/components/DateTime.vue'
 import WarpSelect from '@/features/warp/WarpSelect.vue'
+import AssignmentSelect from '@/components/AssignmentSelect.vue'
 import NodeSelect from '@/features/nodes/components/NodeSelect.vue'
 import { push } from 'notivue'
 import RandomUtil from '@/plugins/randomUtil'
@@ -235,7 +224,7 @@ interface PatternToken {
 type PatternPart = string | PatternToken
 
 export default {
-  components: { DatePick, NodeSelect, WarpSelect },
+  components: { AssignmentSelect, DatePick, NodeSelect, WarpSelect },
   props: {
     visible: { type: Boolean, required: true },
     inboundTags: { type: Array as PropType<InboundTag[]>, required: true },
@@ -358,9 +347,6 @@ export default {
     setDate(v:number){
       this.bulkData.expiry = v
     },
-    setAllInbounds(){
-      this.bulkData.clientInbounds = this.inboundTags.map(i => i.value).sort()
-    }
   },
 }
 

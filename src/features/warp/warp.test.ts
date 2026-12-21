@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { languages, i18n } from '@/locales'
 import { warpMessages } from './locales'
-import { splitDNS, numeric, rangeValid, setTargets } from './types'
+import { splitDNS, numeric, rangeValid, mergeTargets, setTargets } from './types'
 
 it('retains the order and empty slots of custom DNS input for validation', () => {
   expect(splitDNS(' 192.0.2.1, 2001:db8::1 ,192.0.2.2 ')).toEqual(['192.0.2.1', '2001:db8::1', '192.0.2.2'])
@@ -23,6 +23,14 @@ it('groups node selections by profile and removes only selected rows', () => {
   expect(next).toEqual([{ profile_id: 1, inbound_id: 1 }, { profile_id: 1, node_id: 1 }, { profile_id: 1, node_id: 5 }, ...saved])
   expect(setTargets(next, 1, [], [])).toEqual(saved)
   expect(saved).toHaveLength(1)
+})
+it('reuses one WARP profile for ten nodes and local inbounds without duplicate pairs', () => {
+  const initial = setTargets([], 1, [1], [1])
+  const nodes = Array.from({ length: 10 }, (_, i) => i + 1)
+  const next = mergeTargets(initial, 1, nodes, [2])
+  expect(next).toEqual(setTargets([], 1, nodes, [1, 2]))
+  expect(mergeTargets(next, 1, [1], [1])).toEqual(next)
+  expect(initial).toHaveLength(2)
 })
 it('provides labels and errors in all six languages', () => {
   expect(Object.keys(warpMessages).sort()).toEqual(languages.map(item => item.value).sort())

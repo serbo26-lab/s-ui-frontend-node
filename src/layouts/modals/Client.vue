@@ -312,24 +312,11 @@
               </v-row>
               <v-row>
                 <v-col>
-                  <v-select
+                  <AssignmentSelect
                     v-model="clientInbounds"
                     :items="inboundTags"
                     :label="$t('client.inboundTags')"
-                    clearable
-                    multiple
-                    chips
-                    hide-details
-                  >
-                    <template #append>
-                      <v-icon
-                        v-tooltip:top="$t('all')"
-                        :aria-label="$t('all')"
-                        icon="mdi-set-all"
-                        @click="setAllInbounds"
-                      />
-                    </template>
-                  </v-select>
+                  />
                 </v-col>
               </v-row>
               <v-row>
@@ -539,6 +526,7 @@ import ClientIPLimit from '@/features/antiabuse/components/ClientIPLimit.vue'
 import ClientIPCount from '@/features/antiabuse/components/ClientIPCount.vue'
 import WarpSelect from '@/features/warp/WarpSelect.vue'
 import WarpRegistrations from '@/features/warp/WarpRegistrations.vue'
+import AssignmentSelect from '@/components/AssignmentSelect.vue'
 import NodeSelect from '@/features/nodes/components/NodeSelect.vue'
 import NodeClientLinks from '@/features/nodes/components/NodeClientLinks.vue'
 
@@ -553,7 +541,7 @@ interface InboundTag {
 }
 
 export default {
-  components: { WarpSelect, WarpRegistrations, DatePick, NodeSelect, NodeClientLinks, ClientIPLimit, ClientIPCount },
+  components: { AssignmentSelect, WarpSelect, WarpRegistrations, DatePick, NodeSelect, NodeClientLinks, ClientIPLimit, ClientIPCount },
   props: {
     visible: { type: Boolean, required: true },
     id: { type: Number, required: true },
@@ -664,9 +652,6 @@ export default {
     },
     setDate(newDate:number){
       this.client.expiry = newDate
-    },
-    setAllInbounds(){
-      this.client.inbounds = this.inboundTags.map(i => i.value).sort()
     },
     shuffle(k?:string) {
       shuffleConfigs(this.clientConfig, k)
