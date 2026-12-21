@@ -22,6 +22,10 @@ describe('subscription preview', () => {
   it.each(['file:///tmp', 'http://user@x.test', 'http://[::]', 'https://test:0', 'http://x.test/?test', 'https://x.test/#anchor'])('rejects %s', (subURI) => {
     expect(previewBase({ ...defaults, subURI })).toBe('')
   })
+  it('normalizes only trailing slashes while retaining internal path separators', () => {
+    const subURI = 'https://proxy.test/' + '/'.repeat(4096) + 'edge' + '/'.repeat(4096)
+    expect(previewBase({ ...defaults, subURI })).toBe('https://proxy.test/' + '/'.repeat(4096) + 'edge/')
+  })
   it('limits QR input by encoded bytes', () => {
     expect(fitsQR('я'.repeat(1100))).toBe(true)
     expect(fitsQR('я'.repeat(1101))).toBe(false)

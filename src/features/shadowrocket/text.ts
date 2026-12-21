@@ -1,6 +1,6 @@
 import { useI18n } from 'vue-i18n'
 
-const languages = ['en', 'ru', 'fa', 'vi', 'zhHans', 'zhHant'] as const
+const languages: readonly string[] = ['en', 'ru', 'fa', 'vi', 'zhHans', 'zhHant']
 const terms = {
   visual: ['Visual editor', 'Конструктор', 'ویرایشگر دیداری', 'Trình dựng', '可视化编辑', '視覺化編輯'],
   text: ['Source', 'Текст', 'متن', 'Văn bản', '原文', '原始碼'],
@@ -177,5 +177,5 @@ export type Term = keyof typeof terms
 
 export function useText() {
   const { locale } = useI18n()
-  return (key: Term) => terms[key][Math.max(0, languages.findIndex(code => code === locale.value))]
+  return (key: Term) => terms[key][Math.max(0, languages.indexOf(locale.value))]
 }

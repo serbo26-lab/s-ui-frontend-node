@@ -169,14 +169,18 @@ function checkHeaders(doc: Document, issues: Issue[]) {
   for (const l of doc.lines) {
     if (l.eol === '\r' && l.index + 1 < doc.lines.length) issues.push(error(l.index, 'badEol'))
     if (l.raw.includes('\0')) issues.push(error(l.index, 'binary'))
-    if (!l.content) continue
-    if (l.header && l.section === 'proxy') issues.push(warning(l.index, 'shared'))
-    if (l.header && ['script', 'mitm', 'url rewrite', 'body rewrite', 'header rewrite'].includes(l.section)) {
-      issues.push(warning(l.index, 'active'))
-    }
-    if (!l.header && l.content.startsWith('[')) issues.push(warning(l.index, 'badSection'))
-    if (!l.section) issues.push(warning(l.index, 'noHeader'))
+    checkSection(l, issues)
   }
+}
+
+function checkSection(l: Line, issues: Issue[]) {
+  if (!l.content) return
+  if (l.header && l.section === 'proxy') issues.push(warning(l.index, 'shared'))
+  if (l.header && ['script', 'mitm', 'url rewrite', 'body rewrite', 'header rewrite'].includes(l.section)) {
+    issues.push(warning(l.index, 'active'))
+  }
+  if (!l.header && l.content.startsWith('[')) issues.push(warning(l.index, 'badSection'))
+  if (!l.section) issues.push(warning(l.index, 'noHeader'))
 }
 
 export function inspect(doc: Document, source: string): Issue[] {

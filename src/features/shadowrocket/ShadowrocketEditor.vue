@@ -86,7 +86,12 @@
             />
           </div>
           <v-spacer />
+          <label
+            :for="fileId"
+            class="d-sr-only"
+          >{{ tr('read') }}</label>
           <input
+            :id="fileId"
             ref="fileInput"
             type="file"
             accept=".conf,text/plain"
@@ -291,7 +296,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, ref, shallowRef, useId, watch } from 'vue'
 import { inspect } from './checks'
 import { maxBytes, normalize, parseDocument, preview, reconcile, removeLine, rows, updateLines } from './document'
 import EntryDialog from './EntryDialog.vue'
@@ -327,6 +332,7 @@ const hasUpdate = computed(() => updateLines(doc.value).length > 0)
 const edit = ref<Edit | null>(null)
 const deletion = ref<number | null>(null)
 const discard = ref(false)
+const fileId = useId()
 const fileInput = ref<HTMLInputElement>()
 const area = ref<HTMLTextAreaElement>()
 const gutter = ref<HTMLElement>()
@@ -487,7 +493,7 @@ async function jump(index: number) {
   const start = index + lines.slice(0, index).join('').length
   input.focus()
   input.setSelectionRange(start, start + (lines[index] ?? '').length)
-  input.scrollTop = Math.max(0, index - 3) * parseFloat(getComputedStyle(input).lineHeight)
+  input.scrollTop = Math.max(0, index - 3) * Number.parseFloat(getComputedStyle(input).lineHeight)
   scroll()
 }
 </script>

@@ -20,7 +20,10 @@ export function previewBase(data: BaseSettings) {
     const url = new URL(raw)
     if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password ||
         ['0.0.0.0', '[::]'].includes(url.hostname) || url.port === '0') return ''
-    return url.href.replace(/\/+$/, '') + '/'
+    const href = url.href
+    let end = href.length
+    while (end > 0 && href[end - 1] === '/') end--
+    return href.slice(0, end) + '/'
   } catch {
     return ''
   }

@@ -80,14 +80,13 @@
           >
             {{ t('sr.copy') }}
           </v-btn>
-          <div
+          <output
             class="sr-feedback text-body-2 mt-1"
-            role="status"
             aria-live="polite"
             :data-testid="'sr-feedback-' + kind"
           >
             {{ feedback?.kind === kind ? t('sr.' + feedback.state) : '' }}
-          </div>
+          </output>
         </template>
         <p v-else>
           {{ t('sr.missing') }}
@@ -148,6 +147,6 @@ async function copy(kind: LinkKind, value: string) {
 </script>
 
 <style scoped>
-.sr-feedback {min-height:1.5rem}
+.sr-feedback {display:block;min-height:1.5rem}
 .sr-qr {max-width:100%;height:auto!important;display:block;margin:auto}
 </style>
