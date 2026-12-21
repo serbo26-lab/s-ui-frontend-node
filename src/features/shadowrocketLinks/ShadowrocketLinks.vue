@@ -76,10 +76,18 @@
             variant="tonal"
             prepend-icon="mdi-content-copy"
             :data-testid="'sr-copy-' + kind"
-            @click="copy(info[kind]!)"
+            @click="copy(kind, info[kind]!)"
           >
             {{ t('sr.copy') }}
           </v-btn>
+          <div
+            class="sr-feedback text-body-2 mt-1"
+            role="status"
+            aria-live="polite"
+            :data-testid="'sr-feedback-' + kind"
+          >
+            {{ feedback?.kind === kind ? t('sr.' + feedback.state) : '' }}
+          </div>
         </template>
         <p v-else>
           {{ t('sr.missing') }}
@@ -92,7 +100,6 @@
 <script lang="ts" setup>
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { push } from 'notivue'
 import QrcodeVue from 'qrcode.vue'
 import HttpUtils from '@/plugins/httputil'
 import { fitsQR } from './urls'
@@ -101,10 +108,13 @@ const kinds = ['install', 'servers', 'rules'] as const
 type LinkInfo = Partial<Record<typeof kinds[number], string>> & { problem?: string; issues?: string[]; count?: number }
 const props = defineProps<{ clientId: number }>()
 const { t, te } = useI18n()
+type LinkKind = typeof kinds[number]
+const feedback = ref<{ kind: LinkKind; state: 'copied' | 'manual' }>()
 const info = ref<LinkInfo>()
 watch(() => props.clientId, async (id, _, invalidate) => {
   let active = true
   invalidate(() => { active = false })
+  feedback.value = undefined
   info.value = undefined
   try {
     const msg = await HttpUtils.get<LinkInfo>('api/shadowrocket/links', { id })
@@ -125,16 +135,19 @@ function describe(issue: string) {
 function selectText(event: FocusEvent) {
   if (event.target instanceof HTMLInputElement) event.target.select()
 }
-async function copy(value: string) {
+async function copy(kind: LinkKind, value: string) {
+  const recipient = info.value
+  let state: 'copied' | 'manual' = 'copied'
   try {
     await navigator.clipboard.writeText(value)
-    push.success({ message: t('sr.copied') })
   } catch {
-    push.info({ message: t('sr.manual') })
+    state = 'manual'
   }
+  if (recipient === info.value) feedback.value = { kind, state }
 }
 </script>
 
 <style scoped>
+.sr-feedback {min-height:1.5rem}
 .sr-qr {max-width:100%;height:auto!important;display:block;margin:auto}
 </style>

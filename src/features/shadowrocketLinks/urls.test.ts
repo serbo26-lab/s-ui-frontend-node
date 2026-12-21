@@ -67,3 +67,25 @@ describe('client links', () => {
     expect(wrapper.find('[data-testid=sr-copy-rules]').exists()).toBe(false)
   })
 })
+
+it('keeps clipboard feedback beside the current URL and provides a fallback', async () => {
+  const writeText = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('blocked'))
+  const servers = 'https://list.invalid/a'
+  const rules = 'https://list.invalid/b'
+  const clipboard = vi.spyOn(navigator.clipboard, 'writeText').mockImplementation(writeText)
+  try {
+    get.mockResolvedValueOnce({ success: true, obj: { servers, rules } })
+    const wrapper = mountLinks()
+    await flushPromises()
+    await wrapper.get('[data-testid=sr-copy-servers]').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('[data-testid=sr-feedback-servers]').text()).toBe(shadowrocketMessages.en.copied)
+    await wrapper.get('[data-testid=sr-copy-rules]').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('[data-testid=sr-feedback-servers]').text()).toBe('')
+    expect(wrapper.get('[data-testid=sr-feedback-rules]').text()).toBe(shadowrocketMessages.en.manual)
+    expect(writeText.mock.calls).toEqual([[servers], [rules]])
+  } finally {
+    clipboard.mockRestore()
+  }
+})
