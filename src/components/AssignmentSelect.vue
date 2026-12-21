@@ -44,7 +44,7 @@ const props = withDefaults(defineProps<{
   loading?: boolean
   disabled?: boolean
   clearable?: boolean
-}>(), { clearable: undefined })
+}>(), { modelValue: () => [], selectable: undefined, clearable: undefined })
 const emit = defineEmits<{ 'update:modelValue': [number[]] }>()
 const choices = computed(() => props.selectable ?? props.items)
 const canSelectAll = computed(() => !props.disabled && !props.loading && choices.value.length > 0)
