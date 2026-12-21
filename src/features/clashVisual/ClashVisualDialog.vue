@@ -103,15 +103,10 @@
           />
           <span class="text-caption">{{ filtered.length }} / {{ items.length }}</span>
         </div>
-        <div
-          v-if="visible && !parseError && (section === 'chains' || addingChain)"
-          v-show="section === 'chains'"
-        >
-          <WarpChains
-            v-model="chainDraft"
-            v-model:adding="addingChain"
-          />
-        </div>
+        <WarpChains
+          v-if="visible && !parseError && section === 'chains'"
+          v-model="chainDraft"
+        />
         <v-alert
           v-if="parseError"
           type="error"
@@ -350,7 +345,7 @@
         <v-btn
           color="primary"
           variant="tonal"
-          :disabled="!changed || addingChain || !!parseError || stale"
+          :disabled="!changed || !!parseError || stale"
           @click="apply"
         >
           {{ tr('apply') }}
@@ -366,7 +361,13 @@
     :title="$t('editor') + ' - ' + $t('setting.clashSub')"
     @close="editorOpen = false"
     @save="saveYamlEditor"
-  />
+  >
+    <WarpChains
+      v-if="editorOpen && chainDraft && chainDraft !== '[]'"
+      :model-value="chainDraft"
+      summary
+    />
+  </Editor>
 
   <v-dialog
     v-model="editing"
@@ -785,7 +786,6 @@ type Section = 'rules' | 'groups' | 'dns' | 'chains'
 const chains = defineModel<string>('chains', { default: '[]' })
 const chainBaseline = ref('[]')
 const chainDraft = ref('[]')
-const addingChain = ref(false)
 const visible = defineModel<boolean>({ required: true })
 const source = defineModel<string>('source', { required: true })
 const props = defineProps<{ noDefault: boolean; supportAll: boolean }>()
@@ -793,7 +793,7 @@ const tr = useVisualText()
 const baseline = ref(''),
   draft = ref(''),
   error = ref('')
-const changed = computed(() => draft.value !== baseline.value || chainDraft.value !== chainBaseline.value || addingChain.value)
+const changed = computed(() => draft.value !== baseline.value || chainDraft.value !== chainBaseline.value)
 const section = ref<Section>('rules'),
   listName = ref(''),
   query = ref<string | null>(''),
@@ -838,7 +838,6 @@ watch(
     drag.value = -1
     if (!open) return
     chainDraft.value = chainBaseline.value = chains.value
-    addingChain.value = false
     baseline.value = source.value
     baselineOptions.value = { noDefault: props.noDefault, supportAll: props.supportAll }
     draft.value = source.value
@@ -970,7 +969,7 @@ function requestClose(open: boolean) {
   else visible.value = false
 }
 function apply() {
-  if (stale.value || parseError.value || addingChain.value) return
+  if (stale.value || parseError.value) return
   let before: Mapping = {}
   try {
     before = readConfig(baseline.value)

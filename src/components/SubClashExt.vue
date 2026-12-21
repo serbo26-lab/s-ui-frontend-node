@@ -6,7 +6,13 @@
     :title="$t('editor') + ' - ' + $t('setting.clashSub')"
     @close="enableEditor = false"
     @save="saveEditor"
-  />
+  >
+    <WarpChains
+      v-if="enableEditor && model.warpChains && model.warpChains !== '[]'"
+      :model-value="model.warpChains"
+      summary
+    />
+  </Editor>
   <v-card>
     <v-row>
       <v-col
@@ -274,6 +280,7 @@
 import { computed, ref } from 'vue'
 import { push } from 'notivue'
 import Editor from './Editor.vue'
+import WarpChains from '@/features/warp/WarpChains.vue'
 import yaml from 'yaml'
 import { i18n } from '@/locales'
 import { useVisualText } from '@/features/clashVisual/text'
@@ -285,6 +292,7 @@ const emit=defineEmits<{openConstructor:[]}>()
 // settings object and keeps the rest of it.
 interface ClashSettings {
   subClashExt: string
+  warpChains?: string
   subClashNoDefGrp: string
   subClashSprtAll: string
   subClashUdp: string

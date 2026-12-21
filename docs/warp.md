@@ -104,14 +104,18 @@ even when IP enforcement is off.
 
 <a id="topic-3"></a>
 
-## Link nodes
+## Chain panel inbounds and nodes
 
-In **Settings → Clash Subscription → Constructor → Chains**, add a profile, select
-the destination nodes and confirm the row. Apply the draft and save Settings. Edit
-the node selection or remove the row to change the relationship. Chains are stored
-separately from the YAML template. They do not grant client access.
+In **Settings → Clash Subscription → Constructor → Chains**, find the WARP
+profile and select panel inbounds, nodes, or both. A local inbound works with the
+node list empty. Clear both fields to remove the profile’s chains. Select **Apply**
+and save Settings.
 
-Each eligible, confirmed node connection keeps its direct entry. Its additional
+The editor shows the assignments above the YAML template. They do not grant
+access or change routing rules. A client needs both a published WARP registration
+and access to the selected connection. Disabled nodes are skipped.
+
+Each eligible connection keeps its direct entry. Its additional
 entry references the standalone tunnel by `dialer-proxy`. UDP-only transports such
 as Hysteria2 require UDP on the intermediate profile. With five published registrations
 and ten eligible connections the subscription adds five tunnels and fifty chains.

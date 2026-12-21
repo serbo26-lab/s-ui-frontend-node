@@ -51,13 +51,6 @@ export function setTargets(chains: Chain[], profile: number, nodes: number[], in
     (a.node_id ?? 0) - (b.node_id ?? 0) || (a.inbound_id ?? 0) - (b.inbound_id ?? 0))
 }
 
-export function mergeTargets(chains: Chain[], profile: number, nodes: number[], inbounds: number[]) {
-  const existing = chains.filter(c => c.profile_id === profile)
-  return setTargets(chains, profile,
-    [...nodes, ...existing.flatMap(c => c.node_id ? [c.node_id] : [])],
-    [...inbounds, ...existing.flatMap(c => c.inbound_id ? [c.inbound_id] : [])])
-}
-
 export function rangeValid(input: string) {
   if (input === '') return true
   const match = /^(\d+)-(\d+)$/.exec(input)
