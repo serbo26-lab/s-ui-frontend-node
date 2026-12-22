@@ -76,6 +76,54 @@
               <v-icon />
             </v-btn>
           </v-col>
+          <v-col
+            cols="auto"
+            align="center"
+            justify="center"
+          >
+            <v-menu
+              v-model="delOverlay"
+              :close-on-content-click="false"
+              location="top center"
+            >
+              <template #activator="{ props }">
+                <v-btn
+                  :aria-label="$t('admin.delChanges')"
+                  :title="$t('admin.delChanges')"
+                  icon="mdi-delete-sweep"
+                  color="error"
+                  variant="tonal"
+                  :loading="loading"
+                  v-bind="props"
+                >
+                  <v-icon />
+                </v-btn>
+              </template>
+              <v-card
+                :title="$t('admin.delChanges')"
+                rounded="lg"
+              >
+                <v-divider />
+                <v-card-text>{{ $t('confirm') }}</v-card-text>
+                <v-card-actions>
+                  <v-btn
+                    color="error"
+                    variant="outlined"
+                    @click="delChanges"
+                  >
+                    {{ $t('yes') }}
+                  </v-btn>
+                  <v-btn
+                    color="success"
+                    variant="outlined"
+                    @click="delOverlay = false"
+                  >
+                    {{ $t('no') }}
+                  </v-btn>
+                </v-card-actions>
+              </v-card>
+            </v-menu>
+          </v-col>
         </v-row>
         <v-data-table
           :headers="changesHeaders"
@@ -156,6 +204,7 @@ export default {
       user: '',
       key: '',
       chngCount: 10,
+      delOverlay: false,
       expanded: [],
       changesHeaders: [
         { title: 'ID', key: 'id' },
@@ -182,6 +231,7 @@ export default {
   watch: {
     visible(newValue) {
       this.request++
+      this.delOverlay = false
       this.changes = []
       this.user = this.$props.actor
       this.key = ''
@@ -198,6 +248,18 @@ export default {
       try {
         const data = await HttpUtils.get<Change[]>('api/changes', { a: this.user, k: this.key, c: this.chngCount })
         if (request === this.request) this.changes = data.success ? data.obj ?? [] : []
+      } finally {
+        if (request === this.request) this.loading = false
+      }
+    },
+    async delChanges() {
+      if (!this.visible || this.loading || !this.delOverlay) return
+      this.delOverlay = false
+      const request = ++this.request
+      this.loading = true
+      try {
+        const response = await HttpUtils.post('api/delChanges', null)
+        if (response.success && request === this.request) await this.loadData()
       } finally {
         if (request === this.request) this.loading = false
       }
