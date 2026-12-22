@@ -164,6 +164,9 @@ export default {
     closeSessions: "قطع اتصال کاربر",
     moveUp: "انتقال به بالا",
     moveDown: "انتقال به پایین",
+    sort: "مرتب‌سازی",
+    import: "ورود",
+    replace: "جایگزینی",
   },
   urlTest: {
     custom: "آدرس تست دلخواه",
@@ -593,6 +596,7 @@ export default {
     delay: "تأخیر"
   },
   rule: {
+    name: "نام",
     add: "ایجاد قانون",
     simple: "ساده",
     logical: "منطقی",

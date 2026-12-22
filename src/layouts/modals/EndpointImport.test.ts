@@ -11,8 +11,8 @@ import EndpointImport from './EndpointImport.vue'
 
 vi.mock('@/plugins/httputil', () => ({
   default: {
-    get: vi.fn(async () => ({ success: true, msg: '', obj: ['derived-public-key'] })),
-    post: vi.fn(async () => ({ success: true, msg: '', obj: {} })),
+    get: vi.fn(),
+    post: vi.fn(async (path: string) => ({ success: true, msg: '', obj: path === 'api/keypairs' ? ['derived-public-key'] : {} })),
   },
 }))
 vi.mock('notivue', () => ({ push: { error: vi.fn(), success: vi.fn() } }))
@@ -37,6 +37,8 @@ describe('EndpointImport', () => {
     await vm.save()
     await flushPromises()
 
+    expect(HttpUtils.get).not.toHaveBeenCalled()
+    expect(HttpUtils.post).toHaveBeenCalledWith('api/keypairs', { k: 'wireguard', o: 'priv' })
     const save = vi.mocked(HttpUtils.post).mock.calls.find(([path]) => path == 'api/save')
     const form = save![1] as { object: string, action: string, data: string }
     expect(form).toMatchObject({ object: 'endpoints', action: 'new' })
@@ -47,4 +49,29 @@ describe('EndpointImport', () => {
     expect(vm.items).toHaveLength(0)
     expect(modal.emitted('close')).toBeTruthy()
   })
+})
+
+it('discards pending lookups on close without saving into a reopened dialog', async () => {
+  setActivePinia(createPinia())
+  const modal = mount(EndpointImport, {
+    props: { visible: true },
+    global: { plugins: [createVuetify({ components, directives }), i18n] },
+  })
+  const vm = modal.vm as unknown as Vm
+  vm.rawText = '[Interface]\nPrivateKey = synthetic\nAddress = 192.0.2.2\n[Peer]\nPublicKey = pub\nEndpoint = h:51820\n'
+  vm.parse()
+  const pending = Promise.withResolvers<never>()
+  vi.mocked(HttpUtils.post).mockClear().mockReturnValueOnce(pending.promise)
+  const save = vm.save()
+  await vm.save()
+  expect(HttpUtils.post).toHaveBeenCalledTimes(1)
+  await modal.setProps({ visible: false })
+  expect(vm.rawText).toBe('')
+  expect(vm.items).toHaveLength(0)
+  await modal.setProps({ visible: true })
+  pending.resolve({ success: true, obj: ['synthetic-public'] } as never)
+  await save
+  expect(HttpUtils.post).toHaveBeenCalledTimes(1)
+  expect(modal.emitted('close')).toBeUndefined()
+  modal.unmount()
 })

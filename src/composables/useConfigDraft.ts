@@ -1,6 +1,7 @@
 import { computed, ref, toRaw, watch } from 'vue'
 import Data from '@/store/modules/data'
 import { FindDiff } from '@/plugins/utils'
+import { mergeEdits } from '@/plugins/mergeEdits'
 import type { Config } from '@/types/config'
 
 // Config is a JSON tree. Imported fragments may contain Vue proxies even
@@ -38,7 +39,7 @@ export function useConfigDraft(prepare?: (config: Config) => void) {
   }, { immediate: true })
 
   async function commit(value: Config) {
-    if (loading.value || stale.value) return false
+    if (loading.value || stale.value || store.refreshPending) return false
     saving.value = true
     try {
       const draft = clone(appConfig.value)
@@ -57,5 +58,27 @@ export function useConfigDraft(prepare?: (config: Config) => void) {
     }
   }
 
-  return { appConfig, stateChange, loading, ready, stale, reload, commit, saveConfig: () => commit(appConfig.value) }
+  // Rule-set and route imports commit against the original snapshot, never
+  // against unsaved form fields. Keep even edits made while the POST runs.
+  async function commitPart(send: (stored: Config, base: string) => Promise<boolean>) {
+    if (loading.value || stale.value || store.refreshPending) return false
+    saving.value = true
+    try {
+      const epoch = store.loadEpoch
+      const before = original.value
+      const success = await send(clone(before), stamp.value)
+      // Rebase only onto the one direct response to our own write. A
+      // concurrent refresh leaves the existing draft for explicit review.
+      if (success && !store.refreshPending && store.loadEpoch === epoch + 1) {
+        const edited = appConfig.value
+        reload()
+        appConfig.value = mergeEdits(before, edited, appConfig.value) as Config
+      }
+      return success
+    } finally {
+      saving.value = false
+    }
+  }
+
+  return { appConfig, stateChange, loading, ready, stale, reload, commit, commitPart, saveConfig: () => commit(appConfig.value) }
 }

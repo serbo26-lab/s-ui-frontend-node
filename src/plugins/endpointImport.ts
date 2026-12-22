@@ -80,7 +80,12 @@ function iniSections(text: string): { name: string, values: Record<string, strin
     }
     const eq = line.indexOf('=')
     if (eq < 0 || sections.length == 0) continue
-    sections[sections.length - 1].values[line.slice(0, eq).trim().toLowerCase()] = line.slice(eq + 1).trim()
+    const key = line.slice(0, eq).trim().toLowerCase()
+    const value = line.slice(eq + 1).trim()
+    const { values } = sections[sections.length - 1]
+    // wg-quick accepts multiple Address and AllowedIPs lines.
+    values[key] = (key === 'address' || key === 'allowedips') && values[key]
+      ? values[key] + ',' + value : value
   }
   return sections
 }
@@ -104,6 +109,11 @@ function splitHostPort(value: string): { host: string, port: number } {
 
 function parseWireGuard(text: string): ImportedEndpoint {
   const sections = iniSections(text)
+  // A WireGuard endpoint cannot carry the fork's AWG options. Silently
+  // dropping those directives would produce a different connection.
+  if (sections.some(({ values }) => Object.keys(values).some(key => /^(?:jc|jmin|jmax|[shi]\d+)$/.test(key)))) {
+    throw new Error('AWG options require a separate AWG profile')
+  }
   const iface = sections.find(s => s.name == 'interface')?.values
   if (!iface?.privatekey) throw new Error('[Interface] has no PrivateKey')
   const notes: string[] = []

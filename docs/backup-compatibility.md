@@ -30,7 +30,7 @@ See [backend recovery limits](https://github.com/serbo26-lab/s-ui-node/blob/main
 ## Exporting to original S-UI
 
 Backup includes a separate **Export for S-UI** action. It requests a compatibility report
-from the backend and downloads an original **S-UI 1.6.11** SQLite backup only after review.
+from the backend and downloads an original **S-UI 1.7.0** SQLite backup only after review.
 Extension data are listed as omitted; unsupported configuration blocks export. Referenced
 certificate/key files require separate transfer.
 

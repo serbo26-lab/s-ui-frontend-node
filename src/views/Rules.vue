@@ -6,8 +6,10 @@
   <RuleVue
     v-model="ruleModal.visible"
     :visible="ruleModal.visible"
+    :saving="saving"
     :index="ruleModal.index"
     :data="ruleModal.data"
+    :name="ruleModal.name"
     :clients="clients"
     :in-tags="inboundTags"
     :out-tags="outboundTags"
@@ -18,6 +20,7 @@
   <RulesetVue
     v-model="rulesetModal.visible"
     :visible="rulesetModal.visible"
+    :saving="saving"
     :index="rulesetModal.index"
     :data="rulesetModal.data"
     :out-tags="outboundTags"
@@ -27,6 +30,7 @@
   <RuleImport
     v-model="importRulesModal.visible"
     :visible="importRulesModal.visible"
+    :saving="saving"
     :existing-rules-count="rules.length"
     :existing-rulesets-count="rulesets.length"
     :existing-ruleset-tags="rulesetTags"
@@ -36,6 +40,7 @@
   <RulesetImport
     v-model="importRulesetsModal.visible"
     :visible="importRulesetsModal.visible"
+    :saving="saving"
     :out-tags="outboundTags"
     :rs-tags="rulesetTags"
     @save="saveImportRulesets"
@@ -44,6 +49,7 @@
   <RulesetPreset
     v-model="presetRulesetsModal.visible"
     :visible="presetRulesetsModal.visible"
+    :saving="saving"
     :out-tags="outboundTags"
     :rs-tags="rulesetTags"
     @save="savePresetRulesets"
@@ -51,7 +57,7 @@
   />
   <v-row
     class="nodes-page-toolbar"
-    :inert="loading"
+    :inert="loading || saving"
   >
     <v-col
       class="nodes-toolbar-actions"
@@ -62,7 +68,7 @@
       <v-btn
         color="primary"
         style="margin: 0 5px;"
-        @click="showRuleModal(-1)"
+        @click="showRuleModal()"
       >
         {{ $t('rule.add') }}
       </v-btn>
@@ -129,7 +135,7 @@
         variant="outlined"
         color="warning"
         :loading="loading"
-        :disabled="stateChange"
+        :disabled="stateChange || saving"
         @click="saveConfig"
       >
         {{ $t('actions.save') }}
@@ -144,7 +150,7 @@
     <template #config>
       <v-row
         class="nodes-object-grid nodes-config"
-        :inert="loading"
+        :inert="loading || saving"
       >
         <v-col
           class="v-card-subtitle nodes-section-heading"
@@ -261,7 +267,7 @@
     <template #library>
       <v-row
         class="nodes-objects nodes-library"
-        :inert="loading"
+        :inert="loading || saving"
       >
         <v-col
           class="v-card-subtitle nodes-section-heading"
@@ -369,7 +375,7 @@
     <template #sequence>
       <v-row
         class="nodes-object-grid nodes-objects nodes-sequence"
-        :inert="loading"
+        :inert="loading || saving"
       >
         <v-col
           class="v-card-subtitle nodes-section-heading"
@@ -394,40 +400,40 @@
             rounded="xl"
             elevation="5"
             min-width="200"
-            :title="index+1"
+            :title="item.name ? `${index + 1}. ${item.name}` : `${index + 1}`"
           >
             <v-card-subtitle style="margin-top: -15px;">
-              <v-row><v-col>{{ item.type != undefined ? $t('rule.logical') + ' (' + item.mode + ')' : $t('rule.simple') }}</v-col></v-row>
+              <v-row><v-col>{{ item.rule.type === 'logical' ? $t('rule.logical') + ' (' + item.rule.mode + ')' : $t('rule.simple') }}</v-col></v-row>
             </v-card-subtitle>
             <v-card-text>
               <v-row class="nodes-rule-action">
                 <v-col>{{ $t('admin.action') }}</v-col>
-                <v-col>{{ isNodes ? (item.action || 'route') : item.action }}</v-col>
+                <v-col>{{ isNodes ? (item.rule.action || 'route') : item.rule.action }}</v-col>
               </v-row>
               <RuleFacts
                 v-if="isNodes"
-                :rule="item"
+                :rule="item.rule"
                 kind="route"
               />
               <v-row
                 v-else
                 class="nodes-rule-target"
               >
-                <v-col>{{ $t('objects.outbound') }}</v-col><v-col>{{ item.outbound ?? '-' }}</v-col>
+                <v-col>{{ $t('objects.outbound') }}</v-col><v-col>{{ item.rule.outbound ?? '-' }}</v-col>
               </v-row>
               <v-row class="nodes-rule-condition">
                 <v-col>{{ $t('pages.rules') }}</v-col><v-col>
-                  {{ isNodes ? ruleConditionCount(item, 'route') : (item.rules ? item.rules.length : Object.keys(item).filter(r => !actionKeys.includes(r)).length) }}
+                  {{ isNodes ? ruleConditionCount(item.rule, 'route') : (item.rule.rules ? item.rule.rules.length : Object.keys(item.rule).filter(r => r !== 'type' && !actionKeys.includes(r)).length) }}
                   <RuleConditions
                     v-if="isNodes"
-                    :rule="item"
+                    :rule="item.rule"
                     kind="route"
                   />
                 </v-col>
               </v-row>
               <v-row class="nodes-rule-invert">
                 <v-col>{{ $t('rule.invert') }}</v-col>
-                <v-col>{{ $t((item.invert ?? false) ? 'yes' : 'no') }}</v-col>
+                <v-col>{{ $t((item.rule.invert ?? false) ? 'yes' : 'no') }}</v-col>
               </v-row>
             </v-card-text>
             <v-divider />
@@ -435,7 +441,7 @@
               <v-btn
                 :aria-label="$t('actions.edit')"
                 icon="mdi-file-edit"
-                @click="showRuleModal(index)"
+                @click="showRuleModal(item)"
               >
                 <v-icon /><v-tooltip
                   activator="parent"
@@ -529,6 +535,8 @@ import PresentationGroup from '@/themes/nodes/components/PresentationGroup'
 import PolicyWorkspace from '@/themes/nodes/components/PolicyWorkspace'
 import ConfigConflict from '@/components/ConfigConflict.vue'
 import { useConfigDraft } from '@/composables/useConfigDraft'
+import { useSaving } from '@/plugins/saving'
+import { useRuleRows } from '@/composables/useRuleRows'
 import { usePolicyCards } from '@/composables/usePolicyCards'
 import Data from '@/store/modules/data'
 import { httpClientTags, refDetour } from '@/plugins/httpClient'
@@ -541,6 +549,7 @@ import RuleImport from '@/layouts/modals/RuleImport.vue'
 import { actionKeys, logicalRule, rule, ruleset } from '@/types/rules'
 
 const { isNodes } = useThemeSwitcher()
+const { saving, once } = useSaving()
 
 // A routing rule as this page moves it around. The rule modal fills in a whole
 // one, but an imported or preset rule carries only the keys it sets, and a
@@ -552,7 +561,6 @@ type RuleEntry = Partial<rule & logicalRule>
 // shapes the modals produce rather than the narrower ones the generated config
 // declares.
 interface RouteBlock {
-  rules?: RuleEntry[]
   rule_set?: ruleset[]
   final?: string
   default_domain_resolver?: string
@@ -571,9 +579,8 @@ interface ImportedRouteBlock {
 }
 
 const actionMenu = ref(false)
-const { appConfig, stale, ready, reload, loading, stateChange, saveConfig } = useConfigDraft(config => {
-  config.route ??= { rules: [], rule_set: [] }
-  config.route.rules ??= []
+const { appConfig, stale, ready, reload, loading, stateChange, saveConfig, commitPart } = useConfigDraft(config => {
+  config.route ??= { rule_set: [] }
   config.route.rule_set ??= []
 })
 
@@ -588,12 +595,7 @@ const routeMark = computed({
 const clients = computed((): string[] => Data().clients.map(c => c.name))
 const route = computed((): RouteBlock => (appConfig.value.route as unknown as RouteBlock) ?? {})
 
-const rules = computed((): RuleEntry[] => {
-  const data = route.value
-  if (!data) return []
-  if (!('rules' in data) || !Array.isArray(data.rules)) data.rules = []
-  return data.rules
-})
+const rules = computed(() => Data().rules)
 
 const rulesets = computed((): ruleset[] => {
   const data = route.value
@@ -606,8 +608,7 @@ const rulesetTags = computed((): string[] => rulesets.value.map(rs => rs.tag))
 
 const httpClients = computed((): string[] => httpClientTags())
 
-const dnsTags = computed((): string[] =>
-  (appConfig.value.dns?.servers ?? []).map(s => s.tag).filter((t: string) => t?.length > 0))
+const dnsTags = computed((): string[] => Data().dnsServers.map(s => s.tag).filter((t: string) => t?.length > 0))
 
 const outboundTags = computed((): string[] => [
   ...(Data().outbounds?.map(o => o.tag) ?? []),
@@ -619,33 +620,50 @@ const inboundTags = computed((): string[] => [
   ...(Data().endpoints?.filter(e => e.listen_port > 0).map(e => e.tag) ?? [])
 ])
 
-const ruleCards = usePolicyCards(rules)
-const rulesetCards = usePolicyCards(rulesets)
+const {
+  modal: ruleModal, show: showRuleModal, close: closeRuleModal,
+  save: saveRuleModal, cards: ruleCards,
+} = useRuleRows('rules', rules, once)
 
-const ruleModal = ref({ visible: false, index: -1, data: "" })
-const showRuleModal = (index: number) => {
-  ruleModal.value.index = index
-  ruleModal.value.data = index == -1 ? '' : JSON.stringify(rules.value[index])
-  ruleModal.value.visible = true
-}
-const closeRuleModal = () => { ruleModal.value.visible = false }
-const saveRuleModal = (data:RuleEntry) => {
-  if (ruleModal.value.index == -1) rules.value.push(data)
-  else rules.value[ruleModal.value.index] = data
-  ruleModal.value.visible = false
+// Only the stored base and the new list are sent. Unsaved fields remain local.
+function saveRulesets(list: ruleset[]) {
+  return commitPart((config, base) => {
+    config.route = { ...config.route, rule_set: list }
+    return Data().save('config', 'set', config, undefined, base)
+  })
 }
 
-const rulesetModal = ref({ visible: false, index: -1, data: "" })
+const rulesetCards = usePolicyCards(rulesets, {
+  remove: item => once(() => saveRulesets(rulesets.value.filter(rs => rs !== item))),
+})
+
+const rulesetModal = ref({ visible: false, index: -1, tag: "", data: "" })
 const showRulesetModal = (index: number) => {
+  const item = rulesets.value[index]
   rulesetModal.value.index = index
-  rulesetModal.value.data = index == -1 ? '' : JSON.stringify(rulesets.value[index])
+  rulesetModal.value.tag = item?.tag ?? ''
+  rulesetModal.value.data = item ? JSON.stringify(item) : ''
   rulesetModal.value.visible = true
 }
 const closeRulesetModal = () => { rulesetModal.value.visible = false }
-const saveRulesetModal = (data:ruleset) => {
-  if (rulesetModal.value.index == -1) rulesets.value.push(data)
-  else rulesets.value[rulesetModal.value.index] = data
-  rulesetModal.value.visible = false
+const saveRulesetModal = async (data:ruleset) => {
+  const list = [...rulesets.value]
+  const place = rulesetModal.value.index == -1 ? -1 : list.findIndex(rs => rs.tag == rulesetModal.value.tag)
+  if (rulesetModal.value.index >= 0 && place === -1) return
+  if (place == -1) list.push(data)
+  else list[place] = data
+  if (await once(() => saveRulesets(list))) rulesetModal.value.visible = false
+}
+// Rules come with the rule-sets they match on, and sometimes a final outbound,
+// which belong to the base config. They are saved together, in one step, so
+// that no rule is ever stored naming a rule-set that is not there.
+async function importRoute(mode: 'merge' | 'replace', rows: RuleEntry[], ruleSets: ruleset[], final?: string): Promise<boolean> {
+  return commitPart((_, base) => Data().save('rules', 'import', {
+    mode: mode,
+    rules: rows.map(r => ({ name: '', rule: r })),
+    rule_set: ruleSets,
+    final: final ?? '',
+  }, undefined, base))
 }
 
 const importRulesModal = ref({ visible: false })
@@ -658,21 +676,11 @@ function closeImportRule() {
   importRulesModal.value.visible = false
 }
 
-function saveImportRule(block: ImportedRouteBlock, mode: 'merge' | 'replace', applyFinal: boolean) {
-  if (mode === 'replace') {
-    route.value.rules = block.rules ?? []
-    route.value.rule_set = block.rule_set ?? []
-  } else {
-    const existingTags = new Set(rulesetTags.value)
-    if (block.rules) rules.value.push(...block.rules)
-    if (block.rule_set) {
-      for (const rs of block.rule_set) {
-        if (!existingTags.has(rs.tag)) rulesets.value.push(rs)
-      }
-    }
+async function saveImportRule(block: ImportedRouteBlock, mode: 'merge' | 'replace', applyFinal: boolean) {
+  const final = applyFinal ? block.final : undefined
+  if (await once(() => importRoute(mode, block.rules ?? [], block.rule_set ?? [], final))) {
+    importRulesModal.value.visible = false
   }
-  if (applyFinal && block.final) route.value.final = block.final
-  importRulesModal.value.visible = false
 }
 
 const importRulesetsModal = ref({ visible: false })
@@ -685,16 +693,15 @@ function closeImportRulesets() {
   importRulesetsModal.value.visible = false
 }
 
-function saveImportRulesets(items: ruleset[]) {
-  rulesets.value.push(...items)
-  importRulesetsModal.value.visible = false
+async function saveImportRulesets(items: ruleset[]) {
+  if (await once(() => saveRulesets([...rulesets.value, ...items]))) importRulesetsModal.value.visible = false
 }
 
 const presetRulesetsModal = ref({ visible: false })
 
-function savePresetRulesets(items: ruleset[], rule: RuleEntry | null) {
-  rulesets.value.push(...items)
-  if (rule) rules.value.push(rule)
-  presetRulesetsModal.value.visible = false
+async function savePresetRulesets(items: ruleset[], rule: RuleEntry | null) {
+  if (await once(() => importRoute('merge', rule ? [rule] : [], items))) {
+    presetRulesetsModal.value.visible = false
+  }
 }
 </script>

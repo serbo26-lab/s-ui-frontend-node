@@ -77,6 +77,15 @@ describe('WireGuard', () => {
     expect(notes).toEqual(['ignored: dns'])
   })
 
+  it('retains both address families when fields are repeated', () => {
+    const input = wg.replace(', fd00', '\nAddress = fd00').replace(', ::/0', '\nAllowedIPs = ::/0')
+    expect(parseEndpoints(input)).toEqual(parseEndpoints(wg))
+  })
+
+  it.each(['Jc', 'Jmin', 'JMAX', 'S2', 'H1', 'I5'])('does not silently discard AWG %s', key => {
+    expect(() => parseEndpoints(wg.replace('[Interface]', '[Interface]\n' + key + ' = 1'))).toThrow('AWG')
+  })
+
   it('refuses a file without a peer', () => {
     expect(() => parseEndpoints('[Interface]\nPrivateKey = k\n')).toThrow('no [Peer]')
   })

@@ -6,6 +6,7 @@
   <DnsVue
     v-model="dnsModal.visible"
     :visible="dnsModal.visible"
+    :saving="saving"
     :index="dnsModal.index"
     :data="dnsModal.data"
     :ts-tags="tsTags"
@@ -16,8 +17,10 @@
   <DnsRuleVue
     v-model="dnsRuleModal.visible"
     :visible="dnsRuleModal.visible"
+    :saving="saving"
     :index="dnsRuleModal.index"
     :data="dnsRuleModal.data"
+    :name="dnsRuleModal.name"
     :clients="clients"
     :in-tags="inboundTags"
     :server-tags="dnsServerTags"
@@ -27,7 +30,7 @@
   />
   <v-row
     class="nodes-page-toolbar"
-    :inert="loading"
+    :inert="loading || saving"
   >
     <v-col
       class="nodes-toolbar-actions"
@@ -38,14 +41,14 @@
       <v-btn
         color="primary"
         style="margin: 0 5px;"
-        @click="showDnsModal(-1)"
+        @click="showDnsModal()"
       >
         {{ $t('dns.add') }}
       </v-btn>
       <v-btn
         color="primary"
         style="margin: 0 5px;"
-        @click="showDnsRuleModal(-1)"
+        @click="showDnsRuleModal()"
       >
         {{ $t('dns.rule.add') }}
       </v-btn>
@@ -53,7 +56,7 @@
         variant="outlined"
         color="warning"
         :loading="loading"
-        :disabled="stateChange"
+        :disabled="stateChange || saving"
         @click="saveConfig"
       >
         {{ $t('actions.save') }}
@@ -68,7 +71,7 @@
     <template #config>
       <v-row
         class="nodes-object-grid nodes-config"
-        :inert="loading"
+        :inert="loading || saving"
       >
         <v-col
           class="v-card-subtitle nodes-section-heading"
@@ -169,7 +172,7 @@
     <template #library>
       <v-row
         class="nodes-objects nodes-resolver"
-        :inert="loading"
+        :inert="loading || saving"
       >
         <v-col
           class="v-card-subtitle nodes-section-heading"
@@ -178,7 +181,7 @@
           {{ $t('dns.title') }}
         </v-col>
         <v-col
-          v-for="(item, index) in dns.servers"
+          v-for="item in dnsServers"
           :key="serverCards.key(item)"
           cols="12"
           sm="4"
@@ -243,7 +246,7 @@
               <v-btn
                 :aria-label="$t('actions.edit')"
                 icon="mdi-file-edit"
-                @click="showDnsModal(index)"
+                @click="showDnsModal(item)"
               >
                 <v-icon />
                 <v-tooltip
@@ -304,7 +307,7 @@
     <template #sequence>
       <v-row
         class="nodes-object-grid nodes-objects nodes-sequence"
-        :inert="loading"
+        :inert="loading || saving"
       >
         <v-col
           class="v-card-subtitle nodes-section-heading"
@@ -329,23 +332,23 @@
             rounded="xl"
             elevation="5"
             min-width="200"
-            :title="index+1"
+            :title="item.name ? `${index + 1}. ${item.name}` : `${index + 1}`"
           >
             <v-card-subtitle style="margin-top: -15px;">
               <v-row>
-                <v-col>{{ item.type != undefined ? $t('rule.logical') + ' (' + item.mode + ')' : $t('rule.simple') }}</v-col>
+                <v-col>{{ item.rule.type === 'logical' ? $t('rule.logical') + ' (' + item.rule.mode + ')' : $t('rule.simple') }}</v-col>
               </v-row>
             </v-card-subtitle>
             <v-card-text>
               <v-row class="nodes-rule-action">
                 <v-col>{{ $t('admin.action') }}</v-col>
                 <v-col>
-                  {{ isNodes ? (item.action || 'route') : item.action }}
+                  {{ isNodes ? (item.rule.action || 'route') : item.rule.action }}
                 </v-col>
               </v-row>
               <RuleFacts
                 v-if="isNodes"
-                :rule="item"
+                :rule="item.rule"
                 kind="dns"
               />
               <v-row
@@ -354,16 +357,16 @@
               >
                 <v-col>{{ $t('dns.server') }}</v-col>
                 <v-col>
-                  {{ item.server?? '-' }}
+                  {{ item.rule.server?? '-' }}
                 </v-col>
               </v-row>
               <v-row class="nodes-rule-condition">
                 <v-col>{{ $t('pages.rules') }}</v-col>
                 <v-col>
-                  {{ isNodes ? ruleConditionCount(item, 'dns') : (item.rules ? item.rules.length : Object.keys(item).filter(r => !actionDnsRuleKeys.includes(r)).length) }}
+                  {{ isNodes ? ruleConditionCount(item.rule, 'dns') : (item.rule.rules ? item.rule.rules.length : Object.keys(item.rule).filter(r => r !== 'type' && !actionDnsRuleKeys.includes(r)).length) }}
                   <RuleConditions
                     v-if="isNodes"
-                    :rule="item"
+                    :rule="item.rule"
                     kind="dns"
                   />
                 </v-col>
@@ -371,7 +374,7 @@
               <v-row class="nodes-rule-invert">
                 <v-col>{{ $t('rule.invert') }}</v-col>
                 <v-col>
-                  {{ $t( (item.invert?? false)? 'yes' : 'no') }}
+                  {{ $t( (item.rule.invert?? false)? 'yes' : 'no') }}
                 </v-col>
               </v-row>
             </v-card-text>
@@ -380,7 +383,7 @@
               <v-btn
                 :aria-label="$t('actions.edit')"
                 icon="mdi-file-edit"
-                @click="showDnsRuleModal(index)"
+                @click="showDnsRuleModal(item)"
               >
                 <v-icon />
                 <v-tooltip
@@ -476,19 +479,20 @@ import PresentationGroup from '@/themes/nodes/components/PresentationGroup'
 import PolicyWorkspace from '@/themes/nodes/components/PolicyWorkspace'
 import ConfigConflict from '@/components/ConfigConflict.vue'
 import { useConfigDraft } from '@/composables/useConfigDraft'
+import { useSaving } from '@/plugins/saving'
+import { useRuleRows, rowIdentity } from '@/composables/useRuleRows'
 import { usePolicyCards } from '@/composables/usePolicyCards'
-import Data from '@/store/modules/data'
+import Data, { type DnsRuleRow, type DnsServerRow } from '@/store/modules/data'
 import { computed, ref } from 'vue'
 import DnsVue from '@/layouts/modals/Dns.vue'
 import DnsRuleVue from '@/layouts/modals/DnsRule.vue'
-import { actionDnsRuleKeys, Dns, dnsRule, logicalDnsRule, DnsServer } from '@/types/dns'
+import { actionDnsRuleKeys, Dns, DnsServer } from '@/types/dns'
 
 const { isNodes } = useThemeSwitcher()
+const { saving, once } = useSaving()
 
 const { appConfig, stale, ready, reload, loading, stateChange, saveConfig } = useConfigDraft(config => {
-  config.dns ??= { servers: [], rules: [] }
-  config.dns.servers ??= []
-  config.dns.rules ??= []
+  config.dns ??= {}
 })
 
 const tsTags = computed((): string[] => {
@@ -508,11 +512,13 @@ const inboundTags = computed((): string[] => {
 })
 
 const dns = computed((): Dns => {
-  return appConfig.value.dns ?? { servers: [], rules: [] }
+  return appConfig.value.dns ?? {}
 })
 
+const dnsServers = computed((): DnsServerRow[] => Data().dnsServers)
+
 const dnsServerTags = computed((): string[] => {
-  return dns.value?.servers?.filter(s => s.tag && s.tag != "")?.map(s => s.tag) ?? []
+  return dnsServers.value.filter(s => s.tag && s.tag != "").map(s => s.tag)
 })
 
 const finalDns = computed({
@@ -520,66 +526,49 @@ const finalDns = computed({
   set(v:string) { dns.value.final = v.length>0 ? v : undefined }
 })
 
-
-type DnsRuleEntry = dnsRule & Partial<logicalDnsRule>
-const dnsRules = computed((): DnsRuleEntry[] => dns.value.rules)
+const dnsRules = computed((): DnsRuleRow[] => Data().dnsRules)
 
 const ruleSets = computed((): string[] => {
   return appConfig.value?.route?.rule_set?.map(r => r.tag) ?? []
 })
 
-const serverCards = usePolicyCards(computed(() => dns.value.servers))
-const ruleCards = usePolicyCards(dnsRules)
+const {
+  modal: dnsRuleModal, show: showDnsRuleModal, close: closeDnsRuleModal,
+  save: saveDnsRuleModal, cards: ruleCards,
+} = useRuleRows('dnsrules', dnsRules, once)
+
+const serverCards = usePolicyCards<DnsServerRow>(dnsServers, {
+  identity: rowIdentity,
+  remove: ({ id, tag, stamp }) => once(() => Data().save('dnsservers', 'del', { id, tag, stamp })),
+})
 
 const dnsModal = ref({
   visible: false,
   index: -1,
+  id: 0,
+  stamp: "",
   data: "",
 })
 
-const showDnsModal = (index: number) => {
-  dnsModal.value.index = index
-  dnsModal.value.data = index == -1 ? '' : JSON.stringify(dns.value.servers[index])
-  dnsModal.value.visible = true
+const showDnsModal = (server?: DnsServerRow) => {
+  const index = server ? dnsServers.value.indexOf(server) : -1
+  if (server && index < 0) return
+  dnsModal.value = {
+    visible: true, index, id: server?.id ?? 0, stamp: server?.stamp ?? '',
+    data: server ? JSON.stringify(server) : '',
+  }
 }
 
 const closeDnsModal = () => {
   dnsModal.value.visible = false
 }
 
-const saveDnsModal = (data:DnsServer) => {
-  // New or Edit
-  if (dnsModal.value.index == -1) {
-    dns.value.servers.push(data)
-  } else {
-    dns.value.servers[dnsModal.value.index] = data
-  }
-  dnsModal.value.visible = false
+const saveDnsModal = async (data: DnsServer) => {
+  const current = dnsModal.value
+  const { id, stamp } = current
+  if (!current.visible || Data().checkTag('dnsserver', id, data.tag)) return
+  const success = await once(() => Data().save('dnsservers', id === 0 ? 'new' : 'edit', { ...data, id, stamp }))
+  if (success) current.visible = false
 }
 
-const dnsRuleModal = ref({
-  visible: false,
-  index: -1,
-  data: "",
-})
-
-const showDnsRuleModal = (index: number) => {
-  dnsRuleModal.value.index = index
-  dnsRuleModal.value.data = index == -1 ? '' : JSON.stringify(dnsRules.value[index])
-  dnsRuleModal.value.visible = true
-}
-
-const closeDnsRuleModal = () => {
-  dnsRuleModal.value.visible = false
-}
-
-const saveDnsRuleModal = (data:dnsRule) => {
-  // New or Edit
-  if (dnsRuleModal.value.index == -1) {
-    dnsRules.value.push(data)
-  } else {
-    dnsRules.value[dnsRuleModal.value.index] = data
-  }
-  dnsRuleModal.value.visible = false
-}
 </script>

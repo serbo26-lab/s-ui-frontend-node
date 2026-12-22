@@ -8,7 +8,10 @@
         {{ $t('endpoint.import.title') }}
       </v-card-title>
       <v-divider />
-      <v-card-text style="padding: 0 16px; overflow-y: scroll;">
+      <v-card-text
+        :inert="loading"
+        style="padding: 0 16px; overflow-y: scroll;"
+      >
         <v-tabs
           v-model="tab"
           @update:model-value="reset"
@@ -134,7 +137,7 @@
       <v-card-actions class="pa-3">
         <v-btn
           variant="tonal"
-          :disabled="rawText.trim().length === 0"
+          :disabled="loading || !rawText.trim()"
           @click="parse"
         >
           <v-icon
@@ -164,6 +167,7 @@
 </template>
 
 <script lang="ts">
+import { useDialogRead } from '@/composables/useDialogRead'
 import Data from '@/store/modules/data'
 import HttpUtils from '@/plugins/httputil'
 import { EpTypes } from '@/types/endpoints'
@@ -174,6 +178,10 @@ export default {
     visible: { type: Boolean, required: true },
   },
   emits: ['close'],
+  setup(props: { visible: boolean }) {
+    const { readDialog, invalidateReads } = useDialogRead(props)
+    return { readDialog, invalidateReads }
+  },
   data() {
     return {
       tab: 'text',
@@ -186,20 +194,24 @@ export default {
   },
   watch: {
     visible(v) {
-      if (v) {
-        this.tab = 'text'
-        this.reset()
-      }
+      if (v) this.tab = 'text'
+      this.reset()
     },
+  },
+  beforeUnmount() {
+    this.reset()
   },
   methods: {
     reset() {
+      this.invalidateReads()
+      this.loading = false
       this.rawText = ''
       this.fileName = ''
       this.error = ''
       this.items = []
     },
     close() {
+      this.reset()
       this.$emit('close')
     },
     // Endpoints and outbounds share one tag namespace in the core.
@@ -235,12 +247,17 @@ export default {
     },
     async onFileUpload(event: Event) {
       const file = (event.target as HTMLInputElement).files?.[0]
+      this.reset()
       if (!file) return
+      const text = await this.readDialog(() => file.text())
+      if (text === undefined) return
       this.fileName = file.name
-      this.rawText = await file.text()
+      this.rawText = text
       this.parse()
     },
     async save() {
+      if (!this.visible || this.loading || !this.items.length) return
+      const batch = this.items
       this.loading = true
       try {
         const taken = new Set(this.takenTags())
@@ -254,14 +271,15 @@ export default {
             return
           }
           if (ep.type == EpTypes.Wireguard) await this.fillWgPublicKey(ep)
+          if (!this.visible || batch !== this.items) return
           const success = await Data().save('endpoints', 'new', ep)
-          if (!success) return
+          if (!success || !this.visible || batch !== this.items) return
           taken.add(tag)
           this.items.shift()
         }
         this.close()
       } finally {
-        this.loading = false
+        if (batch === this.items) this.loading = false
       }
     },
     // The WireGuard form shows the interface public key from ext; an imported
@@ -271,7 +289,7 @@ export default {
       if (!ext.keys) ext.keys = []
       ep.ext = ext
       if (ext.public_key || !ep.private_key) return
-      const msg = await HttpUtils.get<string[]>('api/keypairs', { k: 'wireguard', o: String(ep.private_key) })
+      const msg = await HttpUtils.post<string[]>('api/keypairs', { k: 'wireguard', o: String(ep.private_key) })
       if (msg.success && msg.obj?.length) ext.public_key = msg.obj[0]
     },
   },

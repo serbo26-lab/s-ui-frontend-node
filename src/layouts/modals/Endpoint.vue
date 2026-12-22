@@ -300,7 +300,7 @@ export default {
     },
     async getWgPubKey(private_key: string) {
       if (!this.endpoint.ext) this.endpoint.ext = {keys: []}
-      const msg = await this.readDialog(() => HttpUtils.get<string[]>('api/keypairs', { k: "wireguard", o: private_key }))
+      const msg = await this.readDialog(() => HttpUtils.post<string[]>('api/keypairs', { k: "wireguard", o: private_key }))
       if (msg?.success && this.endpoint.private_key === private_key) {
         this.endpoint.ext.public_key = msg.obj[0]
       }
