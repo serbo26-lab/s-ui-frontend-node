@@ -19,6 +19,7 @@
     "custom": "Tùy chỉnh",
     "addresses": "Địa chỉ IPv4 và IPv6 cách nhau bằng dấu phẩy",
     "keepalive": "Duy trì kết nối",
+    "refreshServerIP": "Cập nhật IP máy chủ",
     "seconds": "Khoảng thời gian tính bằng giây",
     "customI1": "I1 tùy chỉnh",
     "domain": "Tên miền I1",

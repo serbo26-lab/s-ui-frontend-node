@@ -19,6 +19,7 @@
     "custom": "Custom",
     "addresses": "IPv4 and IPv6 addresses separated by commas",
     "keepalive": "Persistent Keepalive",
+    "refreshServerIP": "Refresh server IP",
     "seconds": "Interval in seconds",
     "customI1": "Custom I1",
     "domain": "I1 domain",
