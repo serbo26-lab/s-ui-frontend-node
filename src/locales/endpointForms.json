@@ -1,0 +1,122 @@
+{
+  "en": {
+    "import": {
+      "button": "Import",
+      "title": "Import endpoints",
+      "text": "Paste text",
+      "file": "Upload a file",
+      "hint": "A WireGuard .conf, an OpenVPN .ovpn, or sing-box JSON (one endpoint, a list, or a config with an \"endpoints\" array). The format is detected from the content.",
+      "selectFile": "Select a .conf, .ovpn or .json file"
+    },
+    "openvpn": {
+      "users": "Users",
+      "push": "Client Config",
+      "pushHint": "Written only into the .ovpn files of the users below; the server does not push it.",
+      "redirectGateway": "Redirect Gateway",
+      "qrTooLong": "Too long for a QR code. Download the file, or click here to copy it.",
+      "tls": {
+        "clientCaHint": "The CA that issued the client certificates"
+      }
+    }
+  },
+  "ru": {
+    "import": {
+      "button": "Импорт",
+      "title": "Импорт эндпоинтов",
+      "text": "Вставить текст",
+      "file": "Загрузить файл",
+      "hint": "WireGuard .conf, OpenVPN .ovpn или JSON sing-box (один эндпоинт, список или конфиг с массивом \"endpoints\"). Формат определяется по содержимому.",
+      "selectFile": "Выберите файл .conf, .ovpn или .json"
+    },
+    "openvpn": {
+      "users": "Пользователи",
+      "push": "Конфиг клиента",
+      "pushHint": "Записывается только в файлы .ovpn пользователей ниже; сервер это не отправляет (push).",
+      "redirectGateway": "Перенаправить шлюз",
+      "qrTooLong": "Слишком длинно для QR-кода. Скачайте файл или нажмите здесь, чтобы скопировать.",
+      "tls": {
+        "clientCaHint": "Удостоверяющий центр, выдавший сертификаты клиентов"
+      }
+    }
+  },
+  "vi": {
+    "import": {
+      "button": "Nhập",
+      "title": "Nhập endpoint",
+      "text": "Dán văn bản",
+      "file": "Tải tệp lên",
+      "hint": "Tệp WireGuard .conf, OpenVPN .ovpn hoặc JSON sing-box (một endpoint, một danh sách hoặc cấu hình có mảng \"endpoints\"). Định dạng được nhận diện từ nội dung.",
+      "selectFile": "Chọn tệp .conf, .ovpn hoặc .json"
+    },
+    "openvpn": {
+      "users": "Người dùng",
+      "push": "Cấu hình máy khách",
+      "pushHint": "Chỉ được ghi vào tệp .ovpn của những người dùng bên dưới; máy chủ không push nó.",
+      "redirectGateway": "Chuyển hướng Gateway",
+      "qrTooLong": "Quá dài để tạo mã QR. Hãy tải tệp xuống hoặc nhấn vào đây để sao chép.",
+      "tls": {
+        "clientCaHint": "CA đã cấp chứng chỉ cho các máy khách"
+      }
+    }
+  },
+  "fa": {
+    "import": {
+      "button": "ایمپورت",
+      "title": "ایمپورت اندپوینت",
+      "text": "وارد کردن متن",
+      "file": "آپلود فایل",
+      "hint": "یک فایل conf وایرگارد، یک ovpn اوپن‌وی‌پی‌ان، یا JSON سینگ‌باکس (یک اندپوینت، یک لیست، یا کانفیگی با آرایه‌ی \"endpoints\"). فرمت از روی محتوا تشخیص داده می‌شود.",
+      "selectFile": "یک فایل .conf، .ovpn یا .json انتخاب کنید"
+    },
+    "openvpn": {
+      "users": "کاربران",
+      "push": "کانفیگ کلاینت",
+      "pushHint": "فقط در فایل‌های ovpn کاربران زیر نوشته می‌شود و سرور آن را push نمی‌کند.",
+      "redirectGateway": "هدایت همه ترافیک (Redirect Gateway)",
+      "qrTooLong": "برای QR کد زیادی بلند است. فایل را دانلود کنید یا برای کپی اینجا کلیک کنید.",
+      "tls": {
+        "clientCaHint": "مرجع صدور گواهی‌های کلاینت‌ها"
+      }
+    }
+  },
+  "zhHans": {
+    "import": {
+      "button": "导入",
+      "title": "导入端点",
+      "text": "粘贴文本",
+      "file": "上传文件",
+      "hint": "WireGuard .conf、OpenVPN .ovpn 或 sing-box JSON（单个端点、列表或包含 \"endpoints\" 数组的配置）。格式根据内容自动识别。",
+      "selectFile": "选择 .conf、.ovpn 或 .json 文件"
+    },
+    "openvpn": {
+      "users": "用户",
+      "push": "客户端配置",
+      "pushHint": "仅写入下方用户的 .ovpn 文件，服务器不会推送。",
+      "redirectGateway": "重定向网关",
+      "qrTooLong": "内容过长，无法生成二维码。请下载文件，或点击此处复制。",
+      "tls": {
+        "clientCaHint": "签发客户端证书的证书颁发机构"
+      }
+    }
+  },
+  "zhHant": {
+    "import": {
+      "button": "匯入",
+      "title": "匯入端點",
+      "text": "貼上文字",
+      "file": "上傳檔案",
+      "hint": "WireGuard .conf、OpenVPN .ovpn 或 sing-box JSON（單一端點、清單或含 \"endpoints\" 陣列的設定）。格式依內容自動判斷。",
+      "selectFile": "選擇 .conf、.ovpn 或 .json 檔案"
+    },
+    "openvpn": {
+      "users": "使用者",
+      "push": "用戶端設定",
+      "pushHint": "僅寫入下方使用者的 .ovpn 檔案，伺服器不會推送。",
+      "redirectGateway": "重新導向閘道",
+      "qrTooLong": "內容過長，無法產生 QR 碼。請下載檔案，或點擊此處複製。",
+      "tls": {
+        "clientCaHint": "簽發用戶端憑證的憑證授權單位"
+      }
+    }
+  }
+}
