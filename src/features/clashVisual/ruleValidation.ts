@@ -1,26 +1,9 @@
+import { ipPrefix } from '@/plugins/ipPrefix'
 import { asMap, type Mapping } from './model'
 import { parameterChoices } from './ruleChoices'
 
 const ipTypes = new Set(['IP-CIDR', 'IP-CIDR6', 'SRC-IP-CIDR', 'IP-SUFFIX', 'SRC-IP-SUFFIX'])
 const portTypes = new Set(['DST-PORT', 'SRC-PORT', 'IN-PORT'])
-function ipv4(value: string): boolean {
-  const parts = value.split('.')
-  return parts.length === 4 && parts.every((x) => /^(0|[1-9]\d{0,2})$/.test(x) && Number(x) <= 255)
-}
-function prefix(value: string): boolean {
-  const parts = value.split('/')
-  if (parts.length !== 2) return false
-  const [address = '', bits = ''] = parts
-  if (!/^(0|[1-9]\d{0,2})$/.test(bits)) return false
-  if (ipv4(address)) return Number(bits) <= 32
-  if (!address.includes(':') || !/^[a-fA-F0-9:.]+$/.test(address) || Number(bits) > 128)
-    return false
-  try {
-    return new URL('https://[' + address + ']/').hostname.startsWith('[')
-  } catch {
-    return false
-  }
-}
 // regexp2 has .NET syntax, not ECMAScript. Only reject definite lexical
 // problems here; the core remains authoritative for full compilation.
 class RegexScanner {
@@ -131,7 +114,7 @@ export function validLeaf(
     return false
   if (type === 'NETWORK') return ['tcp', 'udp'].includes(v.toLowerCase())
   if (type === 'RULE-SET') return !config || Object.hasOwn(asMap(config['rule-providers']), v)
-  if (ipTypes.has(type)) return prefix(v)
+  if (ipTypes.has(type)) return !!ipPrefix(v)
   if (portTypes.has(type))
     return v.split('/').every((part) => {
       const m = /^(\d{1,5})(?:\s*-\s*(\d{1,5}))?$/.exec(part.trim())

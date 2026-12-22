@@ -27,6 +27,17 @@
     :data="qrcode.data"
     @close="closeQrCode"
   />
+  <EndpointImport
+    v-model="importModal"
+    :visible="importModal"
+    @close="importModal = false"
+  />
+  <OvpnQrCode
+    v-model="ovpnQrcode.visible"
+    :visible="ovpnQrcode.visible"
+    :data="ovpnQrcode.data"
+    @close="ovpnQrcode.visible = false"
+  />
   <v-row
     class="nodes-page-toolbar"
     justify="center"
@@ -50,11 +61,21 @@
     </v-col>
     <v-col cols="auto">
       <v-btn
+        color="primary"
+        variant="tonal"
+        append-icon="mdi-import"
+        @click="importModal = true"
+      >
+        {{ $t('endpoint.import.button') }}
+      </v-btn>
+    </v-col>
+    <v-col cols="auto">
+      <v-btn
         color="secondary"
         variant="outlined"
         :loading="testingAll"
         append-icon="mdi-speedometer"
-        :disabled="testingAll || (!endpoints.length && !warpProfiles?.count)"
+        :disabled="testingAll || (!endpoints.some(testable) && !warpProfiles?.count)"
         @click="checkAllEndpoints"
       >
         {{ $t('actions.testAll') || 'Test all' }}
@@ -95,7 +116,13 @@
               {{ item.listen_port>0 ? item.listen_port : '-' }}
             </v-col>
           </v-row>
-          <v-row>
+          <v-row v-if="item.type == 'openvpn-server'">
+            <v-col>{{ $t('types.openvpn.users') }}</v-col>
+            <v-col>
+              {{ item.users?.length?? '-' }}
+            </v-col>
+          </v-row>
+          <v-row v-else>
             <v-col>{{ $t('types.wg.peers') }}</v-col>
             <v-col>
               {{ item.peers?.length?? '-' }}
@@ -128,7 +155,10 @@
           </v-row>
           <v-row>
             <v-col>{{ $t('out.delay') }}</v-col>
-            <v-col>
+            <v-col v-if="!testable(item)">
+              -
+            </v-col>
+            <v-col v-else>
               <EndpointDelay
                 :result="checkResults[item.tag]"
                 @check="checkEndpoint(item.tag)"
@@ -202,6 +232,14 @@
           >
             mdi-qrcode
           </v-icon>
+          <v-icon
+            v-if="item.type == 'openvpn-server' && item.mode != 'static_key' && item.users?.length>0"
+            :aria-label="$t('a11y.qrCode')"
+            class="me-2"
+            @click="showOvpnQrCode(item.id)"
+          >
+            mdi-qrcode
+          </v-icon>
           <v-btn
             v-if="Data().enableTraffic"
             :aria-label="$t('stats.graphTitle')"
@@ -232,6 +270,8 @@ import EndpointVue from '@/layouts/modals/Endpoint.vue'
 import Stats from '@/layouts/modals/Stats.vue'
 import Sessions from '@/layouts/modals/Sessions.vue'
 import QrCode from '@/layouts/modals/WgQrCode.vue'
+import OvpnQrCode from '@/layouts/modals/OvpnQrCode.vue'
+import EndpointImport from '@/layouts/modals/EndpointImport.vue'
 import { Endpoint } from '@/types/endpoints'
 import { computed, ref } from 'vue'
 import UrlTestTarget from '@/components/UrlTestTarget.vue'
@@ -256,9 +296,13 @@ const checkEndpoint = async (tag: string) => {
 
 const testingAll = ref(false)
 
+// An openvpn-server only accepts clients and dials nothing, so a latency test
+// through it has nowhere to go.
+const testable = (e: Endpoint): boolean => e.type != 'openvpn-server'
+
 const checkAllEndpoints = async () => {
-  const list = endpoints.value
   if (testingAll.value) return
+  const list = endpoints.value.filter(testable)
   testingAll.value = true
   try {
     await Promise.all([...list.map(e => checkEndpoint(e.tag)), warpProfiles.value?.checkAll()])
@@ -336,5 +380,19 @@ const showQrCode = (id: number) => {
 }
 const closeQrCode = () => {
   qrcode.value.visible = false
+}
+
+const importModal = ref(false)
+
+const ovpnQrcode = ref({
+  visible: false,
+  data: <Endpoint>{},
+})
+
+const showOvpnQrCode = (id: number) => {
+  const endpoint = endpoints.value.findLast(o => o.id === id)
+  if (!endpoint) return resourceUnavailable()
+  ovpnQrcode.value.data = endpoint
+  ovpnQrcode.value.visible = true
 }
 </script>

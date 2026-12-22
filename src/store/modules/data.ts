@@ -13,6 +13,17 @@ import { Config } from '@/types/config'
 import { tls } from '@/types/tls'
 import { isProjectRelease } from '@/config/project'
 
+import { DnsServer, dnsRule, logicalDnsRule } from '@/types/dns'
+import { RuleRow, rule, logicalRule } from '@/types/rules'
+
+// A route rule the way the panel stores it. The rule itself may be simple or
+// logical, and an imported one carries only the keys it sets.
+export type RouteRuleRow = RuleRow<Partial<rule & logicalRule>>
+export type DnsRuleRow = RuleRow<Partial<dnsRule & logicalDnsRule>>
+// A DNS server with the id of its row and the stamp of its content (see
+// RuleRow).
+export type DnsServerRow = DnsServer & { id: number, stamp: string }
+
 function notifySave(object: string, action: string) {
   const actionName = action === deleteIfCurrent ? 'del' : action
   const objectName = ['tls', 'config'].includes(object) ? object : object.slice(0, -1)
@@ -37,6 +48,7 @@ export interface Onlines {
 // only when something actually changed since the last one, which is why every
 // field here is optional and setNewData tests for presence before assigning.
 export interface LoadedData {
+  time?: number
   onlines?: Onlines
   maintenance?: boolean
   lastLog?: string
@@ -54,6 +66,9 @@ export interface LoadedData {
   services?: Srv[]
   endpoints?: Endpoint[]
   tls?: tls[]
+  rules?: RouteRuleRow[]
+  dnsservers?: DnsServerRow[]
+  dnsrules?: DnsRuleRow[]
 }
 
 // What api/checkUpdate answers with. The server caches the lookup and answers
@@ -68,9 +83,9 @@ export interface UpdateInfo {
   method: 'systemd' | 'docker' | 'manual'
 }
 
-// The duplicate-tag check works on any of the four lists without caring which
+// The duplicate-tag check works on any of the five lists without caring which
 // one it was handed.
-type Tagged = Inbound | Outbound | Srv | Endpoint
+type Tagged = Inbound | Outbound | Srv | Endpoint | DnsServerRow
 
 const Data = defineStore('Data', {
   state: () => ({ 
@@ -97,6 +112,9 @@ const Data = defineStore('Data', {
     endpoints: <Endpoint[]>[],
     clients: <Client[]>[],
     tlsConfigs: <tls[]>[],
+    rules: <RouteRuleRow[]>[],
+    dnsServers: <DnsServerRow[]>[],
+    dnsRules: <DnsRuleRow[]>[],
   }),
   actions: {
     invalidateData() {
@@ -140,7 +158,10 @@ const Data = defineStore('Data', {
       // Polls carrying only runtime status do not change this snapshot.
       this.loadEpoch++
       // A partial save response cannot replace a missing full read.
-      if (!this.refreshPending) this.lastLoad = Math.floor(Date.now() / 1000)
+      if (!this.refreshPending) {
+        if (data.time) this.lastLoad = data.time
+        else if (!this.lastLoad) this.lastLoad = Math.floor(Date.now() / 1000)
+      }
       if (data.subURI) this.subURI = data.subURI
       if (data.os) this.os = data.os
       // hasOwn, not truthiness: turning traffic accounting off sends false,
@@ -149,12 +170,19 @@ const Data = defineStore('Data', {
       if (Object.hasOwn(data, 'enableTraffic')) this.enableTraffic = data.enableTraffic ?? false
       if (data.config) this.config = data.config
       if (data.configStamp) this.configStamp = data.configStamp
+      this.applyCollections(data)
+    },
+    // Omitted collections are unchanged. A present null clears the list.
+    applyCollections(data: LoadedData) {
       if (Object.hasOwn(data, 'clients')) this.clients = data.clients ?? []
       if (Object.hasOwn(data, 'inbounds')) this.inbounds = data.inbounds ?? []
       if (Object.hasOwn(data, 'outbounds')) this.outbounds = data.outbounds ?? []
       if (Object.hasOwn(data, 'services')) this.services = data.services ?? []
       if (Object.hasOwn(data, 'endpoints')) this.endpoints = data.endpoints ?? []
       if (Object.hasOwn(data, 'tls')) this.tlsConfigs = data.tls ?? []
+      if (Object.hasOwn(data, 'rules')) this.rules = data.rules ?? []
+      if (Object.hasOwn(data, 'dnsservers')) this.dnsServers = data.dnsservers ?? []
+      if (Object.hasOwn(data, 'dnsrules')) this.dnsRules = data.dnsrules ?? []
     },
     async loadInbounds(ids: number[]): Promise<Inbound[]> {
       const options = ids.length > 0 ? {id: ids.join(",")} : {}
@@ -183,26 +211,28 @@ const Data = defineStore('Data', {
         this.invalidateData()
         return false
       }
+      const routeImport = object === 'rules' && action === 'import'
       const postData = {
         object: object,
         action: action,
         data: write?.data ?? JSON.stringify(data, null, 2),
         clientBase: write?.clientBase,
         initUsers: initUsers?.join(',') ?? undefined,
-        // Every page saves the whole config as it holds it, so a page that
-        // went stale -- open across a restore, or in another tab -- would
-        // write its old config, rules and all, over the stored one (#1374).
-        configBase: object === 'config' ? configBase ?? this.configStamp : undefined,
+        // A route import also writes rule sets and the optional final outbound.
+        configBase: object === 'config' || routeImport
+          ? configBase ?? this.configStamp : undefined,
+        lu: this.lastLoad > 0 ? this.lastLoad : undefined,
       }
       const epoch = this.loadEpoch
       const msg = await HttpUtils.post<SaveResult<LoadedData>>('api/save', postData)
       if (!msg.success) {
-        if ([clientConflict, resourceConflict].includes(msg.msg)) {
+        if (routeImport || [clientConflict, resourceConflict].includes(msg.msg)) {
           this.invalidateData()
           await this.loadData().catch(() => undefined)
-        } else if (object === 'config') {
-          // A refused config write can mean the page is stale.
+        } else if (object === 'config' && !configBase) {
           this.invalidateData()
+        } else if (['rules', 'dnsrules', 'dnsservers', 'config'].includes(object)) {
+          await this.reloadPolicy(object)
         }
         return false
       }
@@ -218,6 +248,15 @@ const Data = defineStore('Data', {
       }
       this.setNewData(updated)
       return true
+    },
+    // Refresh only the refused resource. A concurrent poll or write takes
+    // precedence over this read. Unsaved fields live in useConfigDraft.
+    async reloadPolicy(object: string) {
+      const epoch = this.loadEpoch
+      const msg = await HttpUtils.get<LoadedData>('api/' + object)
+      if (!msg.success || !msg.obj || epoch !== this.loadEpoch) return
+      if (object === 'config' && (!msg.obj.config || !msg.obj.configStamp)) return
+      this.setNewData(msg.obj)
     },
     // Check duplicate client name
     checkClientName (id: number, newName: string): boolean {
@@ -258,6 +297,9 @@ const Data = defineStore('Data', {
           break
         case 'endpoint':
           objects = this.endpoints
+          break
+        case 'dnsserver':
+          objects = this.dnsServers
           break
         default:
           return false

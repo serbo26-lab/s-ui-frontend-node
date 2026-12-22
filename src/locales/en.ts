@@ -490,16 +490,7 @@ export default {
       advExitNode: "Advertise Exit Node",
       udpTimeout: "UDP Timeout",
     },
-    ocm: {
-      credentialPath: "Credential Path",
-      usagesPath: "Usages Path",
-      users: "Users",
-      userName: "Name",
-      userToken: "Token",
-    },
-    ccm: {
-      credentialPath: "Credential Path",
-      usagesPath: "Usages Path",
+    hysteriaRealm: {
       users: "Users",
       userName: "Name",
       userToken: "Token",
@@ -592,6 +583,7 @@ export default {
     delay: "Delay",
   },
   rule: {
+    name: "Name",
     add: "Add Rule",
     simple: "Simple",
     logical: "Logical",

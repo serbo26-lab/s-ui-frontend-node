@@ -1,3 +1,6 @@
+import { actionKeys } from '@/types/rules'
+import { actionDnsRuleKeys } from '@/types/dns'
+
 // Read-only summaries. Do not normalize or mutate the actual sing-box rule.
 type Field = [key: string, label: string]
 type Fact = { key: string, label: string, value: unknown }
@@ -8,7 +11,7 @@ const routing: Record<string, Field[]> = {
   'route-options': [['override_address', 'types.direct.overrideAddr'], ['override_port', 'types.direct.overridePort'], ['network_strategy', 'network_strategy'], ['fallback_delay', 'fallback_delay'], ['udp_disable_domain_unmapping', 'rule.udpDisableDomainUnmapping'], ['udp_connect', 'rule.udpConnect'], ['udp_timeout', 'rule.udpTimeout']],
   reject,
   sniff: [['sniffer', 'rule.sniffer'], ['timeout', 'rule.timeout']],
-  resolve: [['server', 'basic.dns.server'], ['strategy', 'rule.strategy']],
+  resolve: [['server', 'dns.server'], ['strategy', 'rule.strategy']],
   bypass: [],
   'hijack-dns': [],
 }
@@ -23,7 +26,7 @@ const actionFields = { route: routing, dns }
 const conditionExclusions = Object.fromEntries(
   Object.entries(actionFields).map(([kind, actions]) => [
     kind,
-    new Set(['action', 'invert', 'type', 'mode', 'rules', ...Object.values(actions).flatMap(fields => fields.map(([key]) => key))]),
+    new Set(['type', 'mode', 'rules', ...(kind === 'route' ? actionKeys : actionDnsRuleKeys), ...Object.values(actions).flatMap(fields => fields.map(([key]) => key))]),
   ])
 ) as Record<RuleKind, Set<string>>
 

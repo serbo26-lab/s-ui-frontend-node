@@ -5,7 +5,11 @@ import { usePolicyCards } from './usePolicyCards'
 function setup() {
   const rows = ref([{ tag: 'A' }, { tag: 'B' }, { tag: 'B' }])
   const [first, second, third] = rows.value
-  return { rows, cards: usePolicyCards(rows), first, second, third }
+  const cards = usePolicyCards(rows, {
+    remove: async item => rows.value.splice(rows.value.indexOf(item), 1),
+    sort: async (list, from, to) => list.splice(to, 0, ...list.splice(from, 1)),
+  })
+  return { rows, cards, first, second, third }
 }
 
 it('keeps confirmations and keys attached to the exact draft through button moves and drops', () => {
