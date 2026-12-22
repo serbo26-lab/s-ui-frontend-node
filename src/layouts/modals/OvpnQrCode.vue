@@ -73,6 +73,23 @@ interface UserConfig {
   fits: boolean
 }
 
+async function copyProfile(text: string) {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text)
+      return true
+    } catch {
+      // The browser may support clipboard access only during a local action.
+    }
+  }
+  try {
+    const container = document.getElementById('qrcode-modal') ?? document.body
+    return Clipboard.copy(text, { container }) === text
+  } catch {
+    return false
+  }
+}
+
 export default {
   components: { QrcodeVue },
   props: {
@@ -108,34 +125,12 @@ export default {
         return { username: u.username, text, fits: fitsInQrCode(text) }
       })
     },
-    copyToClipboard(txt: string) {
-      const hiddenButton = document.createElement('button')
-      hiddenButton.className = 'clipboard-btn'
-      document.body.appendChild(hiddenButton)
-
-      const clipboard = new Clipboard('.clipboard-btn', {
-        text: () => txt,
-        container: document.getElementById('qrcode-modal') ?? undefined
-      })
-
-      clipboard.on('success', () => {
-        clipboard.destroy()
-        push.success({
-          message: i18n.global.t('success') + ": " + i18n.global.t('copyToClipboard'),
-          duration: 5000,
-        })
-      })
-
-      clipboard.on('error', () => {
-        clipboard.destroy()
-        push.error({
-          message: i18n.global.t('failed') + ": " + i18n.global.t('copyToClipboard'),
-          duration: 5000,
-        })
-      })
-
-      hiddenButton.click()
-      document.body.removeChild(hiddenButton)
+    async copyToClipboard(text: string) {
+      const copied = await copyProfile(text)
+      const status = copied ? 'success' : 'failed'
+      const message = i18n.global.t(status) + ': ' + i18n.global.t('copyToClipboard')
+      if (copied) push.success({ message, duration: 5000 })
+      else push.error({ message, duration: 5000 })
     },
     download(text: string, username: string) {
       const filename = this.$props.data.tag + '_' + username + '.ovpn'
@@ -147,7 +142,7 @@ export default {
       document.body.appendChild(element)
 
       element.click()
-      document.body.removeChild(element)
+      element.remove()
     }
   }
 }

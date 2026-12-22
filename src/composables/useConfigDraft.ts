@@ -1,17 +1,9 @@
-import { computed, ref, toRaw, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import Data from '@/store/modules/data'
+import { cloneDraft } from '@/plugins/cloneDraft'
 import { FindDiff } from '@/plugins/utils'
 import { mergeEdits } from '@/plugins/mergeEdits'
 import type { Config } from '@/types/config'
-
-// Config is a JSON tree. Imported fragments may contain Vue proxies even
-// below a plain object. Unwrap each branch and keep optional fields intact.
-function clone<T>(value: T): T {
-  if (value === null || typeof value !== 'object') return value
-  const raw = toRaw(value)
-  if (Array.isArray(raw)) return raw.map(clone) as T
-  return Object.fromEntries(Object.entries(raw).map(([key, child]) => [key, clone(child)])) as T
-}
 
 // A whole-config form owns its original stamp until the operator explicitly
 // reloads it. A nested dialog may be dirty even when the parent looks clean.
@@ -28,9 +20,9 @@ export function useConfigDraft(prepare?: (config: Config) => void) {
 
   function reload() {
     if (!store.configStamp || store.refreshPending) return
-    const copy = clone(store.config)
+    const copy = cloneDraft(store.config)
     prepare?.(copy)
-    original.value = clone(copy)
+    original.value = cloneDraft(copy)
     appConfig.value = copy
     stamp.value = store.configStamp
   }
@@ -42,8 +34,8 @@ export function useConfigDraft(prepare?: (config: Config) => void) {
     if (loading.value || stale.value || store.refreshPending) return false
     saving.value = true
     try {
-      const draft = clone(appConfig.value)
-      const success = await store.save('config', 'set', clone(value), undefined, stamp.value)
+      const draft = cloneDraft(appConfig.value)
+      const success = await store.save('config', 'set', cloneDraft(value), undefined, stamp.value)
       // A late modal event can still reach us from a teleported control.
       // Keep that edit attached to the original stamp for explicit review.
       if (success && FindDiff.deepCompare(draft, appConfig.value)) {
@@ -66,7 +58,7 @@ export function useConfigDraft(prepare?: (config: Config) => void) {
     try {
       const epoch = store.loadEpoch
       const before = original.value
-      const success = await send(clone(before), stamp.value)
+      const success = await send(cloneDraft(before), stamp.value)
       // Rebase only onto the one direct response to our own write. A
       // concurrent refresh leaves the existing draft for explicit review.
       if (success && !store.refreshPending && store.loadEpoch === epoch + 1) {

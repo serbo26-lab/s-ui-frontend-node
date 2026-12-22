@@ -1,4 +1,4 @@
-import { Endpoint, OvpnUser } from '@/types/endpoints'
+import type { Endpoint, OpenVpnTls, OvpnUser } from '@/types/endpoints'
 
 // The most bytes a QR code holds at the lowest error-correction level (version
 // 40-L, byte mode). qrcode.vue throws on anything longer instead of drawing.
@@ -15,6 +15,26 @@ function keyBlock(lines: string[] | undefined): string[] {
   return (lines ?? []).map(l => l.trim()).filter(l => l.length > 0 && !l.startsWith('#'))
 }
 
+function appendControlKey(lines: string[], wrap: OpenVpnTls['control_wrap']) {
+  if (!wrap?.type) return
+  const key = keyBlock(wrap.key)
+  if (wrap.type === 'tls_crypt_v2') {
+    lines.push('# tls-crypt-v2 needs a client key made from the server key: add it in a <tls-crypt-v2> block')
+    return
+  }
+  const block = wrap.type === 'tls_auth' ? 'tls-auth' : 'tls-crypt'
+  if (key.length === 0) {
+    lines.push(`# The control channel key is a file on the server: add it in a <${block}> block`)
+    return
+  }
+  // An explicit server key direction requires the opposite client direction.
+  if (wrap.type === 'tls_auth') {
+    if (wrap.direction === 'server') lines.push('key-direction 1')
+    if (wrap.direction === 'client') lines.push('key-direction 0')
+  }
+  lines.push(`<${block}>`, ...key, `</${block}>`)
+}
+
 // buildOvpnConfig writes the .ovpn a user of an openvpn-server endpoint imports.
 // The redirect-gateway and DNS lines come from the endpoint's ext, which the
 // panel keeps for this file alone: sing-box never sees them, so nothing is
@@ -27,17 +47,12 @@ export function buildOvpnConfig(ep: Endpoint, user: OvpnUser, fallbackHost: stri
   const ext = ep.ext ?? {}
   const tls = ep.tls ?? {}
   const host = (ext.server as string | undefined)?.trim() || fallbackHost
-  const lines: string[] = []
-
-  lines.push(`# ${ep.tag} - ${user.username}`)
-  lines.push('client')
-  lines.push('dev tun')
-  lines.push(ep.network == 'tcp' ? 'proto tcp-client' : 'proto udp')
-  lines.push(`remote ${host} ${ep.listen_port}`)
-  lines.push('resolv-retry infinite')
-  lines.push('nobind')
-  lines.push('persist-key')
-  lines.push('persist-tun')
+  const lines = [
+    `# ${ep.tag} - ${user.username}`, 'client', 'dev tun',
+    ep.network === 'tcp' ? 'proto tcp-client' : 'proto udp',
+    `remote ${host} ${ep.listen_port}`,
+    'resolv-retry infinite', 'nobind', 'persist-key', 'persist-tun',
+  ]
 
   if (ep.data_ciphers?.length > 0) lines.push(`data-ciphers ${ep.data_ciphers.join(':')}`)
   if (ep.data_ciphers_fallback) lines.push(`data-ciphers-fallback ${ep.data_ciphers_fallback}`)
@@ -53,8 +68,7 @@ export function buildOvpnConfig(ep: Endpoint, user: OvpnUser, fallbackHost: stri
   const dns = ((ext.dns as string | undefined) ?? '').split(',').map(d => d.trim()).filter(d => d.length > 0)
   dns.forEach(d => lines.push(`dhcp-option DNS ${d}`))
 
-  lines.push('auth-user-pass')
-  lines.push('verb 3')
+  lines.push('auth-user-pass', 'verb 3')
 
   // An unset verify_client_certificate means require on the server side.
   const verify = tls.verify_client_certificate
@@ -62,10 +76,7 @@ export function buildOvpnConfig(ep: Endpoint, user: OvpnUser, fallbackHost: stri
     lines.push('# This server asks every client for a certificate: add <cert> and <key> blocks signed by its client CA')
   }
 
-  lines.push('<auth-user-pass>')
-  lines.push(user.username)
-  lines.push(user.password)
-  lines.push('</auth-user-pass>')
+  lines.push('<auth-user-pass>', user.username, user.password, '</auth-user-pass>')
 
   const certificate = (tls.certificate as string[] | undefined)?.filter(l => l.trim().length > 0) ?? []
   if (certificate.length > 0) {
@@ -74,23 +85,6 @@ export function buildOvpnConfig(ep: Endpoint, user: OvpnUser, fallbackHost: stri
     lines.push('# The server certificate is a file on the server: add the CA that signed it in a <ca> block')
   }
 
-  const wrap = tls.control_wrap
-  if (wrap?.type) {
-    const key = keyBlock(wrap.key)
-    if (wrap.type == 'tls_crypt_v2') {
-      lines.push('# tls-crypt-v2 needs a client key made from the server key: add it in a <tls-crypt-v2> block')
-    } else if (key.length == 0) {
-      lines.push(`# The control channel key is a file on the server: add it in a <${wrap.type == 'tls_auth' ? 'tls-auth' : 'tls-crypt'}> block`)
-    } else if (wrap.type == 'tls_auth') {
-      // The client takes the opposite direction of the server; a server with
-      // none set uses the key both ways, and so does its client.
-      if (wrap.direction == 'server') lines.push('key-direction 1')
-      if (wrap.direction == 'client') lines.push('key-direction 0')
-      lines.push('<tls-auth>', ...key, '</tls-auth>')
-    } else {
-      lines.push('<tls-crypt>', ...key, '</tls-crypt>')
-    }
-  }
-
+  appendControlKey(lines, tls.control_wrap)
   return lines.join('\n') + '\n'
 }

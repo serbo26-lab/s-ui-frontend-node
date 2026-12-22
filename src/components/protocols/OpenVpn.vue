@@ -125,7 +125,7 @@
           v-model="data.peer_address"
           :label="$t('types.openvpn.peerAddress')"
           hide-details
-          placeholder="10.8.0.1"
+          :placeholder="openVpnTunnelGateway"
         />
       </v-col>
       <v-col
@@ -508,7 +508,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Endpoint, OvpnExt, OvpnUser } from '@/types/endpoints'
+import { Endpoint, openVpnTunnelGateway, OvpnExt, OvpnUser } from '@/types/endpoints'
 import RandomUtil from '@/plugins/randomUtil'
 
 // One form serves both openvpn-client and openvpn-server, so it takes the

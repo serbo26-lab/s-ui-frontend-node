@@ -86,3 +86,11 @@ describe('fitsInQrCode', () => {
     expect(fitsInQrCode('ب'.repeat(QR_MAX_BYTES / 2 + 1))).toBe(false)
   })
 })
+
+it('requests a client key for tls-crypt-v2 and never exports the server key', () => {
+  const ep = server()
+  Object.assign(ep.tls, { control_wrap: { type: 'tls_crypt_v2', key: ['demo-server-key'] } })
+  const output = buildOvpnConfig(ep, user, 'host.example.test')
+  expect(output).toContain('# tls-crypt-v2 needs a client key')
+  expect(output).not.toContain('demo-server-key')
+})

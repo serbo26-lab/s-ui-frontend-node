@@ -11,7 +11,7 @@ const routing: Record<string, Field[]> = {
   'route-options': [['override_address', 'types.direct.overrideAddr'], ['override_port', 'types.direct.overridePort'], ['network_strategy', 'network_strategy'], ['fallback_delay', 'fallback_delay'], ['udp_disable_domain_unmapping', 'rule.udpDisableDomainUnmapping'], ['udp_connect', 'rule.udpConnect'], ['udp_timeout', 'rule.udpTimeout']],
   reject,
   sniff: [['sniffer', 'rule.sniffer'], ['timeout', 'rule.timeout']],
-  resolve: [['server', 'basic.dns.server'], ['strategy', 'rule.strategy']],
+  resolve: [['server', 'dns.server'], ['strategy', 'rule.strategy']],
   bypass: [],
   'hijack-dns': [],
 }

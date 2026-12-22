@@ -171,3 +171,25 @@ describe('uniqueTag', () => {
     expect(uniqueTag('my vpn (1).conf', taken)).toBe('my-vpn-1')
   })
 })
+
+it('rejects non-text key material before any key lookup', () => {
+  expect(() => parseEndpoints('{"type":"wireguard","private_key":{"unexpected":1}}')).toThrow('private_key')
+})
+
+it('preserves fingerprints, inline blocks and unknown directive warnings', () => {
+  const [{ endpoint, notes }] = parseEndpoints([
+    'remote vpn.example.test', 'peer-fingerprint AA:BB', 'tls-version-min 1.2',
+    '<tls-crypt-v2>', 'inline', '</tls-crypt-v2>', '<extra>', 'remote ignored', '</extra>',
+  ].join('\n'))
+  expect(endpoint.tls).toMatchObject({
+    peer_fingerprint: ['aabb'], version_min: '1.2', control_wrap: { type: 'tls_crypt_v2', key: ['inline'] },
+  })
+  expect(notes).toEqual(['ignored blocks: extra'])
+})
+
+it('handles whitespace and repeated punctuation in pasted input and filenames', () => {
+  const padding = ' '.repeat(30000)
+  expect(detectFormat(padding + '[INTERFACE]' + padding + '\r\n')).toBe('wireguard')
+  expect(uniqueTag('-'.repeat(30000) + 'report---.ovpn', new Set())).toBe('report')
+  expect(uniqueTag('---.conf', new Set())).toBe('endpoint')
+})

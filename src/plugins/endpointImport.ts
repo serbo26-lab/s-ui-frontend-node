@@ -17,7 +17,7 @@ export type ImportFormat = 'wireguard' | 'openvpn' | 'json'
 // is read as an .ovpn. The [Interface] test comes first, since that line
 // starts with a bracket too.
 export function detectFormat(text: string): ImportFormat {
-  if (/^\s*\[Interface\]\s*$/im.test(text)) return 'wireguard'
+  if (text.split(/\r?\n/).some(line => line.trim().toLowerCase() === '[interface]')) return 'wireguard'
   const trimmed = text.trim()
   if (trimmed.startsWith('{') || trimmed.startsWith('[')) return 'json'
   return 'openvpn'
@@ -54,7 +54,7 @@ function parseSingBoxJson(text: string): ImportedEndpoint[] {
     // The ids belong to the panel the config came from.
     delete endpoint.id
     const notes: string[] = []
-    if (endpoint.type == EpTypes.Wireguard && !endpoint.ext) endpoint.ext = { keys: [] }
+    if (endpoint.type == EpTypes.Wireguard) prepareWireGuard(endpoint)
     if (endpoint.type == EpTypes.Warp) {
       throw new Error('warp endpoints are registered by the panel itself: add one from the endpoint form')
     }
@@ -66,23 +66,31 @@ function parseSingBoxJson(text: string): ImportedEndpoint[] {
 
 // ---------------------------------------------------------------- WireGuard
 
+function prepareWireGuard(endpoint: Fields) {
+  if (endpoint.private_key != null && typeof endpoint.private_key !== 'string') {
+    throw new Error('WireGuard private_key must be a string')
+  }
+  endpoint.ext ??= { keys: [] }
+}
+
 // wg-quick keys are case-insensitive; the value is everything after the
 // first `=`, which keeps the padding of a base64 key intact.
 function iniSections(text: string): { name: string, values: Record<string, string> }[] {
   const sections: { name: string, values: Record<string, string> }[] = []
   for (const raw of text.split(/\r?\n/)) {
-    const line = raw.replace(/[#;].*$/, '').trim()
+    const line = raw.split(/[#;]/, 1)[0].trim()
     if (line.length == 0) continue
-    const header = line.match(/^\[(.+)\]$/)
+    const header = /^\[(.+)\]$/.exec(line)
     if (header) {
       sections.push({ name: header[1].trim().toLowerCase(), values: {} })
       continue
     }
     const eq = line.indexOf('=')
-    if (eq < 0 || sections.length == 0) continue
+    const current = sections.at(-1)
+    if (eq < 0 || !current) continue
     const key = line.slice(0, eq).trim().toLowerCase()
     const value = line.slice(eq + 1).trim()
-    const { values } = sections[sections.length - 1]
+    const { values } = current
     // wg-quick accepts multiple Address and AllowedIPs lines.
     values[key] = (key === 'address' || key === 'allowedips') && values[key]
       ? values[key] + ',' + value : value
@@ -100,7 +108,7 @@ function asPrefix(address: string): string {
 
 // host:port, with an IPv6 host in brackets.
 function splitHostPort(value: string): { host: string, port: number } {
-  const bracketed = value.match(/^\[(.+)\]:(\d+)$/)
+  const bracketed = /^\[(.+)\]:(\d+)$/.exec(value)
   if (bracketed) return { host: bracketed[1], port: Number(bracketed[2]) }
   const colon = value.lastIndexOf(':')
   if (colon < 0) return { host: value, port: 0 }
@@ -188,33 +196,43 @@ const silentlyIgnored = new Set([
   'dev-type', 'proto', 'port', 'rport', 'remote', 'auth-retry', 'tls-timeout', 'hand-window',
 ])
 
-const inlineBlocks = ['ca', 'cert', 'key', 'tls-auth', 'tls-crypt', 'tls-crypt-v2', 'secret', 'auth-user-pass']
+const inlineBlocks = new Set(['ca', 'cert', 'key', 'tls-auth', 'tls-crypt', 'tls-crypt-v2', 'secret', 'auth-user-pass', 'peer-fingerprint'])
 
-function parseOpenVpn(text: string): ImportedEndpoint {
+type Fields = Record<string, unknown>
+interface OvpnFile {
+  blocks: Record<string, string[]>
+  directives: string[][]
+  first: (name: string) => string[] | undefined
+  notes: string[]
+}
+
+// The block body is opaque. Never interpret a certificate or password as
+// a directive, including when a pasted file ends before the closing tag.
+function readOpenVpn(text: string): OvpnFile {
   const blocks: Record<string, string[]> = {}
   const directives: string[][] = []
-  const lines = text.split(/\r?\n/)
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i].trim()
-    const open = line.match(/^<([a-z0-9-]+)>$/i)
-    if (open) {
-      const name = open[1].toLowerCase()
-      const body: string[] = []
-      for (i++; i < lines.length && lines[i].trim().toLowerCase() != `</${name}>`; i++) {
-        if (lines[i].trim().length > 0) body.push(lines[i].trim())
-      }
-      blocks[name] = body
+  let active: string | undefined
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim()
+    if (!line) continue
+    if (active) {
+      if (line.toLowerCase() === `</${active}>`) active = undefined
+      else blocks[active].push(line)
       continue
     }
-    if (line.length == 0 || line.startsWith('#') || line.startsWith(';')) continue
-    directives.push(words(line))
+    const header = /^<([a-z0-9-]+)>$/i.exec(line)
+    if (header) {
+      active = header[1].toLowerCase()
+      blocks[active] = []
+    } else if (!line.startsWith('#') && !line.startsWith(';')) {
+      directives.push(words(line))
+    }
   }
+  const first = (name: string) => directives.find(d => d[0].toLowerCase() === name)
+  return { blocks, directives, first, notes: [] }
+}
 
-  const notes: string[] = []
-  const first = (name: string) => directives.find(d => d[0].toLowerCase() == name)
-  const ep: Record<string, unknown> = { type: EpTypes.OpenVPNClient }
-  const tls: Record<string, unknown> = {}
-
+function readRemote({ first, directives, notes }: OvpnFile, ep: Fields) {
   const dev = first('dev')?.[1] ?? ''
   if (dev.startsWith('tap') || first('dev-type')?.[1] == 'tap') {
     throw new Error('tap devices are not supported, only tun')
@@ -230,37 +248,39 @@ function parseOpenVpn(text: string): ImportedEndpoint {
   ep.server_port = remote[2] ? Number(remote[2]) : defaultPort
   ep.network = network(remote[3]) ?? network(first('proto')?.[1]) ?? 'udp'
   if (remotes.length > 1) notes.push(`${remotes.length - 1} more remote(s) ignored, only ${remote[1]} is used`)
+}
 
-  // Mode: a shared secret means a static-key tunnel, with no TLS session.
+function readCipher({ first, blocks, notes }: OvpnFile, ep: Fields) {
   const secret = first('secret')
-  const staticKey = blocks.secret ?? (secret ? [] : undefined)
-  const keyDirection = first('key-direction')?.[1] ?? secret?.[2]
-  const direction = keyDirection == '0' ? 'server' : keyDirection == '1' ? 'client' : undefined
-  if (staticKey) {
-    ep.mode = 'static_key'
-    if (blocks.secret) ep.static_key = blocks.secret
-    else {
-      ep.static_key_path = secret![1]
-      notes.push(`secret is the file ${secret![1]}: it has to exist at that path on the server`)
-    }
-    if (direction) ep.key_direction = direction
-    const ifconfig = first('ifconfig')
-    if (ifconfig) {
-      ep.address = [asPrefix(ifconfig[1])]
-      ep.peer_address = ifconfig[2]
-    }
-    const cipher = first('cipher')?.[1]
-    ep.cipher = cipher ?? 'BF-CBC'
-  } else {
+  const cipher = first('cipher')?.[1]
+  if (!blocks.secret && !secret) {
     ep.mode = 'tls'
-    const cipher = first('cipher')?.[1]
     const dataCiphers = first('data-ciphers')?.[1] ?? first('ncp-ciphers')?.[1]
     if (dataCiphers) ep.data_ciphers = dataCiphers.split(':')
     // In TLS mode `cipher` is what a server too old to negotiate gets.
     const fallback = first('data-ciphers-fallback')?.[1] ?? cipher
     if (fallback) ep.data_ciphers_fallback = fallback
+    return
   }
 
+  ep.mode = 'static_key'
+  if (blocks.secret) ep.static_key = blocks.secret
+  else if (secret) {
+    ep.static_key_path = secret[1]
+    notes.push(`secret is the file ${secret[1]}: it has to exist at that path on the server`)
+  }
+  const keyDirection = first('key-direction')?.[1] ?? secret?.[2]
+  if (keyDirection === '0') ep.key_direction = 'server'
+  if (keyDirection === '1') ep.key_direction = 'client'
+  const ifconfig = first('ifconfig')
+  if (ifconfig) {
+    ep.address = [asPrefix(ifconfig[1])]
+    ep.peer_address = ifconfig[2]
+  }
+  ep.cipher = cipher ?? 'BF-CBC'
+}
+
+function readOptions({ first, blocks, notes }: OvpnFile, ep: Fields) {
   const auth = first('auth')?.[1]
   if (auth) ep.auth = auth
   const mtu = first('tun-mtu')?.[1]
@@ -285,7 +305,50 @@ function parseOpenVpn(text: string): ImportedEndpoint {
   if (allowCompression) ep.allow_compression = allowCompression
   if (first('route-nopull')) ep.route_no_pull = true
   if (first('remote-random')) ep.remote_random = true
+}
 
+function readControlWrap({ first, blocks, notes }: OvpnFile, tls: Fields) {
+  for (const [block, type] of [['tls-auth', 'tls_auth'], ['tls-crypt', 'tls_crypt'], ['tls-crypt-v2', 'tls_crypt_v2']]) {
+    const d = first(block)
+    if (!blocks[block] && !d) continue
+    const wrap: Record<string, unknown> = { type }
+    if (blocks[block]) wrap.key = blocks[block]
+    else if (d) {
+      wrap.key_path = d[1]
+      notes.push(`${block} is the file ${d[1]}: it has to exist at that path on the server`)
+    }
+    // tls-auth takes its direction from key-direction or its second word.
+    const dir = type == 'tls_auth' ? (first('key-direction')?.[1] ?? d?.[2]) : undefined
+    if (dir == '0') wrap.direction = 'server'
+    if (dir == '1') wrap.direction = 'client'
+    tls.control_wrap = wrap
+    break
+  }
+}
+
+function readCertificatePolicy({ first }: OvpnFile, tls: Fields) {
+  const x509 = first('verify-x509-name')
+  if (x509) {
+    tls.server_name = x509[1]
+    if (x509[2]) tls.server_name_type = x509[2]
+  }
+  // OpenVPN checks the usage of the server certificate only when the file
+  // asks; sing-box checks it as remote-cert-tls server unless told
+  // otherwise. A file that never asked keeps working the way it did.
+  const remoteCert = first('remote-cert-tls')?.[1]
+  const remoteEku = first('remote-cert-eku')?.[1]
+  const remoteKu = first('remote-cert-ku')?.slice(1)
+  const nsCertType = first('ns-cert-type')?.[1]
+  if (remoteCert) tls.remote_certificate_tls = remoteCert
+  else if (remoteEku) tls.remote_certificate_eku = remoteEku
+  else tls.remote_certificate_tls = 'none'
+  if (remoteKu?.length) tls.remote_certificate_ku = remoteKu
+  if (nsCertType) tls.ns_certificate_type = nsCertType
+}
+
+function readTls(file: OvpnFile): Fields {
+  const { first, blocks, notes } = file
+  const tls: Fields = {}
   // TLS material: each of these may be inline or a path on disk.
   const material = (block: string, inlineField: string, pathField: string) => {
     if (blocks[block]) tls[inlineField] = blocks[block]
@@ -297,81 +360,69 @@ function parseOpenVpn(text: string): ImportedEndpoint {
       }
     }
   }
-  if (!staticKey) {
-    material('ca', 'certificate', 'certificate_path')
-    material('cert', 'client_certificate', 'client_certificate_path')
-    material('key', 'client_key', 'client_key_path')
+  material('ca', 'certificate', 'certificate_path')
+  material('cert', 'client_certificate', 'client_certificate_path')
+  material('key', 'client_key', 'client_key_path')
+  readControlWrap(file, tls)
+  readCertificatePolicy(file, tls)
 
-    for (const [block, type] of [['tls-auth', 'tls_auth'], ['tls-crypt', 'tls_crypt'], ['tls-crypt-v2', 'tls_crypt_v2']]) {
-      const d = first(block)
-      if (!blocks[block] && !d) continue
-      const wrap: Record<string, unknown> = { type }
-      if (blocks[block]) wrap.key = blocks[block]
-      else {
-        wrap.key_path = d![1]
-        notes.push(`${block} is the file ${d![1]}: it has to exist at that path on the server`)
-      }
-      // tls-auth takes its direction from key-direction or its second word.
-      const dir = type == 'tls_auth' ? (first('key-direction')?.[1] ?? d?.[2]) : undefined
-      if (dir == '0') wrap.direction = 'server'
-      if (dir == '1') wrap.direction = 'client'
-      tls.control_wrap = wrap
-      break
-    }
+  const fingerprint = blocks['peer-fingerprint'] ?? first('peer-fingerprint')?.slice(1, 2)
+  // sing-box wants 64 lowercase hex digits. OpenVPN writes them in pairs.
+  if (fingerprint) tls.peer_fingerprint = fingerprint.map(f => f.replaceAll(':', '').toLowerCase())
+  const versionMin = first('tls-version-min')?.[1]
+  if (versionMin) tls.version_min = versionMin
+  const versionMax = first('tls-version-max')?.[1]
+  if (versionMax) tls.version_max = versionMax
+  const profile = first('tls-cert-profile')?.[1]
+  if (profile) tls.certificate_profile = profile
 
-    const x509 = first('verify-x509-name')
-    if (x509) {
-      tls.server_name = x509[1]
-      if (x509[2]) tls.server_name_type = x509[2]
-    }
-    // OpenVPN checks the usage of the server certificate only when the file
-    // asks; sing-box checks it as remote-cert-tls server unless told
-    // otherwise. A file that never asked keeps working the way it did.
-    const remoteCert = first('remote-cert-tls')?.[1]
-    const remoteEku = first('remote-cert-eku')?.[1]
-    const remoteKu = first('remote-cert-ku')?.slice(1)
-    const nsCertType = first('ns-cert-type')?.[1]
-    if (remoteCert) tls.remote_certificate_tls = remoteCert
-    else if (remoteEku) tls.remote_certificate_eku = remoteEku
-    else tls.remote_certificate_tls = 'none'
-    if (remoteKu?.length) tls.remote_certificate_ku = remoteKu
-    if (nsCertType) tls.ns_certificate_type = nsCertType
-    const fingerprint = blocks['peer-fingerprint'] ?? (first('peer-fingerprint') ? [first('peer-fingerprint')![1]] : undefined)
-    // sing-box wants 64 lowercase hex digits; OpenVPN writes them in pairs.
-    if (fingerprint) tls.peer_fingerprint = fingerprint.map(f => f.replace(/:/g, '').toLowerCase())
-    const versionMin = first('tls-version-min')?.[1]
-    if (versionMin) tls.version_min = versionMin
-    const versionMax = first('tls-version-max')?.[1]
-    if (versionMax) tls.version_max = versionMax
-    const profile = first('tls-cert-profile')?.[1]
-    if (profile) tls.certificate_profile = profile
-
-    if (!tls.certificate && !tls.certificate_path && !tls.peer_fingerprint) {
-      notes.push('no ca or peer-fingerprint: the server certificate cannot be checked')
-    }
-    ep.tls = tls
+  if (!tls.certificate && !tls.certificate_path && !tls.peer_fingerprint) {
+    notes.push('no ca or peer-fingerprint: the server certificate cannot be checked')
   }
-
-  const handled = new Set([...silentlyIgnored, ...inlineBlocks, 'cipher', 'data-ciphers', 'ncp-ciphers',
-    'data-ciphers-fallback', 'auth', 'tun-mtu', 'compress', 'comp-lzo', 'allow-compression',
-    'route-nopull', 'remote-random', 'verify-x509-name', 'remote-cert-tls', 'remote-cert-eku',
-    'remote-cert-ku', 'ns-cert-type', 'peer-fingerprint',
-    'tls-version-min', 'tls-version-max', 'tls-cert-profile', 'ifconfig'])
-  const ignored = [...new Set(directives.map(d => d[0].toLowerCase()).filter(d => !handled.has(d)))]
-  if (ignored.length > 0) notes.push('ignored: ' + ignored.join(', '))
-  const unknownBlocks = Object.keys(blocks).filter(b => !inlineBlocks.includes(b) && b != 'peer-fingerprint')
-  if (unknownBlocks.length > 0) notes.push('ignored blocks: ' + unknownBlocks.join(', '))
-
-  return { endpoint: ep, notes }
+  return tls
 }
 
+const handled = new Set([...silentlyIgnored, ...inlineBlocks, 'cipher', 'data-ciphers', 'ncp-ciphers',
+  'data-ciphers-fallback', 'auth', 'tun-mtu', 'compress', 'comp-lzo', 'allow-compression',
+  'route-nopull', 'remote-random', 'verify-x509-name', 'remote-cert-tls', 'remote-cert-eku',
+  'remote-cert-ku', 'ns-cert-type',
+  'tls-version-min', 'tls-version-max', 'tls-cert-profile', 'ifconfig'])
+
+function reportIgnored({ blocks, directives, notes }: OvpnFile) {
+  const ignored = [...new Set(directives.map(d => d[0].toLowerCase()).filter(d => !handled.has(d)))]
+  if (ignored.length > 0) notes.push('ignored: ' + ignored.join(', '))
+  const unknownBlocks = Object.keys(blocks).filter(b => !inlineBlocks.has(b))
+  if (unknownBlocks.length > 0) notes.push('ignored blocks: ' + unknownBlocks.join(', '))
+}
+
+function parseOpenVpn(text: string): ImportedEndpoint {
+  const file = readOpenVpn(text)
+  const endpoint: Fields = { type: EpTypes.OpenVPNClient }
+  readRemote(file, endpoint)
+  readCipher(file, endpoint)
+  readOptions(file, endpoint)
+  if (endpoint.mode === 'tls') endpoint.tls = readTls(file)
+  reportIgnored(file)
+  return { endpoint, notes: file.notes }
+}
 
 // uniqueTag turns a file name or a type into a tag no endpoint or outbound
 // has yet: the core keeps both in one namespace.
 export function uniqueTag(base: string, taken: Set<string>): string {
-  const clean = base.replace(/\.[^.]+$/, '').replace(/[^\w.-]+/g, '-').replace(/^-+|-+$/g, '') || 'endpoint'
+  const dot = base.lastIndexOf('.')
+  const stem = dot >= 0 && dot < base.length - 1 ? base.slice(0, dot) : base
+  const normalized = stem.replace(/[^\w.-]+/g, '-')
+  let start = 0
+  let end = normalized.length
+  while (normalized[start] === '-') start++
+  while (end > start && normalized[end - 1] === '-') end--
+  const clean = normalized.slice(start, end) || 'endpoint'
   let tag = clean
-  for (let n = 2; taken.has(tag); n++) tag = `${clean}-${n}`
+  let suffix = 2
+  while (taken.has(tag)) {
+    tag = `${clean}-${suffix}`
+    suffix++
+  }
   taken.add(tag)
   return tag
 }

@@ -99,29 +99,11 @@
                   <v-icon />
                 </v-btn>
               </template>
-              <v-card
+              <ConfirmDelete
                 :title="$t('admin.delChanges')"
-                rounded="lg"
-              >
-                <v-divider />
-                <v-card-text>{{ $t('confirm') }}</v-card-text>
-                <v-card-actions>
-                  <v-btn
-                    color="error"
-                    variant="outlined"
-                    @click="delChanges"
-                  >
-                    {{ $t('yes') }}
-                  </v-btn>
-                  <v-btn
-                    color="success"
-                    variant="outlined"
-                    @click="delOverlay = false"
-                  >
-                    {{ $t('no') }}
-                  </v-btn>
-                </v-card-actions>
-              </v-card>
+                @confirm="delChanges"
+                @cancel="delOverlay = false"
+              />
             </v-menu>
           </v-col>
         </v-row>
@@ -172,6 +154,7 @@
 </template>
 
 <script lang="ts">
+import ConfirmDelete from '@/components/ConfirmDelete.vue'
 import { i18n } from '@/locales'
 import HttpUtils from '@/plugins/httputil'
 import type { PropType } from 'vue'
@@ -190,6 +173,7 @@ interface Change {
 }
 
 export default {
+  components: { ConfirmDelete },
   props: {
     admins: { type: Array as PropType<string[]>, required: true },
     actor: { type: String, required: true },

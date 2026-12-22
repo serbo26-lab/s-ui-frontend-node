@@ -170,6 +170,10 @@ const Data = defineStore('Data', {
       if (Object.hasOwn(data, 'enableTraffic')) this.enableTraffic = data.enableTraffic ?? false
       if (data.config) this.config = data.config
       if (data.configStamp) this.configStamp = data.configStamp
+      this.applyCollections(data)
+    },
+    // Omitted collections are unchanged. A present null clears the list.
+    applyCollections(data: LoadedData) {
       if (Object.hasOwn(data, 'clients')) this.clients = data.clients ?? []
       if (Object.hasOwn(data, 'inbounds')) this.inbounds = data.inbounds ?? []
       if (Object.hasOwn(data, 'outbounds')) this.outbounds = data.outbounds ?? []

@@ -11,80 +11,22 @@
       </v-card-title>
       <v-divider />
       <v-card-text style="padding: 0 16px;">
-        <v-row>
-          <v-col cols="12">
-            <!-- The panel's own label for the rule; sing-box never sees it. -->
-            <v-text-field
-              v-model="ruleName"
-              :label="$t('rule.name')"
-              hide-details
-              clearable
-            />
-          </v-col>
-        </v-row>
-        <v-row>
-          <v-col
-            cols="12"
-            sm="6"
-            md="4"
-          >
-            <v-switch
-              v-model="logical"
-              color="primary"
-              :label="$t('rule.logical')"
-              hide-details
-            />
-          </v-col>
-          <v-spacer />
-          <v-col
-            v-if="logical"
-            cols="auto"
-            justify="center"
-            align="center"
-          >
-            <v-btn
-              color="primary"
-              hide-details
-              @click="ruleData.rules.push(<rule>{})"
-            >
-              {{ $t('actions.add') + " " + $t('objects.rule') }}
-            </v-btn>
-          </v-col>
-        </v-row>
-        <template v-if="ruleData.type == 'logical'">
-          <v-card
-            v-for="(r, ruleIndex) in ruleData.rules"
-            :key="ruleIndex"
-            style="background-color: inherit; margin-bottom: 5px;"
-          >
-            <v-card-subtitle>
-              {{ $t('objects.rule') + ' ' + (Number(ruleIndex)+1) }}
-              <v-icon
-                v-if="ruleData.rules.length>1"
-                :aria-label="$t('actions.del')"
-                icon="mdi-delete"
-                @click="ruleData.rules.splice(ruleIndex,1)"
-              />
-            </v-card-subtitle>
-            <v-card-text style="padding: 0;">
-              <RuleOptions
-                :rule="r"
-                :clients="clients"
-                :in-tags="inTags"
-                :out-tags="outTags"
-                :rs-tags="rsTags"
-              />
-            </v-card-text>
-          </v-card>
-        </template>
-        <RuleOptions
-          v-else
-          :rule="ruleData.rules[0]"
-          :clients="clients"
-          :in-tags="inTags"
-          :out-tags="outTags"
-          :rs-tags="rsTags"
-        />
+        <RuleConditionsEditor
+          v-slot="{ index: row }"
+          v-model:name="ruleName"
+          v-model:logical="logical"
+          :count="ruleData.rules.length"
+          @add="ruleData.rules.push(<rule>{})"
+          @remove="ruleData.rules.splice($event, 1)"
+        >
+          <RuleOptions
+            :rule="ruleData.rules[row]"
+            :clients="clients"
+            :in-tags="inTags"
+            :out-tags="outTags"
+            :rs-tags="rsTags"
+          />
+        </RuleConditionsEditor>
         <v-row>
           <v-col
             cols="12"
@@ -298,7 +240,7 @@
             >
               <v-text-field
                 v-model="ruleData.server"
-                :label="$t('basic.dns.server')"
+                :label="$t('dns.server')"
                 hide-details
               />
             </v-col>
@@ -330,9 +272,11 @@
 <script lang="ts">
 import { PropType } from 'vue'
 import { rule, actionKeys } from '@/types/rules'
+import { ruleEditorProps } from './ruleEditor'
+import RuleConditionsEditor from '@/components/RuleConditionsEditor.vue'
 import RuleOptions from '@/components/Rule.vue'
 import DocLink from '@/components/DocLink.vue'
-import { hiddenOptions } from '@/plugins/ruleOptions'
+import { hiddenOptions, readRule } from '@/plugins/ruleOptions'
 
 // The form assembles a rule field by field and also addresses fields by key
 // name at runtime, so it carries an index signature alongside what it reads.
@@ -373,18 +317,9 @@ const inputs: Record<string, string[]> = {
 }
 
 export default {
-  components: { DocLink, RuleOptions },
+  components: { DocLink, RuleConditionsEditor, RuleOptions },
   props: {
-    visible: { type: Boolean, required: true },
-    // The page is sending what this form gave it.
-    saving: { type: Boolean, default: false },
-    // A JSON string of the rule being edited, empty when adding a new one.
-    data: { type: String, default: '' },
-    // The name of the rule being edited.
-    name: { type: String, default: '' },
-    index: { type: Number, required: true },
-    clients: { type: Array as PropType<string[]>, default: () => [] },
-    inTags: { type: Array as PropType<string[]>, default: () => [] },
+    ...ruleEditorProps,
     outTags: { type: Array as PropType<string[]>, default: () => [] },
     rsTags: { type: Array as PropType<string[]>, default: () => [] },
   },
@@ -450,26 +385,9 @@ export default {
   methods: {
     updateData() {
       if (this.$props.index != -1) {
-        const newData = JSON.parse(this.$props.data)
-        this.stored = JSON.parse(this.$props.data)
-        // sing-box takes a rule without one for a route
-        newData.action ??= 'route'
-        if (newData.type == 'logical') {
-          this.ruleData = newData
-        } else {
-          this.ruleData = {
-            type: 'simple',
-            mode: 'and',
-            rules: <rule[]>[{}],
-          }
-          Object.keys(newData).forEach(key => {
-            if (actionKeys.includes(key)) {
-              this.ruleData[key] = newData[key]
-            } else {
-              (this.ruleData.rules[0] as Record<string, unknown>)[key] = newData[key]
-            }
-          })
-        }
+        const { saved, draft } = readRule(this.$props.data, actionKeys)
+        this.stored = saved
+        this.ruleData = draft as RuleDraft
         this.ruleName = this.$props.name
         this.title = 'edit'
       }

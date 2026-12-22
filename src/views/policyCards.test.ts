@@ -42,6 +42,7 @@ it.each(['Rules', 'DNS'])('%s keeps the confirmation on the chosen card across n
       renderStubDefaultSlot: true,
       stubs: {
         PolicyWorkspace: false,
+        ConfirmDelete: false,
         VSelect: { template: '<div />' },
         VTextField: { template: '<div />' },
       },

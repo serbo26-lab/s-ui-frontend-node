@@ -343,29 +343,10 @@
                 class="align-center justify-center"
                 @update:model-value="!$event && rulesetCards.cancelRemoval(item)"
               >
-                <v-card
-                  :title="$t('actions.del')"
-                  rounded="lg"
-                >
-                  <v-divider />
-                  <v-card-text>{{ $t('confirm') }}</v-card-text>
-                  <v-card-actions>
-                    <v-btn
-                      color="error"
-                      variant="outlined"
-                      @click="rulesetCards.remove(item)"
-                    >
-                      {{ $t('yes') }}
-                    </v-btn>
-                    <v-btn
-                      color="success"
-                      variant="outlined"
-                      @click="rulesetCards.cancelRemoval(item)"
-                    >
-                      {{ $t('no') }}
-                    </v-btn>
-                  </v-card-actions>
-                </v-card>
+                <ConfirmDelete
+                  @confirm="rulesetCards.remove(item)"
+                  @cancel="rulesetCards.cancelRemoval(item)"
+                />
               </v-overlay>
             </v-card-actions>
           </v-card>
@@ -494,29 +475,10 @@
                 class="align-center justify-center"
                 @update:model-value="!$event && ruleCards.cancelRemoval(item)"
               >
-                <v-card
-                  :title="$t('actions.del')"
-                  rounded="lg"
-                >
-                  <v-divider />
-                  <v-card-text>{{ $t('confirm') }}</v-card-text>
-                  <v-card-actions>
-                    <v-btn
-                      color="error"
-                      variant="outlined"
-                      @click="ruleCards.remove(item)"
-                    >
-                      {{ $t('yes') }}
-                    </v-btn>
-                    <v-btn
-                      color="success"
-                      variant="outlined"
-                      @click="ruleCards.cancelRemoval(item)"
-                    >
-                      {{ $t('no') }}
-                    </v-btn>
-                  </v-card-actions>
-                </v-card>
+                <ConfirmDelete
+                  @confirm="ruleCards.remove(item)"
+                  @cancel="ruleCards.cancelRemoval(item)"
+                />
               </v-overlay>
             </v-card-actions>
           </v-card>
@@ -527,6 +489,7 @@
 </template>
 
 <script lang="ts" setup>
+import ConfirmDelete from '@/components/ConfirmDelete.vue'
 import RuleFacts from '@/themes/nodes/components/RuleFacts.vue'
 import { ruleConditionCount } from '@/themes/nodes/ruleFacts'
 import RuleConditions from '@/themes/nodes/components/RuleConditions.vue'

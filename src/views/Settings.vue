@@ -726,7 +726,7 @@ const changesLog = computed({
 })
 
 const changesAge = computed({
-  get: () => { return settings.value.changesAge?.length>0 ? parseInt(settings.value.changesAge) : 0 },
+  get: () => { return settings.value.changesAge?.length>0 ? Number.parseInt(settings.value.changesAge, 10) : 0 },
   set: (v:number) => { settings.value.changesAge = v>0 ? Math.floor(v).toString() : "0" }
 })
 

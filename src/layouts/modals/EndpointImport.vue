@@ -81,10 +81,18 @@
           >
             <thead>
               <tr>
-                <th>{{ $t('objects.tag') }}</th>
-                <th>{{ $t('type') }}</th>
-                <th>{{ $t('in.addr') }}</th>
-                <th />
+                <th scope="col">
+                  {{ $t('objects.tag') }}
+                </th>
+                <th scope="col">
+                  {{ $t('type') }}
+                </th>
+                <th scope="col">
+                  {{ $t('in.addr') }}
+                </th>
+                <th scope="col">
+                  <span class="d-sr-only">{{ $t('actions.del') }}</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -134,46 +142,34 @@
         </template>
       </v-card-text>
       <v-divider />
-      <v-card-actions class="pa-3">
-        <v-btn
-          variant="tonal"
-          :disabled="loading || !rawText.trim()"
-          @click="parse"
-        >
-          <v-icon
-            icon="mdi-magnify"
-            class="mr-1"
-          />{{ $t('rule.import.parse') }}
-        </v-btn>
-        <v-spacer />
-        <v-btn
-          variant="text"
-          @click="close"
-        >
-          {{ $t('actions.close') }}
-        </v-btn>
-        <v-btn
-          color="primary"
-          variant="flat"
-          :loading="loading"
-          :disabled="items.length === 0"
-          @click="save"
-        >
-          {{ $t('actions.save') }}
-        </v-btn>
-      </v-card-actions>
+      <ImportActions
+        :text="rawText"
+        :count="items.length"
+        :saving="loading"
+        @parse="parse"
+        @close="close"
+        @save="save"
+      />
     </v-card>
   </v-dialog>
 </template>
 
 <script lang="ts">
+import ImportActions from '@/components/ImportActions.vue'
 import { useDialogRead } from '@/composables/useDialogRead'
 import Data from '@/store/modules/data'
 import HttpUtils from '@/plugins/httputil'
 import { EpTypes } from '@/types/endpoints'
 import { ImportedEndpoint, parseEndpoints, uniqueTag } from '@/plugins/endpointImport'
 
+function hostPort(host: unknown, port: unknown) {
+  if (typeof host !== 'string' || !host) return '-'
+  const value = typeof port === 'number' || typeof port === 'string' ? port : ''
+  return `${host}:${value}`
+}
+
 export default {
+  components: { ImportActions },
   props: {
     visible: { type: Boolean, required: true },
   },
@@ -240,10 +236,9 @@ export default {
       this.items = parsed
     },
     summary(ep: Record<string, unknown>): string {
-      if (ep.server) return `${ep.server}:${ep.server_port ?? ''}`
-      const peers = ep.peers as { address?: string, port?: number }[] | undefined
-      if (peers?.length) return `${peers[0].address}:${peers[0].port}`
-      return '-'
+      if (typeof ep.server === 'string' && ep.server) return hostPort(ep.server, ep.server_port)
+      const peer = Array.isArray(ep.peers) ? ep.peers[0] : undefined
+      return hostPort(peer?.address, peer?.port)
     },
     async onFileUpload(event: Event) {
       const file = (event.target as HTMLInputElement).files?.[0]
@@ -286,10 +281,10 @@ export default {
     // config only carries the private key.
     async fillWgPublicKey(ep: Record<string, unknown>) {
       const ext = (ep.ext ?? { keys: [] }) as { public_key?: string, keys?: unknown[] }
-      if (!ext.keys) ext.keys = []
+      ext.keys ??= []
       ep.ext = ext
-      if (ext.public_key || !ep.private_key) return
-      const msg = await HttpUtils.post<string[]>('api/keypairs', { k: 'wireguard', o: String(ep.private_key) })
+      if (ext.public_key || typeof ep.private_key !== 'string' || !ep.private_key) return
+      const msg = await HttpUtils.post<string[]>('api/keypairs', { k: 'wireguard', o: ep.private_key })
       if (msg.success && msg.obj?.length) ext.public_key = msg.obj[0]
     },
   },

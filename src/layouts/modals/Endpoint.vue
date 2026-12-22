@@ -110,6 +110,7 @@
 </template>
 
 <script lang="ts">
+import { cloneDraft } from '@/plugins/cloneDraft'
 import { useDialogRead } from '@/composables/useDialogRead'
 import { useDialogSave } from '@/composables/useDialogSave'
 import { PropType } from 'vue'
@@ -259,7 +260,7 @@ export default {
       // save is in flight and read endpoint.tls without a guard, so deleting it
       // from the live object threw on the next render; and when the server
       // refuses the save, the form must still hold what the operator typed.
-      const endpoint = JSON.parse(JSON.stringify(this.endpoint))
+      const endpoint = cloneDraft(this.endpoint)
       if (endpoint.tls) {
         this.pruneEmpty(endpoint.tls)
         if (Object.keys(endpoint.tls).length == 0) delete endpoint.tls

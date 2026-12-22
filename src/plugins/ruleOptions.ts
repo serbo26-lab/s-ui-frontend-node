@@ -8,7 +8,23 @@ type Fields = Record<string, unknown>
 // action.
 export function hiddenOptions(stored: Fields, action: string | undefined, options: string[], inputs: Record<string, string[]>): Fields {
   if ((stored.action ?? 'route') !== action) return {}
-  const own = ['type', 'mode', 'rules', 'invert', 'action', ...(inputs[action ?? ''] ?? [])]
+  const own = new Set(['type', 'mode', 'rules', 'invert', 'action', ...(inputs[action ?? ''] ?? [])])
   return Object.fromEntries(Object.entries(stored).filter(([key]) =>
-    !own.includes(key) && (stored.type === 'logical' || options.includes(key))))
+    !own.has(key) && (stored.type === 'logical' || options.includes(key))))
+}
+
+// The two editors hold simple conditions in their first row and display
+// action properties separately. Keep the saved snapshot independent.
+export function readRule(data: string, actions: string[]) {
+  const saved: Fields = JSON.parse(data)
+  const rule = structuredClone(saved)
+  rule.action ??= 'route'
+  if (rule.type === 'logical') return { saved, draft: rule }
+  const conditions: Fields = {}
+  const draft: Fields = { type: 'simple', mode: 'and', rules: [conditions] }
+  for (const [key, value] of Object.entries(rule)) {
+    if (actions.includes(key)) draft[key] = value
+    else conditions[key] = value
+  }
+  return { saved, draft }
 }
