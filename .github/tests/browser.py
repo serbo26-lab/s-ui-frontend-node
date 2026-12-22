@@ -1,0 +1,178 @@
+"""Exercise the built panel with an in-memory API. No HTTP requests leave Chromium."""
+from pathlib import Path
+from urllib.parse import urlsplit
+import json
+import re
+import time
+
+from playwright.sync_api import sync_playwright, expect
+
+DIST = Path("dist").resolve()
+BASE = "https://panel.test/app/"
+SETTINGS = dict(webPort="8080", subPort="8081", webPath="/app/", subPath="/feed/",
+                subUpdates="12", sessionMaxAge="0", trafficAge="30", statsBucketSeconds="60",
+                timeLocation="UTC", webDomain="admin.test", subDomain="sub.test",
+                webKeyFile="/old/key.pem", webCertFile="/old/chain.pem", subKeyFile="", subCertFile="",
+                warpChains="[]", subClashExt="", subJsonExt="", subCustomHeaders="")
+CLIENT = dict(id=1, name="Synthetic", enable=True, editRevision="1", inbounds=[], links=[],
+              config={}, group="", nodes=[], warp_profiles=[1], volume=0, up=0, down=0, expiry=0)
+ZONE = dict(id="fixture", name="zone.test")
+PROFILE = dict(id=1, name="Test zone", zones=[ZONE])
+
+
+def intercept(route):
+    req = route.request
+    if not req.url.startswith(BASE):
+        return route.abort()
+    path = urlsplit(req.url).path.removeprefix("/app/")
+    if path.startswith("api/"):
+        now = int(time.time())
+        data = {
+            "settings": SETTINGS,
+            "node-resources": dict(dnsprofiles=[PROFILE], zones=[], domains=[], certificates=[]),
+            "panel-certificates": [dict(Domain=ZONE["name"], Cert="/fixture/fullchain.pem",
+                                        Key="/fixture/key.pem", Auto=True, Attempt=0,
+                                        Issued=now-60, Expires=now+864000, Next=now+500000)],
+            "warp/profiles": dict(profiles=[dict(id=i, tag=f"Fixture {i}", options=dict(
+                server="long-gateway-name.test", port=2408, mtu=1280)) for i in range(1, 5)],
+                                  defaults={}, servers=[]),
+            "antiabuse/settings": dict(groups=[], default_limit=0),
+            "antiabuse/groups": [],
+            "load": dict(config={}, clients=[CLIENT]),
+            "clients": dict(clients=[CLIENT]),
+            "inbounds": dict(inbounds=[dict(id=1, tag="Local", users=[])]),
+            "nodes": dict(nodes=[], nodetemplates=[], nodeinbounds=[]),
+        }
+        return route.fulfill(json=dict(success=True, msg="", obj=data.get(path[4:], {})))
+    asset = (DIST / path).resolve() if path.startswith("assets/") else DIST / "index.html"
+    if not asset.is_relative_to(DIST) or not asset.is_file():
+        return route.abort()
+    route.fulfill(path=asset)
+
+
+def settings(page, locale, labels):
+    page.goto(BASE + "settings")
+    tabs = page.locator("main").get_by_role("tab")
+    expect(tabs.first).to_have_text(labels["title"])
+    tabs.first.click()
+    expect(page.get_by_text(labels["hint"], exact=True)).to_be_visible()
+    expect(page.get_by_text("Test zone", exact=True).first).to_be_visible()
+    if locale != "en":
+        return
+    apply = page.get_by_role("button", name="Apply", exact=True)
+    expect(apply).to_be_disabled()
+    page.locator("main .v-checkbox label").first.click()
+    page.once("dialog", lambda prompt: prompt.dismiss())
+    apply.click()
+    tabs.nth(1).click()
+    key = page.get_by_label("SSL Key Path", exact=True).first
+    expect(key).to_have_value("/old/key.pem")
+    tabs.first.click()
+    expect(page.get_by_text(labels["hint"], exact=True)).to_be_visible()
+    if apply.is_disabled():
+        page.locator("main .v-checkbox label").first.click()
+    page.once("dialog", lambda prompt: prompt.accept())
+    apply.click()
+    tabs.nth(1).click()
+    expect(key).to_have_value("/fixture/key.pem")
+    expect(page.get_by_label("Domain", exact=True).first).to_have_value("admin.test")
+    tabs.nth(2).click()
+    expect(page.get_by_label("SSL Key Path", exact=True).last).to_have_value("")
+    tabs.last.click()
+    page.get_by_text("Constructor", exact=True).first.click()
+    dialog = page.locator(".v-dialog.v-overlay--active").last
+    dialog.get_by_text("Chains", exact=True).click()
+    expect(dialog.get_by_text("Fixture 1", exact=True).first).to_be_visible()
+
+
+def dialogs(page):
+    dialog = page.locator(".v-dialog.v-overlay--active").last
+    page.goto(BASE + "nodes")
+    page.get_by_role("button", name="Add node", exact=True).first.click()
+    expect(dialog).to_contain_text("SSH port")
+    page.clock.install()
+    page.goto(BASE + "clients")
+    page.get_by_text("Add", exact=True).first.click()
+    expect(dialog).to_contain_text("WARP-AWG")
+    name = dialog.get_by_label("Name", exact=True).first
+    name.fill("fixture")
+    with page.expect_response("**/api/load*"):
+        page.clock.fast_forward(11000)
+    expect(name).to_have_value("fixture")
+    dialog.get_by_text("Warp", exact=True).first.click()
+    dialog.get_by_text("Basics", exact=True).first.click()
+    expect(name).to_have_value("fixture")
+    page.keyboard.press("Escape")
+    expect(dialog).not_to_be_visible()
+    page.get_by_role("button", name="Edit", exact=True).first.click()
+    expect(name).to_have_value("Synthetic")
+    expect(dialog).to_contain_text("Fixture 1")
+    page.keyboard.press("Escape")
+    expect(dialog).not_to_be_visible()
+    for action in ("Add Bulk", "Edit Bulk"):
+        page.get_by_role("button", name="Tools").first.click()
+        page.get_by_text(action, exact=True).first.click()
+        expect(dialog).to_contain_text(action)
+        if action == "Add Bulk":
+            expect(dialog).to_contain_text("WARP-AWG")
+        else:
+            dialog.locator(".v-select").first.click()
+            page.get_by_text("Assign WARP profiles", exact=True).last.click()
+            expect(dialog).to_contain_text("WARP-AWG")
+        page.keyboard.press("Escape")
+        expect(dialog).not_to_be_visible()
+
+
+def endpoints(page):
+    page.goto(BASE + "endpoints")
+    cards = page.locator("main .v-card").filter(has_text="WARP-AWG").filter(
+        has=page.locator(".v-card-title", has_text="Fixture"))
+    expect(cards).to_have_count(4)
+    for width in (1280, 768, 390):
+        page.set_viewport_size(dict(width=width, height=850))
+        page.evaluate("document.fonts.ready")
+        page.evaluate("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        boxes = [card.bounding_box() for card in cards.all()]
+        for i, a in enumerate(boxes):
+            assert a and a["width"] > 0 and a["x"] >= -1 and a["x"] + a["width"] <= width + 1
+            for b in boxes[:i]:
+                assert any(a[k]+a[d] <= b[k]+1 or b[k]+b[d] <= a[k]+1
+                           for k, d in (("x", "width"), ("y", "height"))), boxes
+    page.get_by_text("Add AWG", exact=True).click()
+    dialog = page.locator(".v-dialog.v-overlay--active").last
+    expect(dialog).to_contain_text("Persistent Keepalive")
+    expect(dialog).to_contain_text("Preset")
+
+
+def exercise(browser, theme, locale, labels):
+    page = browser.new_page(service_workers="block", reduced_motion="reduce")
+    page.set_default_timeout(10000)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+    def isolated(route):
+        if route.request.method != "GET":
+            errors.append("Unexpected write: " + route.request.method)
+            return route.abort()
+        return intercept(route)
+    page.route("**/*", isolated)
+    storage = {"s-ui-auth": "1", "theme": theme, "locale": locale}
+    page.add_init_script(f"Object.assign(localStorage, {json.dumps(storage)})")
+    settings(page, locale, labels)
+    expect(page.locator(".v-application")).to_have_class(re.compile("v-theme--" + theme))
+    if locale == "en":
+        dialogs(page)
+        endpoints(page)
+    page.close()
+    assert not errors, errors
+    print(theme, locale, "OK")
+
+
+if __name__ == "__main__":
+    messages = json.loads(Path("src/features/certificates/messages.json").read_text(encoding="utf8"))
+    with sync_playwright() as pw:
+        chromium = pw.chromium.launch()
+        for theme in ("nodes", "light"):
+            for locale, labels in messages.items():
+                exercise(chromium, theme, locale, labels)
+        chromium.close()
