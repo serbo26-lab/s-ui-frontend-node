@@ -71,7 +71,7 @@
         >
           <v-text-field
             v-model.trim="prefix[key]"
-            :label="t('setting.' + key) + ' вЂ” ' + t('nodeUI.prefix')"
+            :label="t('setting.' + key) + ' — ' + t('nodeUI.prefix')"
             :suffix="'.' + domain"
             hide-details
           />
@@ -127,7 +127,7 @@
           cols="12"
           md="4"
         >
-          {{ item.Issuer }} В· {{ t('certs.issued') }} {{ date(item.Issued) }}
+          {{ item.Issuer }} · {{ t('certs.issued') }} {{ date(item.Issued) }}
         </v-col>
         <v-col
           v-if="item.Expires"
