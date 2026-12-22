@@ -96,6 +96,10 @@ Enable enforcement only after checking source addresses, activity and transition
 
 ## Publish the subscription
 
+In **Settings → Certificates**, choose a Cloudflare DNS profile and zone to issue one certificate for the zone apex and its first-level subdomains. DNS-01 requires no open port 80. Enter a public IP and subdomain names only if you want to create DNS records. Existing records are preserved.
+
+Select the interface, subscriptions or both, then apply the paths and save Settings. Restart the panel after changing TLS paths. Set domains and public URLs separately. Automatic renewal starts when one third of the certificate lifetime remains. Back up the private `panel-certificates` directory beside the database separately from the database file.
+
 Under **Settings → Subscription** distinguish the bind address and port from the public **Subscription URI**. The screenshot shows an isolated local example. For a public service set the correct domain, default path, certificate, key and HTTPS URI. Review encoding, client info and remark disclosure. Save and restart as required. Verify the actual URL in the QR dialog using a private test client.
 
 ![Subscription listener, certificate paths, update time and public URI](../media/guides/subscription-en.png)
