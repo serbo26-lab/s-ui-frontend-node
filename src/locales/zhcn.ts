@@ -343,6 +343,7 @@ export default {
         caHint: "签发服务器证书的 CA。未设置对端指纹时必填",
         clientCa: "客户端 CA 证书",
         clientCaPath: "客户端 CA 路径",
+        clientCaHint: "签发客户端证书的证书颁发机构",
         verifyClient: "验证客户端证书",
         verifyClientHint: "除非选择 None，服务器会向每个客户端索要证书，此时需要下方的 CA",
         crlPath: "CRL 路径",

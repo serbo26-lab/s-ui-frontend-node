@@ -343,6 +343,7 @@ export default {
         caHint: "簽發伺服器憑證的 CA。未設定對端指紋時必填",
         clientCa: "用戶端 CA 憑證",
         clientCaPath: "用戶端 CA 路徑",
+        clientCaHint: "簽發用戶端憑證的憑證授權單位",
         verifyClient: "驗證用戶端憑證",
         verifyClientHint: "除非選擇「無」，伺服器會向每個用戶端索取憑證，此時需要下方的 CA",
         crlPath: "CRL 路徑",

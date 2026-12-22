@@ -343,6 +343,7 @@ export default {
         caHint: "CA đã ký chứng chỉ máy chủ. Bắt buộc trừ khi đặt vân tay đối tác",
         clientCa: "Chứng chỉ CA của client",
         clientCaPath: "Đường dẫn CA của client",
+        clientCaHint: "CA đã cấp chứng chỉ cho các máy khách",
         verifyClient: "Xác minh chứng chỉ client",
         verifyClientHint: "Trừ khi chọn None, máy chủ yêu cầu chứng chỉ từ mọi client và khi đó cần CA bên dưới",
         crlPath: "Đường dẫn CRL",

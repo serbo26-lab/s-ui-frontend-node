@@ -343,6 +343,7 @@ export default {
         caHint: "The CA that signed the server certificate. Required unless a peer fingerprint is set",
         clientCa: "Client CA Certificate",
         clientCaPath: "Client CA Path",
+        clientCaHint: "The CA that issued the client certificates",
         verifyClient: "Verify Client Certificate",
         verifyClientHint: "A server asks every client for a certificate unless this is None, and then needs the CA below",
         crlPath: "CRL Path",

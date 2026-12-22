@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils'
 import { createVuetify } from 'vuetify'
 import * as vuetifyComponents from 'vuetify/components'
 import * as directives from 'vuetify/directives'
-import { i18n } from '@/locales'
+import { i18n, languages } from '@/locales'
 import OpenVpnTls from './OpenVpnTls.vue'
 
 // Mounting the form must neither call the panel's API nor show a toast.
@@ -66,4 +66,10 @@ describe('OpenVpnTls on a server without a stated client certificate policy', ()
 
     expect(endpoint.tls).toEqual({})
   })
+})
+
+it('explains the client CA in every panel language', () => {
+  for (const { value } of languages) {
+    expect(i18n.global.te('types.openvpn.tls.clientCaHint', value)).toBe(true)
+  }
 })
