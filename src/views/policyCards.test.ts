@@ -5,7 +5,6 @@ import * as components from 'vuetify/components'
 import { createPinia, setActivePinia } from 'pinia'
 import { i18n } from '@/locales'
 import Data from '@/store/modules/data'
-import type { Config } from '@/types/config'
 import Rules from './Rules.vue'
 import Dns from './Dns.vue'
 
@@ -18,7 +17,10 @@ it.each(['Rules', 'DNS'])('%s keeps the confirmation on the chosen card across n
     id: index + 1, name, stamp: 'rev-' + name, rule: { [page === 'Rules' ? 'outbound' : 'server']: name },
   }))
   Data().setNewData({
-    config: { route: { rule_set: [] }, dns: {} } as Config,
+    config: {
+      log: {}, dns: {}, route: { rule_set: [] }, experimental: {},
+      inbounds: [], outbounds: [],
+    },
     [resource]: rows, configStamp: 'initial',
   })
   // Sorts and deletes now commit immediately. Mimic a fresh server snapshot,
