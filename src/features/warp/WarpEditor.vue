@@ -160,7 +160,7 @@
             </v-col>
           </v-row>
           <v-row
-            v-if="o.refresh_server_ip_interval !== undefined && hasServerName()"
+            v-if="supportsRefresh && hasServerName()"
             align="center"
           >
             <v-col
@@ -370,6 +370,7 @@ function choosePreset(value: Preset) {
   if (value !== 'custom') applyPreset(o, props.defaults, value)
 }
 const original = { jc: o.jc, jmin: o.jmin, jmax: o.jmax, keepalive: o.keepalive }
+const supportsRefresh = props.defaults.refresh_server_ip_interval !== undefined
 const refreshEnabled = ref(!!o.refresh_server_ip_interval)
 const refreshSeconds = ref(o.refresh_server_ip_interval || 30)
 function hasServerName() {
@@ -389,7 +390,7 @@ function setNoise([jc, jmin, jmax]: readonly number[]) {
 }
 function profileOptions() {
   const options = { ...o, port: Number(o.port), keepalive: Number(o.keepalive), custom_dns: splitDNS(dns.value) }
-  if (o.refresh_server_ip_interval !== undefined) {
+  if (supportsRefresh) {
     options.refresh_server_ip_interval = hasServerName() && refreshEnabled.value ? Number(refreshSeconds.value) : 0
   }
   // A number field can be empty or fractional while editing. If its section
