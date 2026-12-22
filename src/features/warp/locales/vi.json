@@ -8,6 +8,13 @@
     "disabledTarget": "đã tắt",
     "chains": "Chuỗi",
     "remove": "Xóa hồ sơ khỏi mọi máy khách và chuỗi? Dữ liệu đăng ký được giữ lại.",
+    "preset": {
+      "label": "Cấu hình sẵn",
+      "default": "Mặc định",
+      "alternative": "Thay thế",
+      "minimal": "Tối giản",
+      "custom": "Tùy chỉnh"
+    },
     "remoteDns": "Phân giải DNS qua WARP",
     "custom": "Tùy chỉnh",
     "addresses": "Địa chỉ IPv4 và IPv6 cách nhau bằng dấu phẩy",

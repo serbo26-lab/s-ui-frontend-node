@@ -13,6 +13,7 @@ import { backupMessages } from '@/features/backup/locales'
 import { clientDialogMessages } from './clientDialogs'
 import { trafficMessages } from './traffic'
 import { savedRefresh } from './savedRefresh'
+import subImportMessages from './subImport.json'
 import { trustedProxyMessages } from './trustedProxies'
 
 function panelMessages<T extends typeof en>(base: T, lang: keyof typeof trustedProxyMessages) {
@@ -21,7 +22,7 @@ function panelMessages<T extends typeof en>(base: T, lang: keyof typeof trustedP
     savedRefresh: savedRefresh[lang],
     trafficActions: trafficMessages[lang],
     client: { ...base.client, ...clientDialogMessages[lang] },
-    setting: { ...base.setting, ...trustedProxyMessages[lang] },
+    setting: { ...base.setting, ...trustedProxyMessages[lang], ...subImportMessages[lang] },
     ...nodeMessages[lang],
     ...ipMessages[lang],
     ...backupMessages[lang],
