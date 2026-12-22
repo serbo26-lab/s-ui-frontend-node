@@ -102,7 +102,8 @@
     </v-card>
   </v-dialog>
   <WarpEditor
-    v-if="draft"
+    v-if="draft && defaults"
+    :defaults="defaults"
     :draft="draft"
     :servers="servers"
     @close="draft = undefined"
