@@ -11,67 +11,21 @@
       </v-card-title>
       <v-divider />
       <v-card-text style="padding: 0 16px;">
-        <v-row>
-          <v-col
-            cols="12"
-            sm="6"
-            md="4"
-          >
-            <v-switch
-              v-model="logical"
-              color="primary"
-              :label="$t('rule.logical')"
-              hide-details
-            />
-          </v-col>
-          <v-spacer />
-          <v-col
-            v-if="logical"
-            cols="auto"
-            justify="center"
-            align="center"
-          >
-            <v-btn
-              color="primary"
-              hide-details
-              @click="ruleData.rules.push(<dnsRule>{})"
-            >
-              {{ $t('actions.add') + " " + $t('objects.rule') }}
-            </v-btn>
-          </v-col>
-        </v-row>
-        <template v-if="ruleData.type == 'logical'">
-          <v-card
-            v-for="(r, ruleIndex) in ruleData.rules"
-            :key="ruleIndex"
-            style="background-color: inherit; margin-bottom: 5px;"
-          >
-            <v-card-subtitle>
-              {{ $t('objects.rule') + ' ' + (Number(ruleIndex)+1) }}
-              <v-icon
-                v-if="ruleData.rules.length>1"
-                :aria-label="$t('actions.del')"
-                icon="mdi-delete"
-                @click="ruleData.rules.splice(ruleIndex,1)"
-              />
-            </v-card-subtitle>
-            <v-card-text style="padding: 0;">
-              <RuleOptions
-                :rule="r"
-                :clients="clients"
-                :in-tags="inTags"
-                :rule-sets="ruleSets"
-              />
-            </v-card-text>
-          </v-card>
-        </template>
-        <RuleOptions
-          v-else
-          :rule="ruleData.rules[0]"
-          :clients="clients"
-          :in-tags="inTags"
-          :rule-sets="ruleSets"
-        />
+        <RuleConditionsEditor
+          v-slot="{ index: row }"
+          v-model:name="ruleName"
+          v-model:logical="logical"
+          :count="ruleData.rules.length"
+          @add="ruleData.rules.push(<dnsRule>{})"
+          @remove="ruleData.rules.splice($event, 1)"
+        >
+          <RuleOptions
+            :rule="ruleData.rules[row]"
+            :clients="clients"
+            :in-tags="inTags"
+            :rule-sets="ruleSets"
+          />
+        </RuleConditionsEditor>
         <v-row>
           <v-col
             cols="12"
@@ -279,7 +233,7 @@
         <v-btn
           color="primary"
           variant="tonal"
-          :loading="loading"
+          :loading="saving"
           @click="saveChanges"
         >
           {{ $t('actions.save') }}
@@ -294,8 +248,11 @@ import { PropType } from 'vue'
 import { dnsRule, actionDnsRuleKeys } from '@/types/dns'
 
 
+import { ruleEditorProps } from './ruleEditor'
+import RuleConditionsEditor from '@/components/RuleConditionsEditor.vue'
 import RuleOptions from '@/components/DnsRule.vue'
 import DocLink from '@/components/DocLink.vue'
+import { hiddenOptions, readRule } from '@/plugins/ruleOptions'
 import { i18n } from '@/locales'
 
 // The form assembles a rule field by field and also addresses fields by key
@@ -324,15 +281,18 @@ interface DnsRuleFields {
 // loaded they are copied in field by field, so they are absent for a moment.
 type DnsRuleDraft = DnsRuleFields & { type: string, mode: string, rules: dnsRule[] }
 
+// What the form has an input for, by action.
+const inputs: Record<string, string[]> = {
+  'route': ['server', 'strategy', 'disable_cache', 'rewrite_ttl', 'client_subnet'],
+  'route-options': ['disable_cache', 'rewrite_ttl', 'client_subnet'],
+  'reject': ['method', 'no_drop'],
+  'predefined': ['rcode', 'answer', 'ns', 'extra'],
+}
+
 export default {
-  components: { DocLink, RuleOptions },
+  components: { DocLink, RuleConditionsEditor, RuleOptions },
   props: {
-    visible: { type: Boolean, required: true },
-    // A JSON string of the rule being edited, empty when adding a new one.
-    data: { type: String, default: '' },
-    index: { type: Number, required: true },
-    clients: { type: Array as PropType<string[]>, default: () => [] },
-    inTags: { type: Array as PropType<string[]>, default: () => [] },
+    ...ruleEditorProps,
     serverTags: { type: Array as PropType<string[]>, default: () => [] },
     ruleSets: { type: Array as PropType<string[]>, default: () => [] },
   },
@@ -340,7 +300,9 @@ export default {
   data() {
     return {
       title: 'add',
-      loading: false,
+      ruleName: '',
+      // the rule as it was opened
+      stored: <Record<string, unknown>>{},
       ruleData: <DnsRuleDraft>{
         type: 'logical',
         mode: 'and',
@@ -401,26 +363,14 @@ export default {
   methods: {
     updateData() {
       if (this.$props.index != -1) {
-        const newData = JSON.parse(this.$props.data)
-        if (newData.type) {
-          this.ruleData = newData
-        } else {
-          this.ruleData = {
-            type: 'simple',
-            mode: 'and',
-            rules: <dnsRule[]>[{}],
-          }
-          Object.keys(newData).forEach(key => {
-            if (actionDnsRuleKeys.includes(key)) {
-              this.ruleData[key] = newData[key]
-            } else {
-              (this.ruleData.rules[0] as Record<string, unknown>)[key] = newData[key]
-            }
-          })
-        }
+        const { saved, draft } = readRule(this.$props.data, actionDnsRuleKeys)
+        this.stored = saved
+        this.ruleData = draft as DnsRuleDraft
+        this.ruleName = this.$props.name
         this.title = 'edit'
       }
       else {
+        this.stored = {}
         this.ruleData = <DnsRuleDraft>{
             type: 'simple',
             mode: 'and',
@@ -429,6 +379,7 @@ export default {
             action: 'route',
             server: this.$props.serverTags[0]?? 'local',
           }
+        this.ruleName = ''
         this.title = 'add'
       }
     },
@@ -436,7 +387,6 @@ export default {
       this.$emit('close')
     },
     saveChanges() {
-      this.loading = true
       let newRule: DnsRuleFields = {
         action: this.ruleData.action,
         invert: this.ruleData.invert? this.ruleData.invert : undefined,
@@ -448,12 +398,12 @@ export default {
           newRule.server = this.ruleData.server
           newRule.strategy = (this.ruleData.strategy?.length ?? 0) > 0 ? this.ruleData.strategy : undefined
           newRule.disable_cache = this.ruleData.disable_cache? true : undefined
-          newRule.rewrite_ttl = (this.ruleData.rewrite_ttl ?? 0) > 0 ? this.ruleData.rewrite_ttl : undefined
+          newRule.rewrite_ttl = this.ruleData.rewrite_ttl === 0 || (this.ruleData.rewrite_ttl ?? 0) > 0 ? this.ruleData.rewrite_ttl : undefined
           newRule.client_subnet = (this.ruleData.client_subnet?.length ?? 0) > 0 ? this.ruleData.client_subnet : undefined
           break
         case 'route-options':
           newRule.disable_cache = this.ruleData.disable_cache? true : undefined
-          newRule.rewrite_ttl = (this.ruleData.rewrite_ttl ?? 0) > 0 ? this.ruleData.rewrite_ttl : undefined
+          newRule.rewrite_ttl = this.ruleData.rewrite_ttl === 0 || (this.ruleData.rewrite_ttl ?? 0) > 0 ? this.ruleData.rewrite_ttl : undefined
           newRule.client_subnet = (this.ruleData.client_subnet?.length ?? 0) > 0 ? this.ruleData.client_subnet : undefined
           break
         case 'reject':
@@ -462,13 +412,16 @@ export default {
           break
         case 'predefined':
           newRule.rcode = (this.ruleData.rcode?.length ?? 0) > 0 ? this.ruleData.rcode : undefined
-          if (this.ruleData.rcode == 'NOERROR') {
+          // The inputs of these show for NOERROR only, but any code may have them.
+          if (this.ruleData.rcode == 'NOERROR' || this.stored.action == 'predefined' && this.ruleData.rcode == this.stored.rcode) {
             newRule.answer = this.ruleData.answer
             newRule.ns = this.ruleData.ns
             newRule.extra = this.ruleData.extra
           }
           break
       }
+
+      newRule = { ...hiddenOptions(this.stored, newRule.action, actionDnsRuleKeys, inputs), ...newRule }
 
       // Add rules
       if (this.ruleData.type == 'simple'){
@@ -478,8 +431,7 @@ export default {
         newRule.mode = this.ruleData.mode
         newRule.rules = this.ruleData.rules
       }
-      this.$emit('save', newRule)
-      this.loading = false
+      this.$emit('save', newRule, (this.ruleName ?? '').trim())
     },
     deleteRule(index:number) {
       this.ruleData.rules.splice(index,1)

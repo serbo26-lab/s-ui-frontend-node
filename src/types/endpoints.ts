@@ -160,6 +160,21 @@ export interface OpenVPNClient extends EndpointBasics, Dial {
   tls?: OpenVpnTls
 }
 
+// A user an openvpn-server endpoint authenticates with auth-user-pass.
+export interface OvpnUser {
+  username: string
+  password: string
+}
+
+// Panel-only extras kept beside an openvpn-server endpoint, like WgExt: they go
+// into the client .ovpn files the panel writes and never reach sing-box, so the
+// server pushes none of them.
+export interface OvpnExt {
+  server?: string
+  dns?: string
+  redirect_gateway?: boolean
+}
+
 export interface OpenVPNServer extends EndpointBasics {
   listen: string
   listen_port: number
@@ -168,7 +183,8 @@ export interface OpenVPNServer extends EndpointBasics {
   address: string[]
   max_clients?: number
   duplicate_cn?: boolean
-  users?: { username: string; password: string }[]
+  // tls mode only; sing-box refuses users on a static_key server.
+  users?: OvpnUser[]
   name?: string
   system?: boolean
   mtu?: number
@@ -180,6 +196,7 @@ export interface OpenVPNServer extends EndpointBasics {
   static_key_path?: string
   key_direction?: 'server' | 'client'
   tls?: OpenVpnTls
+  ext?: OvpnExt
 }
 
 // Create interfaces dynamically based on EpTypes keys
@@ -201,14 +218,14 @@ type InterfaceMap = {
 // Create union type from InterfaceMap
 export type Endpoint = InterfaceMap[keyof InterfaceMap]
 
-// Create defaultValues object dynamically
+// A new OpenVPN server requires an explicit subnet selected for its host.
 const defaultValues: Record<EpType, Endpoint> = {
   wireguard: { type: EpTypes.Wireguard, address: ['10.0.0.2/32','fe80::2/128'], private_key: '', listen_port: 0, ext: { public_key: '', keys: [] } },
   warp: { type: EpTypes.Warp, address: [], private_key: '', listen_port: 0, mtu: 1420, peers: [{ address: '', port: 0, public_key: ''}], ext: {} },
   tailscale: { type: EpTypes.Tailscale, domain_resolver: 'local' },
   openconnect: { type: EpTypes.OpenConnect, server: '', flavor: 'anyconnect' },
   'openvpn-client': { type: EpTypes.OpenVPNClient, server: '', server_port: 1194, mode: 'tls', network: 'udp' },
-  'openvpn-server': { type: EpTypes.OpenVPNServer, mode: 'tls', network: 'udp', address: ['10.8.0.1/24'] },
+  'openvpn-server': { type: EpTypes.OpenVPNServer, mode: 'tls', network: 'udp', address: [], users: [], ext: { redirect_gateway: true } },
 }
 
 export function createEndpoint<T extends Endpoint>(type: string,json?: Partial<T>): Endpoint {

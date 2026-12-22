@@ -13,7 +13,7 @@ vi.mock('notivue', () => ({ push: { error: vi.fn() } }))
 let report: CompatibilityReport
 beforeEach(() => {
   vi.clearAllMocks()
-  report = { version: '1.6.11', omitted: [{ code: 'extension', table: 'nodes', count: 2 }], warnings: [], errors: [], confirmation: 'fixture-confirmation' }
+  report = { version: '1.7.0', omitted: [{ code: 'extension', table: 'nodes', count: 2 }], warnings: [], errors: [], confirmation: 'fixture-confirmation' }
   vi.mocked(Http.get).mockResolvedValue({ success: true, msg: '', obj: report })
 })
 afterEach(() => vi.restoreAllMocks())
