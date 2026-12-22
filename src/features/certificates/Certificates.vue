@@ -71,7 +71,7 @@
         >
           <v-text-field
             v-model.trim="prefix[key]"
-            :label="t('setting.' + key) + ' — ' + t('nodeUI.prefix')"
+            :label="t('setting.' + key) + ' вЂ” ' + t('nodeUI.prefix')"
             :suffix="'.' + domain"
             hide-details
           />
@@ -127,7 +127,7 @@
           cols="12"
           md="4"
         >
-          {{ item.Issuer }} · {{ t('certs.issued') }} {{ date(item.Issued) }}
+          {{ item.Issuer }} В· {{ t('certs.issued') }} {{ date(item.Issued) }}
         </v-col>
         <v-col
           v-if="item.Expires"
@@ -291,12 +291,12 @@ onUnmounted(() => {
   clearTimeout(timer)
 })
 async function addProfile(data: unknown) {
-  const ids = profiles.value.map((x) => x.id)
+  const ids = new Set(profiles.value.map((x) => x.id))
   busy.value = true
   try {
     if (await store.resource('dnsprofiles', 'save', data)) {
       adding.value = false
-      profile.value = profiles.value.find((x) => !ids.includes(x.id))?.id
+      profile.value = profiles.value.find((x) => !ids.has(x.id))?.id
     }
   } finally {
     busy.value = false
