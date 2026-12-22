@@ -11,6 +11,9 @@
       :align-tabs="isNodes ? 'start' : 'center'"
       show-arrows
     >
+      <v-tab value="certificates">
+        {{ $t('certs.title') }}
+      </v-tab>
       <v-tab value="t1">
         {{ $t('setting.interface') }}
       </v-tab>
@@ -111,6 +114,13 @@
         v-model="tab"
         :inert="!ready || loading"
       >
+        <v-window-item value="certificates">
+          <Certificates
+            v-if="ready && tab === 'certificates'"
+            :settings="settings"
+            @apply="patch => Object.assign(settings, patch)"
+          />
+        </v-window-item>
         <v-window-item value="t1">
           <v-row>
             <v-col
@@ -461,6 +471,7 @@ import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
 import { i18n } from '@/locales'
 import { Ref, computed, inject, onMounted, ref } from 'vue'
 import HttpUtils from '@/plugins/httputil'
+import Certificates from '@/features/certificates/Certificates.vue'
 import ConfigConflict from '@/components/ConfigConflict.vue'
 import { settingsRestartURL } from '@/plugins/panelRestart'
 import { savedData, settingsConflict, type SaveResult } from '@/plugins/saveResponse'

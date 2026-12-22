@@ -1,3 +1,4 @@
+import certificates from '@/features/certificates/messages.json'
 import { warpMessages } from '@/features/warp/locales'
 import { createI18n } from 'vue-i18n'
 import en from './en'
@@ -27,6 +28,7 @@ function panelMessages<T extends typeof en>(base: T, lang: keyof typeof trustedP
     ...ipMessages[lang],
     ...backupMessages[lang],
     ...warpMessages[lang],
+    certs: certificates[lang],
   }
 }
 
