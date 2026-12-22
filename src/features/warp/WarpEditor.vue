@@ -364,24 +364,29 @@ const problem = (key: string) => t('warp.errors.' + key)
 function setNoise([jc, jmin, jmax]: readonly number[]) {
   Object.assign(o, { jc, jmin, jmax })
 }
+function profileOptions() {
+  const options = { ...o, port: Number(o.port), keepalive: Number(o.keepalive), custom_dns: splitDNS(dns.value) }
+  if (o.refresh_server_ip_interval !== undefined) {
+    options.refresh_server_ip_interval = hasServerName() && refreshEnabled.value ? Number(refreshSeconds.value) : 0
+  }
+  // A number field can be empty or fractional while editing. If its section
+  // was disabled, keep valid preferences but never send an undecodable value.
+  if (!o.persistent && !numeric(o.keepalive, 1, 65535)) options.keepalive = original.keepalive
+  if (!o.noise) {
+    for (const key of ['jc', 'jmin', 'jmax'] as const) {
+      const max = key === 'jc' ? 2147483647 : 65507
+      options[key] = numeric(o[key], 0, max) ? Number(o[key]) : original[key]
+    }
+  }
+  return options
+}
+
 async function save() {
   if (saving.value) return
   saving.value = true
   try {
     if (!(await form.value?.validate())?.valid) return
-    const options = { ...o, port: Number(o.port), keepalive: Number(o.keepalive), custom_dns: splitDNS(dns.value) }
-    if (o.refresh_server_ip_interval !== undefined) {
-      options.refresh_server_ip_interval = hasServerName() && refreshEnabled.value ? Number(refreshSeconds.value) : 0
-    }
-    // A number field can be empty or fractional while editing. If its section
-    // was disabled, keep valid preferences but never send an undecodable value.
-    if (!o.persistent && !numeric(o.keepalive, 1, 65535)) options.keepalive = original.keepalive
-    if (!o.noise) {
-      for (const key of ['jc', 'jmin', 'jmax'] as const) {
-        const max = key === 'jc' ? 2147483647 : 65507
-        options[key] = numeric(o[key], 0, max) ? Number(o[key]) : original[key]
-      }
-    }
+    const options = profileOptions()
     if ((await post('save', { ...profile, options })).success) {
       emit('saved')
       emit('close')
