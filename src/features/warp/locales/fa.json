@@ -12,6 +12,7 @@
     "custom": "سفارشی",
     "addresses": "نشانی‌های IPv4 و IPv6 را با ویرگول انگلیسی جدا کنید",
     "keepalive": "فعال نگه داشتن اتصال",
+    "refreshServerIP": "به‌روزرسانی IP سرور",
     "seconds": "فاصله به ثانیه",
     "customI1": "I1 سفارشی",
     "domain": "دامنهٔ I1",

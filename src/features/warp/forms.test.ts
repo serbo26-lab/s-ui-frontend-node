@@ -441,3 +441,22 @@ it.each([
     client: 1, profile: 1, number: 7, revision: 'current', action,
   }, expect.anything())
 })
+
+it.each([
+  [options.server, 30, true, 30],
+  [options.server, 0, true, 0],
+  ['162.159.192.1', 30, false, 0],
+  [options.server, undefined, false, undefined],
+] as const)('handles server refresh for %s with interval %s', async (server, interval, visible, expected) => {
+  vi.mocked(HttpUtils.post).mockResolvedValue({ success: true, msg: '', obj: null })
+  const draft = structuredClone(profiles[0])
+  Object.assign(draft.options, { server, refresh_server_ip_interval: interval })
+  const props = { draft, servers: [server], defaults: options }
+  const wrapper = mount(WarpEditor, { props, global: globalOptions })
+  expect(wrapper.text().includes(i18n.global.t('warp.refreshServerIP'))).toBe(visible)
+  await wrapper.findAll('button').find(button => button.text() === i18n.global.t('actions.save'))!.trigger('click')
+  await flushPromises()
+  const posted = vi.mocked(HttpUtils.post).mock.calls[0][1] as Profile
+  expect(posted.options.refresh_server_ip_interval).toBe(expected)
+  wrapper.unmount()
+})
