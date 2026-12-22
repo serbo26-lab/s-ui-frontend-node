@@ -60,7 +60,7 @@ jobs:
           fi
           python3 -m venv "$RUNNER_TEMP/browser"
           source "$RUNNER_TEMP/browser/bin/activate"
-          python -m pip install playwright==1.59.0
+          python -m pip install --only-binary=:all: playwright==1.59.0
           python -m playwright install --only-shell chromium
           python .github/tests/browser.py
 
