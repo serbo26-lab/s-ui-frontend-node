@@ -35,5 +35,6 @@
   "external": "Nguồn bên ngoài",
   "wgOptions": "Địa chỉ hoặc tham số ngang hàng WireGuard không hợp lệ",
   "reality": "Thiếu khóa công khai REALITY, TLS hoặc SNI",
-  "obfs": "Làm rối không được hỗ trợ hoặc thiếu dữ liệu"
+  "obfs": "Làm rối không được hỗ trợ hoặc thiếu dữ liệu",
+  "noInstall": "Không thể nhập nhanh. Dán URL máy chủ vào Subscribe và thêm URL quy tắc dưới dạng cấu hình từ xa riêng."
 }

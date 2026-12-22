@@ -705,6 +705,7 @@ const save = async () => {
       await loadData().catch(() => undefined)
       return
     }
+    importDefaults.value = updated.subImportDefaults ?? importDefaults.value
     setData(updated.settings, updated.settingsBase)
     push.success({
       title: i18n.global.t('success'),
@@ -811,7 +812,7 @@ const subUpdates = computed({
 })
 
 const importErrors = computed(() => settings.value.subImportApps === oldSettings.value.subImportApps
-  ? [] : invalidApps(settings.value.subImportApps))
+  ? [] : invalidApps(settings.value.subImportApps, importDefaults.value))
 const validSettings = computed(() => validTrafficAge.value && srValid.value && !importErrors.value.length)
 const stateChange = computed(() => {
   return !FindDiff.deepCompare(settings.value,oldSettings.value)

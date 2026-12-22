@@ -121,3 +121,23 @@ it('keeps clipboard feedback beside the current URL and provides a fallback', as
     clipboard.mockRestore()
   }
 })
+
+it('hides installation when import is unavailable and retains both independent URLs', async () => {
+  const links = { servers: 'https://list.invalid/demo?format=shadowrocket', rules: 'https://list.invalid/rules.conf' }
+  get.mockResolvedValueOnce({ success: true, obj: { ...links, install: 'https://list.invalid/install' } })
+    .mockResolvedValueOnce({ success: true, obj: links })
+  const wrapper = mountLinks()
+  await flushPromises()
+  expect(wrapper.find('[data-testid=sr-copy-install]').exists()).toBe(true)
+  await wrapper.setProps({ clientId: 10 })
+  await flushPromises()
+  expect(wrapper.text()).toContain(shadowrocketMessages.en.noInstall)
+  expect(wrapper.text()).not.toContain(shadowrocketMessages.en.missing)
+  for (const kind of ['qr', 'url', 'copy']) {
+    expect(wrapper.find('[data-testid=sr-' + kind + '-install]').exists()).toBe(false)
+  }
+  for (const [kind, url] of Object.entries(links)) {
+    expect(wrapper.get('[data-testid=sr-qr-' + kind + ']').attributes('value')).toBe(url)
+    expect(wrapper.find('[data-testid=sr-copy-' + kind + ']').exists()).toBe(true)
+  }
+})

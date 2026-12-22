@@ -58,3 +58,19 @@ def exercise(page, admin, saved):
     finally:
         assert not errors, errors[:3]
     return edited
+
+
+def exercise_install(page, address):
+    """Use a seeded loopback page with two steps and visible download links."""
+    url = urlsplit(address)
+    if url.hostname != "127.0.0.1" or url.scheme not in ("http", "https"):
+        raise ValueError("Use a disposable loopback installation page")
+    page.goto(address)
+    page.locator("aside a").first.wait_for(state="visible")
+    actions = page.locator("article .open")
+    assert actions.count() == 2 and actions.last.is_disabled()
+    checkbox = page.locator("#checked")
+    checkbox.check()
+    assert actions.last.is_enabled()
+    checkbox.uncheck()
+    assert actions.last.is_disabled()

@@ -35,5 +35,6 @@
   "external": "External source",
   "wgOptions": "Invalid WireGuard addresses or peer options",
   "reality": "Missing REALITY public key, TLS or SNI",
-  "obfs": "Unsupported or incomplete obfuscation"
+  "obfs": "Unsupported or incomplete obfuscation",
+  "noInstall": "Quick import is unavailable. Copy the servers URL into Subscribe and add the rules URL as a separate remote configuration."
 }

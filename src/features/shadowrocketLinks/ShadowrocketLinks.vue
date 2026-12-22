@@ -37,8 +37,15 @@
           {{ describe(issue) }}
         </div>
       </v-alert>
+      <v-alert
+        v-if="!info.install"
+        data-testid="sr-install-unavailable"
+        type="info"
+        variant="tonal"
+        :text="t('sr.noInstall')"
+      />
       <div
-        v-for="kind in kinds"
+        v-for="kind in visibleKinds"
         :key="kind"
         class="text-center my-3"
       >
@@ -97,7 +104,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import QrcodeVue from 'qrcode.vue'
 import HttpUtils from '@/plugins/httputil'
@@ -110,6 +117,7 @@ const { t, te } = useI18n()
 type LinkKind = typeof kinds[number]
 const feedback = ref<{ kind: LinkKind; state: 'copied' | 'manual' }>()
 const info = ref<LinkInfo>()
+const visibleKinds = computed(() => kinds.filter(kind => kind !== 'install' || info.value?.install))
 watch(() => props.clientId, async (id, _, invalidate) => {
   let active = true
   invalidate(() => { active = false })

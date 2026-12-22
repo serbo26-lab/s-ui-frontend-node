@@ -203,3 +203,28 @@ it('preserves both Shadowrocket and application catalog validation in the same S
   expect(action().props('disabled')).toBe(false)
   wrapper.unmount()
 })
+
+it('protects catalog changes with the original field stamp independently from rule publication', async () => {
+  const old = { clash: { launch: 'clashmi://install-config?url={encoded}' }, happ: { launch: 'happ://add/{url}' } }
+  const snapshot = { ...initial, obj: { ...subscriptions, subImportApps: JSON.stringify(old) } }
+  const before = editor(snapshot, '-initial')
+  const defaults = JSON.stringify({ ...old, shadowrocket: { launch: 'shadowrocket://add/{url}' } })
+  vi.spyOn(HttpUtils, 'get').mockResolvedValue({ ...before, obj: { ...before.obj, subImportDefaults: defaults } })
+  const post = vi.spyOn(HttpUtils, 'post').mockResolvedValue({ success: false, msg: 'settings_conflict', obj: null })
+  const { wrapper, action } = await form()
+  const catalog = wrapper.getComponent({ name: 'SubImportSettings' })
+  expect(catalog.props('defaults')).toBe(defaults)
+  expect(action().props('disabled')).toBe(true)
+  catalog.vm.$emit('update:modelValue', defaults)
+  await wrapper.vm.$nextTick()
+  await action().trigger('click')
+  await flushPromises()
+  expect(post).toHaveBeenCalledWith('api/save', {
+    object: 'settings', action: 'set', data: JSON.stringify({ subImportApps: defaults }),
+    settingsBase: JSON.stringify({ subImportApps: 'subImportApps-initial' }),
+  })
+  expect(catalog.props('modelValue')).toBe(defaults)
+  expect(action().props('disabled')).toBe(true)
+  expect(wrapper.getComponent({ name: 'ShadowrocketEditor' }).props('modelValue')).toBe(subscriptions.subShadowrocketConf)
+  wrapper.unmount()
+})

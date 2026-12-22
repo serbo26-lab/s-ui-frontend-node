@@ -1,7 +1,7 @@
 {
   "en": {
     "appImport": "Quick subscription import",
-    "appImportHint": "Enable app import pages and bot buttons. Manual copying stays available.",
+    "appImportHint": "Enable app import pages. The bot supports Clash Mi and Happ. You can always copy subscription links manually.",
     "appLinks": "Download links and launch template",
     "appLinksHint": "Leave a platform blank to hide its button. Use public HTTPS links only.",
     "appMore": "Other versions",
@@ -10,11 +10,16 @@
     "appInvalid": "Enter an HTTPS URL without credentials.",
     "appCheck": "Check the links for",
     "appRestore": "Restore default links",
-    "appBadLaunch": "Invalid launch template. Restore the default or check the app command."
+    "appBadLaunch": "Invalid launch template. Restore the default or check the app command.",
+    "srImportHint": "Also enable publishing in Shadowrocket Subscription. This switch controls only the installation page. Server and rules links remain independent.",
+    "srLaunch": "Subscription import method",
+    "srDirect": "Direct URL",
+    "srJune": "June method · Base64 and remarks",
+    "srLaunchHint": "Test both methods on your device. You can also paste the servers link into Subscribe. Add the rules separately."
   },
   "ru": {
     "appImport": "Быстрое подключение",
-    "appImportHint": "Включает страницы импорта и кнопки в боте. Копирование ссылок останется доступным.",
+    "appImportHint": "Включает страницы импорта. Бот поддерживает Clash Mi и Happ. Ссылки на подписки можно копировать вручную.",
     "appLinks": "Ссылки для скачивания и запуск приложения",
     "appLinksHint": "Оставьте поле пустым, чтобы скрыть кнопку. Указывайте только публичные HTTPS-ссылки.",
     "appMore": "Другие версии",
@@ -23,11 +28,16 @@
     "appInvalid": "Укажите HTTPS-ссылку без логина и пароля.",
     "appCheck": "Проверьте ссылки приложения",
     "appRestore": "Восстановить стандартные ссылки",
-    "appBadLaunch": "Проверьте команду запуска или восстановите стандартный шаблон."
+    "appBadLaunch": "Проверьте команду запуска или восстановите стандартный шаблон.",
+    "srImportHint": "Включите также публикацию на вкладке «Подписка Shadowrocket». Этот переключатель управляет только страницей установки. Ссылки на подключения и правила независимы.",
+    "srLaunch": "Способ добавления подписки",
+    "srDirect": "Прямой URL",
+    "srJune": "Июньский вариант · Base64 и remarks",
+    "srLaunchHint": "Проверьте оба варианта на устройстве. Можно также вставить ссылку подключений в Subscribe. Правила добавляются отдельно."
   },
   "vi": {
     "appImport": "Nhập đăng ký nhanh",
-    "appImportHint": "Bật trang nhập và nút trên bot. Vẫn có thể sao chép liên kết.",
+    "appImportHint": "Bật trang nhập ứng dụng. Bot hỗ trợ Clash Mi và Happ. Bạn vẫn có thể sao chép liên kết đăng ký thủ công.",
     "appLinks": "Liên kết tải và mẫu mở ứng dụng",
     "appLinksHint": "Để trống để ẩn nút. Chỉ dùng liên kết HTTPS công khai.",
     "appMore": "Phiên bản khác",
@@ -36,11 +46,16 @@
     "appInvalid": "Nhập URL HTTPS không có thông tin đăng nhập.",
     "appCheck": "Kiểm tra liên kết của",
     "appRestore": "Khôi phục liên kết mặc định",
-    "appBadLaunch": "Kiểm tra lệnh mở ứng dụng hoặc khôi phục mẫu mặc định."
+    "appBadLaunch": "Kiểm tra lệnh mở ứng dụng hoặc khôi phục mẫu mặc định.",
+    "srImportHint": "Hãy bật cả tùy chọn xuất bản trong Đăng ký Shadowrocket. Công tắc này chỉ điều khiển trang cài đặt. Liên kết máy chủ và quy tắc vẫn độc lập.",
+    "srLaunch": "Phương thức nhập đăng ký",
+    "srDirect": "URL trực tiếp",
+    "srJune": "Cách tháng 6 · Base64 và remarks",
+    "srLaunchHint": "Hãy thử cả hai cách trên thiết bị. Bạn cũng có thể dán liên kết máy chủ vào Subscribe. Thêm quy tắc riêng."
   },
   "fa": {
     "appImport": "ورود سریع اشتراک",
-    "appImportHint": "صفحات ورود و دکمه‌های ربات را فعال می‌کند. کپی دستی همچنان در دسترس است.",
+    "appImportHint": "صفحه‌های ورود اشتراک را فعال کنید. ربات از Clash Mi و Happ پشتیبانی می‌کند. کپی دستی پیوندهای اشتراک همیشه ممکن است.",
     "appLinks": "پیوندهای دانلود و الگوی اجرا",
     "appLinksHint": "برای پنهان کردن دکمه فیلد را خالی بگذارید. فقط پیوند عمومی HTTPS وارد کنید.",
     "appMore": "نسخه‌های دیگر",
@@ -49,11 +64,16 @@
     "appInvalid": "نشانی HTTPS بدون نام کاربری و رمز عبور وارد کنید.",
     "appCheck": "پیوندهای این برنامه را بررسی کنید",
     "appRestore": "بازیابی پیوندهای پیش‌فرض",
-    "appBadLaunch": "دستور اجرای برنامه را بررسی کنید یا الگوی پیش‌فرض را بازیابی کنید."
+    "appBadLaunch": "دستور اجرای برنامه را بررسی کنید یا الگوی پیش‌فرض را بازیابی کنید.",
+    "srImportHint": "انتشار را در زبانهٔ اشتراک Shadowrocket هم فعال کنید. این کلید فقط صفحهٔ نصب را کنترل می‌کند. پیوندهای سرورها و قوانین مستقل می‌مانند.",
+    "srLaunch": "روش ورود اشتراک",
+    "srDirect": "نشانی مستقیم",
+    "srJune": "روش ژوئن · Base64 و remarks",
+    "srLaunchHint": "هر دو روش را روی دستگاه امتحان کنید. همچنین می‌توانید پیوند سرورها را در Subscribe وارد کنید. قوانین را جداگانه اضافه کنید."
   },
   "zhHans": {
     "appImport": "快速导入订阅",
-    "appImportHint": "启用导入页面和机器人按钮。仍可手动复制链接。",
+    "appImportHint": "启用应用导入页面。机器人支持 Clash Mi 和 Happ。仍可手动复制订阅链接。",
     "appLinks": "下载链接和启动模板",
     "appLinksHint": "留空即可隐藏对应按钮。请仅使用公开的 HTTPS 链接。",
     "appMore": "其他版本",
@@ -62,11 +82,16 @@
     "appInvalid": "请输入不含用户名和密码的 HTTPS 链接。",
     "appCheck": "请检查以下应用的链接",
     "appRestore": "恢复默认链接",
-    "appBadLaunch": "请检查启动命令或恢复默认模板。"
+    "appBadLaunch": "请检查启动命令或恢复默认模板。",
+    "srImportHint": "还需在 Shadowrocket 订阅选项卡中启用发布。此开关仅控制安装页面。服务器和规则链接彼此独立。",
+    "srLaunch": "订阅导入方式",
+    "srDirect": "直接使用 URL",
+    "srJune": "六月方案 · Base64 和 remarks",
+    "srLaunchHint": "请在设备上测试两种方式。也可将服务器链接粘贴到 Subscribe 中。请单独添加规则。"
   },
   "zhHant": {
     "appImport": "快速匯入訂閱",
-    "appImportHint": "啟用匯入頁面與機器人按鈕。仍可手動複製連結。",
+    "appImportHint": "啟用應用程式匯入頁面。機器人支援 Clash Mi 和 Happ。仍可手動複製訂閱連結。",
     "appLinks": "下載連結與啟動範本",
     "appLinksHint": "留空即可隱藏對應按鈕。請僅使用公開的 HTTPS 連結。",
     "appMore": "其他版本",
@@ -75,6 +100,11 @@
     "appInvalid": "請輸入不含使用者名稱和密碼的 HTTPS 連結。",
     "appCheck": "請檢查以下應用程式的連結",
     "appRestore": "還原預設連結",
-    "appBadLaunch": "請檢查啟動指令或還原預設範本。"
+    "appBadLaunch": "請檢查啟動指令或還原預設範本。",
+    "srImportHint": "還需在 Shadowrocket 訂閱分頁中啟用發布。此開關只控制安裝頁面。伺服器和規則連結彼此獨立。",
+    "srLaunch": "訂閱匯入方式",
+    "srDirect": "直接使用網址",
+    "srJune": "六月方案 · Base64 和 remarks",
+    "srLaunchHint": "請在裝置上測試兩種方式。也可將伺服器連結貼到 Subscribe 中。請另外加入規則。"
   }
 }

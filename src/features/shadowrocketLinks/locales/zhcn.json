@@ -35,5 +35,6 @@
   "external": "外部来源",
   "wgOptions": "WireGuard 地址或对端选项无效",
   "reality": "缺少 REALITY 公钥、TLS 或 SNI",
-  "obfs": "混淆参数不完整或不受支持"
+  "obfs": "混淆参数不完整或不受支持",
+  "noInstall": "快速导入不可用。请将服务器链接粘贴到 Subscribe 中，并将规则链接作为单独的远程配置添加。"
 }

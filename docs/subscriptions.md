@@ -32,6 +32,7 @@ client editor. When a client fails to load, use Retry before copying links or sa
 | Links | General subscription URL with an unrecognized client | Enabled links, plain or Base64 according to Settings |
 | sing-box | `?format=json` | JSON outbounds and route rules |
 | Clash/Mihomo | `?format=clash` | YAML proxies, groups and rules |
+| Shadowrocket | Shadowrocket tab, `?format=shadowrocket` | Experimental YAML and a separate remote `.conf` URL |
 | Happ | `?format=happ` | Compatible links with the link encoding setting. SOCKS5 becomes `socks://` and HTTP/HTTPS proxy URLs are omitted. |
 
 The explicit format takes priority over application detection by User-Agent.
@@ -67,6 +68,14 @@ In subscription settings, enable **Quick subscription import**. Select the apps 
 
 Turning off import preserves the links and manual subscription copying. If the switch is missing, update the panel server to a version that supports the import catalog.
 
-**Restore default links** resets the download URLs and launch template for one app. It keeps both switches and the other app’s settings. Review the changes before saving. The launch template is required even if you collapse the section.
+**Restore default links** resets the download URLs and launch template for one app. It keeps both switches and the other apps’ settings. Review the changes before saving. The launch template is required even if you collapse the section.
 
 Use `happ://add/{url}` for Happ or `clashmi://install-config?url={encoded}` for Clash Mi. To name the Clash Mi profile, append a URL-encoded name, for example `&name=Office%20VPN`. The optional `&overwrite=true` or `&overwrite=false` controls replacement of an existing profile.
+
+### Shadowrocket
+
+Choose **Shadowrocket** alongside Clash Mi and Happ in **Quick subscription import**. Its installation page also requires publishing under **Shadowrocket Subscription**. If quick import is off globally or for Shadowrocket, the enabled publication still supplies the server list and rules. The bot continues to support Clash Mi and Happ.
+
+Choose **Direct URL** or the **June method**. The second method wraps the full subscription URL in standard Base64 and passes the name in `remarks`. Neither option encodes the YAML body. Test both on the target device. A third option is to paste the original server URL in **Subscribe**. Import the rules URL separately.
+
+Set HTTPS download links for the platforms you offer. The iOS, macOS, US and KZ fields use App Store links by default. Keep placeholders, markup and credentials out of these links. Restoring Shadowrocket defaults preserves its switch and other apps. On an older two-app catalog, server defaults supply the initial Shadowrocket fields without rewriting the existing entries. An older backend that supplies no Shadowrocket settings will still show two apps.

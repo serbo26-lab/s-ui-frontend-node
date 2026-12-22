@@ -22,7 +22,9 @@ Shadowrocket publishing is off by default. It requires a matching backend. The p
 
 Open the saved client's **Shadowrocket** tab in the editor or QR dialog. Check the eligible count and omissions. Remote subscription sources are deferred until download. Each QR contains the same URL as its copy button. If copying is blocked or a QR is too large, select the URL field and copy manually.
 
-Send only the personal installation page through a private channel. Anyone with it can read the connection list. Do not put links or QR images in tickets or public logs.
+The installation page requires [Quick subscription import](subscriptions.md#quick-subscription-import) to be enabled globally and for Shadowrocket. When the page is unavailable, give the client the server and rules URLs privately. In Shadowrocket, paste the first into **Subscribe** and add the second as a remote configuration. A missing rules URL requires a saved template.
+
+When available, send the personal installation page through a private channel. Anyone with it can read the connection list. Do not put links or QR images in tickets or public logs.
 
 1. Choose **Add subscription**, inspect the server list in Shadowrocket and return. If the action is unavailable, copy the servers URL and add it as a subscription.
 2. Confirm you checked the list. Choose **Add configuration** or copy the rules URL into the remote configuration importer. Inspect the active configuration and global routing before selecting the new file. No action on the page initiates a VPN switch or verifies success.
