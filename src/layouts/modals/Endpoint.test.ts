@@ -50,3 +50,34 @@ describe('saveChanges', () => {
     })
   }
 })
+
+it('requires an explicit usable OpenVPN server pool and sends the chosen prefixes unchanged', async () => {
+  setActivePinia(createPinia())
+  vi.mocked(HttpUtils.post).mockClear()
+  const modal = mount(Endpoint, {
+    props: { visible: true, id: 0 },
+    global: { plugins: [createVuetify({ components, directives }), i18n] },
+  })
+  const vm = modal.vm as unknown as {
+    endpoint: { type: string, address: string[] }, invalidAddress: boolean,
+    changeType: () => Promise<void>, saveChanges: () => Promise<void>,
+  }
+  vm.endpoint.type = 'openvpn-server'
+  await vm.changeType()
+  expect(vm.endpoint.address).toEqual([])
+  expect(vm.invalidAddress).toBe(true)
+  await vm.saveChanges()
+  vm.endpoint.address = ['192.0.2.0/24']
+  await vm.saveChanges()
+  expect(HttpUtils.post).not.toHaveBeenCalled()
+  const chosen = ['192.0.2.1/24', '2001:db8::17/64']
+  vm.endpoint.address = chosen
+  expect(vm.invalidAddress).toBe(false)
+  await vm.saveChanges()
+  expect(HttpUtils.post).toHaveBeenCalledTimes(1)
+  const [path, form] = vi.mocked(HttpUtils.post).mock.calls[0]
+  expect(path).toBe('api/save')
+  expect(JSON.parse((form as { data: string }).data)).toMatchObject({ address: chosen })
+  expect(vm.endpoint.address).toEqual(chosen)
+  modal.unmount()
+})

@@ -218,18 +218,14 @@ type InterfaceMap = {
 // Create union type from InterfaceMap
 export type Endpoint = InterfaceMap[keyof InterfaceMap]
 
-// Editable RFC 1918 address of a new OpenVPN tunnel interface. The UI
-// never dials this address. Operators can select a subnet free on their host.
-export const openVpnTunnelGateway = '10.8.0.1'
-
-// Create defaultValues object dynamically
+// A new OpenVPN server requires an explicit subnet selected for its host.
 const defaultValues: Record<EpType, Endpoint> = {
   wireguard: { type: EpTypes.Wireguard, address: ['10.0.0.2/32','fe80::2/128'], private_key: '', listen_port: 0, ext: { public_key: '', keys: [] } },
   warp: { type: EpTypes.Warp, address: [], private_key: '', listen_port: 0, mtu: 1420, peers: [{ address: '', port: 0, public_key: ''}], ext: {} },
   tailscale: { type: EpTypes.Tailscale, domain_resolver: 'local' },
   openconnect: { type: EpTypes.OpenConnect, server: '', flavor: 'anyconnect' },
   'openvpn-client': { type: EpTypes.OpenVPNClient, server: '', server_port: 1194, mode: 'tls', network: 'udp' },
-  'openvpn-server': { type: EpTypes.OpenVPNServer, mode: 'tls', network: 'udp', address: [openVpnTunnelGateway + '/24'], users: [], ext: { redirect_gateway: true } },
+  'openvpn-server': { type: EpTypes.OpenVPNServer, mode: 'tls', network: 'udp', address: [], users: [], ext: { redirect_gateway: true } },
 }
 
 export function createEndpoint<T extends Endpoint>(type: string,json?: Partial<T>): Endpoint {

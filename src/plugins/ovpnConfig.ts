@@ -1,3 +1,4 @@
+import { addressList } from './openVpnAddress'
 import type { Endpoint, OpenVpnTls, OvpnUser } from '@/types/endpoints'
 
 // The most bytes a QR code holds at the lowest error-correction level (version
@@ -62,7 +63,7 @@ export function buildOvpnConfig(ep: Endpoint, user: OvpnUser, fallbackHost: stri
   if (ext.redirect_gateway) {
     // Without the ipv6 flag a dual-stack tunnel would carry only IPv4 and let
     // the client's IPv6 traffic leave beside it.
-    const hasIPv6 = (ep.address as string[] | undefined)?.some(a => a.includes(':'))
+    const hasIPv6 = addressList(ep.address).some(a => typeof a === 'string' && a.includes(':'))
     lines.push(hasIPv6 ? 'redirect-gateway def1 ipv6' : 'redirect-gateway def1')
   }
   const dns = ((ext.dns as string | undefined) ?? '').split(',').map(d => d.trim()).filter(d => d.length > 0)

@@ -100,6 +100,7 @@
           color="primary"
           variant="tonal"
           :loading="loading || saving"
+          :disabled="invalidAddress"
           @click="saveChanges"
         >
           {{ $t('actions.save') }}
@@ -110,6 +111,7 @@
 </template>
 
 <script lang="ts">
+import { checkOpenVpnAddress } from '@/plugins/openVpnAddress'
 import { cloneDraft } from '@/plugins/cloneDraft'
 import { useDialogRead } from '@/composables/useDialogRead'
 import { useDialogSave } from '@/composables/useDialogSave'
@@ -151,6 +153,9 @@ export default {
     }
   },
   computed: {
+    invalidAddress(): boolean {
+      return !!checkOpenVpnAddress(this.endpoint).error
+    },
     isOpenVpn(): boolean {
       return [EpTypes.OpenVPNClient, EpTypes.OpenVPNServer].includes(this.endpoint.type)
     },
@@ -245,7 +250,7 @@ export default {
       }
     },
     async saveChanges() {
-      if (!this.visible || this.saving || this.loading) return
+      if (!this.visible || this.saving || this.loading || this.invalidAddress) return
       
       // check duplicate tag
       const isDuplicatedTag = Data().checkTag("endpoint",this.endpoint.id, this.endpoint.tag)

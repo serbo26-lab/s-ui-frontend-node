@@ -16,7 +16,11 @@
       "qrTooLong": "Too long for a QR code. Download the file, or click here to copy it.",
       "tls": {
         "clientCaHint": "The CA that issued the client certificates"
-      }
+      },
+      "poolHint": "Required. Enter the server address/prefix in an unused subnet. Check for overlaps on the host. One CIDR per family.",
+      "poolInvalid": "Enter a valid server address in CIDR form for IPv4, IPv6 or both. Use at most one per family.",
+      "poolHost": "For TLS use an IPv4 host address with prefix /16 to /29. Network and broadcast addresses are invalid.",
+      "poolNoLease": "This IPv6 pool leaves no address available for clients."
     }
   },
   "ru": {
@@ -36,7 +40,11 @@
       "qrTooLong": "Слишком длинно для QR-кода. Скачайте файл или нажмите здесь, чтобы скопировать.",
       "tls": {
         "clientCaHint": "Удостоверяющий центр, выдавший сертификаты клиентов"
-      }
+      },
+      "poolHint": "Укажите адрес сервера с префиксом из свободной подсети. Проверьте пересечения сетей на хосте. Обязателен хотя бы один CIDR.",
+      "poolInvalid": "Задайте корректный CIDR сервера IPv4, IPv6 или оба. Допустимо по одному адресу каждого семейства.",
+      "poolHost": "Для TLS нужен адрес хоста IPv4 с префиксом от /16 до /29. Адрес сети и широковещательный адрес не подходят.",
+      "poolNoLease": "В этом пуле IPv6 не останется адресов для клиентов."
     }
   },
   "vi": {
@@ -56,7 +64,11 @@
       "qrTooLong": "Quá dài để tạo mã QR. Hãy tải tệp xuống hoặc nhấn vào đây để sao chép.",
       "tls": {
         "clientCaHint": "CA đã cấp chứng chỉ cho các máy khách"
-      }
+      },
+      "poolHint": "Bắt buộc. Nhập địa chỉ máy chủ và tiền tố thuộc mạng con chưa dùng. Kiểm tra xung đột trên máy chủ. Mỗi họ địa chỉ dùng một CIDR.",
+      "poolInvalid": "Nhập CIDR máy chủ IPv4, IPv6 hoặc cả hai, tối đa một địa chỉ mỗi họ.",
+      "poolHost": "TLS yêu cầu địa chỉ máy chủ IPv4 có tiền tố từ /16 đến /29. Không dùng địa chỉ mạng hoặc quảng bá.",
+      "poolNoLease": "Nhóm IPv6 này không còn địa chỉ cho máy khách."
     }
   },
   "fa": {
@@ -76,7 +88,11 @@
       "qrTooLong": "برای QR کد زیادی بلند است. فایل را دانلود کنید یا برای کپی اینجا کلیک کنید.",
       "tls": {
         "clientCaHint": "مرجع صدور گواهی‌های کلاینت‌ها"
-      }
+      },
+      "poolHint": "آدرس سرور و طول پیشوند از یک زیرشبکه آزاد الزامی است. هم‌پوشانی شبکه‌ها را روی میزبان بررسی کنید. برای هر خانواده یک CIDR وارد کنید.",
+      "poolInvalid": "برای IPv4 یا IPv6 یا هر دو، حداکثر یک آدرس معتبر سرور با پیشوند CIDR وارد کنید.",
+      "poolHost": "برای TLS آدرس میزبان IPv4 با پیشوند /16 تا /29 لازم است. آدرس شبکه و پخش همگانی مجاز نیست.",
+      "poolNoLease": "در این مجموعه IPv6 آدرسی برای کلاینت‌ها باقی نمی‌ماند."
     }
   },
   "zhHans": {
@@ -96,7 +112,11 @@
       "qrTooLong": "内容过长，无法生成二维码。请下载文件，或点击此处复制。",
       "tls": {
         "clientCaHint": "签发客户端证书的证书颁发机构"
-      }
+      },
+      "poolHint": "必填。请输入空闲子网中的服务器地址和前缀，并在主机上检查网络是否重叠。每个地址族限一个 CIDR。",
+      "poolInvalid": "请输入有效的服务器 CIDR 地址。IPv4 和 IPv6 至少填写一种，每种最多一个。",
+      "poolHost": "TLS 需要前缀为 /16 至 /29 的 IPv4 主机地址。不能使用网络地址或广播地址。",
+      "poolNoLease": "该 IPv6 地址池没有可供客户端分配的地址。"
     }
   },
   "zhHant": {
@@ -116,7 +136,11 @@
       "qrTooLong": "內容過長，無法產生 QR 碼。請下載檔案，或點擊此處複製。",
       "tls": {
         "clientCaHint": "簽發用戶端憑證的憑證授權單位"
-      }
+      },
+      "poolHint": "必填。請輸入未使用子網路的伺服器位址和前綴，並檢查主機上的網路是否重疊。每個位址家族限一個 CIDR。",
+      "poolInvalid": "請輸入有效的伺服器 CIDR 位址。IPv4 和 IPv6 至少填寫一種，每種最多一個。",
+      "poolHost": "TLS 需要前綴為 /16 至 /29 的 IPv4 主機位址。不能使用網路位址或廣播位址。",
+      "poolNoLease": "此 IPv6 位址池沒有可供用戶端分配的位址。"
     }
   }
 }

@@ -75,3 +75,23 @@ it('discards pending lookups on close without saving into a reopened dialog', as
   expect(modal.emitted('close')).toBeUndefined()
   modal.unmount()
 })
+
+it('checks server addresses before the first write in an imported batch', async () => {
+  setActivePinia(createPinia())
+  vi.mocked(HttpUtils.post).mockClear()
+  const modal = mount(EndpointImport, {
+    props: { visible: true },
+    global: { plugins: [createVuetify({ components, directives }), i18n] },
+  })
+  const vm = modal.vm as unknown as Vm & { addressError: string }
+  vm.rawText = JSON.stringify([{ type: 'openvpn-client' }, { type: 'openvpn-server', address: [] }])
+  vm.parse()
+  expect(vm.addressError).toBe(i18n.global.t('types.openvpn.poolInvalid'))
+  await vm.save()
+  expect(HttpUtils.post).not.toHaveBeenCalled()
+  vm.items.splice(1, 1)
+  expect(vm.addressError).toBe('')
+  await vm.save()
+  expect(HttpUtils.post).toHaveBeenCalledTimes(1)
+  modal.unmount()
+})

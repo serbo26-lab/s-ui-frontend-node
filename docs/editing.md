@@ -92,4 +92,13 @@ and QR codes as private. Keep a backup before clearing the changes log.
 In Settings you can disable logging or specify the number of days to retain.
 Zero days disables automatic expiry.
 
+For a new OpenVPN server choose an unused subnet on the target host.
+Check its routes and existing tunnel ranges before entering the server's
+address and CIDR prefix. The form cannot inspect the host. Enter at least
+one address and at most one per IP family. For TLS the IPv4 pool must use
+/16 through /29, with a host address inside the subnet. The network and
+broadcast addresses are reserved. A warning indicates an IPv6 pool without
+a spare client address. The same checks apply before importing server JSON.
+Static-key mode uses local prefixes without a TLS client pool.
+
 Check the result in the [interface guide](interface.md). For an uncertain outcome use [troubleshooting](troubleshooting.md).

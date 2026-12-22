@@ -105,13 +105,23 @@
         <v-combobox
           v-model="data.address"
           :label="$t('types.openvpn.address')"
-          hide-details
+          :hide-details="!isServer"
+          :hint="isServer ? $t('types.openvpn.poolHint') : undefined"
+          :persistent-hint="isServer"
+          :error-messages="pool.error && data.address?.length ? $t(pool.error) : undefined"
           multiple
           chips
           closable-chips
         />
       </v-col>
     </v-row>
+
+    <v-alert
+      v-if="pool.noLease"
+      type="warning"
+      variant="tonal"
+      :text="$t('types.openvpn.poolNoLease')"
+    />
 
     <!-- static_key mode has no TLS session, so the peer address cannot be
          negotiated and has to be configured on both ends. -->
@@ -125,7 +135,6 @@
           v-model="data.peer_address"
           :label="$t('types.openvpn.peerAddress')"
           hide-details
-          :placeholder="openVpnTunnelGateway"
         />
       </v-col>
       <v-col
@@ -508,7 +517,8 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Endpoint, openVpnTunnelGateway, OvpnExt, OvpnUser } from '@/types/endpoints'
+import { Endpoint, OvpnExt, OvpnUser } from '@/types/endpoints'
+import { checkOpenVpnAddress } from '@/plugins/openVpnAddress'
 import RandomUtil from '@/plugins/randomUtil'
 
 // One form serves both openvpn-client and openvpn-server, so it takes the
@@ -604,6 +614,7 @@ const mode = computed({
   },
 })
 
+const pool = computed(() => checkOpenVpnAddress(data.value))
 const isServer = computed((): boolean => data.value.type === 'openvpn-server')
 
 // Where a client connects when ext.server is left empty, the same fallback the

@@ -94,3 +94,8 @@ it('requests a client key for tls-crypt-v2 and never exports the server key', ()
   expect(output).toContain('# tls-crypt-v2 needs a client key')
   expect(output).not.toContain('demo-server-key')
 })
+
+it('retains the IPv6 redirect for an imported single-prefix server', () => {
+  const ep = { ...server(), address: '2001:db8::1/64', ext: { redirect_gateway: true } }
+  expect(buildOvpnConfig(ep, user, 'host.example.test')).toContain('redirect-gateway def1 ipv6\n')
+})

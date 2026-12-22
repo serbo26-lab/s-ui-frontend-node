@@ -57,12 +57,12 @@
         </v-window>
 
         <v-alert
-          v-if="error"
+          v-if="error || addressError"
           type="error"
           variant="tonal"
           density="compact"
           class="mb-4"
-          :text="error"
+          :text="error || addressError"
         />
 
         <template v-if="items.length > 0">
@@ -144,7 +144,7 @@
       <v-divider />
       <ImportActions
         :text="rawText"
-        :count="items.length"
+        :count="addressError ? 0 : items.length"
         :saving="loading"
         @parse="parse"
         @close="close"
@@ -159,6 +159,7 @@ import ImportActions from '@/components/ImportActions.vue'
 import { useDialogRead } from '@/composables/useDialogRead'
 import Data from '@/store/modules/data'
 import HttpUtils from '@/plugins/httputil'
+import { addressList, checkOpenVpnAddress } from '@/plugins/openVpnAddress'
 import { EpTypes } from '@/types/endpoints'
 import { ImportedEndpoint, parseEndpoints, uniqueTag } from '@/plugins/endpointImport'
 
@@ -187,6 +188,15 @@ export default {
       loading: false,
       items: [] as ImportedEndpoint[],
     }
+  },
+  computed: {
+    addressError(): string {
+      for (const { endpoint } of this.items) {
+        const { error } = checkOpenVpnAddress(endpoint)
+        if (error) return this.$t(error)
+      }
+      return ''
+    },
   },
   watch: {
     visible(v) {
@@ -232,10 +242,14 @@ export default {
         const own = typeof item.endpoint.tag == 'string' ? item.endpoint.tag : ''
         const base = own || (parsed.length == 1 && this.fileName ? this.fileName : String(item.endpoint.type))
         item.endpoint.tag = uniqueTag(base, taken)
+        if (checkOpenVpnAddress(item.endpoint).noLease) item.notes.push(this.$t('types.openvpn.poolNoLease'))
       }
       this.items = parsed
     },
     summary(ep: Record<string, unknown>): string {
+      if (ep.type === EpTypes.OpenVPNServer) {
+        return addressList(ep.address).filter(value => typeof value === 'string').join(', ') || '-'
+      }
       if (typeof ep.server === 'string' && ep.server) return hostPort(ep.server, ep.server_port)
       const peer = Array.isArray(ep.peers) ? ep.peers[0] : undefined
       return hostPort(peer?.address, peer?.port)
@@ -251,7 +265,7 @@ export default {
       this.parse()
     },
     async save() {
-      if (!this.visible || this.loading || !this.items.length) return
+      if (!this.visible || this.loading || this.addressError || !this.items.length) return
       const batch = this.items
       this.loading = true
       try {
