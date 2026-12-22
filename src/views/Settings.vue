@@ -61,7 +61,7 @@
           <v-btn
             color="primary"
             :loading="loading"
-            :disabled="stale || !stateChange || !validTrafficAge"
+            :disabled="stale || !stateChange || !validSettings"
             @click="save"
           >
             {{ $t('actions.save') }}
@@ -430,6 +430,14 @@
               />
             </v-col>
           </v-row>
+          <SubImportSettings
+            v-if="settings.subImportEnabled && typeof settings.subImportApps === 'string'"
+            v-model="settings.subImportApps"
+            v-model:enabled="settings.subImportEnabled"
+            :defaults="importDefaults"
+            :invalid="importErrors"
+            :disabled="loading"
+          />
         </v-window-item>
 
         <v-window-item value="t3">
@@ -457,6 +465,8 @@ import ConfigConflict from '@/components/ConfigConflict.vue'
 import { settingsRestartURL } from '@/plugins/panelRestart'
 import { savedData, settingsConflict, type SaveResult } from '@/plugins/saveResponse'
 import { FindDiff } from '@/plugins/utils'
+import { invalidApps } from '@/components/subImport'
+import SubImportSettings from '@/components/SubImportSettings.vue'
 import SubJsonExtVue from '@/components/SubJsonExt.vue'
 import SubClashExtVue from '@/components/SubClashExt.vue'
 import ClashVisualDialog from '@/features/clashVisual/ClashVisualDialog.vue'
@@ -494,6 +504,8 @@ const settings = ref({
 	subRemarkPrefix: "true",
 	subURI: "",
 	subCustomHeaders: "",
+  subImportEnabled: "",
+  subImportApps: "",
   subJsonExt: "",
   subClashExt: "",
   warpChains: "[]",
@@ -506,7 +518,8 @@ const settings = ref({
 // The panel settings, exactly as the block above spells them out.
 type PanelSettings = typeof settings.value
 
-type EditorSettings = { settings: PanelSettings; settingsBase?: Record<string, string> }
+const importDefaults = ref('')
+type EditorSettings = { subImportDefaults?: string; settings: PanelSettings; settingsBase?: Record<string, string> }
 const stamps = ref<Record<string, string>>()
 let initialSettings: PanelSettings | undefined
 const stale = ref(false)
@@ -540,7 +553,10 @@ const loadData = async () => {
     })
     if (!msg.success || !msg.obj) return
     if ('settings' in msg.obj) {
-      if (usableSettings(msg.obj.settings) && validStamps(msg.obj)) setData(msg.obj.settings, msg.obj.settingsBase)
+      if (usableSettings(msg.obj.settings) && validStamps(msg.obj)) {
+        importDefaults.value = msg.obj.subImportDefaults ?? ''
+        setData(msg.obj.settings, msg.obj.settingsBase)
+      }
     } else if (usableSettings(msg.obj)) {
       // A server predating editor stamps returns the original flat map.
       setData(msg.obj)
@@ -553,7 +569,7 @@ const loadData = async () => {
 onMounted(loadData)
 
 const save = async () => {
-  if (!ready.value || loading.value || stale.value || !stateChange.value || !validTrafficAge.value) return
+  if (!ready.value || loading.value || stale.value || !stateChange.value || !validSettings.value) return
   if (settings.value.trafficAge === '0' && oldSettings.value.trafficAge !== '0'
       && !confirm(i18n.global.t('trafficActions.ageConfirm'))) return
   loading.value = true
@@ -675,6 +691,9 @@ const subUpdates = computed({
   set: (v:number) => { settings.value.subUpdates = v>0 ? v.toString() : "12" }
 })
 
+const importErrors = computed(() => settings.value.subImportApps === oldSettings.value.subImportApps
+  ? [] : invalidApps(settings.value.subImportApps))
+const validSettings = computed(() => validTrafficAge.value && !importErrors.value.length)
 const stateChange = computed(() => {
   return !FindDiff.deepCompare(settings.value,oldSettings.value)
 })
