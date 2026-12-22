@@ -1,3 +1,4 @@
+import { reactive } from 'vue'
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
@@ -5,6 +6,7 @@ import { i18n, languages } from '@/locales'
 import HttpUtils, { type Msg } from '@/plugins/httputil'
 import { useIPControl } from '@/features/antiabuse/state'
 import { createClient } from '@/types/clients'
+import { applyPreset, detectPreset } from './presets'
 import WarpEditor from './WarpEditor.vue'
 import WarpRegistrations from './WarpRegistrations.vue'
 import type { Options, Profile, Status } from './types'
@@ -40,10 +42,68 @@ afterEach(() => {
   i18n.global.locale.value = 'en'
 })
 
+it('identifies existing AWG profiles by their active fields without storing preset names', () => {
+  const defaults = { ...options, ranges: { 'rekey-timeout': '6-9' } }
+  const o = structuredClone(options)
+  expect(detectPreset(o, defaults)).toBe('custom')
+  for (const preset of ['default', 'alternative', 'minimal'] as const) {
+    applyPreset(o, defaults, preset)
+    const saved = structuredClone(o)
+    expect(detectPreset(saved, defaults)).toBe(preset)
+    expect(saved).toEqual(o)
+    expect(saved).not.toHaveProperty('preset')
+    expect(detectPreset({ ...saved, custom_initial: true }, defaults)).toBe('custom')
+    expect(detectPreset({ ...saved, disable_cookies: false }, defaults)).toBe('custom')
+  }
+  expect(detectPreset({ ...o, random_trailers: true }, defaults)).toBe('custom')
+  expect(detectPreset({ ...o, ranges: {} }, defaults)).toBe('minimal')
+})
+
+it('applies AWG presets in the draft and detects edits without changing connection settings', async () => {
+  const defaults = {
+    ...options, noise: true, initial: true, custom_initial: false, timings: true,
+    extensions: true, ranges: { 'rekey-timeout': '6-9' },
+  }
+  const connection = { server: '192.0.2.1', port: 500, mtu: 1360, persistent: true, keepalive: 15,
+    dns_mode: 'custom' as const, custom_dns: ['192.0.2.2'], ipv6: false, udp: false, remote_dns: false }
+  const draft = reactive({ id: 0, tag: 'example', options: { ...structuredClone(defaults), ...connection } })
+  const global = { ...globalOptions, stubs: { ...globalOptions.stubs,
+    VSelect: { name: 'VSelect', props: ['modelValue', 'label'], template: '<div />' },
+  } }
+  const wrapper = mount(WarpEditor, { props: { draft, servers: [connection.server], defaults }, global })
+  const field = wrapper.findAllComponents({ name: 'VSelect' }).find(el => el.props('label') === 'Preset')!
+  const select = async (value: string) => {
+    field.vm.$emit('update:modelValue', value)
+    await flushPromises()
+  }
+  expect(field.props('modelValue')).toBe('default')
+  await select('alternative')
+  expect(draft.options).toMatchObject({ timings: true, random_trailers: false, disable_cookies: true })
+  draft.options.ranges['rekey-timeout'] = ''
+  await flushPromises()
+  expect(field.props('modelValue')).toBe('custom')
+  await select('minimal')
+  expect(draft.options).toMatchObject({ timings: false, random_trailers: false, disable_cookies: true })
+  expect(field.props('modelValue')).toBe('minimal')
+  await select('default')
+  expect(draft.options).toEqual({ ...defaults, ...connection })
+  await select('custom')
+  expect(draft.options).toEqual({ ...defaults, ...connection })
+  draft.options.jc = 16
+  await flushPromises()
+  expect(field.props('modelValue')).toBe('custom')
+  draft.options.jc = 6
+  await flushPromises()
+  expect(field.props('modelValue')).toBe('default')
+  expect(draft.tag).toBe('example')
+  expect(HttpUtils.post).not.toHaveBeenCalled()
+  wrapper.unmount()
+})
+
 it('uses the panel dialog and stages disabled AWG values without exposing their fields', async () => {
   vi.mocked(HttpUtils.post).mockResolvedValue({ success: true, msg: '', obj: null })
   const draft = structuredClone(profiles[0])
-  const wrapper = mount(WarpEditor, { props: { draft, servers: [options.server] }, global: globalOptions })
+  const wrapper = mount(WarpEditor, { props: { draft, servers: [options.server], defaults: options }, global: globalOptions })
   const modal = wrapper.findComponent({ name: 'VDialog' })
   expect(modal.props('width')).toBe('800')
   expect(modal.props('transition')).toBe('dialog-bottom-transition')
@@ -114,7 +174,7 @@ it('keeps hidden numeric inputs decodable and submits once while validation is p
   const global = { ...globalOptions, stubs: { ...globalOptions.stubs,
     VForm: { methods: { validate }, template: '<form><slot /></form>' },
   } }
-  const wrapper = mount(WarpEditor, { props: { draft, servers: [options.server] }, global })
+  const wrapper = mount(WarpEditor, { props: { draft, servers: [options.server], defaults: options }, global })
   const save = wrapper.findAll('button').find(button => button.text() === i18n.global.t('actions.save'))!
   await save.trigger('click')
   await flushPromises()
@@ -440,4 +500,25 @@ it.each([
   expect(post).toHaveBeenCalledWith('api/warp/revoke', {
     client: 1, profile: 1, number: 7, revision: 'current', action,
   }, expect.anything())
+})
+
+it.each([
+  [options.server, 30, true, 30],
+  [options.server, 0, true, 0],
+  ['162.159.192.1', 30, false, 0],
+  [options.server, undefined, true, 0],
+  [options.server, undefined, false, undefined],
+] as const)('handles server refresh for %s with interval %s', async (server, interval, visible, expected) => {
+  vi.mocked(HttpUtils.post).mockResolvedValue({ success: true, msg: '', obj: null })
+  const draft = structuredClone(profiles[0])
+  Object.assign(draft.options, { server, refresh_server_ip_interval: interval })
+  const defaults = expected === undefined ? options : { ...options, refresh_server_ip_interval: 30 }
+  const props = { draft, servers: [server], defaults }
+  const wrapper = mount(WarpEditor, { props, global: globalOptions })
+  expect(wrapper.text().includes(i18n.global.t('warp.refreshServerIP'))).toBe(visible)
+  await wrapper.findAll('button').find(button => button.text() === i18n.global.t('actions.save'))!.trigger('click')
+  await flushPromises()
+  const posted = vi.mocked(HttpUtils.post).mock.calls[0][1] as Profile
+  expect(posted.options.refresh_server_ip_interval).toBe(expected)
+  wrapper.unmount()
 })

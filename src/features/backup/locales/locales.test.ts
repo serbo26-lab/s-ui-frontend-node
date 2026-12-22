@@ -18,7 +18,7 @@ it('provides export terms and original panel links in every supported language',
     for (const [key, value] of Object.entries(messages)) {
       expect(i18n.global.te(key, locale), `${locale}: ${key}`).toBe(true)
       expect(value.trim()).not.toBe('')
-      const translated = i18n.global.t(key, { version: '1.6.11' }, { locale })
+      const translated = i18n.global.t(key, { version: '1.7.0' }, { locale })
       expect(translated, `${locale}: ${key}`).not.toBe(key)
       expect(translated).not.toContain('@:')
       expect(translated).not.toContain('\uFFFD')

@@ -100,6 +100,7 @@
           color="primary"
           variant="tonal"
           :loading="loading || saving"
+          :disabled="invalidAddress"
           @click="saveChanges"
         >
           {{ $t('actions.save') }}
@@ -110,6 +111,8 @@
 </template>
 
 <script lang="ts">
+import { checkOpenVpnAddress } from '@/plugins/openVpnAddress'
+import { cloneDraft } from '@/plugins/cloneDraft'
 import { useDialogRead } from '@/composables/useDialogRead'
 import { useDialogSave } from '@/composables/useDialogSave'
 import { PropType } from 'vue'
@@ -150,6 +153,9 @@ export default {
     }
   },
   computed: {
+    invalidAddress(): boolean {
+      return !!checkOpenVpnAddress(this.endpoint).error
+    },
     isOpenVpn(): boolean {
       return [EpTypes.OpenVPNClient, EpTypes.OpenVPNServer].includes(this.endpoint.type)
     },
@@ -166,6 +172,11 @@ export default {
       if (id > 0) {
         const newData = JSON.parse(this.$props.data)
         this.endpoint = createEndpoint(newData.type, newData)
+        // An openvpn-server saved before it had client-config extras comes
+        // back with a null ext, and the form edits that object in place.
+        if (this.endpoint.type == EpTypes.OpenVPNServer && !this.endpoint.ext) {
+          this.endpoint.ext = {}
+        }
         this.title = "edit"
       }
       else {
@@ -239,7 +250,7 @@ export default {
       }
     },
     async saveChanges() {
-      if (!this.visible || this.saving || this.loading) return
+      if (!this.visible || this.saving || this.loading || this.invalidAddress) return
       
       // check duplicate tag
       const isDuplicatedTag = Data().checkTag("endpoint",this.endpoint.id, this.endpoint.tag)
@@ -249,12 +260,22 @@ export default {
       // sing-box reads an empty path as one it cannot open. An option switched
       // on and then left alone drops out the same way, and a TLS form that ends
       // up with nothing in it at all goes with it.
-      if (this.endpoint.tls) {
-        this.pruneEmpty(this.endpoint.tls)
-        if (Object.keys(this.endpoint.tls).length == 0) delete this.endpoint.tls
+      //
+      // All of that is done to a copy. The TLS forms stay mounted while the
+      // save is in flight and read endpoint.tls without a guard, so deleting it
+      // from the live object threw on the next render; and when the server
+      // refuses the save, the form must still hold what the operator typed.
+      const endpoint = cloneDraft(this.endpoint)
+      if (endpoint.tls) {
+        this.pruneEmpty(endpoint.tls)
+        if (Object.keys(endpoint.tls).length == 0) delete endpoint.tls
+      }
+      // A user row left without a name can never log in.
+      if (Array.isArray(endpoint.users)) {
+        endpoint.users = endpoint.users.filter((u: { username?: string }) => u.username?.trim())
       }
 
-      await this.saveDialog(() => Data().save("endpoints", this.$props.id == 0 ? "new" : "edit", this.endpoint), this.closeModal)
+      await this.saveDialog(() => Data().save("endpoints", this.$props.id == 0 ? "new" : "edit", endpoint), this.closeModal)
     },
     async genWgKey(){
       const msg = await this.readDialog(() => HttpUtils.get<string[]>('api/keypairs', { k: "wireguard" }))
@@ -285,7 +306,7 @@ export default {
     },
     async getWgPubKey(private_key: string) {
       if (!this.endpoint.ext) this.endpoint.ext = {keys: []}
-      const msg = await this.readDialog(() => HttpUtils.get<string[]>('api/keypairs', { k: "wireguard", o: private_key }))
+      const msg = await this.readDialog(() => HttpUtils.post<string[]>('api/keypairs', { k: "wireguard", o: private_key }))
       if (msg?.success && this.endpoint.private_key === private_key) {
         this.endpoint.ext.public_key = msg.obj[0]
       }

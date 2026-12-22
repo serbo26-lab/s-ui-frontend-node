@@ -69,8 +69,36 @@ refresh is still in flight. If a log request fails, use **Refresh** to retry.
 Wait for key generation or link conversion to finish before editing those
 fields. Closing the form discards the pending result.
 
-In Rules and DNS, a delete confirmation stays with the selected card when
-you move it with the arrows or drag it. Replacing the list or reloading a draft
-clears the confirmation. Select the card again before deleting it.
+In version 1.7.0, route rules, DNS rules and DNS servers are separate records.
+Saving a row, moving it with the arrows or dragging it writes immediately.
+A confirmation follows an unchanged row when the order changes. If its
+contents change, review the new row before deleting it. A rule name labels
+the entry in the panel only. A stale save or reorder is refused. Reopen
+the updated row before retrying.
+
+Changes to rule sets also take effect immediately. Importing rules sends
+the associated rule sets and the optional final outbound in the same update.
+Check **Replace** carefully before confirming. Other base settings stay in
+your local draft until you press **Save** on the page. A conflict leaves
+the draft available for review. Reload old tabs after updating both the
+panel and the interface.
+
+Cloned inbounds start disabled. Check each published port, assign clients,
+then enable the new inbound. When importing WireGuard or OpenVPN endpoints,
+review skipped directives and check file paths on the intended host.
+Use the separate AWG profile editor for AWG options. Import only trusted files.
+Treat exported OpenVPN credentials
+and QR codes as private. Keep a backup before clearing the changes log.
+In Settings you can disable logging or specify the number of days to retain.
+Zero days disables automatic expiry.
+
+For a new OpenVPN server choose an unused subnet on the target host.
+Check its routes and existing tunnel ranges before entering the server's
+address and CIDR prefix. The form cannot inspect the host. Enter at least
+one address and at most one per IP family. For TLS the IPv4 pool must use
+/16 through /29, with a host address inside the subnet. The network and
+broadcast addresses are reserved. A warning indicates an IPv6 pool without
+a spare client address. The same checks apply before importing server JSON.
+Static-key mode uses local prefixes without a TLS client pool.
 
 Check the result in the [interface guide](interface.md). For an uncertain outcome use [troubleshooting](troubleshooting.md).

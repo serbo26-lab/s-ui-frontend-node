@@ -8,10 +8,18 @@
     "disabledTarget": "已停用",
     "chains": "鏈路",
     "remove": "從所有用戶端和鏈路移除此設定？將保留註冊資訊。",
+    "preset": {
+      "label": "預設組合",
+      "default": "預設",
+      "alternative": "替代",
+      "minimal": "精簡",
+      "custom": "自訂"
+    },
     "remoteDns": "透過 WARP 解析 DNS",
     "custom": "自訂",
     "addresses": "以半形逗號分隔 IPv4 和 IPv6 位址",
     "keepalive": "保持連線",
+    "refreshServerIP": "重新整理伺服器 IP",
     "seconds": "間隔（秒）",
     "customI1": "自訂 I1",
     "domain": "I1 網域",

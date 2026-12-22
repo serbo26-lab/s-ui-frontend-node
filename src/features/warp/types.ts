@@ -9,6 +9,7 @@ export interface Options {
   custom_dns: string[]
   persistent: boolean
   keepalive: number
+  refresh_server_ip_interval?: number
   noise: boolean
   jc: number
   jmin: number

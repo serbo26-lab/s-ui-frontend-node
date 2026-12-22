@@ -11,6 +11,9 @@
       :align-tabs="isNodes ? 'start' : 'center'"
       show-arrows
     >
+      <v-tab value="certificates">
+        {{ $t('certs.title') }}
+      </v-tab>
       <v-tab value="t1">
         {{ $t('setting.interface') }}
       </v-tab>
@@ -68,7 +71,7 @@
           <v-btn
             color="primary"
             :loading="loading"
-            :disabled="stale || !stateChange || !srValid || !validTrafficAge"
+            :disabled="stale || !stateChange || !validSettings"
             @click="save"
           >
             {{ $t('actions.save') }}
@@ -118,6 +121,13 @@
         v-model="tab"
         :inert="!ready || loading"
       >
+        <v-window-item value="certificates">
+          <Certificates
+            v-if="ready && tab === 'certificates'"
+            :settings="settings"
+            @apply="patch => Object.assign(settings, patch)"
+          />
+        </v-window-item>
         <v-window-item value="t1">
           <v-row>
             <v-col
@@ -280,6 +290,37 @@
               />
             </v-col>
           </v-row>
+          <v-row>
+            <v-col
+              cols="12"
+              sm="6"
+              md="4"
+            >
+              <v-switch
+                v-model="changesLog"
+                v-tooltip:top="$t('setting.changesLogHint')"
+                color="primary"
+                :label="$t('setting.changesLog')"
+                hide-details
+              />
+            </v-col>
+            <v-col
+              cols="12"
+              sm="6"
+              md="4"
+            >
+              <v-text-field
+                v-model.number="changesAge"
+                v-tooltip:top="$t('setting.changesAgeHint')"
+                type="number"
+                min="0"
+                :disabled="!changesLog"
+                :label="$t('setting.changesAge')"
+                :suffix="$t('date.d')"
+                hide-details
+              />
+            </v-col>
+          </v-row>
         </v-window-item>
 
         <v-window-item value="t2">
@@ -437,6 +478,14 @@
               />
             </v-col>
           </v-row>
+          <SubImportSettings
+            v-if="settings.subImportEnabled && typeof settings.subImportApps === 'string'"
+            v-model="settings.subImportApps"
+            v-model:enabled="settings.subImportEnabled"
+            :defaults="importDefaults"
+            :invalid="importErrors"
+            :disabled="loading"
+          />
         </v-window-item>
 
         <v-window-item value="t3">
@@ -513,10 +562,13 @@ import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
 import { i18n } from '@/locales'
 import { Ref, computed, inject, onMounted, ref } from 'vue'
 import HttpUtils from '@/plugins/httputil'
+import Certificates from '@/features/certificates/Certificates.vue'
 import ConfigConflict from '@/components/ConfigConflict.vue'
 import { settingsRestartURL } from '@/plugins/panelRestart'
 import { savedData, settingsConflict, type SaveResult } from '@/plugins/saveResponse'
 import { FindDiff } from '@/plugins/utils'
+import { invalidApps } from '@/components/subImport'
+import SubImportSettings from '@/components/SubImportSettings.vue'
 import SubJsonExtVue from '@/components/SubJsonExt.vue'
 import SubClashExtVue from '@/components/SubClashExt.vue'
 import ClashVisualDialog from '@/features/clashVisual/ClashVisualDialog.vue'
@@ -554,6 +606,8 @@ const settings = ref({
 	subRemarkPrefix: "true",
 	subURI: "",
 	subCustomHeaders: "",
+  subImportEnabled: "",
+  subImportApps: "",
   subJsonExt: "",
   subClashExt: "",
   subShadowrocket: "false",
@@ -564,6 +618,8 @@ const settings = ref({
   subClashSprtAll: "false",
   subClashUdp: "false",
   globalReset: "",
+  changesLog: "true",
+  changesAge: "0",
 })
 
 // The panel settings, exactly as the block above spells them out.
@@ -571,7 +627,8 @@ type PanelSettings = typeof settings.value
 const srValid = ref(true)
 const srBase = computed(() => previewBase(settings.value))
 
-type EditorSettings = { settings: PanelSettings; settingsBase?: Record<string, string> }
+const importDefaults = ref('')
+type EditorSettings = { subImportDefaults?: string; settings: PanelSettings; settingsBase?: Record<string, string> }
 const stamps = ref<Record<string, string>>()
 let initialSettings: PanelSettings | undefined
 const stale = ref(false)
@@ -605,7 +662,10 @@ const loadData = async () => {
     })
     if (!msg.success || !msg.obj) return
     if ('settings' in msg.obj) {
-      if (usableSettings(msg.obj.settings) && validStamps(msg.obj)) setData(msg.obj.settings, msg.obj.settingsBase)
+      if (usableSettings(msg.obj.settings) && validStamps(msg.obj)) {
+        importDefaults.value = msg.obj.subImportDefaults ?? ''
+        setData(msg.obj.settings, msg.obj.settingsBase)
+      }
     } else if (usableSettings(msg.obj)) {
       // A server predating editor stamps returns the original flat map.
       setData(msg.obj)
@@ -618,7 +678,7 @@ const loadData = async () => {
 onMounted(loadData)
 
 const save = async () => {
-  if (!ready.value || loading.value || stale.value || !stateChange.value || !srValid.value || !validTrafficAge.value) return
+  if (!ready.value || loading.value || stale.value || !stateChange.value || !validSettings.value) return
   if (settings.value.trafficAge === '0' && oldSettings.value.trafficAge !== '0'
       && !confirm(i18n.global.t('trafficActions.ageConfirm'))) return
   loading.value = true
@@ -725,6 +785,16 @@ const validTrafficAge = computed(() => {
   return typeof age === 'string' && /^(0|[1-9]\d*)$/.test(age) && Number(age) <= 2147483647
 })
 
+const changesLog = computed({
+  get: () => { return settings.value.changesLog != "false" },
+  set: (v:boolean) => { settings.value.changesLog = v ? "true" : "false" }
+})
+
+const changesAge = computed({
+  get: () => { return settings.value.changesAge?.length>0 ? Number.parseInt(settings.value.changesAge, 10) : 0 },
+  set: (v:number) => { settings.value.changesAge = v>0 ? Math.floor(v).toString() : "0" }
+})
+
 const statsBucketSeconds = computed({
   get: () => { return settings.value.statsBucketSeconds.length>0 ? parseInt(settings.value.statsBucketSeconds) : 60 },
   set: (v:number) => { settings.value.statsBucketSeconds = v>0 ? v.toString() : "60" }
@@ -740,6 +810,9 @@ const subUpdates = computed({
   set: (v:number) => { settings.value.subUpdates = v>0 ? v.toString() : "12" }
 })
 
+const importErrors = computed(() => settings.value.subImportApps === oldSettings.value.subImportApps
+  ? [] : invalidApps(settings.value.subImportApps))
+const validSettings = computed(() => validTrafficAge.value && srValid.value && !importErrors.value.length)
 const stateChange = computed(() => {
   return !FindDiff.deepCompare(settings.value,oldSettings.value)
 })

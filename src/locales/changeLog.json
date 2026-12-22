@@ -1,0 +1,98 @@
+{
+  "en": {
+    "actions": {
+      "sort": "Reorder",
+      "import": "Import",
+      "replace": "Replace"
+    },
+    "admin": {
+      "delChanges": "Delete all changes"
+    },
+    "setting": {
+      "changesLog": "Changes Log",
+      "changesLogHint": "Record what admins and the panel jobs change, shown under Admins > Changes",
+      "changesAge": "Changes Maximum Age",
+      "changesAgeHint": "Entries older than this many days are deleted daily; 0 = keep all"
+    }
+  },
+  "ru": {
+    "actions": {
+      "sort": "Изменить порядок",
+      "import": "Импорт",
+      "replace": "Заменить"
+    },
+    "admin": {
+      "delChanges": "Удалить все изменения"
+    },
+    "setting": {
+      "changesLog": "Журнал изменений",
+      "changesLogHint": "Записывать изменения администраторов и заданий панели, см. Администраторы > Изменения",
+      "changesAge": "Макс. срок журнала изменений",
+      "changesAgeHint": "Записи старше указанного числа дней удаляются ежедневно; 0 = хранить все"
+    }
+  },
+  "vi": {
+    "actions": {
+      "sort": "Sắp xếp lại",
+      "import": "Nhập",
+      "replace": "Thay thế"
+    },
+    "admin": {
+      "delChanges": "Xóa tất cả thay đổi"
+    },
+    "setting": {
+      "changesLog": "Nhật ký thay đổi",
+      "changesLogHint": "Ghi lại thay đổi của quản trị viên và tác vụ của bảng điều khiển, xem tại Quản trị > Thay đổi",
+      "changesAge": "Thời hạn nhật ký thay đổi",
+      "changesAgeHint": "Mục cũ hơn số ngày này sẽ bị xóa hằng ngày; 0 = giữ tất cả"
+    }
+  },
+  "fa": {
+    "actions": {
+      "sort": "مرتب‌سازی",
+      "import": "ورود",
+      "replace": "جایگزینی"
+    },
+    "admin": {
+      "delChanges": "حذف همه تغییرات"
+    },
+    "setting": {
+      "changesLog": "لاگ تغییرات",
+      "changesLogHint": "ثبت تغییراتی که ادمین‌ها و جاب‌های پنل انجام می‌دهند، در بخش ادمین‌ها > تغییرات",
+      "changesAge": "حداکثر عمر لاگ تغییرات",
+      "changesAgeHint": "موارد قدیمی‌تر از این تعداد روز، روزانه حذف می‌شوند؛ ۰ = نگهداری همه"
+    }
+  },
+  "zhHans": {
+    "actions": {
+      "sort": "排序",
+      "import": "导入",
+      "replace": "替换"
+    },
+    "admin": {
+      "delChanges": "删除所有变更"
+    },
+    "setting": {
+      "changesLog": "变更日志",
+      "changesLogHint": "记录管理员和面板任务所做的变更，见 管理员 > 变更",
+      "changesAge": "变更日志保留时间",
+      "changesAgeHint": "每天删除早于此天数的记录；0 = 全部保留"
+    }
+  },
+  "zhHant": {
+    "actions": {
+      "sort": "排序",
+      "import": "匯入",
+      "replace": "取代"
+    },
+    "admin": {
+      "delChanges": "刪除所有變更"
+    },
+    "setting": {
+      "changesLog": "變更日誌",
+      "changesLogHint": "記錄管理員和面板任務所做的變更，見 管理員 > 變更",
+      "changesAge": "變更日誌保留時間",
+      "changesAgeHint": "每天刪除早於此天數的記錄；0 = 全部保留"
+    }
+  }
+}

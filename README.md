@@ -23,8 +23,8 @@
 
 The frontend for [s-ui-node](https://github.com/serbo26-lab/s-ui-node), an independent fork
 of S-UI. It manages local inbounds, remote nodes, clients, subscriptions and optional IP
-control using the matching fork backend. The current base is S-UI 1.6.11. The panel and
-agents use sing-box 1.14.9. The backend pins the UI revision in its `frontend`
+control using the matching fork backend. The current base is S-UI 1.7.0. The panel and
+agents use sing-box 1.14.10. The backend pins the UI revision in its `frontend`
 submodule. Use the agent that matches the panel's management protocol v2 and
 [check agent compatibility](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/node-agent.md)
 before updating a remote node.
@@ -72,7 +72,7 @@ npm run build
   counts and activity history. Works with local inbounds and nodes; disabled
   by default.
 - Backups: full fork backup/restore and a separate reviewed export for
-  original S-UI 1.6.11.
+  original S-UI 1.7.0.
 - NODES theme: responsive layout, compact navigation, tile and table views for clients, and
   a browser color palette. Fresh profiles use NODES by default. Existing theme
   preferences are preserved; Light, Dark and System remain available.

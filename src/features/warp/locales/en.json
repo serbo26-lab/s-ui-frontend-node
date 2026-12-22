@@ -8,10 +8,18 @@
     "disabledTarget": "disabled",
     "chains": "Chains",
     "remove": "Remove this profile from all clients and chains? Their registrations will be kept.",
+    "preset": {
+      "label": "Preset",
+      "default": "Default",
+      "alternative": "Alternative",
+      "minimal": "Minimal",
+      "custom": "Custom"
+    },
     "remoteDns": "Remote DNS Resolve",
     "custom": "Custom",
     "addresses": "IPv4 and IPv6 addresses separated by commas",
     "keepalive": "Persistent Keepalive",
+    "refreshServerIP": "Refresh server IP",
     "seconds": "Interval in seconds",
     "customI1": "Custom I1",
     "domain": "I1 domain",

@@ -8,10 +8,18 @@
     "disabledTarget": "已禁用",
     "chains": "链路",
     "remove": "从所有客户端和链路中移除此配置？将保留注册信息。",
+    "preset": {
+      "label": "预设",
+      "default": "默认",
+      "alternative": "备选",
+      "minimal": "精简",
+      "custom": "自定义"
+    },
     "remoteDns": "通过 WARP 解析 DNS",
     "custom": "自定义",
     "addresses": "用英文逗号分隔 IPv4 和 IPv6 地址",
     "keepalive": "保持连接",
+    "refreshServerIP": "刷新服务器 IP",
     "seconds": "间隔（秒）",
     "customI1": "自定义 I1",
     "domain": "I1 域名",

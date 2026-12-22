@@ -22,6 +22,16 @@ describe('subscription preview', () => {
   it.each(['file:///tmp', 'http://user@x.test', 'http://[::]', 'https://test:0', 'http://x.test/?test', 'https://x.test/#anchor'])('rejects %s', (subURI) => {
     expect(previewBase({ ...defaults, subURI })).toBe('')
   })
+  it('does not show a downgraded or repaired address when direct publication would fail', () => {
+    const direct = { ...defaults, subDomain: 'list.invalid' }
+    expect(previewBase({ ...direct, subKeyFile: 'key' })).toBe('')
+    expect(previewBase({ ...direct, subCertFile: 'cert' })).toBe('')
+    expect(previewBase({ ...direct, subPath: 'relative/' })).toBe('')
+    expect(previewBase({ ...direct, subPath: '//private/list/' })).toBe('http://list.invalid:2345//private/list/')
+    expect(previewBase({ ...direct, subURI: 'https:list.invalid' })).toBe('')
+    expect(previewBase({ ...direct, subURI: 'https://list.invalid/%xx' })).toBe('')
+    expect(previewBase({ ...direct, subKeyFile: 'key', subURI: 'https://edge.invalid/' })).toBe('https://edge.invalid/')
+  })
   it('normalizes only trailing slashes while retaining internal path separators', () => {
     const subURI = 'https://proxy.test/' + '/'.repeat(4096) + 'edge' + '/'.repeat(4096)
     expect(previewBase({ ...defaults, subURI })).toBe('https://proxy.test/' + '/'.repeat(4096) + 'edge/')
@@ -57,6 +67,24 @@ describe('client links', () => {
     await flushPromises()
     expect(wrapper.text()).toContain(shadowrocketMessages.en.access)
     expect(wrapper.html()).not.toContain('example.invalid')
+  })
+  it('passes each complete URL through to its QR code and read-only field unchanged', async () => {
+    const base = 'https://[2001:db8::1]:2345/list/'
+    const name = encodeURIComponent('с т е с т + A & B 🧪')
+    const links = {
+      servers: base + name + '?format=shadowrocket',
+      install: base + name + '/shadowrocket/install',
+      rules: base + 'synthetic/shadowrocket.conf',
+    }
+    get.mockResolvedValueOnce({ success: true, obj: links })
+    const wrapper = mountLinks()
+    await flushPromises()
+    for (const [kind, url] of Object.entries(links)) {
+      expect(wrapper.get('[data-testid=sr-qr-' + kind + ']').attributes('value')).toBe(url)
+      const input = wrapper.get<HTMLInputElement>('[data-testid=sr-url-' + kind + '] input')
+      expect(input.element.value).toBe(url)
+      expect(input.element.readOnly).toBe(true)
+    }
   })
   it('keeps copying available for long URLs and explains omissions', async () => {
     get.mockResolvedValueOnce({ success: true, obj: {

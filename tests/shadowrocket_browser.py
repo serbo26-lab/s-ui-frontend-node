@@ -23,6 +23,7 @@ def exercise(page, admin, saved):
     def reopen(expected):
         page.goto(admin + "settings")
         assert page.evaluate("typeof URL.canParse === 'undefined'")
+        page.get_by_role("button", name="Save", exact=True).first.wait_for(state="visible")
         find("sr-tab").click()
         find("sr-edit").click()
         assert find("sr-source").input_value() == expected
@@ -37,9 +38,12 @@ def exercise(page, admin, saved):
     def check_qr():
         page.goto(admin + "clients")
         page.locator(".mdi-qrcode").first.click()
-        find("sr-qr-tab").click()
+        with page.expect_response(lambda r: urlsplit(r.url).path.endswith("/api/shadowrocket/links")) as response:
+            find("sr-qr-tab").click()
+        links = response.value.json()["obj"]
         for kind in ("servers", "rules", "install"):
             find("sr-qr-" + kind).wait_for(state="visible")
+            assert find("sr-url-" + kind).locator("input").input_value() == links[kind]
 
     try:
         reopen(saved)

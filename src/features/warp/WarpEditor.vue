@@ -52,8 +52,20 @@
               />
             </v-col>
             <v-col
+              cols="12"
+              sm="4"
+            >
+              <v-select
+                :model-value="preset"
+                :items="awgPresets"
+                :label="$t('warp.preset.label')"
+                hide-details="auto"
+                @update:model-value="choosePreset"
+              />
+            </v-col>
+            <v-col
               cols="6"
-              sm="3"
+              sm="2"
             >
               <v-switch
                 v-bind="switchAppearance"
@@ -64,7 +76,7 @@
             </v-col>
             <v-col
               cols="6"
-              sm="3"
+              sm="2"
             >
               <v-switch
                 v-bind="switchAppearance"
@@ -75,7 +87,7 @@
             </v-col>
             <v-col
               cols="12"
-              sm="6"
+              sm="4"
             >
               <v-text-field
                 v-model.number="o.mtu"
@@ -104,7 +116,7 @@
             >
               <v-select
                 v-model="o.dns_mode"
-                :items="presets"
+                :items="dnsPresets"
                 label="DNS"
                 hide-details
               />
@@ -140,6 +152,35 @@
             >
               <v-combobox
                 v-model="o.keepalive"
+                :items="intervals"
+                :label="$t('warp.seconds')"
+                :rules="[v => numeric(v, 1, 65535) || problem('keepalive')]"
+                hide-details="auto"
+              />
+            </v-col>
+          </v-row>
+          <v-row
+            v-if="supportsRefresh && hasServerName()"
+            align="center"
+          >
+            <v-col
+              cols="12"
+              sm="6"
+            >
+              <v-switch
+                v-bind="switchAppearance"
+                v-model="refreshEnabled"
+                :label="$t('warp.refreshServerIP')"
+                hide-details
+              />
+            </v-col>
+            <v-col
+              v-if="refreshEnabled"
+              cols="12"
+              sm="6"
+            >
+              <v-combobox
+                v-model="refreshSeconds"
                 :items="intervals"
                 :label="$t('warp.seconds')"
                 :rules="[v => numeric(v, 1, 65535) || problem('keepalive')]"
@@ -304,12 +345,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { post } from './api'
-import { numeric, rangeValid, splitDNS, type Profile } from './types'
+import { applyPreset, detectPreset, presetNames, type Preset } from './presets'
+import { numeric, rangeValid, splitDNS, type Options, type Profile } from './types'
 
-const props = defineProps<{ draft: Profile; servers: string[] }>()
+const props = defineProps<{ draft: Profile; servers: string[]; defaults: Options }>()
 const emit = defineEmits<{ close: []; saved: [] }>()
 const { t } = useI18n()
 // The NODES surface and Vuetify's default switch thumb otherwise blend together.
@@ -317,10 +359,26 @@ const switchAppearance = { color: 'primary', baseColor: 'rgb(var(--v-theme-on-su
 const form = ref<{ validate(): Promise<{ valid: boolean }> }>()
 const profile = props.draft
 const o = profile.options
+const awgPresets = computed(() => presetNames.map(value => ({
+  title: t('warp.preset.' + value), value,
+})))
+const detected = computed(() => detectPreset(o, props.defaults))
+const preset = ref<Preset>(detected.value)
+watch(detected, value => { preset.value = value })
+function choosePreset(value: Preset) {
+  preset.value = value
+  if (value !== 'custom') applyPreset(o, props.defaults, value)
+}
 const original = { jc: o.jc, jmin: o.jmin, jmax: o.jmax, keepalive: o.keepalive }
+const supportsRefresh = props.defaults.refresh_server_ip_interval !== undefined
+const refreshEnabled = ref(!!o.refresh_server_ip_interval)
+const refreshSeconds = ref(o.refresh_server_ip_interval || 30)
+function hasServerName() {
+  return /[a-z]/i.test(o.server ?? '') && !o.server?.includes(':')
+}
 const dns = ref(o.custom_dns?.join(', ') ?? '')
 const saving = ref(false)
-const presets = ['Google', 'Cloudflare', 'Quad9', 'Custom'].map(name => ({
+const dnsPresets = ['Google', 'Cloudflare', 'Quad9', 'Custom'].map(name => ({
   title: name === 'Custom' ? t('warp.custom') : name, value: name.toLowerCase(),
 }))
 const intervals = Array.from({ length: 12 }, (_, i) => (i + 1) * 5)
@@ -330,21 +388,29 @@ const problem = (key: string) => t('warp.errors.' + key)
 function setNoise([jc, jmin, jmax]: readonly number[]) {
   Object.assign(o, { jc, jmin, jmax })
 }
+function profileOptions() {
+  const options = { ...o, port: Number(o.port), keepalive: Number(o.keepalive), custom_dns: splitDNS(dns.value) }
+  if (supportsRefresh) {
+    options.refresh_server_ip_interval = hasServerName() && refreshEnabled.value ? Number(refreshSeconds.value) : 0
+  }
+  // A number field can be empty or fractional while editing. If its section
+  // was disabled, keep valid preferences but never send an undecodable value.
+  if (!o.persistent && !numeric(o.keepalive, 1, 65535)) options.keepalive = original.keepalive
+  if (!o.noise) {
+    for (const key of ['jc', 'jmin', 'jmax'] as const) {
+      const max = key === 'jc' ? 2147483647 : 65507
+      options[key] = numeric(o[key], 0, max) ? Number(o[key]) : original[key]
+    }
+  }
+  return options
+}
+
 async function save() {
   if (saving.value) return
   saving.value = true
   try {
     if (!(await form.value?.validate())?.valid) return
-    const options = { ...o, port: Number(o.port), keepalive: Number(o.keepalive), custom_dns: splitDNS(dns.value) }
-    // A number field can be empty or fractional while editing. If its section
-    // was disabled, keep valid preferences but never send an undecodable value.
-    if (!o.persistent && !numeric(o.keepalive, 1, 65535)) options.keepalive = original.keepalive
-    if (!o.noise) {
-      for (const key of ['jc', 'jmin', 'jmax'] as const) {
-        const max = key === 'jc' ? 2147483647 : 65507
-        options[key] = numeric(o[key], 0, max) ? Number(o[key]) : original[key]
-      }
-    }
+    const options = profileOptions()
     if ((await post('save', { ...profile, options })).success) {
       emit('saved')
       emit('close')

@@ -1,3 +1,4 @@
+import certificates from '@/features/certificates/messages.json'
 import { shadowrocketMessages } from '@/features/shadowrocketLinks/locales'
 import { warpMessages } from '@/features/warp/locales'
 import { createI18n } from 'vue-i18n'
@@ -14,20 +15,38 @@ import { backupMessages } from '@/features/backup/locales'
 import { clientDialogMessages } from './clientDialogs'
 import { trafficMessages } from './traffic'
 import { savedRefresh } from './savedRefresh'
+import changeLogMessages from './changeLog.json'
+import endpointFormMessages from './endpointForms.json'
+import subImportMessages from './subImport.json'
 import { trustedProxyMessages } from './trustedProxies'
 
-function panelMessages<T extends typeof en>(base: T, lang: keyof typeof trustedProxyMessages) {
+type PanelLocale = keyof typeof trustedProxyMessages
+const changeLog: Record<PanelLocale, typeof changeLogMessages.en> = changeLogMessages
+const endpointForms: Record<PanelLocale, typeof endpointFormMessages.en> = endpointFormMessages
+
+function panelMessages<T extends typeof en>(base: T, lang: PanelLocale) {
+  const log = changeLog[lang]
+  const forms = endpointForms[lang]
+  const vpn = base.types.openvpn
   return {
     ...withBackupMessages(base, lang),
+    actions: { ...base.actions, ...log.actions },
+    admin: { ...base.admin, ...log.admin },
+    endpoint: { import: forms.import },
+    types: {
+      ...base.types,
+      openvpn: { ...vpn, ...forms.openvpn, tls: { ...vpn.tls, ...forms.openvpn.tls } },
+    },
     savedRefresh: savedRefresh[lang],
     sr: shadowrocketMessages[lang],
     trafficActions: trafficMessages[lang],
     client: { ...base.client, ...clientDialogMessages[lang] },
-    setting: { ...base.setting, ...trustedProxyMessages[lang] },
+    setting: { ...base.setting, ...log.setting, ...trustedProxyMessages[lang], ...subImportMessages[lang] },
     ...nodeMessages[lang],
     ...ipMessages[lang],
     ...backupMessages[lang],
     ...warpMessages[lang],
+    certs: certificates[lang],
   }
 }
 

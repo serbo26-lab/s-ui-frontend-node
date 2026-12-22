@@ -60,3 +60,13 @@ server-side inbound, DNS or routing configuration.
 ## WARP-AWG
 
 [Client WARP-AWG](warp.md) adds numbered WireGuard proxies and optional node chains to Clash/Mihomo YAML. Direct connections remain available. Automatic groups exclude WARP and its chains.
+
+## Quick subscription import
+
+In subscription settings, enable **Quick subscription import**. Select the apps and expand **Download links and launch template**. Clear unused platform fields and save. To show only iOS and macOS, also clear Other versions and any unused regional links. Installed apps can still open without download links.
+
+Turning off import preserves the links and manual subscription copying. If the switch is missing, update the panel server to a version that supports the import catalog.
+
+**Restore default links** resets the download URLs and launch template for one app. It keeps both switches and the other app’s settings. Review the changes before saving. The launch template is required even if you collapse the section.
+
+Use `happ://add/{url}` for Happ or `clashmi://install-config?url={encoded}` for Clash Mi. To name the Clash Mi profile, append a URL-encoded name, for example `&name=Office%20VPN`. The optional `&overwrite=true` or `&overwrite=false` controls replacement of an existing profile.

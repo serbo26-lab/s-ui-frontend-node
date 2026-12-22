@@ -490,16 +490,7 @@ export default {
       advExitNode: "Quảng bá Nút thoát",
       udpTimeout: "Thời gian Chờ UDP",
     },
-    ocm: {
-      credentialPath: "Đường dẫn Thông tin xác thực",
-      usagesPath: "Đường dẫn Thống kê",
-      users: "Người dùng",
-      userName: "Tên",
-      userToken: "Token",
-    },
-    ccm: {
-      credentialPath: "Đường dẫn Thông tin xác thực",
-      usagesPath: "Đường dẫn Thống kê",
+    hysteriaRealm: {
       users: "Người dùng",
       userName: "Tên",
       userToken: "Token",
@@ -592,6 +583,7 @@ export default {
     delay: "Độ trễ",
   },
   rule: {
+    name: "Tên",
     add: "Thêm Quy tắc",
     simple: "Đơn giản",
     logical: "Logic",

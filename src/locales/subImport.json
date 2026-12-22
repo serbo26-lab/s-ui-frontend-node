@@ -1,0 +1,80 @@
+{
+  "en": {
+    "appImport": "Quick subscription import",
+    "appImportHint": "Enable app import pages and bot buttons. Manual copying stays available.",
+    "appLinks": "Download links and launch template",
+    "appLinksHint": "Leave a platform blank to hide its button. Use public HTTPS links only.",
+    "appMore": "Other versions",
+    "appLaunch": "App launch template",
+    "appLaunchHint": "Keep the app scheme and one subscription placeholder.",
+    "appInvalid": "Enter an HTTPS URL without credentials.",
+    "appCheck": "Check the links for",
+    "appRestore": "Restore default links",
+    "appBadLaunch": "Invalid launch template. Restore the default or check the app command."
+  },
+  "ru": {
+    "appImport": "Быстрое подключение",
+    "appImportHint": "Включает страницы импорта и кнопки в боте. Копирование ссылок останется доступным.",
+    "appLinks": "Ссылки для скачивания и запуск приложения",
+    "appLinksHint": "Оставьте поле пустым, чтобы скрыть кнопку. Указывайте только публичные HTTPS-ссылки.",
+    "appMore": "Другие версии",
+    "appLaunch": "Шаблон запуска приложения",
+    "appLaunchHint": "Сохраните схему приложения и одну подстановку адреса подписки.",
+    "appInvalid": "Укажите HTTPS-ссылку без логина и пароля.",
+    "appCheck": "Проверьте ссылки приложения",
+    "appRestore": "Восстановить стандартные ссылки",
+    "appBadLaunch": "Проверьте команду запуска или восстановите стандартный шаблон."
+  },
+  "vi": {
+    "appImport": "Nhập đăng ký nhanh",
+    "appImportHint": "Bật trang nhập và nút trên bot. Vẫn có thể sao chép liên kết.",
+    "appLinks": "Liên kết tải và mẫu mở ứng dụng",
+    "appLinksHint": "Để trống để ẩn nút. Chỉ dùng liên kết HTTPS công khai.",
+    "appMore": "Phiên bản khác",
+    "appLaunch": "Mẫu mở ứng dụng",
+    "appLaunchHint": "Giữ giao thức của ứng dụng và một chỗ dành cho URL đăng ký.",
+    "appInvalid": "Nhập URL HTTPS không có thông tin đăng nhập.",
+    "appCheck": "Kiểm tra liên kết của",
+    "appRestore": "Khôi phục liên kết mặc định",
+    "appBadLaunch": "Kiểm tra lệnh mở ứng dụng hoặc khôi phục mẫu mặc định."
+  },
+  "fa": {
+    "appImport": "ورود سریع اشتراک",
+    "appImportHint": "صفحات ورود و دکمه‌های ربات را فعال می‌کند. کپی دستی همچنان در دسترس است.",
+    "appLinks": "پیوندهای دانلود و الگوی اجرا",
+    "appLinksHint": "برای پنهان کردن دکمه فیلد را خالی بگذارید. فقط پیوند عمومی HTTPS وارد کنید.",
+    "appMore": "نسخه‌های دیگر",
+    "appLaunch": "الگوی اجرای برنامه",
+    "appLaunchHint": "طرح برنامه و یک جای‌نگهدار آدرس اشتراک را حفظ کنید.",
+    "appInvalid": "نشانی HTTPS بدون نام کاربری و رمز عبور وارد کنید.",
+    "appCheck": "پیوندهای این برنامه را بررسی کنید",
+    "appRestore": "بازیابی پیوندهای پیش‌فرض",
+    "appBadLaunch": "دستور اجرای برنامه را بررسی کنید یا الگوی پیش‌فرض را بازیابی کنید."
+  },
+  "zhHans": {
+    "appImport": "快速导入订阅",
+    "appImportHint": "启用导入页面和机器人按钮。仍可手动复制链接。",
+    "appLinks": "下载链接和启动模板",
+    "appLinksHint": "留空即可隐藏对应按钮。请仅使用公开的 HTTPS 链接。",
+    "appMore": "其他版本",
+    "appLaunch": "应用启动模板",
+    "appLaunchHint": "请保留应用协议和一个订阅地址占位符。",
+    "appInvalid": "请输入不含用户名和密码的 HTTPS 链接。",
+    "appCheck": "请检查以下应用的链接",
+    "appRestore": "恢复默认链接",
+    "appBadLaunch": "请检查启动命令或恢复默认模板。"
+  },
+  "zhHant": {
+    "appImport": "快速匯入訂閱",
+    "appImportHint": "啟用匯入頁面與機器人按鈕。仍可手動複製連結。",
+    "appLinks": "下載連結與啟動範本",
+    "appLinksHint": "留空即可隱藏對應按鈕。請僅使用公開的 HTTPS 連結。",
+    "appMore": "其他版本",
+    "appLaunch": "應用程式啟動範本",
+    "appLaunchHint": "請保留應用程式協定與一個訂閱網址預留位置。",
+    "appInvalid": "請輸入不含使用者名稱和密碼的 HTTPS 連結。",
+    "appCheck": "請檢查以下應用程式的連結",
+    "appRestore": "還原預設連結",
+    "appBadLaunch": "請檢查啟動指令或還原預設範本。"
+  }
+}

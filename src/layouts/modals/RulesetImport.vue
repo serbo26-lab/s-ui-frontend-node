@@ -172,46 +172,31 @@
         </template>
       </v-card-text>
       <v-divider />
-      <v-card-actions class="pa-3">
-        <v-btn
-          variant="tonal"
-          :disabled="importRawText.trim().length === 0"
-          @click="parseImport"
-        >
-          <v-icon
-            icon="mdi-magnify"
-            class="mr-1"
-          />{{ $t('rule.import.parse') }}
-        </v-btn>
-        <v-spacer />
-        <v-btn
-          variant="text"
-          @click="close"
-        >
-          {{ $t('actions.close') }}
-        </v-btn>
-        <v-btn
-          color="primary"
-          variant="flat"
-          :disabled="newCount === 0"
-          @click="save"
-        >
-          {{ $t('actions.save') }}
-        </v-btn>
-      </v-card-actions>
+      <ImportActions
+        :text="importRawText"
+        :count="newCount"
+        :saving="saving"
+        @parse="parseImport"
+        @close="close"
+        @save="save"
+      />
     </v-card>
   </v-dialog>
 </template>
 
 <script lang="ts">
+import ImportActions from '@/components/ImportActions.vue'
 import { downloadHttpClient } from '@/plugins/httpClient'
 import { ruleset } from '@/types/rules'
 import type { PropType } from 'vue'
 interface ImportItem { tag: string; url: string; format: ruleset['format']; exists: boolean }
 
 export default {
+  components: { ImportActions },
   props: {
     visible: { type: Boolean, required: true },
+    // The page is sending what this form gave it.
+    saving: { type: Boolean, default: false },
     outTags: { type: Array as PropType<string[]>, required: true },
     rsTags: { type: Array as PropType<string[]>, required: true },
   },

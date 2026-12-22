@@ -68,11 +68,13 @@ it('isolates nested reactive rules and readonly arrays inside ordinary config fr
   const domains = readonly(['readonly.test'])
   const config = {
     route: { rules: [rule, { outbound: 'other', domain: domains }] },
-  } as Config
-  Data().setNewData({ config, configStamp: 'mixed' })
+  }
+  type Legacy = { route: {rules: {outbound: string, domain: string[]}[]} }
+  const legacy = () => draft.appConfig.value as unknown as Legacy
+  Data().setNewData({ config: config as unknown as Config, configStamp: 'mixed' })
   const draft = useConfigDraft()
   expect(draft.stateChange.value).toBe(true)
-  const rules = draft.appConfig.value.route.rules
+  const rules = legacy().route.rules
   if ('type' in rules[0] || 'type' in rules[1]) throw new Error('Expected simple rules')
   rules[0].outbound = 'edited'
   if (Array.isArray(rules[1].domain)) rules[1].domain.push('new.test')
@@ -81,7 +83,7 @@ it('isolates nested reactive rules and readonly arrays inside ordinary config fr
   expect(rule.outbound).toBe('original')
   expect(draft.stateChange.value).toBe(false)
   draft.reload()
-  expect(draft.appConfig.value.route.rules[0].outbound).toBe('original')
+  expect(legacy().route.rules[0].outbound).toBe('original')
   expect(draft.stateChange.value).toBe(true)
 })
 
@@ -102,4 +104,36 @@ it('retains a late modal edit when the submitted snapshot succeeds', async () =>
   expect(draft.stale.value).toBe(true)
   expect(await draft.saveConfig()).toBe(false)
   expect(save).toHaveBeenCalledTimes(1)
+})
+
+it('retains the old stamp when another response intervenes during a partial save', async () => {
+  const draft = useConfigDraft()
+  draft.appConfig.value.log.output = 'local'
+  expect(await draft.commitPart(async (saved, base) => {
+    expect(saved.log.output).toBe('start')
+    expect(base).toBe('start')
+    load('own')
+    load('other')
+    return true
+  })).toBe(true)
+  expect(draft.stale.value).toBe(true)
+  expect(draft.appConfig.value.log.output).toBe('local')
+  expect(await draft.saveConfig()).toBe(false)
+  const send = vi.fn()
+  expect(await draft.commitPart(send)).toBe(false)
+  expect(send).not.toHaveBeenCalled()
+})
+
+it('preserves local fields after a refused partial save and blocks writes until refresh', async () => {
+  const draft = useConfigDraft()
+  draft.appConfig.value.log.output = 'private edit'
+  expect(await draft.commitPart(async () => false)).toBe(false)
+  expect(draft.appConfig.value.log.output).toBe('private edit')
+  Data().invalidateData()
+  const send = vi.fn()
+  const save = vi.spyOn(Data(), 'save')
+  expect(await draft.commitPart(send)).toBe(false)
+  expect(await draft.saveConfig()).toBe(false)
+  expect(send).not.toHaveBeenCalled()
+  expect(save).not.toHaveBeenCalled()
 })

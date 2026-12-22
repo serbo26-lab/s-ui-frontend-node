@@ -490,16 +490,7 @@ export default {
       advExitNode: "广告出口节点",
       udpTimeout: "UDP 超时",
     },
-    ocm: {
-      credentialPath: "凭据路径",
-      usagesPath: "用量统计路径",
-      users: "用户",
-      userName: "名称",
-      userToken: "令牌",
-    },
-    ccm: {
-      credentialPath: "凭据路径",
-      usagesPath: "用量统计路径",
+    hysteriaRealm: {
       users: "用户",
       userName: "名称",
       userToken: "令牌",
@@ -592,6 +583,7 @@ export default {
     delay: "延迟",
   },
   rule: {
+    name: "名称",
     add: "添加规则",
     simple: "简单",
     logical: "逻辑",
