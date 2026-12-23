@@ -8,11 +8,19 @@ type Target = 'node_id' | 'inbound_id'
 
 const isID = (id: unknown): id is number => typeof id === 'number' && Number.isSafeInteger(id) && id > 0
 
+// Go expects exactly two unsigned integer members per row. JSON.parse drops
+// duplicate keys and rounds numbers. In this flat schema no allowed key or
+// value contains a colon, so each colon must start one integer field.
+function integerMembers(value: string, count: number) {
+  const members = value.split(':').slice(1)
+  return members.length === count * 2 && members.every(v => /^\s*[1-9]\d*\s*[,}]/u.test(v))
+}
+
 // A malformed server response must never become an empty assignment on save.
 export function readChains(value: string): Chain[] | undefined {
   try {
     const rows = JSON.parse(value)
-    if (!Array.isArray(rows)) return
+    if (!Array.isArray(rows) || !integerMembers(value, rows.length)) return
     const seen = new Set<string>()
     for (const row of rows) {
       if (!isID(row?.profile_id) || Object.keys(row).length !== 2) return

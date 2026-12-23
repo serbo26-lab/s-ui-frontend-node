@@ -324,3 +324,49 @@ it('protects catalog changes with the original field stamp independently from ru
   expect(wrapper.getComponent({ name: 'ShadowrocketEditor' }).props('modelValue')).toBe(subscriptions.subShadowrocketConf)
   wrapper.unmount()
 })
+
+it('leaves a malformed Shadowrocket binding untouched when saving Clash settings', async () => {
+  const damaged = '[{"profile_id":1,"node_id":1,"node_id":2}]'
+  const clash = '[{"profile_id":1,"node_id":1}]'
+  const obj = { ...subscriptions, warpChains: '[]', subShadowrocketChains: damaged }
+  vi.spyOn(HttpUtils, 'get').mockResolvedValue(editor({ ...initial, obj }, '-before'))
+  const next = { ...obj, warpChains: clash }
+  const post = vi.spyOn(HttpUtils, 'post').mockResolvedValue(editor({ ...initial, obj: next }, '-after'))
+  const { wrapper, action } = await form()
+  wrapper.getComponent({ name: 'ClashVisualDialog' }).vm.$emit('update:chains', clash)
+  await wrapper.vm.$nextTick()
+  await action().trigger('click')
+  await flushPromises()
+  expect(post).toHaveBeenCalledWith('api/save', {
+    object: 'settings', action: 'set', data: JSON.stringify({ warpChains: clash }),
+    settingsBase: JSON.stringify({ warpChains: 'warpChains-before' }),
+  })
+  expect(wrapper.getComponent({ name: 'ShadowrocketChains' }).props('modelValue')).toBe(damaged)
+  wrapper.unmount()
+})
+
+it('preserves a conflicted chain draft until explicit reload and never retries with a stale stamp', async () => {
+  const initialRow = '[{"profile_id":1,"node_id":1}]'
+  const replacement = '[{"profile_id":2,"node_id":1}]'
+  const snapshot = { ...subscriptions, subShadowrocketChains: initialRow }
+  const changed = { ...snapshot, subShadowrocketChains: replacement }
+  vi.spyOn(HttpUtils, 'get').mockResolvedValueOnce(editor({ ...initial, obj: snapshot }, '-before'))
+    .mockResolvedValueOnce(editor({ ...initial, obj: changed }, '-changed'))
+  const post = vi.spyOn(HttpUtils, 'post').mockResolvedValue({ success: false, msg: 'settings_conflict', obj: null })
+  const { wrapper, action } = await form()
+  const chains = () => wrapper.getComponent({ name: 'ShadowrocketChains' })
+  chains().vm.$emit('update:modelValue', '[]')
+  await wrapper.vm.$nextTick()
+  await action().trigger('click')
+  await flushPromises()
+  expect(chains().props('modelValue')).toBe('[]')
+  expect(chains().props('disabled')).toBe(true)
+  await action().trigger('click')
+  expect(post).toHaveBeenCalledTimes(1)
+  wrapper.getComponent({ name: 'ConfigConflict' }).vm.$emit('reload')
+  await flushPromises()
+  expect(chains().props('modelValue')).toBe(replacement)
+  expect(chains().props('disabled')).toBe(false)
+  expect(action().props('disabled')).toBe(true)
+  wrapper.unmount()
+})

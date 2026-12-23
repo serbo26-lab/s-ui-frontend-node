@@ -139,3 +139,45 @@ it.each([
 ])('rejects invalid chain drafts without inventing an empty replacement: %s', value => {
   expect(readChains(value)).toBeUndefined()
 })
+
+it.each([
+  '[{"profile_id":1,"profile_id":2,"node_id":1}]',
+  '[{"profile_id":1,"inbound_id":1,"inbound_id":2}]',
+  String.raw`[{"profile_id":1,"node_id":1,"node_\u0069d":2}]`,
+  '[{"profile_id":1.0,"node_id":1}]',
+  '[{"profile_id":1,"node_id":1e1}]',
+  '[{"profile_id":1,"node_id":1.0000000000000001}]',
+  '[{"profile_id":1,"node_id":9007199254740993}]',
+])('does not silently normalize ambiguous or non-integer IDs on the next edit: %s', value => {
+  expect(readChains(value)).toBeUndefined()
+})
+
+it('allows escaped field names and whitespace around valid integer identifiers', () => {
+  const value = String.raw`[ { "node_\u0069d" : 11 ,
+     "profile_id":  1 } , { "profile_id": 2 , "inbound_id":11 } ]`
+  expect(readChains(value)).toEqual([{ profile_id: 1, node_id: 11 }, { profile_id: 2, inbound_id: 11 }])
+})
+
+it('blocks edits of a damaged list instead of saving the last member and dropping its predecessor', async () => {
+  const { wrapper, field, event } = await open('[{"profile_id":1,"node_id":1,"node_id":2}]')
+  field('local-1')?.vm.$emit('update:modelValue', [2])
+  await flushPromises()
+  expect(event()).toBeUndefined()
+  expect(wrapper.findComponent(AssignmentSelect).exists()).toBe(false)
+  wrapper.unmount()
+})
+
+it('retains a missing target and a missing profile when changing a separate assignment', async () => {
+  const missing = { profile_id: 30, node_id: 1 }
+  const orphan = { profile_id: 1, inbound_id: 8 }
+  const { wrapper, field, event } = await open(JSON.stringify([missing, orphan]))
+  field('nodes-1').vm.$emit('update:modelValue', [2])
+  await wrapper.setProps({ modelValue: event() })
+  field('local-2').vm.$emit('update:modelValue', [1])
+  await wrapper.setProps({ modelValue: event() })
+  expect(JSON.parse(event()!)).toEqual([
+    orphan, { profile_id: 1, node_id: 2 }, { profile_id: 2, inbound_id: 1 }, missing,
+  ])
+  expect(field('nodes-2').props('items').map(i => i.value)).not.toContain(1)
+  wrapper.unmount()
+})

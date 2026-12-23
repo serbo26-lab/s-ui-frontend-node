@@ -20,12 +20,14 @@ Shadowrocket publishing is off by default. It requires a matching backend. The p
 
 ## Assign a WARP-AWG relay to VLESS
 
-The **Chains** card below the rules editor appears when the backend supports `subShadowrocketChains`. These settings affect the Shadowrocket server list. The shared `.conf` and Clash assignments remain independent. Initially, the list of assignments is empty.
+The **Chains** card below the rules editor appears when the backend supports `subShadowrocketChains`. This feature is experimental. Assignments affect the subscriptions of **every client using that inbound or node**. Assigning a relay does not grant clients a WARP registration. The shared `.conf` and Clash assignments remain independent. Initially, the list of assignments is empty.
 
 1. Choose a WARP profile with AmneziaWG and UDP enabled. Select one or more local VLESS inbounds, managed nodes with an active VLESS inbound, or both. The **All** control selects the available targets in that field. Each target can belong to just one profile. To move it, clear its previous selection first.
 2. Review the impact before saving. Assigning a node covers **every inbound on that node**. Currently, only VLESS over WebSocket without TLS or a mandatory UDP requirement is eligible for publication through the relay. The other connections on a selected node are omitted. The panel omits the dependent connection when no usable relay is available. It does not publish a direct copy of the selected target.
-3. Save settings. Check the client’s assignments and published WARP registrations. Each eligible registration can produce a separate VLESS entry that references its relay using `dialer-proxy`. The client connects to WARP-AWG first and then to VLESS. Verify the actual path after refreshing the server list.
-4. Saved dependencies remain visible if a target or profile becomes unavailable. Remove those assignments explicitly if appropriate and save before deleting the profile or target. Removing a dependency can make an otherwise eligible connection direct again. A client may retain a previous list after an unsuccessful or empty update. Revoke access on the server when required.
+3. Save settings. Check the client’s assignments and published WARP registrations. Each eligible registration can produce a separate VLESS entry that references its relay using `dialer-proxy`. The expected path goes through WARP-AWG to VLESS. Verify both hops independently after refreshing the server list.
+4. Saved dependencies remain visible if a target or profile becomes unavailable. You can keep an existing assignment while editing other targets. New and reassigned targets require an available destination and an eligible profile. Remove those assignments explicitly if appropriate and save before deleting the profile or target. Removing a dependency can make an otherwise eligible connection direct again. A client may retain a previous list after an unsuccessful or empty update. Revoke access on the server when required.
+
+If the saved list is malformed, the editor blocks changes to chains to preserve dependencies. Check for duplicate fields and ensure IDs are positive integers. Other settings and Clash assignments can still be saved separately.
 
 ## Give the client access
 
