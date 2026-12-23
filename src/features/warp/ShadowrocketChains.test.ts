@@ -70,7 +70,16 @@ async function open(modelValue = '[]', failure = false) {
 
 afterEach(() => vi.restoreAllMocks())
 
-it.each(languages.map(lang => lang.value))('warns about hop-only selection in %s without changing assignments', async locale => {
+const endpointTerms = {
+  en: ['address', 'port'],
+  ru: ['адрес', 'порт'],
+  fa: ['نشانی', 'درگاه'],
+  vi: ['địa chỉ', 'cổng'],
+  zhHans: ['地址', '端口'],
+  zhHant: ['位址', '連接埠'],
+}
+
+it.each(languages.map(lang => lang.value))('asks to verify the selected endpoint and hop in %s without changing assignments', async locale => {
   const initial = i18n.global.locale.value
   const { wrapper, field, event } = await open('[{"profile_id":1,"inbound_id":2}]')
   try {
@@ -78,10 +87,11 @@ it.each(languages.map(lang => lang.value))('warns about hop-only selection in %s
     await flushPromises()
     expect(i18n.global.te('warp.srSelection', locale)).toBe(true)
     const warning = wrapper.get('[type="warning"]').text()
-    expect(warning).toContain(i18n.global.t('warp.srSelection'))
+    const selection = i18n.global.t('warp.srSelection')
+    expect(warning).toContain(selection)
     expect(warning).toContain(i18n.global.t('warp.srWarning'))
-    for (const term of ['Shadowrocket', 'HOP', 'EXIT', 'VLESS', 'WARP-AWG']) {
-      expect(warning).toContain(term)
+    for (const term of ['Shadowrocket', 'HOP', 'EXIT', 'VLESS', 'WARP-AWG', 'WIREGUARD', ...endpointTerms[locale]]) {
+      expect(selection).toContain(term)
     }
     expect(field('local-1').props('modelValue')).toEqual([2])
     expect(event()).toBeUndefined()
