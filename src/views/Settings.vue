@@ -118,6 +118,7 @@
           <Certificates
             v-if="ready && tab === 'certificates'"
             :settings="settings"
+            :saved="oldSettings"
             @apply="patch => Object.assign(settings, patch)"
           />
         </v-window-item>
