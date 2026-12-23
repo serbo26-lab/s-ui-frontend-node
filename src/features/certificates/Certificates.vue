@@ -6,7 +6,13 @@
     @close="adding = false"
     @save="addProfile"
   />
-  <v-row align="center">
+  <v-divider class="mb-3">
+    DNS
+  </v-divider>
+  <v-row
+    v-if="profiles.length"
+    align="center"
+  >
     <v-col
       cols="12"
       sm="6"
@@ -18,17 +24,7 @@
         item-title="name"
         item-value="id"
         hide-details
-      >
-        <template #append>
-          <v-btn
-            v-tooltip:top="t('nodeUI.addProfile')"
-            :aria-label="t('nodeUI.addProfile')"
-            icon="mdi-plus"
-            variant="text"
-            @click="adding = true"
-          />
-        </template>
-      </v-select>
+      />
     </v-col>
     <v-col
       cols="12"
@@ -44,6 +40,14 @@
       />
     </v-col>
   </v-row>
+  <v-btn
+    prepend-icon="mdi-plus"
+    class="mt-3 mb-3"
+    :disabled="busy"
+    @click="adding = true"
+  >
+    {{ t('nodeUI.addProfile') }}
+  </v-btn>
   <v-alert
     v-if="failed"
     type="error"
@@ -52,7 +56,7 @@
   >
     {{ t('certs.failed') }}
   </v-alert>
-  <template v-else-if="domain">
+  <template v-else-if="domain && loaded">
     <v-alert
       v-if="problem"
       type="error"
@@ -62,7 +66,7 @@
       {{ t('certs.' + problem) }}
     </v-alert>
     <template v-if="!item?.Cert && !item?.Pending">
-      <v-row>
+      <v-row class="mt-2">
         <v-col
           v-for="key in targets"
           :key="key"
@@ -92,54 +96,45 @@
         {{ t('certs.dnsHint') }}
       </p>
     </template>
-    <v-divider class="my-4" />
-    <v-row align="center">
+    <v-row>
       <v-col
         cols="12"
-        sm="6"
+        :md="item?.Cert ? 6 : 12"
       >
-        {{ domain }}, *.{{ domain }}
-      </v-col>
-      <v-col
-        cols="12"
-        sm="6"
-      >
-        <v-progress-circular
-          v-if="item?.Pending"
-          indeterminate
-          size="18"
-        />
-        {{ status }}
-      </v-col>
-    </v-row>
-    <v-alert
-      v-if="item?.Failure"
-      type="warning"
-      variant="tonal"
-      class="mt-3"
-    >
-      {{ t('certs.' + item.Failure) }}
-    </v-alert>
-    <template v-if="item">
-      <v-row align="center">
-        <v-col
-          v-if="item.Issued"
-          cols="12"
-          md="4"
+        <v-divider class="mb-3">
+          {{ t('certs.certificate') }}
+        </v-divider>
+        <div class="d-flex flex-wrap align-center ga-2 mb-3">
+          <span class="text-break">{{ domain }}, *.{{ domain }}</span>
+          <v-chip
+            size="small"
+            :color="status.color"
+            role="status"
+          >
+            {{ status.text }}
+          </v-chip>
+        </div>
+        <v-alert
+          v-if="item?.Failure"
+          type="warning"
+          variant="tonal"
+          class="mb-3"
         >
-          {{ item.Issuer }} · {{ t('certs.issued') }} {{ date(item.Issued) }}
-        </v-col>
-        <v-col
-          v-if="item.Expires"
-          cols="12"
-          md="4"
-        >
-          {{ t('nodeUI.expires') }} {{ date(item.Expires) }}
-        </v-col>
-        <v-col
-          cols="12"
-          md="4"
-        >
+          {{ t('certs.' + item.Failure) }}
+        </v-alert>
+        <template v-if="item?.Cert">
+          <dl class="certificate-details text-body-2">
+            <template v-if="item.Issuer">
+              <dt>{{ t('certs.issuer') }}</dt><dd>{{ item.Issuer }}</dd>
+            </template>
+            <template v-if="item.Issued">
+              <dt>{{ t('certs.issued') }}</dt><dd>{{ date(item.Issued) }}</dd>
+            </template>
+            <dt>{{ t('nodeUI.expires') }}</dt><dd>{{ date(item.Expires) }}</dd>
+            <template v-if="item.Expires > now">
+              <dt>{{ t('certs.remaining') }}</dt><dd>{{ remaining(item.Expires - now) }}</dd>
+            </template>
+          </dl>
           <v-switch
             :label="t('certs.auto')"
             :model-value="item.Auto"
@@ -148,73 +143,43 @@
             hide-details
             @update:model-value="run($event ? 'enable' : 'disable')"
           />
-          <small v-if="item.Auto && !item.Pending">{{ t('certs.next') }} {{ date(item.Next) }}</small>
-        </v-col>
-      </v-row>
-    </template>
-    <v-row v-if="item?.Cert">
-      <v-col
-        cols="12"
-        md="6"
-      >
-        <v-text-field
-          :label="t('setting.sslKey')"
-          :model-value="item.Key"
-          readonly
-          hide-details
-        />
-      </v-col>
-      <v-col
-        cols="12"
-        md="6"
-      >
-        <v-text-field
-          :label="t('setting.sslCert')"
-          :model-value="item.Cert"
-          readonly
-          hide-details
-        />
-      </v-col>
-    </v-row>
-    <v-row align="center">
-      <v-col cols="auto">
+          <p
+            v-if="item.Auto && !item.Pending && item.Next"
+            class="text-body-2"
+          >
+            {{ t('certs.next') }} {{ date(item.Next) }}
+          </p>
+        </template>
         <v-btn
+          class="mt-3"
           color="primary"
+          :loading="item?.Pending"
           :disabled="busy || item?.Pending || cooling || (!item?.Cert && needsIP && !ip)"
           @click="run(item?.Cert ? 'renew' : 'issue')"
         >
           {{ item?.Cert ? t('nodeUI.renew') : t('certs.issue') }}
         </v-btn>
-      </v-col>
-      <template v-if="item?.Cert">
-        <v-col
-          v-for="key in targets"
-          :key="key"
-          cols="auto"
+        <p
+          v-if="item?.Cert && cooling && !item.Pending"
+          class="mt-2 text-body-2"
         >
-          <v-checkbox
-            v-model="selected"
-            :value="key"
-            :label="t('setting.' + key)"
-            hide-details
-          />
-        </v-col>
-        <v-col cols="auto">
-          <v-btn
-            :disabled="!selected.length || item.Expires <= now || busy"
-            @click="apply"
-          >
-            {{ t('actions.apply') }}
-          </v-btn>
-        </v-col>
-      </template>
+          {{ t('certs.cooldown') }} {{ date(item.Attempt + 300) }}
+        </p>
+      </v-col>
+      <v-col
+        v-if="item?.Cert"
+        cols="12"
+        md="6"
+      >
+        <CertificateUsage
+          :item="item"
+          :settings="settings"
+          :saved="saved"
+          :disabled="busy || item.Pending || item.Expires <= now"
+          @apply="emit('apply', $event)"
+        />
+      </v-col>
     </v-row>
-    <p
-      v-if="item?.Cert"
-      class="mt-3 text-body-2"
-    >
-      {{ t('certs.hint') }}
-    </p>
   </template>
 </template>
 
@@ -224,11 +189,12 @@ import { useI18n } from 'vue-i18n'
 import Http from '@/plugins/httputil'
 import Nodes from '@/features/nodes/state/nodes'
 import NodeDNSProfile from '@/features/nodes/dialogs/NodeDNSProfile.vue'
-import { certificatePaths, type Certificate, type Target } from './paths'
+import CertificateUsage from './CertificateUsage.vue'
+import type { Certificate, Target } from './paths'
 
-const props = defineProps<{ settings: Record<string, string> }>()
+defineProps<{ saved: Record<string, string>; settings: Record<string, string> }>()
 const emit = defineEmits<{ apply: [Record<string, string>] }>()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const store = Nodes()
 const profiles = computed(() => store.resources.dnsprofiles)
 const profile = ref<number>()
@@ -238,7 +204,7 @@ const domain = computed(() => zones.value.find((x) => x.id === zone.value)?.name
 const rows = ref<Certificate[]>([])
 const item = computed(() => rows.value.find((x) => x.Domain === domain.value))
 const targets: Target[] = ['interface', 'sub']
-const selected = ref<Target[]>([])
+const loaded = ref(false)
 const prefix = reactive({ interface: '', sub: '' })
 const ip = ref('')
 const needsIP = computed(() => !!(prefix.interface || prefix.sub))
@@ -248,13 +214,21 @@ const problem = ref('')
 const busy = ref(false)
 const now = ref(Date.now() / 1000)
 const cooling = computed(() => !!item.value && item.value.Attempt + 300 > now.value)
-const date = (v: number) => new Date(v * 1000).toLocaleString()
+const language = computed(() => locale.value.replace(/^zh(Hans|Hant)$/, 'zh-$1'))
+const date = (v: number) => new Date(v * 1000).toLocaleString(language.value, { dateStyle: 'medium', timeStyle: 'short' })
+function remaining(seconds: number) {
+  const days = seconds >= 86400
+  return new Intl.NumberFormat(language.value, { style: 'unit', unit: days ? 'day' : 'hour', unitDisplay: 'long' })
+    .format(days ? Math.floor(seconds / 86400) : Math.ceil(seconds / 3600))
+}
 const status = computed(() => {
   const c = item.value
-  if (c?.Pending) return t(c.Cert ? 'certs.renewing' : 'certs.issuing')
-  if (!c?.Cert) return t('nodes.certificateStates.missing')
-  if (c.Expires <= now.value) return t('date.expired')
-  return t(c.Expires - now.value < 604800 ? 'certs.expiring' : 'certs.valid')
+  if (c?.Pending) return { color: 'info', text: t(c.Cert ? 'certs.renewing' : 'certs.issuing') }
+  if (!c?.Cert) return { color: 'default', text: t('nodes.certificateStates.missing') }
+  if (c.Expires <= now.value) return { color: 'error', text: t('date.expired') }
+  return c.Expires - now.value < 604800
+    ? { color: 'warning', text: t('certs.expiring') }
+    : { color: 'success', text: t('certs.valid') }
 })
 watch(profile, () => {
   zone.value = zones.value[0]?.id ?? ''
@@ -264,7 +238,6 @@ watch(domain, () => {
   prefix.interface = ''
   prefix.sub = ''
   ip.value = ''
-  selected.value = []
 })
 
 const endpoint = 'api/panel-certificates'
@@ -276,6 +249,7 @@ async function refresh() {
   clearTimeout(timer)
   const result = await Http.get<Certificate[]>(endpoint)
   if (stopped || ticket !== epoch) return
+  loaded.value = true
   failed.value = !result.success
   if (result.success) rows.value = result.obj ?? []
   now.value = Date.now() / 1000
@@ -322,14 +296,13 @@ async function run(action: string) {
     busy.value = false
   }
 }
-function apply() {
-  if (!item.value) return
-  const patch = certificatePaths(item.value, selected.value)
-  if (
-    Object.entries(patch).some(([k, v]) => props.settings[k] && props.settings[k] !== v) &&
-    !confirm(t('certs.replace'))
-  )
-    return
-  emit('apply', patch)
-}
 </script>
+
+<style scoped>
+.certificate-details {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 16px;
+  overflow-wrap: anywhere;
+}
+</style>
