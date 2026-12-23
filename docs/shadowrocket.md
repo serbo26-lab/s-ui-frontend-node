@@ -27,6 +27,10 @@ The **Chains** card below the rules editor appears when the backend supports `su
 3. Save settings. Check the client’s assignments and published WARP registrations. Each eligible registration can produce a separate VLESS entry that references its relay using `dialer-proxy`. The expected path goes through WARP-AWG to VLESS. Verify both hops independently after refreshing the server list.
 4. Saved dependencies remain visible if a target or profile becomes unavailable. You can keep an existing assignment while editing other targets. New and reassigned targets require an available destination and an eligible profile. Remove those assignments explicitly if appropriate and save before deleting the profile or target. Removing a dependency can make an otherwise eligible connection direct again. A client may retain a previous list after an unsuccessful or empty update. Revoke access on the server when required.
 
+**Check the selection before connecting.** After a refresh or a restart, open the group in Shadowrocket. The app can select the WARP-AWG relay (HOP) on its own and bypass the final VLESS server (EXIT). To use both, confirm that EXIT is selected. If it is missing, stop and check the assignment and registration. The editor leaves the choice of server to the user.
+
+The experimental export lists EXIT before its HOP. Renaming only the relay updates the forward reference in `dialer-proxy` while keeping the EXIT name stable. Check that the reference exactly matches the published HOP name. Order and naming cannot force a route. The user can still select HOP separately. If both hops are mandatory, restrict the relay's outbound access to the intended EXIT and enforce access at EXIT. Verify the request independently at both hops. A successful response from HOP alone can look like a working connection.
+
 If the saved list is malformed, the editor blocks changes to chains to preserve dependencies. Check for duplicate fields and ensure IDs are positive integers. Other settings and Clash assignments can still be saved separately.
 
 ## Give the client access

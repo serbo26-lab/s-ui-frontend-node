@@ -15,8 +15,12 @@
       variant="tonal"
       density="compact"
       type="warning"
-      :text="$t('warp.srWarning')"
-    />
+    >
+      <p class="font-weight-medium mb-2">
+        {{ $t('warp.srSelection') }}
+      </p>
+      <p>{{ $t('warp.srWarning') }}</p>
+    </v-alert>
     <v-alert
       v-if="!rows"
       type="error"

@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
-import { i18n } from '@/locales'
+import { i18n, languages } from '@/locales'
 import HttpUtils from '@/plugins/httputil'
 import AssignmentSelect from '@/components/AssignmentSelect.vue'
 import ShadowrocketChains from './ShadowrocketChains.vue'
@@ -55,7 +55,7 @@ async function open(modelValue = '[]', failure = false) {
       plugins: [i18n],
       directives: { tooltip: {} },
       stubs: {
-        VCard: container, VRow: container, VCol: container, VAlert: true, VProgressLinear: true,
+        VCard: container, VRow: container, VCol: container, VAlert: container, VProgressLinear: true,
         VBtn: { template: '<button><slot /></button>' },
         VSelect: { template: '<div><slot name="append" /></div>' }, VIcon: { template: '<button />' },
       },
@@ -69,6 +69,27 @@ async function open(modelValue = '[]', failure = false) {
 }
 
 afterEach(() => vi.restoreAllMocks())
+
+it.each(languages.map(lang => lang.value))('warns about hop-only selection in %s without changing assignments', async locale => {
+  const initial = i18n.global.locale.value
+  const { wrapper, field, event } = await open('[{"profile_id":1,"inbound_id":2}]')
+  try {
+    i18n.global.locale.value = locale
+    await flushPromises()
+    expect(i18n.global.te('warp.srSelection', locale)).toBe(true)
+    const warning = wrapper.get('[type="warning"]').text()
+    expect(warning).toContain(i18n.global.t('warp.srSelection'))
+    expect(warning).toContain(i18n.global.t('warp.srWarning'))
+    for (const term of ['Shadowrocket', 'HOP', 'EXIT', 'VLESS', 'WARP-AWG']) {
+      expect(warning).toContain(term)
+    }
+    expect(field('local-1').props('modelValue')).toEqual([2])
+    expect(event()).toBeUndefined()
+  } finally {
+    wrapper.unmount()
+    i18n.global.locale.value = initial
+  }
+})
 
 it('selects ten managed nodes and two local VLESS inbounds, reserving each target once', async () => {
   const { wrapper, field, event } = await open()
