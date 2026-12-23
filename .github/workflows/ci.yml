@@ -14,10 +14,13 @@ permissions:
 jobs:
   ci:
     name: lint, typecheck, test, build
-    runs-on: ubuntu-latest
+    # Playwright 1.59 ships Chromium Headless Shell for Ubuntu 24.04.
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -46,6 +49,21 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Check the built panel in Chromium
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]] &&
+            git diff --quiet HEAD^1 HEAD -- src public index.html package-lock.json package.json vite.config.mts .github/tests .github/workflows/ci.yml; then
+            exit 0
+          fi
+          python3 -m venv "$RUNNER_TEMP/browser"
+          source "$RUNNER_TEMP/browser/bin/activate"
+          python -m pip install --only-binary=:all: playwright==1.59.0
+          python -m playwright install --only-shell chromium
+          python .github/tests/browser.py
 
       - name: Record source revision
         env:
