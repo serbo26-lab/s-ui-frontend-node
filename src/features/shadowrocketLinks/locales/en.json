@@ -2,6 +2,7 @@
   "tab": "Shadowrocket Subscription",
   "enable": "Publish Shadowrocket links",
   "ip": "Public IP without a domain",
+  "invalidIP": "Enter a public IPv4 or IPv6 address or leave this field empty.",
   "hint": "Use the subscription URL for a reverse proxy. Otherwise the subscription domain or this IP, port and path apply.",
   "note": "Experimental YAML. Device support is unverified. Rules are shared by all eligible clients. Keep personal keys out of this template.",
   "install": "Installation page",

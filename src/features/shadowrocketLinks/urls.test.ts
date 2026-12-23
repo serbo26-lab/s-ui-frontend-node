@@ -19,6 +19,29 @@ describe('subscription preview', () => {
       subKeyFile: 'key', subCertFile: 'cert' })).toBe('https://sub.test:2345/list/')
     expect(previewBase({ ...defaults, subDomain: 'sub.test', subURI: 'https://proxy.test/edge' })).toBe('https://proxy.test/edge/')
   })
+  it.each([
+    'host.invalid', 'localhost', '192.0.2.1:99', '192.0.2.1/24', '192.0.002.1', '192.1', '0xc0000201',
+    '0.0.0.0', '127.1.2.3', '169.254.1.1', '224.0.0.1', '239.255.255.255', '255.255.255.255',
+    '10.0.0.7', '172.16.0.1', '172.31.255.255', '192.168.10.1', '100.64.0.1', '100.127.255.255',
+    '::', '[::1]', '0:0:0:0:0:0:0:1', 'fc00::1', 'FDFF::1', 'fe80::1', 'febf::1', 'ff02::1',
+    '::ffff:192.0.2.1', '0:0:0:0:0:FFFF:c000:201', '2001:db8::1%test', '[2001:0DB8::1]',
+  ])('does not preview %s as a public IP', (subShadowrocketIP) => {
+    expect(previewBase({ ...defaults, subShadowrocketIP })).toBe('')
+  })
+  it.each([
+    [' 192.0.2.1 ', '192.0.2.1'], ['2001:0DB8::2', '[2001:db8::2]'], ['[2001:db8::1]', '[2001:db8::1]'],
+    ['100.63.255.255', '100.63.255.255'], ['100.128.0.1', '100.128.0.1'],
+    ['172.15.255.255', '172.15.255.255'], ['172.32.0.1', '172.32.0.1'],
+  ])('accepts a valid direct subscription IP %s', (subShadowrocketIP, host) => {
+    expect(previewBase({ ...defaults, subShadowrocketIP })).toBe('http://' + host + ':2345/list/')
+  })
+  it('respects origin precedence and validates IPv6 used as the direct domain', () => {
+    const data = { ...defaults, subShadowrocketIP: '10.0.0.7' }
+    expect(previewBase({ ...data, subDomain: 'list.invalid' })).toBe('http://list.invalid:2345/list/')
+    expect(previewBase({ ...data, subURI: 'https://proxy.invalid/' })).toBe('https://proxy.invalid/')
+    expect(previewBase({ ...data, subDomain: 'fd00::7' })).toBe('')
+    expect(previewBase({ ...data, subDomain: '2001:db8::7' })).toBe('http://[2001:db8::7]:2345/list/')
+  })
   it.each(['file:///tmp', 'http://user@x.test', 'http://[::]', 'https://test:0', 'http://x.test/?test', 'https://x.test/#anchor'])('rejects %s', (subURI) => {
     expect(previewBase({ ...defaults, subURI })).toBe('')
   })

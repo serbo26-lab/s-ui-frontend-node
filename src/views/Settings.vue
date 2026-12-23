@@ -532,6 +532,7 @@
               <v-text-field
                 v-model="settings.subShadowrocketIP"
                 :label="$t('sr.ip')"
+                :error-messages="srInvalidIP ? $t('sr.invalidIP') : []"
                 :hint="$t('sr.hint')"
                 persistent-hint
                 dir="ltr"
@@ -558,7 +559,7 @@
 
 <script lang="ts" setup>
 import ShadowrocketEditor from '@/features/shadowrocket/ShadowrocketEditor.vue'
-import { previewBase } from '@/features/shadowrocketLinks/urls'
+import { previewBase, publicShadowrocketIP } from '@/features/shadowrocketLinks/urls'
 import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
 import { i18n } from '@/locales'
 import { Ref, computed, inject, onMounted, ref } from 'vue'
@@ -814,7 +815,13 @@ const subUpdates = computed({
 
 const importErrors = computed(() => settings.value.subImportApps === oldSettings.value.subImportApps
   ? [] : invalidApps(settings.value.subImportApps, importDefaults.value))
-const validSettings = computed(() => validTrafficAge.value && srValid.value && !importErrors.value.length)
+// The backend validates every submitted IP, even when a proxy URI takes
+// precedence. Leave unrelated settings editable on older installations.
+const srInvalidIP = computed(() => {
+  const ip = settings.value.subShadowrocketIP
+  return ip !== oldSettings.value.subShadowrocketIP && !!ip?.trim() && !publicShadowrocketIP(ip.trim())
+})
+const validSettings = computed(() => validTrafficAge.value && srValid.value && !srInvalidIP.value && !importErrors.value.length)
 const stateChange = computed(() => {
   return !FindDiff.deepCompare(settings.value,oldSettings.value)
 })

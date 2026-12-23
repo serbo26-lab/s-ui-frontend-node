@@ -1,3 +1,5 @@
+import { ipPrefix } from '@/plugins/ipPrefix'
+
 export type BaseSettings = {
   subURI: string
   subDomain: string
@@ -8,10 +10,35 @@ export type BaseSettings = {
   subKeyFile: string
 }
 
+// Mirror service.publicShadowrocketIP. Parse literals before URL can turn a
+// hostname, a short IPv4 form or an octal octet into a plausible origin.
+export function publicShadowrocketIP(value: string) {
+  const bracketed = value.startsWith('[') && value.endsWith(']')
+  const literal = bracketed ? value.slice(1, -1) : value
+  const ip = ipPrefix(literal + (literal.includes(':') ? '/128' : '/32'))
+  if (!ip || (bracketed && (ip.family !== 6 || ip.address !== literal))) return false
+
+  const { address } = ip
+  if (ip.family === 6) {
+    // Match the canonical form for IPv4-mapped addresses. Exclude
+    // multicast, unique-local and link-local prefixes by their first bits.
+    const first = Number.parseInt(address.split(':')[0] || '0', 16)
+    return address !== '::' && address !== '::1' && !/^::ffff:[\da-f]+:[\da-f]+$/.test(address) &&
+      (first & 0xff00) !== 0xff00 && (first & 0xfe00) !== 0xfc00 && (first & 0xffc0) !== 0xfe80
+  }
+  const [a, b] = address.split('.').map(Number)
+  return address !== '0.0.0.0' && address !== '255.255.255.255' &&
+    a !== 127 && a !== 10 && !(a >= 224 && a <= 239) &&
+    !(a === 169 && b === 254) && !(a === 192 && b === 168) &&
+    !(a === 172 && b >= 16 && b <= 31) && !(a === 100 && b >= 64 && b <= 127)
+}
+
 function directBase(data: BaseSettings) {
   // A partial TLS configuration is rejected by the server, never downgraded.
   if (!!data.subCertFile !== !!data.subKeyFile || !data.subPath.startsWith('/')) return ''
-  let host = data.subDomain.trim() || data.subShadowrocketIP.trim()
+  const domain = data.subDomain.trim()
+  let host = domain || data.subShadowrocketIP.trim()
+  if ((!domain || domain.includes(':')) && !publicShadowrocketIP(host)) return ''
   if (!host || /[\\/?#@]/.test(host) || !/^[1-9]\d{0,4}$/.test(data.subPort)) return ''
   if (host.includes(':') && !host.startsWith('[')) host = '[' + host + ']'
   const scheme = data.subCertFile ? 'https' : 'http'

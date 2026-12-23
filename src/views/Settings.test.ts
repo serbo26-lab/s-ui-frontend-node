@@ -151,6 +151,45 @@ const subscriptions = {
   subShadowrocket: 'true', subShadowrocketIP: '', subShadowrocketConf: '[Rule]\nFINAL,DIRECT\n',
 }
 
+it.each(['', subscriptions.subURI])('guards edited IPs even if the subscription URI is %s', async subURI => {
+  const snapshot = { ...initial, obj: { ...subscriptions, subURI } }
+  vi.spyOn(HttpUtils, 'get').mockResolvedValue(editor(snapshot, '-before'))
+  const post = vi.spyOn(HttpUtils, 'post').mockResolvedValue({ success: false, msg: 'error', obj: null })
+  const { wrapper, action } = await form()
+  const field = wrapper.findAllComponents({ name: 'VTextField' }).find(input => input.props('label') === i18n.global.t('sr.ip'))!
+  const preview = () => wrapper.getComponent({ name: 'ShadowrocketEditor' }).props('updateURL')
+  field.vm.$emit('update:modelValue', '10.0.0.7')
+  await wrapper.vm.$nextTick()
+  expect(preview()).toBe((subURI || 'https://subscription.invalid/') + '{client-token}/shadowrocket.conf')
+  expect(action().props('disabled')).toBe(true)
+  expect(field.props('errorMessages')).toBe(i18n.global.t('sr.invalidIP'))
+  await action().trigger('click')
+  expect(post).not.toHaveBeenCalled()
+  field.vm.$emit('update:modelValue', '192.0.2.1')
+  await wrapper.vm.$nextTick()
+  expect(preview()).toBe((subURI || 'http://192.0.2.1:2096/private/') + '{client-token}/shadowrocket.conf')
+  expect(action().props('disabled')).toBe(false)
+  await action().trigger('click')
+  expect(post).toHaveBeenCalledWith('api/save', expect.objectContaining({ data: JSON.stringify({ subShadowrocketIP: '192.0.2.1' }) }))
+  wrapper.unmount()
+})
+
+it('allows clearing a legacy IP and saving unrelated settings without resending it', async () => {
+  const snapshot = { ...initial, obj: { ...subscriptions, subShadowrocketIP: 'host.invalid' } }
+  vi.spyOn(HttpUtils, 'get').mockResolvedValue(editor(snapshot, '-before'))
+  const post = vi.spyOn(HttpUtils, 'post').mockResolvedValue({ success: false, msg: 'error', obj: null })
+  const { wrapper, submit, action } = await form()
+  await submit('localhost')
+  expect(post).toHaveBeenCalledWith('api/save', expect.objectContaining({ data: JSON.stringify({ webListen: 'localhost' }) }))
+  const field = wrapper.findAllComponents({ name: 'VTextField' }).find(input => input.props('label') === i18n.global.t('sr.ip'))!
+  field.vm.$emit('update:modelValue', '')
+  await wrapper.vm.$nextTick()
+  expect(action().props('disabled')).toBe(false)
+  await action().trigger('click')
+  expect(post).toHaveBeenLastCalledWith('api/save', expect.objectContaining({ data: JSON.stringify({ webListen: 'localhost', subShadowrocketIP: '' }) }))
+  wrapper.unmount()
+})
+
 it('guards only the edited Shadowrocket template and keeps it until an explicit conflict reload', async () => {
   const snapshot = { ...initial, obj: subscriptions }
   const changed = '\uFEFF[Rule]\r\n# тест + &\r\nFINAL,PROXY\r\n'

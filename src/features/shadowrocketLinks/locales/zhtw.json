@@ -2,6 +2,7 @@
   "tab": "Shadowrocket 訂閱",
   "enable": "發佈 Shadowrocket 連結",
   "ip": "無網域時的公用 IP",
+  "invalidIP": "請輸入公用 IPv4 或 IPv6 位址，或將此欄位留空。",
   "hint": "反向代理請設定訂閱網址，否則使用訂閱網域或此 IP、連接埠及路徑。",
   "note": "實驗性 YAML，尚未在裝置上驗證。所有已授權用戶均可查看規則，請勿填入私人金鑰。",
   "install": "安裝頁",

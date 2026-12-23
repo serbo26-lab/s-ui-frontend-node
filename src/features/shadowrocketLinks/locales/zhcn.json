@@ -2,6 +2,7 @@
   "tab": "Shadowrocket 订阅",
   "enable": "发布 Shadowrocket 链接",
   "ip": "无域名时的公网 IP",
+  "invalidIP": "请输入公网 IPv4 或 IPv6 地址，或将此字段留空。",
   "hint": "反向代理请设置订阅地址，否则使用订阅域名或此 IP、端口和路径。",
   "note": "实验性 YAML，尚未在设备上验证。所有授权客户均可查看规则，切勿填写个人密钥。",
   "install": "安装页",

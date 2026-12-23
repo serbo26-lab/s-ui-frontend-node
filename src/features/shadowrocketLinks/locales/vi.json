@@ -2,6 +2,7 @@
   "tab": "Đăng ký Shadowrocket",
   "enable": "Xuất bản liên kết Shadowrocket",
   "ip": "IP công cộng khi không có tên miền",
+  "invalidIP": "Nhập địa chỉ IPv4 hoặc IPv6 công cộng hoặc để trống trường này.",
   "hint": "Dùng URL đăng ký cho proxy ngược. Nếu không sẽ dùng tên miền hoặc IP này, cổng và đường dẫn.",
   "note": "YAML thử nghiệm, chưa kiểm tra trên thiết bị. Mọi khách hợp lệ đều thấy quy tắc. Không nhập khóa cá nhân.",
   "install": "Trang cài đặt",
