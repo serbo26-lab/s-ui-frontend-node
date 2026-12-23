@@ -551,6 +551,11 @@
             :update-u-r-l="(srBase || 'https://subscription.invalid/') + '{client-token}/shadowrocket.conf'"
             @validity="srValid = $event"
           />
+          <ShadowrocketChains
+            v-if="ready && typeof settings.subShadowrocketChains === 'string'"
+            v-model="settings.subShadowrocketChains"
+            :disabled="loading || stale"
+          />
         </v-window-item>
       </v-window>
     </v-card-text>
@@ -558,6 +563,7 @@
 </template>
 
 <script lang="ts" setup>
+import ShadowrocketChains from '@/features/warp/ShadowrocketChains.vue'
 import ShadowrocketEditor from '@/features/shadowrocket/ShadowrocketEditor.vue'
 import { previewBase, publicShadowrocketIP, trimSubscriptionIP } from '@/features/shadowrocketLinks/urls'
 import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
@@ -614,6 +620,7 @@ const settings = ref({
   subClashExt: "",
   subShadowrocket: "false",
   subShadowrocketConf: "",
+  subShadowrocketChains: "[]",
   subShadowrocketIP: "",
   warpChains: "[]",
   subClashNoDefGrp: "false",

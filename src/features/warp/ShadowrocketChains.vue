@@ -1,0 +1,140 @@
+<template>
+  <v-card
+    variant="outlined"
+    class="pa-4 mt-4"
+    data-testid="sr-chains"
+  >
+    <h3 class="text-subtitle-1 font-weight-medium">
+      {{ $t('warp.chains') }} · <bdi dir="ltr">Shadowrocket → WARP-AWG → VLESS</bdi>
+    </h3>
+    <p class="text-body-2 mb-3">
+      {{ $t('warp.srHint') }}
+    </p>
+    <v-alert
+      class="mb-3"
+      variant="tonal"
+      density="compact"
+      type="warning"
+      :text="$t('warp.srWarning')"
+    />
+    <v-alert
+      v-if="!rows"
+      type="error"
+      :text="$t('warp.errors.shadowrocket_chain_invalid')"
+    />
+    <v-progress-linear
+      v-else-if="busy"
+      indeterminate
+      :aria-label="$t('warp.chains')"
+    />
+    <v-btn
+      v-else-if="loadError"
+      :disabled="disabled"
+      @click="load(); loadTargets()"
+    >
+      {{ $t('nodes.retry') }}
+    </v-btn>
+    <template v-else>
+      <p
+        v-if="!groups.length || (!lists.node_id.length && !lists.inbound_id.length)"
+        class="text-body-2"
+      >
+        {{ $t('warp.srNeeds') }}
+      </p>
+      <v-row
+        v-for="group in groups"
+        :key="group.id"
+        :data-testid="'sr-chains-profile-' + group.id"
+        class="mt-1"
+        align="center"
+      >
+        <v-col
+          cols="12"
+          md="4"
+          class="text-break"
+        >
+          <bdi>{{ group.tag }}</bdi>
+          <div
+            v-if="group.inbound_id.stale || group.node_id.stale"
+            class="text-caption"
+          >
+            {{ $t('warp.srStale') }}
+          </div>
+        </v-col>
+        <v-col
+          v-for="field in fields"
+          :key="field.key"
+          cols="12"
+          md="4"
+        >
+          <AssignmentSelect
+            :data-testid="'sr-chains-' + field.name + '-' + group.id"
+            :model-value="group[field.key].selected"
+            :items="group[field.key].choices"
+            :label="$t(field.label)"
+            :disabled="disabled || !group[field.key].choices.length"
+            closable-chips
+            @update:model-value="update(group.id, field.key, $event)"
+          />
+        </v-col>
+      </v-row>
+    </template>
+  </v-card>
+</template>
+
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import AssignmentSelect from '@/components/AssignmentSelect.vue'
+import Nodes from '@/features/nodes/state/nodes'
+import HttpUtils from '@/plugins/httputil'
+import type { Inbound } from '@/types/inbounds'
+import { useProfiles } from './api'
+import { chainGroups, changeTarget, readChains, targetLists } from './shadowrocketChains'
+
+const draft = defineModel<string>({ required: true })
+const props = defineProps<{ disabled?: boolean }>()
+const { t } = useI18n()
+const store = Nodes()
+const { profiles, failed, loading, load } = useProfiles()
+const local = ref<Inbound[]>([])
+const fetching = ref(false)
+const unavailable = ref(false)
+const busy = computed(() => loading.value || store.loading || fetching.value)
+const loadError = computed(() => failed.value || store.failed || !store.loaded || unavailable.value)
+const fields = [
+  { key: 'inbound_id', name: 'local', label: 'client.inboundTags' },
+  { key: 'node_id', name: 'nodes', label: 'nodes.title' },
+] as const
+const rows = computed(() => readChains(draft.value))
+const lists = computed(() => targetLists(local.value, store.nodes, store.inbounds))
+const groups = computed(() => chainGroups(rows.value ?? [], profiles.value, lists.value, t('warp.srUnavailable')))
+
+function update(profile: number, kind: typeof fields[number]['key'], ids: number[]) {
+  if (props.disabled || busy.value || loadError.value || !rows.value) return
+  const group = groups.value.find(g => g.id === profile)
+  if (!group) return
+  const next = changeTarget(rows.value, group, kind, ids)
+  if (next) draft.value = JSON.stringify(next)
+}
+
+async function loadTargets() {
+  fetching.value = true
+  try {
+    // A failed request must not be presented as a list of removed targets.
+    const [msg] = await Promise.all([
+      HttpUtils.get<{ inbounds: Inbound[] | null }>('api/inbounds', {}, { timeout: 30_000 }),
+      store.load(),
+    ])
+    const list = msg.obj?.inbounds
+    unavailable.value = !msg.success || (list !== null && !Array.isArray(list))
+    if (!unavailable.value) local.value = list ?? []
+  } catch {
+    unavailable.value = true
+  } finally {
+    fetching.value = false
+  }
+}
+
+onMounted(loadTargets)
+</script>

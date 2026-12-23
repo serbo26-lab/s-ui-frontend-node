@@ -131,10 +131,15 @@ watch(() => props.clientId, async (id, _, invalidate) => {
   }
 }, { immediate: true })
 
+function chainMessage(detail: string) {
+  return ['hop', 'hop_udp', 'awg', 'unavailable'].includes(detail) ? 'chainRelay' : 'chainTarget'
+}
+
 function describe(issue: string) {
   const [origin, reason] = issue.split(':')
   const [key, detail] = reason.split('.')
-  const label = te('sr.' + key) ? t('sr.' + key) : t('sr.invalid') + ' · ' + key
+  const message = key === 'chain' && detail ? chainMessage(detail) : key
+  const label = te('sr.' + message) ? t('sr.' + message) : t('sr.invalid') + ' · ' + key
   const [scope, id] = origin.split('.')
   const source = scope === 'warp' ? 'WARP' : t('sr.' + scope)
   return [source, id, label, detail].filter(Boolean).join(' · ')

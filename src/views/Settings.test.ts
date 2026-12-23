@@ -222,6 +222,30 @@ it('allows clearing a legacy IP and saving unrelated settings without resending 
   wrapper.unmount()
 })
 
+it('saves only Shadowrocket assignments and their stamp, independently of Clash and rules', async () => {
+  const clash = '[{"profile_id":4,"node_id":1}]'
+  const changed = '[{"profile_id":2,"node_id":1}]'
+  const obj = { ...subscriptions, warpChains: clash, subShadowrocketChains: '[]' }
+  const next = { ...obj, subShadowrocketChains: changed }
+  vi.spyOn(HttpUtils, 'get').mockResolvedValue(editor({ ...initial, obj }, '-before'))
+  const post = vi.spyOn(HttpUtils, 'post').mockResolvedValue(editor({ ...initial, obj: next }, '-after'))
+  const { wrapper, action } = await form()
+  const chains = () => wrapper.getComponent({ name: 'ShadowrocketChains' })
+  expect(chains().props('modelValue')).toBe('[]')
+  chains().vm.$emit('update:modelValue', changed)
+  await wrapper.vm.$nextTick()
+  expect(wrapper.getComponent({ name: 'ClashVisualDialog' }).props('chains')).toBe(clash)
+  await action().trigger('click')
+  await flushPromises()
+  expect(post).toHaveBeenCalledWith('api/save', {
+    object: 'settings', action: 'set', data: JSON.stringify({ subShadowrocketChains: changed }),
+    settingsBase: JSON.stringify({ subShadowrocketChains: 'subShadowrocketChains-before' }),
+  })
+  expect(chains().props('modelValue')).toBe(changed)
+  expect(action().props('disabled')).toBe(true)
+  wrapper.unmount()
+})
+
 it('guards only the edited Shadowrocket template and keeps it until an explicit conflict reload', async () => {
   const snapshot = { ...initial, obj: subscriptions }
   const changed = '\uFEFF[Rule]\r\n# тест + &\r\nFINAL,PROXY\r\n'
@@ -231,6 +255,7 @@ it('guards only the edited Shadowrocket template and keeps it until an explicit 
   const post = vi.spyOn(HttpUtils, 'post').mockResolvedValue({ success: false, msg: 'settings_conflict', obj: null })
   const { wrapper, action } = await form()
   const conf = () => wrapper.getComponent({ name: 'ShadowrocketEditor' })
+  expect(wrapper.findComponent({ name: 'ShadowrocketChains' }).exists()).toBe(false)
   expect(conf().props('updateURL')).toBe('https://list.invalid/client/{client-token}/shadowrocket.conf')
   conf().vm.$emit('update:modelValue', changed)
   await wrapper.vm.$nextTick()

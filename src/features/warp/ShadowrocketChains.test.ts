@@ -1,0 +1,141 @@
+import { afterEach, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { i18n } from '@/locales'
+import HttpUtils from '@/plugins/httputil'
+import AssignmentSelect from '@/components/AssignmentSelect.vue'
+import ShadowrocketChains from './ShadowrocketChains.vue'
+import { readChains } from './shadowrocketChains'
+
+vi.mock('./api', async () => {
+  const { ref } = await import('vue')
+  return {
+    useProfiles: () => ({
+      profiles: ref([
+        { id: 1, tag: 'Main', options: { noise: true, udp: true } },
+        { id: 2, tag: 'Other', options: { extensions: true, disable_cookies: true, udp: true } },
+        { id: 3, tag: 'No UDP', options: { initial: true, udp: false } },
+        { id: 4, tag: 'No AWG', options: { extensions: true, udp: true } },
+      ]),
+      loading: ref(false), failed: ref(false), load: vi.fn(),
+    }),
+  }
+})
+vi.mock('@/features/nodes/state/nodes', () => ({
+  default: () => ({
+    nodes: Array.from({ length: 14 }, (_, i) => ({
+      name: 'Node ' + (i + 1), id: i + 1, assignment_mode: 'node',
+      agent_protocol: i === 13 ? 1 : 2, template_target_version: 1, enable: i !== 10,
+    })),
+    inbounds: [
+      ...Array.from({ length: 14 }, (_, i) => ({
+        node_id: i + 1, type: 'vless', enable: i !== 11, retired: i === 12,
+      })),
+      { node_id: 1, type: 'trojan', enable: true },
+      { node_id: 2, type: 'vless', enable: true },
+    ],
+    loaded: true, load: vi.fn(),
+  }),
+}))
+
+const local = { success: true, msg: '', obj: { inbounds: [
+  { id: 1, type: 'vless', tag: 'Local 1' },
+  { id: 2, type: 'vless', tag: 'Local 2', enable: true },
+  { id: 3, type: 'vless', tag: 'Disabled', enable: false },
+  { id: 4, type: 'vmess', tag: 'Wrong type', enable: true },
+] } }
+const container = { template: '<div><slot /></div>' }
+
+async function open(modelValue = '[]', failure = false) {
+  const get = vi.spyOn(HttpUtils, 'get')
+  if (failure) get.mockResolvedValueOnce({ success: false, obj: null, msg: 'error' })
+  get.mockResolvedValue(local)
+  const wrapper = mount(ShadowrocketChains, {
+    props: { modelValue },
+    global: {
+      plugins: [i18n],
+      directives: { tooltip: {} },
+      stubs: {
+        VCard: container, VRow: container, VCol: container, VAlert: true, VProgressLinear: true,
+        VBtn: { template: '<button><slot /></button>' },
+        VSelect: { template: '<div><slot name="append" /></div>' }, VIcon: { template: '<button />' },
+      },
+    },
+  })
+  await flushPromises()
+  const field = (name: string) => wrapper.findAllComponents(AssignmentSelect)
+    .find(w => w.attributes('data-testid') === 'sr-chains-' + name)!
+  const event = () => wrapper.emitted<string[]>('update:modelValue')?.at(-1)?.[0]
+  return { wrapper, field, event }
+}
+
+afterEach(() => vi.restoreAllMocks())
+
+it('selects ten managed nodes and two local VLESS inbounds, reserving each target once', async () => {
+  const { wrapper, field, event } = await open()
+  expect(wrapper.findAllComponents(AssignmentSelect)).toHaveLength(4)
+  expect(field('nodes-1').props('items')).toHaveLength(10)
+  expect(field('local-1').props('items')).toHaveLength(2)
+  await field('nodes-1').get('button').trigger('click')
+  await wrapper.setProps({ modelValue: event() })
+  expect(field('nodes-2').props('disabled')).toBe(true)
+  expect(field('local-2').props('disabled')).toBe(false)
+  await field('local-1').get('button').trigger('keydown.enter')
+  await wrapper.setProps({ modelValue: event() })
+  const rows = JSON.parse(event()!)
+  expect(rows).toEqual([
+    { profile_id: 1, inbound_id: 1 }, { profile_id: 1, inbound_id: 2 },
+    ...Array.from({ length: 10 }, (_, n) => ({ profile_id: 1, node_id: n + 1 })),
+  ])
+  field('nodes-2').vm.$emit('update:modelValue', [1])
+  field('local-2').vm.$emit('update:modelValue', [2])
+  field('nodes-1').vm.$emit('update:modelValue', [11])
+  expect(wrapper.emitted('update:modelValue')).toHaveLength(2)
+  field('nodes-1').vm.$emit('update:modelValue', [1, 1])
+  await wrapper.setProps({ modelValue: event() })
+  expect(JSON.parse(event()!)).toEqual(rows.slice(0, 3))
+  expect(field('nodes-2').props('items')).toHaveLength(9)
+  wrapper.unmount()
+})
+
+it('preserves stale selections until removal, without allowing new ones on a missing profile', async () => {
+  const missing = { profile_id: 30, node_id: 1 }
+  const orphan = { profile_id: 1, inbound_id: 8 }
+  const { wrapper, field, event } = await open(JSON.stringify([missing, orphan]))
+  expect(event()).toBeUndefined()
+  expect(field('nodes-1').props('items')).toHaveLength(9)
+  expect(field('nodes-30').props('items')).toHaveLength(1)
+  expect(field('local-30').props('disabled')).toBe(true)
+  field('nodes-30').vm.$emit('update:modelValue', [2])
+  expect(event()).toBeUndefined()
+  await field('local-1').get('button').trigger('click')
+  expect(JSON.parse(event()!)).toContainEqual(orphan)
+  await wrapper.setProps({ modelValue: event() })
+  field('nodes-30').vm.$emit('update:modelValue', [])
+  await wrapper.setProps({ modelValue: event() })
+  expect(field('nodes-1').props('items')).toHaveLength(10)
+  field('local-1').vm.$emit('update:modelValue', [])
+  expect(event()).toBe('[]')
+  wrapper.unmount()
+})
+
+it('keeps the original assignments after a failed read and allows a retry', async () => {
+  const { wrapper, field, event } = await open('[{"profile_id":1,"inbound_id":2}]', true)
+  expect(wrapper.findComponent(AssignmentSelect).exists()).toBe(false)
+  await wrapper.get('button').trigger('click')
+  await flushPromises()
+  expect(field('local-1').props('modelValue')).toEqual([2])
+  await wrapper.setProps({ disabled: true })
+  field('local-1').vm.$emit('update:modelValue', [])
+  expect(event()).toBeUndefined()
+  wrapper.unmount()
+})
+
+it.each([
+  '{', 'null', '[null]', '[{"profile_id":0,"inbound_id":7}]',
+  '[{"profile_id":1,"inbound_id":1,"node_id":1}]',
+  '[{"profile_id":1,"node_id":7},{"profile_id":2,"node_id":7}]',
+  '[{"profile_id":1,"node_id":7},{"profile_id":1,"node_id":7}]',
+  '[{"profile_id":1,"node_id":7,"extra":false}]',
+])('rejects invalid chain drafts without inventing an empty replacement: %s', value => {
+  expect(readChains(value)).toBeUndefined()
+})

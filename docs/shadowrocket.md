@@ -18,6 +18,15 @@ Shadowrocket publishing is off by default. It requires a matching backend. The p
 6. Review any `update-url` in `[General]`. Delivery substitutes the recipient's rules address for that value alone. Remove the directive to omit it. The original source is retained in the draft and file export. External references elsewhere remain visible to recipients.
 7. Use undo/redo as needed. Cancel discards dialog changes. **Apply** copies the draft into Settings. **Save** persists the settings. Reopen to check the stored source. On a conflict, export your draft, reload the current settings and reconcile the edits.
 
+## Assign a WARP-AWG relay to VLESS
+
+The **Chains** card below the rules editor appears when the backend supports `subShadowrocketChains`. These settings affect the Shadowrocket server list. The shared `.conf` and Clash assignments remain independent. Initially, the list of assignments is empty.
+
+1. Choose a WARP profile with AmneziaWG and UDP enabled. Select one or more local VLESS inbounds, managed nodes with an active VLESS inbound, or both. The **All** control selects the available targets in that field. Each target can belong to just one profile. To move it, clear its previous selection first.
+2. Review the impact before saving. Assigning a node covers **every inbound on that node**. Currently, only VLESS over WebSocket without TLS or a mandatory UDP requirement is eligible for publication through the relay. The other connections on a selected node are omitted. The panel omits the dependent connection when no usable relay is available. It does not publish a direct copy of the selected target.
+3. Save settings. Check the client’s assignments and published WARP registrations. Each eligible registration can produce a separate VLESS entry that references its relay using `dialer-proxy`. The client connects to WARP-AWG first and then to VLESS. Verify the actual path after refreshing the server list.
+4. Saved dependencies remain visible if a target or profile becomes unavailable. Remove those assignments explicitly if appropriate and save before deleting the profile or target. Removing a dependency can make an otherwise eligible connection direct again. A client may retain a previous list after an unsuccessful or empty update. Revoke access on the server when required.
+
 ## Give the client access
 
 Open the saved client's **Shadowrocket** tab in the editor or QR dialog. Check the eligible count and omissions. Remote subscription sources are deferred until download. Each QR contains the same URL as its copy button. If copying is blocked or a QR is too large, select the URL field and copy manually.
@@ -30,6 +39,6 @@ When available, send the personal installation page through a private channel. A
 2. Confirm you checked the list. Choose **Add configuration** or copy the rules URL into the remote configuration importer. Inspect the active configuration and global routing before selecting the new file. No action on the page initiates a VPN switch or verifies success.
 3. Refresh the two objects separately. After an assignment change only the server list should change. After a rule edit refresh the remote configuration at the same address. Check the other object, the selected server and global routing after each step.
 
-If rules are missing, save a non-empty template. For an access error check publishing, client status, quota, expiration, URL, certificate and proxy path. A rename requires new links. Check the device's network and DNS if refresh fails with the selected proxy. The panel adds no bypass routes. No automatic WARP chains are generated. Unsupported options are reported in the client tab. AWG field retention and actual routing require device tests.
+If rules are missing, save a non-empty template. For an access error check publishing, client status, quota, expiration, URL, certificate and proxy path. A rename requires new links. Check the device's network and DNS if refresh fails with the selected proxy. The panel adds no bypass routes. Unsupported options are reported in the client tab. AWG field retention and actual routing require device tests.
 
 See also [other subscription formats](subscriptions.md).

@@ -130,6 +130,16 @@ describe('client links', () => {
       expect(input.element.readOnly).toBe(true)
     }
   })
+  it('distinguishes a missing relay and unsupported target from independent Clash assignments', async () => {
+    get.mockResolvedValueOnce({ success: true, obj: {
+      servers: 'https://example.invalid/list', count: 0, issues: ['local.2:chain.unavailable', 'node.9:chain.tls'],
+    } })
+    const wrapper = mountLinks()
+    await flushPromises()
+    expect(wrapper.text()).toContain(shadowrocketMessages.en.chainRelay)
+    expect(wrapper.text()).toContain(shadowrocketMessages.en.chainTarget)
+    expect(wrapper.text()).not.toContain(shadowrocketMessages.en.chain)
+  })
   it('keeps copying available for long URLs and explains omissions', async () => {
     get.mockResolvedValueOnce({ success: true, obj: {
       servers: 'https://example.invalid/' + 'a'.repeat(2300), count: 1, issues: ['warp:chain'],
