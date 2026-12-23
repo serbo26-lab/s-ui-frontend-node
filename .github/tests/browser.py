@@ -112,15 +112,21 @@ def dialogs(page):
     for action in ("Add Bulk", "Edit Bulk"):
         page.get_by_role("button", name="Tools").first.click()
         page.get_by_text(action, exact=True).first.click()
-        expect(dialog).to_contain_text(action)
-        if action == "Add Bulk":
-            expect(dialog).to_contain_text("WARP-AWG")
-        else:
-            dialog.locator(".v-select").first.click()
-            page.get_by_text("Assign WARP profiles", exact=True).last.click()
-            expect(dialog).to_contain_text("WARP-AWG")
-        page.keyboard.press("Escape")
+        bulk = page.get_by_role("dialog").filter(has_text=action)
+        expect(bulk).to_be_visible()
+        if action == "Edit Bulk":
+            bulk.locator(".v-select").first.click()
+            page.get_by_role("option", name="Assign WARP profiles", exact=True).click()
+        expect(bulk).to_contain_text("WARP-AWG")
+        # Vuetify gives Escape to the topmost overlay until the menu finishes leaving.
+        expect(page.locator(".v-menu .v-overlay__content:visible")).to_have_count(0)
+        close = bulk.get_by_role("button", name="Close", exact=True)
+        close.focus()
+        expect(close).to_be_focused()
+        close.press("Escape")
+        expect(bulk, f"{action} stayed open after Escape").not_to_be_visible()
         expect(dialog).not_to_be_visible()
+
 
 
 def endpoints(page):
