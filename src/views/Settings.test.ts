@@ -165,12 +165,44 @@ it.each(['', subscriptions.subURI])('guards edited IPs even if the subscription 
   expect(field.props('errorMessages')).toBe(i18n.global.t('sr.invalidIP'))
   await action().trigger('click')
   expect(post).not.toHaveBeenCalled()
+  field.vm.$emit('update:modelValue', '\uFEFF192.0.2.1')
+  await wrapper.vm.$nextTick()
+  expect(preview()).toBe((subURI || 'https://subscription.invalid/') + '{client-token}/shadowrocket.conf')
+  expect(action().props('disabled')).toBe(true)
+  await action().trigger('click')
+  expect(post).not.toHaveBeenCalled()
+  const pasted = '\u0085192.0.2.1\u0085'
+  field.vm.$emit('update:modelValue', pasted)
+  await wrapper.vm.$nextTick()
+  expect(preview()).toBe((subURI || 'http://192.0.2.1:2096/private/') + '{client-token}/shadowrocket.conf')
+  expect(action().props('disabled')).toBe(false)
+  await action().trigger('click')
+  await flushPromises()
+  expect(post).toHaveBeenCalledWith('api/save', expect.objectContaining({
+    data: JSON.stringify({ subShadowrocketIP: pasted }),
+    settingsBase: JSON.stringify({ subShadowrocketIP: 'subShadowrocketIP-before' }),
+  }))
   field.vm.$emit('update:modelValue', '192.0.2.1')
   await wrapper.vm.$nextTick()
   expect(preview()).toBe((subURI || 'http://192.0.2.1:2096/private/') + '{client-token}/shadowrocket.conf')
   expect(action().props('disabled')).toBe(false)
   await action().trigger('click')
   expect(post).toHaveBeenCalledWith('api/save', expect.objectContaining({ data: JSON.stringify({ subShadowrocketIP: '192.0.2.1' }) }))
+  wrapper.unmount()
+})
+
+it('does not repair a saved empty port or block unrelated changes', async () => {
+  const snapshot = { ...initial, obj: { ...subscriptions, subURI: 'https://proxy.invalid:/' } }
+  vi.spyOn(HttpUtils, 'get').mockResolvedValue(editor(snapshot, '-before'))
+  const post = vi.spyOn(HttpUtils, 'post').mockResolvedValue({ success: false, msg: 'error', obj: null })
+  const { wrapper, submit } = await form()
+  expect(wrapper.getComponent({ name: 'ShadowrocketEditor' }).props('updateURL'))
+    .toBe('https://subscription.invalid/{client-token}/shadowrocket.conf')
+  await submit('localhost')
+  expect(post).toHaveBeenCalledWith('api/save', expect.objectContaining({
+    data: JSON.stringify({ webListen: 'localhost' }),
+    settingsBase: JSON.stringify({ webListen: 'webListen-before' }),
+  }))
   wrapper.unmount()
 })
 

@@ -10,6 +10,17 @@ export type BaseSettings = {
   subKeyFile: string
 }
 
+// Match strings.TrimSpace in SettingService.Save. JS trim also strips a BOM
+// and keeps U+0085, which would make the form disagree with the server.
+export function trimSubscriptionIP(value: string) {
+  const whitespace = /\p{White_Space}/u
+  let start = 0
+  let end = value.length
+  while (start < end && whitespace.test(value[start])) start++
+  while (end > start && whitespace.test(value[end - 1])) end--
+  return value.slice(start, end)
+}
+
 // Mirror service.publicShadowrocketIP. Parse literals before URL can turn a
 // hostname, a short IPv4 form or an octal octet into a plausible origin.
 export function publicShadowrocketIP(value: string) {
@@ -37,7 +48,7 @@ function directBase(data: BaseSettings) {
   // A partial TLS configuration is rejected by the server, never downgraded.
   if (!!data.subCertFile !== !!data.subKeyFile || !data.subPath.startsWith('/')) return ''
   const domain = data.subDomain.trim()
-  let host = domain || data.subShadowrocketIP.trim()
+  let host = domain || trimSubscriptionIP(data.subShadowrocketIP)
   if ((!domain || domain.includes(':')) && !publicShadowrocketIP(host)) return ''
   if (!host || /[\\/?#@]/.test(host) || !/^[1-9]\d{0,4}$/.test(data.subPort)) return ''
   if (host.includes(':') && !host.startsWith('[')) host = '[' + host + ']'
@@ -47,7 +58,10 @@ function directBase(data: BaseSettings) {
 
 export function previewBase(data: BaseSettings) {
   const raw = data.subURI.trim() || directBase(data)
-  if (!/^https?:\/\/[^/]/i.test(raw) || /[?#\\\s]|%(?![\da-f]{2})/i.test(raw)) return ''
+  // Check before URL silently removes an empty port. A colon inside an
+  // IPv6 literal or the path is valid.
+  const authority = /^https?:\/\/([^/]+)/i.exec(raw)?.[1]
+  if (!authority || authority.endsWith(':') || /[?#\\\s]|%(?![\da-f]{2})/i.test(raw)) return ''
   try {
     const url = new URL(raw)
     if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password ||

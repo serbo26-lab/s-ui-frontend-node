@@ -559,7 +559,7 @@
 
 <script lang="ts" setup>
 import ShadowrocketEditor from '@/features/shadowrocket/ShadowrocketEditor.vue'
-import { previewBase, publicShadowrocketIP } from '@/features/shadowrocketLinks/urls'
+import { previewBase, publicShadowrocketIP, trimSubscriptionIP } from '@/features/shadowrocketLinks/urls'
 import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
 import { i18n } from '@/locales'
 import { Ref, computed, inject, onMounted, ref } from 'vue'
@@ -819,7 +819,8 @@ const importErrors = computed(() => settings.value.subImportApps === oldSettings
 // precedence. Leave unrelated settings editable on older installations.
 const srInvalidIP = computed(() => {
   const ip = settings.value.subShadowrocketIP
-  return ip !== oldSettings.value.subShadowrocketIP && !!ip?.trim() && !publicShadowrocketIP(ip.trim())
+  const normalized = trimSubscriptionIP(ip ?? '')
+  return ip !== oldSettings.value.subShadowrocketIP && !!normalized && !publicShadowrocketIP(normalized)
 })
 const validSettings = computed(() => validTrafficAge.value && srValid.value && !srInvalidIP.value && !importErrors.value.length)
 const stateChange = computed(() => {

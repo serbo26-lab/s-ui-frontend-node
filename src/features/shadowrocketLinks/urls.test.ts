@@ -45,6 +45,27 @@ describe('subscription preview', () => {
   it.each(['file:///tmp', 'http://user@x.test', 'http://[::]', 'https://test:0', 'http://x.test/?test', 'https://x.test/#anchor'])('rejects %s', (subURI) => {
     expect(previewBase({ ...defaults, subURI })).toBe('')
   })
+  it.each([
+    'https://proxy.invalid:/', 'http://proxy.invalid:', 'https://192.0.2.1:/edge',
+    'http://[2001:db8::1]:/', 'https://[2001:db8::1]:/edge',
+  ])('does not normalize an empty port or use the fallback origin for %s', (subURI) => {
+    expect(previewBase({ ...defaults, subURI, subDomain: 'other.invalid' })).toBe('')
+  })
+  it.each([
+    ['https://proxy.invalid:443/edge', 'https://proxy.invalid/edge/'],
+    ['https://[2001:db8::1]:8443/a:/b', 'https://[2001:db8::1]:8443/a:/b/'],
+    ['http://proxy.invalid/edge:', 'http://proxy.invalid/edge:/'],
+  ])('keeps valid ports and colons in the path of %s', (subURI, expected) => {
+    expect(previewBase({ ...defaults, subURI })).toBe(expected)
+  })
+  it('uses the server whitespace rules on both sides of a pasted IP', () => {
+    const preview = (subShadowrocketIP: string) => previewBase({ ...defaults, subShadowrocketIP })
+    expect(preview('\u0085[2001:db8::1]\u0085 ')).toBe('http://[2001:db8::1]:2345/list/')
+    expect(preview('\u0085[2001:db8::1]\uFEFF ')).toBe('')
+    expect(preview('192.0.2.1\uFEFF')).toBe('')
+    expect(preview('192.0.\u00852.1')).toBe('')
+    expect(preview('\u0085')).toBe('')
+  })
   it('does not show a downgraded or repaired address when direct publication would fail', () => {
     const direct = { ...defaults, subDomain: 'list.invalid' }
     expect(previewBase({ ...direct, subKeyFile: 'key' })).toBe('')
