@@ -44,7 +44,7 @@ function endpoint(value: string) {
   if (!match || match[1].length > 254 || Number(match[2]) > 65535 || match[1] === '0.0.0.0') return false
   if (!match[1].startsWith('[')) return true
   try {
-    return new URL('http://' + match[1]).hostname !== '[::]'
+    return new URL('https://' + match[1]).hostname !== '[::]'
   } catch {
     return false
   }
@@ -74,13 +74,13 @@ export function readPolicy(raw: string): Policy | undefined {
   try {
     if (new TextEncoder().encode(raw).length > maxBytes) return
     const model: Policy = JSON.parse(raw)
-    if (!model || model.version !== 1 || typeof model.enabled !== 'boolean' || !Array.isArray(model.allow) ||
+    if (model?.version !== 1 || typeof model.enabled !== 'boolean' || !Array.isArray(model.allow) ||
       Object.keys(model).length !== 3 || !model.allow.every(validPermit)) return
     // JSON.parse collapses repeated keys and normalizes fractional numbers.
     // Count member separators outside quoted strings (including IPv6 addresses).
     const syntax = raw.replace(/"(?:[^"\\]|\\.)*"/gu, '')
     const members = model.allow.reduce((total, p) => total + Object.keys(p).length, 3)
-    if (syntax.split(':').length !== members + 1 || /[\d][.eE]/u.test(syntax)) return
+    if (syntax.split(':').length !== members + 1 || /\d[.eE]/u.test(syntax)) return
     if (new Set(model.allow.map(ruleId)).size !== model.allow.length) return
     return model
   } catch {

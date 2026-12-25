@@ -12,11 +12,16 @@ const filterReasons: Record<string, string> = {
 
 export function useLabels() {
   const { t, te } = useI18n()
+  function sourceLabel(kind: string) {
+    if (kind === 'warp') return 'WARP'
+    if (kind === 'sub') return t('srFilter.subscription')
+    if (['node', 'local', 'external'].includes(kind)) return t('sr.' + kind)
+    return ''
+  }
+
   function source(value: string) {
     const [kind, id, inbound] = value.split('.')
-    const label = kind === 'warp' ? 'WARP' : kind === 'sub' ? t('srFilter.subscription') :
-      ['node', 'local', 'external'].includes(kind) ? t('sr.' + kind) : ''
-    const parts = [label, id && '#' + id.slice(0, 10)]
+    const parts = [sourceLabel(kind), id && '#' + id.slice(0, 10)]
     if (kind === 'node' && inbound) parts.push(t('srFilter.inbound') + ' #' + inbound)
     return parts.filter(Boolean).join(' · ')
   }

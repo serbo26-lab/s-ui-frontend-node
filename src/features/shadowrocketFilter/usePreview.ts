@@ -4,6 +4,12 @@ import { readPreview, type Preview } from './policy'
 
 type Reply = Partial<Preview> & { problem?: string }
 
+function previewProblem(code: string) {
+  if (code === 'access') return 'sr.access'
+  if (code === 'filter') return 'srFilter.invalid'
+  return 'sr.unavailable'
+}
+
 export function usePreview(client: Ref<number | null>, model: Ref<string>, active: Ref<boolean>) {
   const preview = shallowRef<Preview>()
   const pending = ref(false)
@@ -32,8 +38,7 @@ export function usePreview(client: Ref<number | null>, model: Ref<string>, activ
       }, { timeout: 30_000, signal: controller.signal })
       if (request !== controller || !result.success || !result.obj) return
       if (result.obj.problem) {
-        problem.value = result.obj.problem === 'access' ? 'sr.access' :
-          result.obj.problem === 'filter' ? 'srFilter.invalid' : 'sr.unavailable'
+        problem.value = previewProblem(result.obj.problem)
       } else {
         preview.value = readPreview(result.obj)
       }
