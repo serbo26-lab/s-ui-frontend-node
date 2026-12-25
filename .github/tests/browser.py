@@ -20,7 +20,7 @@ ZONE = dict(id="fixture", name="zone.test")
 PROFILE = dict(id=1, name="Test zone", zones=[ZONE])
 
 
-def intercept(route):
+def intercept(route, layout=False):
     req = route.request
     if not req.url.startswith(BASE):
         return route.abort()
@@ -43,6 +43,33 @@ def intercept(route):
             "inbounds": dict(inbounds=[dict(id=1, tag="Local", users=[])]),
             "nodes": dict(nodes=[], nodetemplates=[], nodeinbounds=[]),
         }
+        if layout:
+            names = [f"Fixture {i}" + ("-" + "long-name-" * 8 if i % 2 == 0 else "") for i in range(1, 7)]
+            clients = [dict(CLIENT, id=i, name=name, desc="Long description " * i,
+                            group="fixture-group-" + "x" * i, createdAt=now, onlineAt=now,
+                            volume=107374182400, up=1024, down=2048)
+                       for i, name in enumerate(names, 1)]
+            nodes = [dict(id=i, name=name, enable=True, address="2001:db8:0:1:abcd:9876:1234:5678",
+                          linkaddress=f"node-{i}.example.test", template_id=0, desired_revision=1,
+                          applied_revision=1, last_seen=now, assignment_mode="node", agent_protocol=2,
+                          template_target_version=1, groups=[], warp_only_groups=[])
+                     for i, name in enumerate(names, 1)]
+            data.update({
+                "load": dict(config={}, clients=clients),
+                "clients": dict(clients=clients),
+                "nodes": dict(nodes=nodes, nodeinbounds=[], nodetemplates=[
+                    dict(id=i, name=name, config={}, version=1, schema_version=2,
+                         kind="inbound", scope="shared", protocol="vless")
+                    for i, name in enumerate(names, 1)]),
+                "status": dict(cpu=50, mem=dict(current=100, total=1000),
+                               dsk=dict(current=200, total=1000), swp=dict(current=0, total=0),
+                               net=dict(recv=1234, sent=2345, precv=0, psent=0),
+                               dio=dict(read=0, write=0),
+                               sys=dict(hostName="host-" + "x" * 60, cpuType="Fixture", cpuCount=128,
+                                        ipv4=["192.0.2.1"], ipv6=["2001:db8::1"], appVersion="1.7.0", bootTime=now),
+                               sbd=dict(running=False, maintenance=True,
+                                        stats=dict(Alloc=1024, NumGoroutine=10, Uptime=1000))),
+            })
         return route.fulfill(json=dict(success=True, msg="", obj=data.get(path[4:], {})))
     asset = (DIST / path).resolve() if path.startswith("assets/") else DIST / "index.html"
     if not asset.is_relative_to(DIST) or not asset.is_file():
@@ -141,20 +168,64 @@ def endpoints(page):
     cards = page.locator("main .v-card").filter(has_text="WARP-AWG").filter(
         has=page.locator(".v-card-title", has_text="Fixture"))
     expect(cards).to_have_count(4)
-    for width in (1280, 768, 390):
-        page.set_viewport_size(dict(width=width, height=850))
-        page.evaluate("document.fonts.ready")
-        page.evaluate("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-        boxes = [card.bounding_box() for card in cards.all()]
-        for i, a in enumerate(boxes):
-            assert a and a["width"] > 0 and a["x"] >= -1 and a["x"] + a["width"] <= width + 1
-            for b in boxes[:i]:
-                assert any(a[k]+a[d] <= b[k]+1 or b[k]+b[d] <= a[k]+1
-                           for k, d in (("x", "width"), ("y", "height"))), boxes
+    assert_separate_cards(page, cards, (1280, 768, 390))
     page.get_by_text("Add AWG", exact=True).click()
     dialog = page.locator(".v-dialog.v-overlay--active").last
     expect(dialog).to_contain_text("Persistent Keepalive")
     expect(dialog).to_contain_text("Preset")
+
+
+def assert_separate_cards(page, cards, widths):
+    page.mouse.move(0, 0)
+    for width in widths:
+        page.set_viewport_size(dict(width=width, height=850))
+        page.evaluate("document.fonts.ready")
+        page.evaluate("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        boxes = [card.bounding_box() for card in cards.all()]
+        assert boxes, f"No cards at {width}px"
+        for i, a in enumerate(boxes):
+            assert a and a["width"] > 0 and a["x"] >= -1 and a["x"] + a["width"] <= width + 1, (width, a)
+            for b in boxes[:i]:
+                assert any(a[k]+a[d] <= b[k]+1 or b[k]+b[d] <= a[k]+1
+                           for k, d in (("x", "width"), ("y", "height"))), (width, boxes)
+        # Tooltip leave transitions can retain their pre-resize position briefly.
+        page.wait_for_function("document.documentElement.scrollWidth <= innerWidth + 1", timeout=2000)
+
+
+def nodes_layout(browser):
+    page = browser.new_page(service_workers="block", reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.route("**/*", lambda route: intercept(route, layout=True) if route.request.method == "GET" else route.abort())
+    storage = {"s-ui-auth": "1", "theme": "nodes", "locale": "ru",
+               "reloadItems": "g-cpu,g-mem,g-dsk,g-swp,h-cpu,h-mem,h-net,hp-net,h-dio,i-sys,i-sbd"}
+    page.add_init_script(f"Object.assign(localStorage, {json.dumps(storage)})")
+    widths = (320, 390, 768, 959, 960, 1280, 1920)
+    page.goto(BASE)
+    cards = page.locator("main .nodes-dashboard-tiles>.v-col>.v-card")
+    expect(cards).to_have_count(11)
+    assert_separate_cards(page, cards, widths)
+    page.goto(BASE + "nodes")
+    cards = page.locator("main .nodes-node-field .nodes-node-card")
+    expect(cards).to_have_count(6)
+    assert_separate_cards(page, cards, widths)
+    page.get_by_role("tab", name="Шаблоны входящих").click()
+    cards = page.locator("main .nodes-node-collection .nodes-node-card")
+    expect(cards).to_have_count(6)
+    assert_separate_cards(page, cards, widths)
+    page.goto(BASE + "clients")
+    cards = page.locator("main .client-roster tbody>tr.v-data-table__tr")
+    expect(cards).to_have_count(6)
+    assert_separate_cards(page, cards, widths)
+    page.locator(".nodes-client-view button").nth(1).click()
+    expect(page.locator("main .client-rows tbody>tr.v-data-table__tr")).to_have_count(6)
+    page.locator(".nodes-client-view button").first.click()
+    expect(cards).to_have_count(6)
+    assert_separate_cards(page, cards, (320, 1280))
+    assert not errors, errors
+    page.close()
+    print("Nodes populated layout OK")
+
 
 
 def exercise(browser, theme, locale, labels):
@@ -188,4 +259,5 @@ if __name__ == "__main__":
         for theme in ("nodes", "light"):
             for locale, labels in messages.items():
                 exercise(chromium, theme, locale, labels)
+        nodes_layout(chromium)
         chromium.close()
