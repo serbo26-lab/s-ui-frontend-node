@@ -218,7 +218,10 @@
                 <v-expansion-panel-text class="pt-3">
                   <v-divider class="mb-3" />
                   <v-row align="center">
-                    <v-col cols="12" sm="7">
+                    <v-col
+                      cols="12"
+                      sm="7"
+                    >
                       <v-autocomplete
                         v-model="eventClientKey"
                         :items="eventClients"
@@ -228,7 +231,10 @@
                         hide-details
                       />
                     </v-col>
-                    <v-col cols="12" sm="5">
+                    <v-col
+                      cols="12"
+                      sm="5"
+                    >
                       <v-switch
                         v-model="confirmedOnly"
                         :label="$t('ipControl.confirmedOnly')"
@@ -259,7 +265,10 @@
                     </template>
                     <template #item.code="{ item }">
                       {{ $t('ipControl.events.' + item.code) }}
-                      <span v-if="item.checking" class="text-caption">({{ $t('ipControl.states.checking') }})</span>
+                      <span
+                        v-if="item.checking"
+                        class="text-caption"
+                      >({{ $t('ipControl.states.checking') }})</span>
                     </template>
                     <template #item.active_limit="{ item }">
                       {{ eventUsage(item) }}
