@@ -557,7 +557,7 @@ const settings = ref({
   subClashUdp: "false",
   globalReset: "",
   changesLog: "true",
-  changesAge: "0",
+  changesAge: "30",
 })
 
 // The panel settings, exactly as the block above spells them out.
@@ -727,7 +727,7 @@ const changesLog = computed({
 })
 
 const changesAge = computed({
-  get: () => { return settings.value.changesAge?.length>0 ? Number.parseInt(settings.value.changesAge, 10) : 0 },
+  get: () => { return settings.value.changesAge?.length>0 ? Number.parseInt(settings.value.changesAge, 10) : 30 },
   set: (v:number) => { settings.value.changesAge = v>0 ? Math.floor(v).toString() : "0" }
 })
 
