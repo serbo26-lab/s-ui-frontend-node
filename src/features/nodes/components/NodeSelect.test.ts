@@ -10,7 +10,7 @@ beforeEach(()=>setActivePinia(createPinia()))
 it('keeps inherited nodes selected without turning them into direct assignments', async () => {
  const store = Nodes()
  store.nodes = [
-  {id: 1, name: 'Group node', groups: ['alpha'], assignment_mode: 'node', agent_protocol: 2, template_target_version: 1},
+  {id: 1, name: 'Group node', groups: ['alpha'], warp_only_groups: ['alpha'], assignment_mode: 'node', agent_protocol: 2, template_target_version: 1},
   {id: 2, name: 'Direct node', groups: [], assignment_mode: 'node', agent_protocol: 2, template_target_version: 1},
   {id: 3, name: 'Other node', groups: ['beta'], assignment_mode: 'node', agent_protocol: 2, template_target_version: 1},
  ] as typeof store.nodes
@@ -20,11 +20,12 @@ it('keeps inherited nodes selected without turning them into direct assignments'
  }}})
  const select = wrapper.findComponent({name: 'VSelect'})
  expect(select.props('modelValue')).toEqual([1, 2])
- expect(select.props('items')[0]).toMatchObject({value: 1, props: {disabled: true}})
+ expect(select.props('items')[0]).toMatchObject({value: 1, title: 'Group node · WARP', props: {disabled: true}})
  select.vm.$emit('update:modelValue', [1, 2, 3])
  expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([[2, 3]])
  await wrapper.setProps({group: 'beta'})
  expect(select.props('modelValue')).toEqual([2, 3])
+ expect(select.props('items')[0]).toMatchObject({value: 1, title: 'Group node'})
  wrapper.unmount()
 })
 
