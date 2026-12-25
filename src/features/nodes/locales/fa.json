@@ -33,6 +33,7 @@
       "installing": "در حال نصب"
     },
     "groups": "گروه‌ها",
+    "warpOnlyGroups": "گروه‌ها فقط از طریق WARP",
     "groupConflict": "انتساب گروه‌ها تغییر کرده است. دوباره بارگیری و تلاش کنید."
   },
   "nodeOnboarding": {

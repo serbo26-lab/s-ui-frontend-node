@@ -33,6 +33,7 @@
       "installing": "正在安装"
     },
     "groups": "分组",
+    "warpOnlyGroups": "仅通过 WARP 的分组",
     "groupConflict": "分组分配已更改。请重新加载后重试。"
   },
   "nodeOnboarding": {

@@ -34,7 +34,7 @@ const store = Nodes()
 const { t } = useI18n()
 const assignable = computed(() => store.nodes.flatMap(node =>
   isManagedNode(node) && node.id !== undefined
-    ? [{ value: node.id, title: node.name }]
+    ? [{ value: node.id, title: props.group && node.warp_only_groups?.includes(props.group) ? node.name + ' · WARP' : node.name }]
     : []))
 const inherited = computed(() => store.nodes.flatMap(node =>
   isManagedNode(node) && node.id !== undefined && props.group && node.groups?.includes(props.group) ? [node.id] : []))
