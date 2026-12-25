@@ -360,7 +360,7 @@
               </v-row>
             </v-card-text>
             <v-divider />
-            <v-card-actions style="padding: 0;">
+            <v-card-actions class="flex-wrap" style="padding: 0;">
               <v-btn
                 :aria-label="$t('actions.edit')"
                 icon="mdi-file-edit"
