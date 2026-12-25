@@ -82,6 +82,7 @@ def panel_layout(browser, theme, base, intercept, assert_separate_cards):
     page.set_default_timeout(10000)
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("console", lambda message: errors.append(message.text) if message.type == "error" else None)
     def route_layout(route):
         path = route.request.url.split("?", 1)[0]
         if route.request.method != "GET" and not path.endswith("/api/shadowrocketPreview"):

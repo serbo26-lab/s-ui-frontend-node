@@ -350,6 +350,8 @@ export default {
     updateData() {
       if (this.$props.index != -1) {
         this.dnsServer = JSON.parse(this.$props.data)
+        // Imported DNS servers may omit the optional TLS object.
+        if (this.HasTls.includes(this.dnsServer.type)) this.dnsServer.tls ??= {}
         this.title = 'edit'
       }
       else {
