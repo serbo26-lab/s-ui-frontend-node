@@ -1,11 +1,13 @@
 """Exercise the built panel with an in-memory API. No HTTP requests leave Chromium."""
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 import json
 import re
 import time
 
 from playwright.sync_api import sync_playwright, expect
+from layout_fixture import populated_layout
+from layout_checks import panel_layout
 
 DIST = Path("dist").resolve()
 BASE = "https://panel.test/app/"
@@ -44,32 +46,9 @@ def intercept(route, layout=False):
             "nodes": dict(nodes=[], nodetemplates=[], nodeinbounds=[]),
         }
         if layout:
-            names = [f"Fixture {i}" + ("-" + "long-name-" * 8 if i % 2 == 0 else "") for i in range(1, 7)]
-            clients = [dict(CLIENT, id=i, name=name, desc="Long description " * i,
-                            group="fixture-group-" + "x" * i, createdAt=now, onlineAt=now,
-                            volume=107374182400, up=1024, down=2048)
-                       for i, name in enumerate(names, 1)]
-            nodes = [dict(id=i, name=name, enable=True, address="2001:db8:0:1:abcd:9876:1234:5678",
-                          linkaddress=f"node-{i}.example.test", template_id=0, desired_revision=1,
-                          applied_revision=1, last_seen=now, assignment_mode="node", agent_protocol=2,
-                          template_target_version=1, groups=[], warp_only_groups=[])
-                     for i, name in enumerate(names, 1)]
-            data.update({
-                "load": dict(config={}, clients=clients),
-                "clients": dict(clients=clients),
-                "nodes": dict(nodes=nodes, nodeinbounds=[], nodetemplates=[
-                    dict(id=i, name=name, config={}, version=1, schema_version=2,
-                         kind="inbound", scope="shared", protocol="vless")
-                    for i, name in enumerate(names, 1)]),
-                "status": dict(cpu=50, mem=dict(current=100, total=1000),
-                               dsk=dict(current=200, total=1000), swp=dict(current=0, total=0),
-                               net=dict(recv=1234, sent=2345, precv=0, psent=0),
-                               dio=dict(read=0, write=0),
-                               sys=dict(hostName="host-" + "x" * 60, cpuType="Fixture", cpuCount=128,
-                                        ipv4=["192.0.2.1"], ipv6=["2001:db8::1"], appVersion="1.7.0", bootTime=now),
-                               sbd=dict(running=False, maintenance=True,
-                                        stats=dict(Alloc=1024, NumGoroutine=10, Uptime=1000))),
-            })
+            data = populated_layout(data, SETTINGS, CLIENT, now)
+            if path == "api/load" and parse_qs(urlsplit(req.url).query).get("changeStamp") == ["fixture"]:
+                data["load"] = dict(maintenance=True, onlines={})
         return route.fulfill(json=dict(success=True, msg="", obj=data.get(path[4:], {})))
     asset = (DIST / path).resolve() if path.startswith("assets/") else DIST / "index.html"
     if not asset.is_relative_to(DIST) or not asset.is_file():
@@ -176,7 +155,7 @@ def endpoints(page):
 
 
 def assert_separate_cards(page, cards, widths):
-    page.mouse.move(0, 0)
+    page.mouse.move(page.viewport_size["width"] - 2, 1)
     for width in widths:
         page.set_viewport_size(dict(width=width, height=850))
         page.evaluate("document.fonts.ready")
@@ -190,42 +169,6 @@ def assert_separate_cards(page, cards, widths):
                            for k, d in (("x", "width"), ("y", "height"))), (width, boxes)
         # Tooltip leave transitions can retain their pre-resize position briefly.
         page.wait_for_function("document.documentElement.scrollWidth <= innerWidth + 1", timeout=2000)
-
-
-def nodes_layout(browser):
-    page = browser.new_page(service_workers="block", reduced_motion="reduce")
-    errors = []
-    page.on("pageerror", lambda error: errors.append(str(error)))
-    page.route("**/*", lambda route: intercept(route, layout=True) if route.request.method == "GET" else route.abort())
-    storage = {"s-ui-auth": "1", "theme": "nodes", "locale": "ru",
-               "reloadItems": "g-cpu,g-mem,g-dsk,g-swp,h-cpu,h-mem,h-net,hp-net,h-dio,i-sys,i-sbd"}
-    page.add_init_script(f"Object.assign(localStorage, {json.dumps(storage)})")
-    widths = (320, 390, 768, 959, 960, 1280, 1920)
-    page.goto(BASE)
-    cards = page.locator("main .nodes-dashboard-tiles>.v-col>.v-card")
-    expect(cards).to_have_count(11)
-    assert_separate_cards(page, cards, widths)
-    page.goto(BASE + "nodes")
-    cards = page.locator("main .nodes-node-field .nodes-node-card")
-    expect(cards).to_have_count(6)
-    assert_separate_cards(page, cards, widths)
-    page.get_by_role("tab", name="Шаблоны входящих").click()
-    cards = page.locator("main .nodes-node-collection .nodes-node-card")
-    expect(cards).to_have_count(6)
-    assert_separate_cards(page, cards, widths)
-    page.goto(BASE + "clients")
-    cards = page.locator("main .client-roster tbody>tr.v-data-table__tr")
-    expect(cards).to_have_count(6)
-    assert_separate_cards(page, cards, widths)
-    page.locator(".nodes-client-view button").nth(1).click()
-    expect(page.locator("main .client-rows tbody>tr.v-data-table__tr")).to_have_count(6)
-    page.locator(".nodes-client-view button").first.click()
-    expect(cards).to_have_count(6)
-    assert_separate_cards(page, cards, (320, 1280))
-    assert not errors, errors
-    page.close()
-    print("Nodes populated layout OK")
-
 
 
 def exercise(browser, theme, locale, labels):
@@ -259,5 +202,6 @@ if __name__ == "__main__":
         for theme in ("nodes", "light"):
             for locale, labels in messages.items():
                 exercise(chromium, theme, locale, labels)
-        nodes_layout(chromium)
+        for theme in ("nodes", "light"):
+            panel_layout(chromium, theme, BASE, intercept, assert_separate_cards)
         chromium.close()

@@ -1,0 +1,209 @@
+"""Geometry and usability checks of populated panel pages and real dialogs.
+
+Inspect layout, not a screenshot hash. Scrollable tables, tab strips and editor
+surfaces may deliberately scroll, while ordinary cards and controls must fit.
+"""
+import json
+
+from playwright.sync_api import expect
+
+WIDTHS = (320, 390, 768, 959, 960, 1440)
+DIALOG_WIDTHS = (390, 768, 1440)
+DESKTOP = dict(width=1440, height=900)
+DIALOG = ".v-dialog.v-overlay--active .v-overlay__content"
+
+GEOMETRY = """root => {
+  const box = e => e.getBoundingClientRect();
+  const shown = e => e.getClientRects().length && box(e).width > 0 && box(e).height > 0
+    && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[aria-hidden=true]');
+  const name = e => (e.getAttribute('aria-label') || e.querySelector('.v-card-title')?.textContent ||
+    e.textContent || e.className || e.tagName).trim().slice(0, 60);
+  const items = [...root.querySelectorAll('.v-card,.nodes-fact-tile,.client-roster tbody>tr.v-data-table__tr,'
+    + '.nodes-basic-tiles>.v-expansion-panel,.nodes-http-tiles tbody>tr.v-data-table__tr')].filter(shown);
+  const controls = [...root.querySelectorAll('.v-field,.v-selection-control,button.v-btn')].filter(shown);
+  const deliberateScroll = e => {
+    for(let p=e.parentElement; p && p!==root; p=p.parentElement) {
+      if(p.matches('.v-slide-group__container,.v-table__wrapper,.v-field,.v-textarea,.v-list')) return true;
+      if(['auto','scroll'].includes(getComputedStyle(p).overflowX) && p.scrollWidth > p.clientWidth + 2) return true;
+    }
+    return false;
+  };
+  const relevant = controls.filter(e => !deliberateScroll(e));
+  const failures = [];
+  const intersects = (a,b) => Math.min(a.right,b.right)-Math.max(a.left,b.left) > 3
+    && Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top) > 3;
+  // A scrollable dialog body can extend behind a fixed footer in DOM
+  // coordinates. Compare only the actual painted portion within clip boxes.
+  const paintedBox = e => {
+    const b = box(e);
+    const rect = {left:b.left,right:b.right,top:b.top,bottom:b.bottom};
+    for(let p=e.parentElement; p && p!==root; p=p.parentElement) {
+      const css=getComputedStyle(p), clip=box(p);
+      if (['auto','scroll','hidden','clip'].includes(css.overflowY)) {
+        rect.top=Math.max(rect.top,clip.top); rect.bottom=Math.min(rect.bottom,clip.bottom);
+      }
+    }
+    return rect;
+  };
+  const independent = (a,b) => !a.contains(b) && !b.contains(a);
+  for (const [i,a] of items.entries()) {
+    for (const b of items.slice(i+1)) {
+      if(independent(a,b) && intersects(paintedBox(a),paintedBox(b))) failures.push('cards overlap: '+name(a)+' / '+name(b));
+    }
+  }
+  for(const [i,a] of relevant.entries()) {
+    const b = box(a), card = a.closest('.v-card,.v-expansion-panel');
+    const limit = box(card && root.contains(card) ? card : root);
+    if(b.left<limit.left-4 || b.right>limit.right+4) failures.push('control outside container: '+name(a));
+    for(const c of relevant.slice(i+1)) {
+      if(independent(a,c) && intersects(paintedBox(a),paintedBox(c))) failures.push('controls overlap: '+name(a)+' / '+name(c));
+    }
+  }
+  return {cards:items.length, controls:controls.length, errors:failures.slice(0,12)};
+}"""
+
+
+def check_geometry(page, label, root, widths, min_cards=0, min_controls=1):
+    page.mouse.move(page.viewport_size["width"] - 2, 1)
+    for width in widths:
+        page.set_viewport_size(dict(width=width, height=850))
+        page.evaluate("document.fonts.ready")
+        page.evaluate("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        expect(root).to_be_visible()
+        outcome = root.evaluate(GEOMETRY)
+        assert outcome["cards"] >= min_cards and outcome["controls"] >= min_controls, (label, width, outcome)
+        assert not outcome["errors"], (label, width, outcome["errors"])
+        page.wait_for_function("document.documentElement.scrollWidth <= innerWidth + 1", timeout=2500)
+    print(label, "OK", flush=True)
+
+
+def panel_layout(browser, theme, base, intercept, assert_separate_cards):
+    page = browser.new_page(service_workers="block", reduced_motion="reduce")
+    page.set_default_timeout(10000)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    def route_layout(route):
+        path = route.request.url.split("?", 1)[0]
+        if route.request.method != "GET" and not path.endswith("/api/shadowrocketPreview"):
+            return route.abort()
+        return intercept(route, layout=True)
+    page.route("**/*", route_layout)
+    storage = {"s-ui-auth": "1", "theme": theme, "locale": "ru",
+               "reloadItems": "g-cpu,g-mem,g-dsk,g-swp,h-cpu,h-mem,h-net,hp-net,h-dio,i-sys,i-sbd"}
+    page.add_init_script(f"Object.assign(localStorage, {json.dumps(storage)})")
+    main = page.locator("main")
+    active = page.locator(DIALOG).last
+
+    def go(path):
+        page.set_viewport_size(DESKTOP)
+        page.goto(base + path)
+        expect(main).to_be_visible()
+
+    def screen(label, root=main, widths=WIDTHS, cards=0, controls=1):
+        check_geometry(page, f"{theme}/{label}", root, widths, cards, controls)
+        page.set_viewport_size(DESKTOP)
+
+    def open_dialog(label, button, scan_tabs=False, expansion=()):
+        page.set_viewport_size(dict(width=390, height=850))
+        button.click()
+        expect(active).to_be_visible()
+        screen(label, active, DIALOG_WIDTHS, cards=1)
+        if scan_tabs:
+            tabs = active.get_by_role("tab")
+            names = [name.strip() for name in tabs.all_text_contents() if name.strip()]
+            assert names, label
+            for i, name in enumerate(names):
+                tabs.nth(i).click()
+                screen(label + "/" + name, active, DIALOG_WIDTHS, cards=1)
+        for name in expansion:
+            active.get_by_role("button", name=name, exact=True).click()
+            screen(label + "/" + name, active, DIALOG_WIDTHS, cards=1)
+        # Dialog action must be reachable rather than clipped by a card or toolbar.
+        page.set_viewport_size(dict(width=390, height=850))
+        close = active.get_by_role("button", name="Закрыть", exact=True).last
+        if close.count():
+            close.click()
+        else:
+            page.keyboard.press("Escape")
+        expect(active).not_to_be_visible()
+        page.set_viewport_size(DESKTOP)
+
+    go("")
+    cards = main.locator(".nodes-dashboard-tiles>.v-col>.v-card")
+    expect(cards).to_have_count(11)
+    assert_separate_cards(page, cards, WIDTHS + (1920,))
+    screen("dashboard", cards=11)
+    go("nodes")
+    expect(main.locator(".nodes-node-field .nodes-node-card")).to_have_count(6)
+    screen("nodes", cards=6)
+    open_dialog("node-add", page.get_by_role("button", name="Добавить ноду", exact=True))
+    go("nodes")
+    open_dialog("node-workspace", page.get_by_role("button", name="Открыть ноду Fixture 1", exact=True), scan_tabs=True)
+    go("nodes")
+    for title in ("Шаблоны входящих", "DNS-профили"):
+        page.get_by_role("tab", name=title, exact=True).click()
+        screen("nodes/" + title, cards=6)
+    go("clients")
+    if theme == "nodes":
+        cards = main.locator(".client-roster tbody>tr.v-data-table__tr")
+        expect(cards).to_have_count(6)
+        assert_separate_cards(page, cards, WIDTHS + (1920,))
+        screen("client-cards", cards=6)
+        page.locator(".nodes-client-view button").nth(1).click()
+        expect(main.locator(".client-rows tbody>tr.v-data-table__tr")).to_have_count(6)
+        screen("client-rows")
+        page.locator(".nodes-client-view button").first.click()
+        expect(cards).to_have_count(6)
+        assert_separate_cards(page, cards, (320, 1440))
+    else:
+        expect(main.locator("tbody>tr.v-data-table__tr")).to_have_count(6)
+        screen("client-rows")
+    open_dialog("client-add", page.get_by_role("button", name="Добавить", exact=True).first, scan_tabs=True)
+    go("clients")
+    open_dialog("client-edit", main.get_by_role("button", name="Редактировать", exact=True).first, scan_tabs=True)
+    go("clients")
+    open_dialog("ip-control", page.get_by_role("button", name="Контроль IP", exact=True),
+                expansion=("Дополнительные настройки", "Журнал"))
+    for route, count in (("inbounds",6),("outbounds",6),("services",6),("endpoints",4),
+                         ("tls",6),("rules",6),("dns",6),("admins",3)):
+        go(route)
+        expect(main.locator(".nodes-object-grid .v-card:visible").first).to_be_visible()
+        screen(route, cards=count)
+        edit = main.get_by_role("button", name="Редактировать", exact=True).first
+        open_dialog(route + "-edit", edit)
+    go("basics")
+    panels = main.locator(".v-expansion-panel-title")
+    expect(panels.first).to_be_visible()
+    for i in range(panels.count()):
+        panels.nth(i).click()
+        screen("basics/" + str(i))
+    go("settings")
+    tabs = main.get_by_role("tab")
+    names = [t.strip() for t in tabs.all_text_contents() if t.strip()]
+    assert len(names) >= 6, names
+    for i, title in enumerate(names):
+        tabs.nth(i).click()
+        screen("settings/" + title)
+    go("settings")
+    main.get_by_role("tab", name="Подписка", exact=True).click()
+    for app in ("clash", "happ", "shadowrocket"):
+        card = page.get_by_test_id("import-" + app)
+        expect(card).to_be_visible()
+        card.locator(".v-expansion-panel-title").click()
+        screen("subscription-import/" + app)
+    go("settings")
+    main.get_by_role("tab", name="Clash подписка", exact=True).click()
+    open_dialog("clash-constructor", main.get_by_role("button", name="Конструктор", exact=True), scan_tabs=True)
+    go("settings")
+    page.get_by_test_id("sr-tab").click()
+    page.get_by_test_id("sr-filter-toggle").click()
+    screen("shadowrocket-filter", cards=3)
+    client = page.get_by_test_id("sr-filter-client")
+    client.click()
+    page.get_by_role("option", name="Fixture 1", exact=True).click()
+    expect(page.get_by_test_id("sr-filter-candidates")).to_be_visible()
+    screen("shadowrocket-filter-preview", cards=3)
+    open_dialog("shadowrocket-constructor", page.get_by_test_id("sr-edit"), scan_tabs=True)
+    assert not errors, (theme, errors)
+    page.close()
+    print(theme, "full layout OK", flush=True)

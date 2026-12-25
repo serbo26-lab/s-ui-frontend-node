@@ -188,8 +188,7 @@
         />
       </v-col>
     </v-row>
-    <v-card-actions>
-      <v-spacer />
+    <v-card-actions class="flex-wrap justify-end">
       <v-btn
         variant="outlined"
         prepend-icon="mdi-tune-variant"
