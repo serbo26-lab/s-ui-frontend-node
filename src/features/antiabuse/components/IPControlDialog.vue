@@ -217,6 +217,40 @@
               >
                 <v-expansion-panel-text class="pt-3">
                   <v-divider class="mb-3" />
+                  <v-row align="center">
+                    <v-col
+                      cols="12"
+                      sm="7"
+                    >
+                      <v-autocomplete
+                        v-model="eventClientKey"
+                        :items="eventClients"
+                        :label="$t('ipControl.searchClient')"
+                        clearable
+                        density="compact"
+                        hide-details
+                      />
+                    </v-col>
+                    <v-col
+                      cols="12"
+                      sm="5"
+                    >
+                      <v-switch
+                        v-model="confirmedOnly"
+                        :label="$t('ipControl.confirmedOnly')"
+                        density="compact"
+                        hide-details
+                        color="primary"
+                      />
+                    </v-col>
+                  </v-row>
+                  <v-alert
+                    v-if="eventsFailed"
+                    type="error"
+                    variant="tonal"
+                    class="my-2"
+                    :text="$t('ipControl.errors.unavailable')"
+                  />
                   <v-data-table
                     :headers="eventHeaders"
                     :items="store.events"
@@ -231,11 +265,35 @@
                     </template>
                     <template #item.code="{ item }">
                       {{ $t('ipControl.events.' + item.code) }}
+                      <span
+                        v-if="item.checking"
+                        class="text-caption"
+                      >({{ $t('ipControl.states.checking') }})</span>
+                    </template>
+                    <template #item.active_limit="{ item }">
+                      {{ eventUsage(item) }}
                     </template>
                     <template #item.denied="{ item }">
-                      {{ item.code === 'admission_changed' ? item.denied : '-' }}
+                      {{ ['admission_changed', 'limit_exceeded'].includes(item.code) ? item.denied : '-' }}
                     </template>
                   </v-data-table>
+                  <v-btn
+                    v-if="store.eventsHasMore"
+                    :loading="eventsLoading"
+                    :disabled="eventsLoading"
+                    variant="text"
+                    @click="loadEvents(true)"
+                  >
+                    {{ $t('ipControl.older') }}
+                  </v-btn>
+                  <v-btn
+                    v-if="eventsFailed"
+                    variant="text"
+                    :disabled="eventsLoading"
+                    @click="loadEvents(false)"
+                  >
+                    {{ $t('actions.update') }}
+                  </v-btn>
                 </v-expansion-panel-text>
               </v-expansion-panel>
             </v-expansion-panels>
@@ -282,7 +340,7 @@ import { i18n, locale } from '@/locales'
 import Data from '@/store/modules/data'
 import { useIPControl } from '../state'
 import { validLimit } from '../types'
-import type { IPConfiguration, IPEvent } from '../types'
+import type { IPConfiguration, IPEvent, IPEventFilter } from '../types'
 
 const props = defineProps<{ visible: boolean }>()
 const emit = defineEmits<{ close: [] }>()
@@ -295,7 +353,11 @@ const failed = ref(false)
 const valid = ref(false)
 const journal = ref<number>()
 const eventsLoading = ref(false)
+const eventsFailed = ref(false)
+const eventClientKey = ref<string | null>(null)
+const confirmedOnly = ref(false)
 let generation = 0
+let eventGeneration = 0
 
 const unusedGroups = computed(() => store.groups.filter(group => !form.value?.groups.some(rule => rule.group === group)))
 function addGroup() {
@@ -318,11 +380,44 @@ const eventHeaders = computed(() => [
   { title: i18n.global.t('ipControl.time'), key: 'at' },
   { title: i18n.global.t('objects.client'), key: 'client_id' },
   { title: i18n.global.t('ipControl.event'), key: 'code' },
+  { title: i18n.global.t('ipControl.activeLimit'), key: 'active_limit', sortable: false },
   { title: i18n.global.t('ipControl.denied'), key: 'denied' },
 ])
 function eventClient(event: IPEvent) {
   if (!event.client_id) return '-'
   return Data().clients?.find(client => client.id === event.client_id && client.createdAt === event.client_created_at)?.name ?? `#${event.client_id}`
+}
+const eventClients = computed(() => Data().clients.flatMap(client =>
+  client.id == null || client.createdAt == null ? [] : [{
+    title: [client.name, client.remark, '#' + client.id].filter(Boolean).join(' · '),
+    value: client.id + ':' + client.createdAt,
+  }]))
+function eventUsage(item: IPEvent) {
+  if (item.active_count == null || item.limit == null) return '—'
+  return item.active_count + ' / ' + (item.limit || i18n.global.t('unlimited'))
+}
+function eventFilter(): IPEventFilter {
+  const filter: IPEventFilter = { confirmed_only: confirmedOnly.value }
+  if (eventClientKey.value) {
+    const [id, created] = eventClientKey.value.split(':').map(Number)
+    filter.client_id = id
+    filter.client_created_at = created
+  }
+  return filter
+}
+async function loadEvents(older = false) {
+  const current = ++eventGeneration
+  eventsLoading.value = true
+  eventsFailed.value = false
+  let success = false
+  try {
+    success = await store.loadEvents(eventFilter(), older)
+  } finally {
+    if (current === eventGeneration) {
+      eventsFailed.value = !success
+      eventsLoading.value = false
+    }
+  }
 }
 async function load() {
   const current = ++generation
@@ -335,6 +430,7 @@ async function load() {
     trusted_proxies: [...config.trusted_proxies], default_limit: config.default_limit ?? 0 } : null
   failed.value = !success
   loading.value = false
+  if (journal.value != null) void loadEvents(false)
 }
 async function save() {
   if (!form.value || !(await editor.value?.validate())?.valid) return
@@ -344,12 +440,22 @@ async function save() {
   } finally { saving.value = false }
 }
 watch(() => props.visible, visible => {
-  if (visible) { journal.value = undefined; void load() }
-  else { generation++; form.value = null; loading.value = false }
+  if (visible) {
+    journal.value = undefined
+    eventClientKey.value = null
+    confirmedOnly.value = false
+    void load()
+  } else {
+    generation++
+    eventGeneration++
+    store.resetEvents()
+    form.value = null
+    loading.value = false
+    eventsLoading.value = false
+    eventsFailed.value = false
+  }
 }, { immediate: true })
-watch(journal, async value => {
-  if (value == null) return
-  eventsLoading.value = true
-  try { await store.loadEvents() } finally { eventsLoading.value = false }
+watch([journal, eventClientKey, confirmedOnly], () => {
+  if (props.visible && journal.value != null) void loadEvents(false)
 })
 </script>

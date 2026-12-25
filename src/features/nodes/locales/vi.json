@@ -33,6 +33,7 @@
       "installing": "Đang cài đặt"
     },
     "groups": "Nhóm",
+    "warpOnlyGroups": "Nhóm chỉ qua WARP",
     "groupConflict": "Chỉ định nhóm đã thay đổi. Tải lại và thử lại."
   },
   "nodeOnboarding": {

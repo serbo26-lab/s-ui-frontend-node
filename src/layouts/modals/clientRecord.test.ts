@@ -393,3 +393,24 @@ it.each(['change_limits', 'delete_bulk'])('protects the next bulk draft from a d
   expect(wrapper.vm.saving).toBe(false)
   wrapper.unmount()
 })
+
+it('validates the subscription base in the QR dialog without URL.canParse', async () => {
+  vi.stubGlobal('URL', new Proxy(URL, {
+    get: (target, key) => key === 'canParse' ? undefined : Reflect.get(target, key),
+  }))
+  vi.mocked(HttpUtils.get).mockResolvedValue(reply(1, 'sample'))
+  const wrapper = qr()
+  try {
+    await flushPromises()
+    expect(wrapper.vm.clientSub).toBe('https://example.test/sub/sample')
+    Data().subURI = 'http://[2001:db8::1]/'
+    expect(wrapper.vm.clientSub).toBe('http://[2001:db8::1]/sample')
+    for (const base of ['ftp://example.test/', 'http://[::', '/relative/']) {
+      Data().subURI = base
+      expect(wrapper.vm.clientSub).toBe('')
+    }
+  } finally {
+    wrapper.unmount()
+    vi.unstubAllGlobals()
+  }
+})

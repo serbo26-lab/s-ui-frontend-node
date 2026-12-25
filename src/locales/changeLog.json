@@ -12,7 +12,7 @@
       "changesLog": "Changes Log",
       "changesLogHint": "Record what admins and the panel jobs change, shown under Admins > Changes",
       "changesAge": "Changes Maximum Age",
-      "changesAgeHint": "Entries older than this many days are deleted daily; 0 = keep all"
+      "changesAgeHint": "Entries older than this many days are deleted daily; 0 = no age limit. At most the latest 50,000 entries are retained after cleanup."
     }
   },
   "ru": {
@@ -28,7 +28,7 @@
       "changesLog": "Журнал изменений",
       "changesLogHint": "Записывать изменения администраторов и заданий панели, см. Администраторы > Изменения",
       "changesAge": "Макс. срок журнала изменений",
-      "changesAgeHint": "Записи старше указанного числа дней удаляются ежедневно; 0 = хранить все"
+      "changesAgeHint": "Записи старше указанного числа дней удаляются ежедневно; 0 = без ограничения по сроку. После очистки сохраняется не более 50 000 последних записей."
     }
   },
   "vi": {
@@ -44,7 +44,7 @@
       "changesLog": "Nhật ký thay đổi",
       "changesLogHint": "Ghi lại thay đổi của quản trị viên và tác vụ của bảng điều khiển, xem tại Quản trị > Thay đổi",
       "changesAge": "Thời hạn nhật ký thay đổi",
-      "changesAgeHint": "Mục cũ hơn số ngày này sẽ bị xóa hằng ngày; 0 = giữ tất cả"
+      "changesAgeHint": "Mục cũ hơn số ngày này sẽ bị xóa hằng ngày; 0 = không giới hạn thời gian. Sau khi dọn dẹp, giữ tối đa 50.000 mục mới nhất."
     }
   },
   "fa": {
@@ -60,7 +60,7 @@
       "changesLog": "لاگ تغییرات",
       "changesLogHint": "ثبت تغییراتی که ادمین‌ها و جاب‌های پنل انجام می‌دهند، در بخش ادمین‌ها > تغییرات",
       "changesAge": "حداکثر عمر لاگ تغییرات",
-      "changesAgeHint": "موارد قدیمی‌تر از این تعداد روز، روزانه حذف می‌شوند؛ ۰ = نگهداری همه"
+      "changesAgeHint": "موارد قدیمی‌تر از این تعداد روز، روزانه حذف می‌شوند؛ ۰ = بدون محدودیت زمانی. پس از پاک‌سازی حداکثر ۵۰٬۰۰۰ مورد اخیر نگهداری می‌شود."
     }
   },
   "zhHans": {
@@ -76,7 +76,7 @@
       "changesLog": "变更日志",
       "changesLogHint": "记录管理员和面板任务所做的变更，见 管理员 > 变更",
       "changesAge": "变更日志保留时间",
-      "changesAgeHint": "每天删除早于此天数的记录；0 = 全部保留"
+      "changesAgeHint": "每天删除早于此天数的记录；0 = 不限时间。清理后最多保留最近 50,000 条记录。"
     }
   },
   "zhHant": {
@@ -92,7 +92,7 @@
       "changesLog": "變更日誌",
       "changesLogHint": "記錄管理員和面板任務所做的變更，見 管理員 > 變更",
       "changesAge": "變更日誌保留時間",
-      "changesAgeHint": "每天刪除早於此天數的記錄；0 = 全部保留"
+      "changesAgeHint": "每天刪除早於此天數的記錄；0 = 不限時間。清理後最多保留最近 50,000 條記錄。"
     }
   }
 }

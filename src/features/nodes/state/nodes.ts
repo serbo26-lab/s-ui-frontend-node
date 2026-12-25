@@ -180,9 +180,9 @@ export default defineStore('Nodes', {
     async save(object: 'nodes' | 'nodetemplates', action: string, data: unknown) {
       return this.saveBundle('api/save', { object, action, data: JSON.stringify(data) })
     },
-    async saveGroups(nodeId: number, revision: number, groups: string[]) {
+    async saveGroups(nodeId: number, revision: number, groups: string[], warpOnlyGroups?: string[]) {
       return this.saveBundle('api/node-groups', { data: JSON.stringify({
-        node_id: nodeId, expected_revision: revision, groups,
+        node_id: nodeId, expected_revision: revision, groups, warp_only_groups: warpOnlyGroups,
       }) })
     },
     async saveBundle(endpoint: string, payload: Record<string, unknown>) {

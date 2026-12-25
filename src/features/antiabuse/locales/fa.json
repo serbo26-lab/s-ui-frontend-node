@@ -7,6 +7,10 @@
     "activityWindow": "بازه فعالیت (ثانیه)",
     "transitionWindow": "بازه انتقال (ثانیه)",
     "groups": "محدودیت گروه‌ها",
+    "searchClient": "جستجوی کاربر",
+    "confirmedOnly": "فقط تجاوزهای تأییدشده",
+    "activeLimit": "IP فعال / محدودیت",
+    "older": "رویدادهای قدیمی‌تر",
     "journal": "گزارش",
     "time": "زمان",
     "event": "رویداد",
@@ -18,6 +22,7 @@
     },
     "events": {
       "configuration_changed": "تنظیمات به‌روز شد",
+      "limit_exceeded": "تجاوز تأییدشده از محدودیت IP",
       "admission_changed": "پذیرش IP تغییر کرد",
       "client_limit_set": "محدودیت IP کاربر تنظیم شد",
       "client_limit_reset": "محدودیت IP کاربر بازنشانی شد"

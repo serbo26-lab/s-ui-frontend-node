@@ -2,6 +2,7 @@ import type { Inbound } from '@/types/inbounds'
 
 export interface NodeRecord {
 	groups?: string[]
+	warp_only_groups?: string[]
 	group_revision?: number
 	usage?: { clients: number; groups: number }
   id?: number
