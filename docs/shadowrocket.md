@@ -11,6 +11,7 @@
 
 1. [Prepare a shared template](#topic-1)
 1. [Assign a WARP-AWG relay to VLESS](#topic-2)
+1. [Limit published connections](#publication-limits)
 1. [Give the client access](#topic-3)
 <!-- /contents -->
 
@@ -124,6 +125,42 @@ access at EXIT and verify the request independently on both servers.
 If the saved list is malformed, the editor blocks changes to chains to preserve dependencies.
 Check for duplicate fields and ensure IDs are positive integers. Other settings and Clash
 assignments can still be saved separately.
+
+<a id="publication-limits"></a>
+
+## Limit published connections
+
+Open **Publication limits** below the chain editor. The panel shows this collapsed section
+when the backend supplies a versioned `subShadowrocketFilter` setting. Limits start off,
+independently of publishing. The same list applies to all clients. It can only narrow existing
+assignments. It does not change Clash, Happ, sing-box, quotas or account credentials.
+
+1. Choose a client to preview the current draft with **saved** assignments and chains, even
+   before publishing. Narrow the candidate list by source, protocol, transport, TLS and role.
+   Search for an endpoint, SNI or ID. These controls help you find rows and do not change the
+   subscription.
+2. Select **Add** for each verified combination. The panel keeps the entire server-issued row,
+   including the source ID, endpoint, role and a signature of effective connection parameters.
+   The short fingerprint distinguishes otherwise similar rows. A new endpoint, a different
+   transport or changed TLS parameters require a fresh approval. Node and local inbound IDs
+   are separate. A row is useful only to clients who have that assignment.
+3. For a chain, approve both the EXIT and its matching HOP. A used HOP remains visible and
+   selectable. The standalone role can publish a WARP profile independently. It cannot replace
+   approval for HOP. A missing dependency excludes the EXIT without a direct fallback.
+4. Review the counts and exclusion details. Remote subscriptions can change the total.
+   **Load source** requests only the chosen assigned subscription once. It contacts that
+   provider. Ordinary previews and edits do not fetch feeds. Approve only the required
+   returned rows. Changes to the source URI or the selected connection may require approval
+   again. No provider URI is stored in this list.
+5. Turn the limit on and check another client before saving. An enabled empty list permits
+   nothing. The general **Save** action applies the draft to all clients. If another editor
+   changed the setting, reload and reconcile the draft. Unknown or damaged policies are
+   blocked from editing. You can still disable publishing separately.
+
+Disabling the limit requires confirmation and keeps the approved rows. Existing WARP-only
+restrictions and mandatory relay assignments still apply. The two personal URLs stay the same.
+Previously downloaded entries may remain cached after an unsuccessful or empty update.
+Before reverting to a backend without this feature, disable Shadowrocket publishing.
 
 <a id="client-access"></a>
 

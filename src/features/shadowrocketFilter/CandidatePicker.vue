@@ -1,0 +1,82 @@
+<template>
+  <div class="filter-options mb-3">
+    <v-text-field
+      v-model="query"
+      :label="t('srFilter.search')"
+      data-testid="sr-filter-search"
+      prepend-inner-icon="mdi-magnify"
+      hide-details
+      density="compact"
+      clearable
+    />
+    <v-select
+      v-for="field in fields"
+      :key="field.key"
+      v-model="selection[field.key]"
+      :data-testid="'sr-filter-' + field.key"
+      :label="field.label"
+      :items="field.items"
+      clearable
+      density="compact"
+      hide-details
+    />
+  </div>
+  <PermitRows
+    v-if="matches.length"
+    :candidates="matches"
+    :allow="allow"
+    :disabled="disabled"
+    data-testid="sr-filter-candidates"
+    @add="$emit('add', $event)"
+  />
+  <p
+    v-else
+    class="text-body-2"
+  >
+    {{ t('srFilter.noResults') }}
+  </p>
+</template>
+
+<script lang="ts" setup>
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import PermitRows from './PermitRows.vue'
+import { useLabels } from './labels'
+import type { Candidate, Permit } from './policy'
+
+const props = defineProps<{ candidates: Candidate[]; allow: Permit[]; disabled: boolean }>()
+defineEmits<{ add: [Permit] }>()
+const { t } = useI18n()
+const { source, tls, role } = useLabels()
+const query = ref('')
+const keys = ['source', 'protocol', 'transport', 'tls', 'role'] as const
+const selection = ref<Partial<Record<typeof keys[number], string | null>>>({})
+function title(key: typeof keys[number], value: string) {
+  if (key === 'source') return source(value)
+  if (key === 'tls') return tls(value)
+  if (key === 'role') return t('srFilter.' + value)
+  return value.toUpperCase()
+}
+const fields = computed(() => keys.map(key => ({
+  key,
+  label: key === 'tls' ? 'TLS' : t('srFilter.' + key),
+  items: [...new Set(props.candidates.map(c => c.rule[key]))].map(value => ({ value, title: title(key, value) })),
+})))
+const matches = computed(() => {
+  const words = query.value?.trim().toLowerCase().split(/\s+/u) ?? []
+  return props.candidates.filter(({ rule: p, sni }) => {
+    if (keys.some(key => selection.value[key] && p[key] !== selection.value[key])) return false
+    const text = [source(p.source), p.source, p.endpoint, p.protocol, p.transport, p.tls, tls(p.tls), role(p),
+      p.signature.slice(0, 12), sni].join(' ').toLowerCase()
+    return words.every(w => text.includes(w))
+  })
+})
+</script>
+
+<style scoped>
+.filter-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 12px;
+}
+</style>
