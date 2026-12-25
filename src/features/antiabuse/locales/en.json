@@ -7,6 +7,10 @@
     "activityWindow": "Activity window (s)",
     "transitionWindow": "Transition window (s)",
     "groups": "Group limits",
+    "searchClient": "Find client",
+    "confirmedOnly": "Confirmed excesses only",
+    "activeLimit": "Active IPs / limit",
+    "older": "Older events",
     "journal": "Journal",
     "time": "Time",
     "event": "Event",
@@ -18,6 +22,7 @@
     },
     "events": {
       "configuration_changed": "Settings updated",
+      "limit_exceeded": "Confirmed IP limit exceeded",
       "admission_changed": "IP admission changed",
       "client_limit_set": "Individual IP limit set",
       "client_limit_reset": "Individual IP limit reset"

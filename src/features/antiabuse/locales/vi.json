@@ -7,6 +7,10 @@
     "activityWindow": "Khoảng hoạt động (giây)",
     "transitionWindow": "Khoảng chuyển tiếp (giây)",
     "groups": "Giới hạn nhóm",
+    "searchClient": "Tìm khách hàng",
+    "confirmedOnly": "Chỉ các lần vượt mức đã xác nhận",
+    "activeLimit": "IP hoạt động / giới hạn",
+    "older": "Sự kiện cũ hơn",
     "journal": "Nhật ký",
     "time": "Thời gian",
     "event": "Sự kiện",
@@ -18,6 +22,7 @@
     },
     "events": {
       "configuration_changed": "Đã cập nhật cài đặt",
+      "limit_exceeded": "Đã xác nhận vượt giới hạn IP",
       "admission_changed": "Đã thay đổi quyền kết nối IP",
       "client_limit_set": "Đã đặt giới hạn IP riêng",
       "client_limit_reset": "Đã đặt lại giới hạn IP riêng"

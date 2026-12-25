@@ -33,6 +33,7 @@
       "installing": "Installing"
     },
     "groups": "Groups",
+    "warpOnlyGroups": "Groups only through WARP",
     "groupConflict": "Group assignments changed. Reload and retry."
   },
   "nodeOnboarding": {

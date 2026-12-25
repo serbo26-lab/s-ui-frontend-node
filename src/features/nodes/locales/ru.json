@@ -33,6 +33,7 @@
       "installing": "Установка"
     },
     "groups": "Группы",
+    "warpOnlyGroups": "Группы — только через WARP",
     "groupConflict": "Назначения групп изменились. Обновите данные и повторите."
   },
   "nodeOnboarding": {

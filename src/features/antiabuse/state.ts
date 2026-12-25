@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import HttpUtils from '@/plugins/httputil'
-import type { IPConfiguration, IPEvent } from './types'
+import type { IPConfiguration, IPEvent, IPEventFilter } from './types'
 
 let session = 0
 export function invalidateIPRequests() { session++ }
@@ -10,6 +10,8 @@ export const useIPControl = defineStore('IPControl', {
     config: null as IPConfiguration | null,
     groups: [] as string[],
     events: [] as IPEvent[],
+    eventsEpoch: 0,
+    eventsHasMore: false,
     epoch: 0,
   }),
   actions: {
@@ -34,12 +36,26 @@ export const useIPControl = defineStore('IPControl', {
       this.config = result.obj
       return true
     },
-    async loadEvents(): Promise<boolean> {
+    resetEvents() {
+      this.eventsEpoch++
+      this.events = []
+      this.eventsHasMore = false
+    },
+    async loadEvents(filter: IPEventFilter = {}, older = false): Promise<boolean> {
       const current = session
-      const result = await HttpUtils.get<IPEvent[]>('api/antiabuse/events', { limit: 200 })
-      if (current !== session || !result.success) return false
-      this.events = result.obj
+      const epoch = ++this.eventsEpoch
+      const limit = 100
+      const before = older ? this.events.at(-1)?.id : undefined
+      if (!older) {
+        this.events = []
+        this.eventsHasMore = false
+      }
+      const result = await HttpUtils.get<IPEvent[]>('api/antiabuse/events', { limit, ...filter, before })
+      if (current !== session || epoch !== this.eventsEpoch || !result.success) return false
+      this.events = older ? [...this.events, ...result.obj] : result.obj
+      this.eventsHasMore = result.obj.length === limit
       return true
+
     },
   },
 })

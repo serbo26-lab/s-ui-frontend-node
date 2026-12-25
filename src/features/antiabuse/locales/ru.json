@@ -7,6 +7,10 @@
     "activityWindow": "Окно активности (с)",
     "transitionWindow": "Окно перехода (с)",
     "groups": "Лимиты групп",
+    "searchClient": "Поиск клиента",
+    "confirmedOnly": "Только подтверждённые превышения",
+    "activeLimit": "Активные IP / лимит",
+    "older": "Более ранние события",
     "journal": "Журнал",
     "time": "Время",
     "event": "Событие",
@@ -18,6 +22,7 @@
     },
     "events": {
       "configuration_changed": "Настройки обновлены",
+      "limit_exceeded": "Подтверждённое превышение лимита IP",
       "admission_changed": "Допуск IP изменён",
       "client_limit_set": "Индивидуальный лимит IP задан",
       "client_limit_reset": "Индивидуальный лимит IP сброшен"
