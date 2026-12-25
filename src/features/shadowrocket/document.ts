@@ -120,13 +120,28 @@ function parseGroup(entry: Entry): Group | undefined {
   return { name: entry.key, type, members, options }
 }
 
+// Compare with Go's Unicode whitespace plus BOM. NEL is the only one JS
+// trim() misses. Keep the original text for slicing, including all spacing.
+function parseUpdate(raw: string, comparable: string): Entry | undefined {
+  const match = /^\s*(update-url)\s*=\s*/i.exec(comparable)
+  if (!match) return
+  const start = match[0].length
+  const data = comparable.slice(start)
+  // The publisher recognizes a spaced comment even inside opaque input.
+  const comment = data.search(/\s(?:#|;|\/\/)/)
+  const end = start + (comment === -1 ? data : data.slice(0, comment)).trimEnd().length
+  return { key: match[1], prefix: raw.slice(0, start), value: raw.slice(start, end), suffix: raw.slice(end) }
+}
+
 function parseLine(raw: string, index: number, section: string, eol: string): Line {
   const content = stripComment(raw).trim()
-  const header = /^\[([^\]]+)\]\s*(?:(?:#|;|\/\/).*)?$/.exec(raw.trim())?.[1]?.trim()
+  const comparable = raw.replaceAll('\u0085', ' ')
+  const header = /^\[([^\]]+)\]\s*(?:(?:#|;|\/\/)[^\r\n]*)?$/.exec(comparable.trim())?.[1]?.trim()
   const line: Line = { raw, index, section, content, eol }
-  if (header) return { ...line, header, section: header.toLowerCase() }
+  if (header !== undefined) return { ...line, header, section: header.toLowerCase() }
   if (!content) return line
   if (section === 'rule') line.rule = parseRule(content)
+  else if (section === 'general') line.entry = parseUpdate(raw, comparable) ?? parseEntry(raw, content)
   else line.entry = parseEntry(raw, content)
   if (line.entry && section === 'proxy group') line.group = parseGroup(line.entry)
   return line
@@ -158,16 +173,10 @@ export function updateLines(doc: Document) {
   return rows(doc, 'general').filter(l => l.entry?.key.toLowerCase() === updateKey)
 }
 
-// The publishing service treats whitespace followed by a comment introducer
-// as the end of update-url, even in otherwise opaque input.
 function replaceUpdate(line: Line, url: string) {
-  if (line.section !== 'general' || !url) return line.raw
-  const prefix = /^[ \t]*update-url[ \t]*=[ \t]*/i.exec(line.raw)?.[0]
-  if (!prefix) return line.raw
-  const data = line.raw.slice(prefix.length)
-  const comment = data.search(/[ \t](?:#|;|\/\/)/)
-  const value = (comment === -1 ? data : data.slice(0, comment)).trimEnd()
-  return prefix + url + data.slice(value.length)
+  const entry = line.entry
+  if (line.section !== 'general' || !url || entry?.key.toLowerCase() !== updateKey) return line.raw
+  return entry.prefix + url + entry.suffix
 }
 
 export function preview(doc: Document, url: string) {

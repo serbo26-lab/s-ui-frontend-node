@@ -13,6 +13,35 @@ const bulk = { mode: 'bulk' } as const
 const rule = { type: 'DOMAIN', value: 'sample.test', target: 'PROXY', flags: [] }
 
 describe('Shadowrocket physical document', () => {
+  it('matches update-url whitespace and line endings with the publishing service', () => {
+    const old = 'https://old.invalid/one#frag'
+    const next = 'https://next.invalid/current'
+    for (const w of ' \t\v\f\u0085\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff') {
+      const raw = '\ufeff' + w + '[' + w + 'gEnErAl' + w + ']' + w + '# heading' + w + 'end\r\n' +
+        w + 'Update-URL' + w + '=' + w + old + w + w + '// keep\n[Other]' + w + '\r\nupdate-url=leave'
+      const doc = parseDocument(raw)
+      expect(updateLines(doc)).toHaveLength(1)
+      expect(inspect(doc, raw).map(i => i.code)).toContain('managed')
+      expect(preview(doc, next)).toBe(raw.replace(old, next))
+    }
+    for (const end of ['', '\n', '\r\n', '\r']) {
+      const raw = '[General]\u00a0\nupdate-url=' + old + '\u0085' + end
+      expect(preview(parseDocument(raw), next)).toBe(raw.replace(old, next))
+      expect(inspectText(raw).map(i => i.code)).not.toContain('badEol')
+    }
+    const raw = '[General]\n[ ]\nupdate-url=leave'
+    expect(preview(parseDocument(raw), next)).toBe(raw)
+  })
+
+  it('flags update-url whitespace around empty values, duplicates and stray CRs', () => {
+    for (const [bad, issue] of [
+      ['\u00a0update-url=\u0085; empty', 'missing'],
+      ['update-url=a\n\vupdate-url=b', 'multipleUpdates'],
+      ['update-url=a\rb', 'badEol'],
+      ['update-url=a\r\r\n', 'badEol'],
+    ]) expect(inspectText('[General]\n' + bad).map(i => i.code)).toContain(issue)
+  })
+
   it('limits publication to one active field in [General], preserving comments, DNS and other sections', () => {
     const source = '\uFEFF# note\r\n[geNeral] ; heading\r\n; update-url = old\n' +
       'dns-server = https://dns.invalid/lookup#no-h3, 192.0.2.1\r\n' +
