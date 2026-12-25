@@ -136,9 +136,21 @@ describe('client links', () => {
       expect(input.element.readOnly).toBe(true)
     }
   })
+  it.each(['links', 'qr'] as const)('does not present an independent Clash assignment as a warning in %s mode', async mode => {
+    get.mockResolvedValueOnce({ success: true, obj: {
+      install: 'https://example.invalid/install', servers: 'https://example.invalid/list',
+      count: 2, issues: ['warp:chain'],
+    } })
+    const wrapper = mountLinks(mode)
+    await flushPromises()
+    expect(wrapper.find('[data-testid=sr-link-issues]').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain(shadowrocketMessages.en.chain)
+    expect(wrapper.text()).toContain(shadowrocketMessages.en.missing)
+    expect(wrapper.find('[data-testid=sr-copy-servers]').exists()).toBe(true)
+  })
   it('distinguishes a missing relay and unsupported target from independent Clash assignments', async () => {
     get.mockResolvedValueOnce({ success: true, obj: {
-      servers: 'https://example.invalid/list', count: 0, issues: ['local.2:chain.unavailable', 'node.9:chain.tls'],
+      servers: 'https://example.invalid/list', count: 0, issues: ['local.2:chain.unavailable', 'node.9:chain.tls', 'warp:chain'],
     } })
     const wrapper = mountLinks()
     await flushPromises()
@@ -146,13 +158,14 @@ describe('client links', () => {
     expect(wrapper.text()).toContain(shadowrocketMessages.en.chainTarget)
     expect(wrapper.text()).not.toContain(shadowrocketMessages.en.chain)
   })
-  it('keeps copying available for long URLs and explains omissions', async () => {
+  it('keeps copying available for long URLs without treating independent assignments as a problem', async () => {
     get.mockResolvedValueOnce({ success: true, obj: {
       servers: 'https://example.invalid/' + 'a'.repeat(2300), count: 1, issues: ['warp:chain'],
     } })
     const wrapper = mountLinks()
     await flushPromises()
-    expect(wrapper.text()).toContain(shadowrocketMessages.en.chain)
+    expect(wrapper.text()).not.toContain(shadowrocketMessages.en.chain)
+    expect(wrapper.find('[data-testid=sr-link-issues]').exists()).toBe(false)
     expect(wrapper.text()).toContain(shadowrocketMessages.en.missing)
     expect(wrapper.find('[data-testid=sr-qr-servers]').exists()).toBe(false)
     expect(wrapper.find('[data-testid=sr-copy-servers]').exists()).toBe(true)

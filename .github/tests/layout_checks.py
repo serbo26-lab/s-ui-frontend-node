@@ -83,11 +83,12 @@ def panel_layout(browser, theme, base, intercept, assert_separate_cards):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.on("console", lambda message: errors.append(message.text) if message.type == "error" else None)
+    chain_mode = None
     def route_layout(route):
         path = route.request.url.split("?", 1)[0]
         if route.request.method != "GET" and not path.endswith("/api/shadowrocketPreview"):
             return route.abort()
-        return intercept(route, layout=True)
+        return intercept(route, layout=True, chain_mode=chain_mode)
     page.route("**/*", route_layout)
     storage = {"s-ui-auth": "1", "theme": theme, "locale": "ru",
                "reloadItems": "g-cpu,g-mem,g-dsk,g-swp,h-cpu,h-mem,h-net,hp-net,h-dio,i-sys,i-sbd"}
@@ -163,6 +164,15 @@ def panel_layout(browser, theme, base, intercept, assert_separate_cards):
     go("clients")
     open_dialog("client-edit", main.get_by_role("button", name="Редактировать", exact=True).first, scan_tabs=True)
     go("clients")
+    # Independent Clash assignments are not a warning on the Shadowrocket links card.
+    main.get_by_role("button", name="Редактировать", exact=True).first.click()
+    expect(active).to_be_visible()
+    active.get_by_test_id("sr-client-tab").click()
+    expect(active.get_by_test_id("sr-url-servers")).to_be_visible()
+    expect(active.get_by_test_id("sr-link-issues")).to_have_count(0)
+    active.get_by_role("button", name="Закрыть", exact=True).last.click()
+    expect(active).not_to_be_visible()
+    go("clients")
     open_dialog("ip-control", page.get_by_role("button", name="Контроль IP", exact=True),
                 expansion=("Дополнительные настройки", "Журнал"))
     for route, count in (("inbounds",6),("outbounds",6),("services",6),("endpoints",4),
@@ -195,16 +205,49 @@ def panel_layout(browser, theme, base, intercept, assert_separate_cards):
     go("settings")
     main.get_by_role("tab", name="Clash подписка", exact=True).click()
     open_dialog("clash-constructor", main.get_by_role("button", name="Конструктор", exact=True), scan_tabs=True)
+    chain_mode = "populated"
     go("settings")
     page.get_by_test_id("sr-tab").click()
+    chains = page.get_by_test_id("sr-chains")
+    expect(chains.get_by_test_id("sr-chains-profile-1")).to_be_visible()
+    expect(chains.get_by_test_id("sr-chains-local-1").locator("input[type=text]")).to_be_enabled()
+    expect(chains.get_by_test_id("sr-chains-nodes-1").locator("input[type=text]")).to_be_enabled()
+    expect(chains.get_by_test_id("sr-chains-warp-only-1").locator("input[type=text]")).to_be_enabled()
+    expect(chains.get_by_test_id("sr-chains-profile-3")).to_be_visible()
+    check_geometry(page, theme + "/shadowrocket-chains", chains, WIDTHS + (2048,))
+    page.set_viewport_size(dict(width=1440, height=900))
+    relative = chains.get_by_test_id("sr-chains-profile-1").evaluate("""row => {
+      const tags = row.querySelector('[data-testid^="sr-chain-tag-"]');
+      const fields = [...row.querySelectorAll('.v-field')];
+      const center = el => {const r = el.getBoundingClientRect();return (r.top+r.bottom)/2};
+      return fields.length === 3 && fields.every(f => Math.abs(center(tags)-center(f)) < 15);
+    }""")
+    assert relative, "WARP profile and its three controls must occupy one desktop row"
+    details = chains.get_by_test_id("sr-chain-details")
+    expect(details).to_have_attribute("aria-expanded", "false")
+    details.click()
+    expect(chains.locator(".v-alert")).to_be_visible()
+    details.click()
+    expect(chains.locator(".v-alert")).not_to_be_visible()
     page.get_by_test_id("sr-filter-toggle").click()
-    screen("shadowrocket-filter", cards=3)
+    screen("shadowrocket-filter", cards=1)
     client = page.get_by_test_id("sr-filter-client")
     client.click()
     page.get_by_role("option", name="Fixture 1", exact=True).click()
     expect(page.get_by_test_id("sr-filter-candidates")).to_be_visible()
-    screen("shadowrocket-filter-preview", cards=3)
+    screen("shadowrocket-filter-preview", cards=1)
     open_dialog("shadowrocket-constructor", page.get_by_test_id("sr-edit"), scan_tabs=True)
+    chain_mode = "sparse"
+    go("settings")
+    page.get_by_test_id("sr-tab").click()
+    chains = page.get_by_test_id("sr-chains")
+    expect(chains.get_by_test_id("sr-chain-no-nodes")).to_be_visible()
+    expect(chains.get_by_test_id("sr-chains-local-1")).to_be_visible()
+    expect(chains.get_by_test_id("sr-chains-empty-nodes-1")).to_have_count(0)
+    expect(chains.get_by_test_id("sr-chains-empty-warp-only-1")).to_have_count(0)
+    expect(chains.get_by_test_id("sr-chains-empty-local-2")).to_be_visible()
+    expect(chains.get_by_test_id("sr-chains-nodes-1")).to_have_count(0)
+    check_geometry(page, theme + "/shadowrocket-chains-sparse", chains, WIDTHS + (2048,))
     assert not errors, (theme, errors)
     page.close()
     print(theme, "full layout OK", flush=True)

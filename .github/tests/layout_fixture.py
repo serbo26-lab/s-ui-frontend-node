@@ -90,7 +90,29 @@ def populated_layout(base, settings, client, now):
                  checking=False, applied=True, updated_at=now, denied=0) for i, _ in numbered]),
         "shadowrocket/links": dict(count=1, install="https://sub.example.test/feed/install",
                                   servers="https://sub.example.test/feed/fixture-client?format=shadowrocket",
-                                  rules="https://sub.example.test/feed/fixture-client/shadowrocket", issues=[]),
+                                  rules="https://sub.example.test/feed/fixture-client/shadowrocket", issues=["warp:chain"]),
         "shadowrocketPreview": dict(count=1, excluded=1, deferred=0,
                                     candidates=[dict(rule=policy, allowed=True)], issues=[], sources=[]),
     })
+
+def with_chain_targets(data, mode):
+    """Populate actual eligible WARP profiles and targets, or the sparse case."""
+    data["warp/profiles"] = dict(profiles=[
+        dict(id=i, tag=f"Fixture {i}", options=dict(
+            server="gateway.example.test", port=2408, mtu=1280, udp=True, noise=True))
+        for i in range(1, 4)
+    ], defaults={}, servers=[])
+    if mode == "sparse":
+        data["inbounds"]["inbounds"] = data["inbounds"]["inbounds"][:1]
+        data["settings"]["settings"]["subShadowrocketWarpOnlyChains"] = "[]"
+        protocols = ["hysteria2", "shadowsocks"]
+    else:
+        data["settings"]["settings"]["subShadowrocketChains"] = (
+            '[{"profile_id":1,"inbound_id":1},{"profile_id":1,"node_id":1}]')
+        protocols = ["vless"] * 6
+    data["nodes"]["nodeinbounds"] = [
+        dict(id=i, node_id=i, tag=f"Fixture {i}", type=protocol, enable=True,
+             retired=False, options={}, client_tls=None)
+        for i, protocol in enumerate(protocols, 1)
+    ]
+    return data

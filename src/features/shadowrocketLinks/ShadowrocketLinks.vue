@@ -18,16 +18,17 @@
         :text="t('sr.http')"
       />
       <p class="text-body-2 my-3">
-        {{ t('sr.count') }} · {{ info.count }}
+        {{ t('sr.count') }}: {{ info.count }}
       </p>
       <v-alert
-        v-if="info.issues?.length"
+        v-if="issues.length"
+        data-testid="sr-link-issues"
         class="my-2"
         variant="tonal"
         type="warning"
       >
         <div
-          v-for="(issue, i) of info.issues"
+          v-for="(issue, i) of issues"
           :key="i"
           class="text-body-2"
         >
@@ -83,7 +84,7 @@
               v-else
               class="text-body-2"
             >
-              {{ t('sr.' + kind) }} · {{ t('sr.missing') }}
+              {{ t('sr.' + kind) }}: {{ t(kind === 'rules' ? 'sr.missing' : 'sr.unavailable') }}
             </p>
             <output
               class="sr-feedback text-body-2"
@@ -114,7 +115,7 @@
             v-else
             class="text-center text-body-2"
           >
-            {{ t('sr.' + kind) }} · {{ t('sr.missing') }}
+            {{ t('sr.' + kind) }}: {{ t(kind === 'rules' ? 'sr.missing' : 'sr.unavailable') }}
           </v-col>
         </v-row>
       </template>
@@ -176,6 +177,8 @@ type LinkKind = typeof kinds[number]
 const feedback = ref<{ kind: LinkKind; state: 'copied' | 'manual' }>()
 const info = ref<LinkInfo>()
 const selected = ref<LinkKind>()
+// Independent Clash assignments are normal, not a publication failure.
+const issues = computed(() => (info.value?.issues ?? []).filter(issue => issue !== 'warp:chain'))
 function feedbackText(kind: LinkKind) {
   return feedback.value?.kind === kind ? t('sr.' + feedback.value.state) : ''
 }
@@ -199,13 +202,13 @@ function chainMessage(detail: string) {
 }
 
 function describe(issue: string) {
-  const [origin, reason] = issue.split(':')
+  const [origin, reason = 'invalid'] = issue.split(':')
   const [key, detail] = reason.split('.')
   const message = key === 'chain' && detail ? chainMessage(detail) : key
   const label = te('sr.' + message) ? t('sr.' + message) : t('sr.invalid') + ' · ' + key
   const [scope, id] = origin.split('.')
   const source = scope === 'warp' ? 'WARP' : t('sr.' + scope)
-  return [source, id, label, detail].filter(Boolean).join(' · ')
+  return [source, id, label, key === 'chain' ? undefined : detail].filter(Boolean).join(' · ')
 }
 function selectText(event: FocusEvent) {
   if (event.target instanceof HTMLInputElement) event.target.select()

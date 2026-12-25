@@ -1,49 +1,58 @@
 <template>
-  <v-card
-    variant="outlined"
-    class="pa-4 sr-summary"
-  >
-    <div>
-      <h3 class="text-subtitle-1 font-weight-medium">
-        Shadowrocket · .conf
-      </h3>
-      <p class="text-body-2 text-medium-emphasis">
-        {{ tr('saved') }}
-      </p>
-      <div class="summary-metrics mt-2">
-        <span>{{ $t('pages.rules') }} · {{ rows(saved, 'rule').length }}</span>
-        <span>{{ tr('groups') }} · {{ rows(saved, 'proxy group').length }}</span>
-        <span
-          v-if="savedIssues.length"
-          :class="valid ? 'text-warning' : 'text-error'"
-        >{{ tr('diagnostics') }} · {{ savedIssues.length }}</span>
-      </div>
-    </div>
-    <div class="summary-buttons">
-      <v-btn
-        variant="outlined"
-        prepend-icon="mdi-tune-variant"
-        data-testid="sr-build"
-        @click="open('rules')"
-      >
-        {{ tr('visual') }}
-      </v-btn>
-      <v-btn
-        variant="outlined"
-        prepend-icon="mdi-code-tags"
-        data-testid="sr-edit"
-        @click="open('text')"
-      >
-        {{ $t('editor') }}
-      </v-btn>
-      <v-btn
-        variant="outlined"
-        data-testid="sr-preview"
-        @click="open('preview')"
-      >
-        {{ tr('preview') }}
-      </v-btn>
-    </div>
+  <v-card variant="outlined">
+    <v-card-text>
+      <v-row align="center">
+        <v-col
+          cols="12"
+          md="5"
+        >
+          <h3 class="text-subtitle-1 font-weight-medium">
+            Shadowrocket · .conf
+          </h3>
+          <div class="text-body-2 text-medium-emphasis">
+            {{ tr('saved') }}
+          </div>
+          <div class="d-flex flex-wrap ga-3 mt-2 text-body-2">
+            <span>{{ $t('pages.rules') }} · {{ rows(saved, 'rule').length }}</span>
+            <span>{{ tr('groups') }} · {{ rows(saved, 'proxy group').length }}</span>
+            <span
+              v-if="savedIssues.length"
+              :class="valid ? 'text-warning' : 'text-error'"
+            >{{ tr('diagnostics') }} · {{ savedIssues.length }}</span>
+          </div>
+        </v-col>
+        <v-col
+          cols="12"
+          md="7"
+        >
+          <v-card-actions class="flex-wrap justify-end pa-0">
+            <v-btn
+              variant="outlined"
+              prepend-icon="mdi-tune-variant"
+              data-testid="sr-build"
+              @click="open('rules')"
+            >
+              {{ tr('visual') }}
+            </v-btn>
+            <v-btn
+              variant="outlined"
+              prepend-icon="mdi-code-tags"
+              data-testid="sr-edit"
+              @click="open('text')"
+            >
+              {{ $t('editor') }}
+            </v-btn>
+            <v-btn
+              variant="outlined"
+              data-testid="sr-preview"
+              @click="open('preview')"
+            >
+              {{ tr('preview') }}
+            </v-btn>
+          </v-card-actions>
+        </v-col>
+      </v-row>
+    </v-card-text>
   </v-card>
 
   <v-dialog
@@ -505,9 +514,7 @@ async function jump(index: number) {
 }
 </script>
 <style scoped>
-.sr-summary, .summary-buttons, .summary-metrics, .toolbar {display:flex; align-items:center; flex-wrap:wrap; gap:10px}
-.sr-summary {justify-content:space-between}
-.summary-metrics {font-size:13px}
+.toolbar {display:flex; align-items:center; flex-wrap:wrap; gap:10px}
 .sr-dialog {min-width:0}
 .sr-body {min-height:0; overflow:auto}
 .sr-body code {display:block; overflow-wrap:anywhere; white-space:pre-wrap}
@@ -557,7 +564,6 @@ summary {cursor:pointer}
   .sr-body {padding: 12px !important}
   .sr-footer {flex-wrap:wrap}
   .sr-footer > span {flex-basis:100%}
-  .summary-buttons :deep(.v-btn) {font-size:13px; letter-spacing:normal}
   .toolbar {gap:6px}
 }
 </style>
