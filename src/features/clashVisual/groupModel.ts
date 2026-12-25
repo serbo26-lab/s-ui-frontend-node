@@ -11,7 +11,7 @@ import {
   type Value,
 } from './model'
 import { dependencyCycles } from './validationUtils'
-import { regexLexicallyValid, serverFilterCompatible } from './ruleValidation'
+import { regexLexicallyValid } from './ruleValidation'
 import type { Term } from './text'
 export const groupStrategies = ['consistent-hashing', 'round-robin', 'sticky-sessions']
 export const groupDefaults: Mapping = {
@@ -213,10 +213,9 @@ function checkGroupSources(context: GroupContext) {
     !(allProviders ? Object.keys(asMap(config['proxy-providers'])).length : providers.length) &&
     !automaticProxy
   if (onlyFilter) {
-    if (filter && serverFilterCompatible(filter)) add('warning', 'suiFilterOnly')
+    if (filter) add('warning', 'suiFilterOnly')
     else add('error', 'emptyGroup')
   }
-  if (filter && !serverFilterCompatible(filter)) add('warning', 'suiFilterDialect')
 }
 
 function checkSourceOptions(context: GroupContext) {

@@ -88,6 +88,9 @@
         {{ tr('options') }}
       </div>
       <div class="group-fields">
+        <div class="group-wide text-caption text-medium-emphasis">
+          {{ tr('warpGroupHint') }}
+        </div>
         <template
           v-for="key in fields"
           :key="key"

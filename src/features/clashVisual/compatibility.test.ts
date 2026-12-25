@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { validLeaf, regexLexicallyValid, serverFilterCompatible } from './ruleValidation'
+import { validLeaf, regexLexicallyValid } from './ruleValidation'
 import { parseChildren, type Mapping } from './model'
 import { allowedNestedTypes, impossibleConditions } from './logical'
 import { groupIssues, availableGroupFields, groupMemberChoices } from './groupModel'
@@ -21,9 +21,6 @@ describe('S-UI compatibility', () => {
       expect(validLeaf('DOMAIN-REGEX', s, [])).toBe(false)
     for (const s of ['(?i)^a{1,2}\\.test$', '(?<=foo)bar', '[(?z]', '\\(\\?z', 'a(?:b|c)*'])
       expect(regexLexicallyValid(s)).toBe(true)
-    expect(serverFilterCompatible('(?i)nl|de')).toBe(true)
-    expect(serverFilterCompatible('(?<=nl)foo')).toBe(false)
-    expect(serverFilterCompatible('a' + String.fromCharCode(96) + 'b')).toBe(false)
   })
   it('finds disjoint port sets and prevents new unsupported nested choices', () => {
     expect(impossibleConditions('AND', parseChildren('((DST-PORT,80),(DST-PORT,443))')!)).toBe(true)
@@ -50,7 +47,8 @@ describe('S-UI compatibility', () => {
       true,
     )
     expect(group({ filter: '(?i)nl', proxies: [] }).some((i) => i.level === 'error')).toBe(false)
-    expect(group({ filter: '(?<=nl)foo', proxies: [] }).some((i) => i.level === 'error')).toBe(true)
+    expect(group({ filter: '(?<=nl)foo', proxies: [] }).some((i) => i.level === 'error')).toBe(false)
+    expect(group({ filter: '^Russia #[0-9]+$` via Russia #[0-9]+$', proxies: [] }).some((i) => i.level === 'error')).toBe(false)
     expect(group({ proxies: ['all'] }).some((i) => i.term === 'suiAllDisabled')).toBe(true)
     expect(group({ filter: '*a' }).some((i) => i.level === 'error')).toBe(true)
     expect(group({ 'exclude-filter': '*a' }).some((i) => i.level === 'error')).toBe(true)

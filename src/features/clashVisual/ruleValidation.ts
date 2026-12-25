@@ -133,13 +133,3 @@ export function validLeaf(
   if (type === 'DOMAIN-KEYWORD') return !/[\s/:@#%\\,]/u.test(v)
   return !v.includes(',')
 }
-
-// S-UI uses Go regexp (RE2), whereas the client accepts regexp2. Only
-// flag definite dialect differences; neither validator executes a pattern.
-export function serverFilterCompatible(value: string): boolean {
-  return (
-    regexLexicallyValid(value) &&
-    !/\(\?(?:[=!]|<[=!]|>|\(|#|')|(?:^|[^\\])\\[1-9]|(?:^|[^\\])\\k[<{']/.test(value) &&
-    !value.includes(String.fromCodePoint(96))
-  )
-}
