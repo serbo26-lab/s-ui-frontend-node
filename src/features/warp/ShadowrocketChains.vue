@@ -1,17 +1,15 @@
 <template>
   <div
-    class="mt-4"
     data-testid="sr-chains"
   >
-    <v-divider />
     <v-row
       align="center"
       no-gutters
-      class="mt-3 mb-2"
+      class="mb-2"
     >
       <v-col>
         <h3 class="text-subtitle-1 font-weight-medium">
-          {{ $t('warp.chains') }} · <bdi dir="ltr">WARP-AWG → VLESS</bdi>
+          WARP-AWG
         </h3>
       </v-col>
       <v-col cols="auto">
@@ -27,39 +25,19 @@
         </v-btn>
       </v-col>
     </v-row>
-    <p
-      class="text-body-2 mb-2"
-      data-testid="sr-chain-short-warning"
-    >
-      <v-icon
-        icon="mdi-alert-outline"
-        color="warning"
-        size="small"
-        class="me-1"
-      />
-      {{ $t('warp.srSelectionShort') }}
-    </p>
-    <v-alert
+    <div class="text-body-2 mb-2">
+      {{ $t('warp.srHint') }}
+    </div>
+    <div
       v-if="detailsOpen"
-      class="mb-3"
-      variant="tonal"
-      density="compact"
-      type="warning"
+      class="text-body-2 text-medium-emphasis mb-2"
     >
-      <p class="mb-2">
-        {{ $t('warp.srHint') }}
-      </p>
-      <p
-        v-if="warpOnly !== undefined"
-        class="mb-2"
-      >
+      <div v-if="warpOnly !== undefined">
         {{ $t('warp.srScopeHint') }}
-      </p>
-      <p class="mb-2">
-        {{ $t('warp.srSelection') }}
-      </p>
-      <p>{{ $t('warp.srWarning') }}</p>
-    </v-alert>
+      </div>
+      <div>{{ $t('warp.srWarning') }}</div>
+      <div>{{ $t('warp.srSelection') }}</div>
+    </div>
     <v-alert
       v-if="!rows"
       type="error"

@@ -71,31 +71,18 @@ async function open(modelValue = '[]', failure = false, warpOnly?: string) {
 
 afterEach(() => vi.restoreAllMocks())
 
-const endpointTerms = {
-  en: ['address', 'port'],
-  ru: ['адрес', 'порт'],
-  fa: ['نشانی', 'درگاه'],
-  vi: ['địa chỉ', 'cổng'],
-  zhHans: ['地址', '端口'],
-  zhHant: ['位址', '連接埠'],
-}
-
 it.each(languages.map(lang => lang.value))('asks to verify the selected endpoint and hop in %s without changing assignments', async locale => {
   const initial = i18n.global.locale.value
   const { wrapper, field, event } = await open('[{"profile_id":1,"inbound_id":2}]')
   try {
     i18n.global.locale.value = locale
     await flushPromises()
-    expect(i18n.global.te('warp.srSelection', locale)).toBe(true)
-    expect(wrapper.find('[type="warning"]').exists()).toBe(false)
-    expect(wrapper.get('[data-testid=sr-chain-short-warning]').text()).toContain(i18n.global.t('warp.srSelectionShort'))
-    const selection = i18n.global.t('warp.srSelection')
+    expect(wrapper.text()).toContain(i18n.global.t('warp.srHint'))
+    expect(wrapper.text()).not.toContain(i18n.global.t('warp.srSelection'))
     await wrapper.get('[data-testid=sr-chain-details]').trigger('click')
-    expect(wrapper.get('[type=warning]').text()).toContain(selection)
-    expect(wrapper.get('[type=warning]').text()).toContain(i18n.global.t('warp.srWarning'))
-    for (const term of ['Shadowrocket', 'HOP', 'EXIT', 'VLESS', 'WARP-AWG', 'WIREGUARD', ...endpointTerms[locale]]) {
-      expect(selection).toContain(term)
-    }
+    expect(wrapper.text()).toContain(i18n.global.t('warp.srSelection'))
+    expect(wrapper.text()).toContain(i18n.global.t('warp.srWarning'))
+    expect(wrapper.find('[type="warning"]').exists()).toBe(false)
     expect(field('local-1').props('modelValue')).toEqual([2])
     expect(event()).toBeUndefined()
   } finally {

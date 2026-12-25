@@ -205,7 +205,7 @@ it('hides installation when import is unavailable and retains both independent U
   expect(wrapper.find('[data-testid=sr-copy-install]').exists()).toBe(true)
   await wrapper.setProps({ clientId: 10 })
   await flushPromises()
-  expect(wrapper.text()).toContain(shadowrocketMessages.en.noInstall)
+  expect(wrapper.text()).not.toContain(shadowrocketMessages.en.noInstall)
   expect(wrapper.text()).not.toContain(shadowrocketMessages.en.missing)
   for (const kind of ['qr', 'url', 'copy']) {
     expect(wrapper.find('[data-testid=sr-' + kind + '-install]').exists()).toBe(false)

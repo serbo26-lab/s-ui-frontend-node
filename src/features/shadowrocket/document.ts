@@ -230,6 +230,19 @@ export function swapLines(doc: Document, a: number, b: number) {
   return render(doc, l => replacements.get(l.index) ?? l.raw)
 }
 
+// Reorder only occupied row slots in this section. Headers, standalone
+// comments and every physical line ending stay in their original positions.
+export function moveEditedRow(doc: Document, section: string, index: number, position: number, raw: string) {
+  const entries = rows(doc, section)
+  const from = entries.findIndex(line => line.index === index)
+  if (from < 0 || !Number.isInteger(position) || position < 0 || position >= entries.length) return
+  const values = entries.map(line => line.raw)
+  values.splice(from, 1)
+  values.splice(position, 0, raw)
+  const replacements = new Map(entries.map((line, i) => [line.index, values[i]]))
+  return { text: render(doc, line => replacements.get(line.index) ?? line.raw), index: entries[position].index }
+}
+
 export function insertLines(doc: Document, header: string, items: string[], before?: number) {
   const section = header.toLowerCase()
   const last = doc.lines.findLastIndex(l => l.section === section)

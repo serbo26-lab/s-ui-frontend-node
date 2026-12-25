@@ -17,13 +17,13 @@ const source = '\uFEFF[General]\r\nupdate-url = https://old.invalid/config.conf\
 const updateURL = 'https://panel.invalid/client.conf'
 const key = (name: string) => '[data-testid="sr-' + name + '"]'
 
-function createEditor(modelValue = source) {
+function createEditor(modelValue = source, extra: { chains?: string; warpOnly?: string } = {}) {
   i18n.global.locale.value = 'en'
   const wrapper = mount(ShadowrocketEditor, {
-    props: { modelValue, updateURL },
+    props: { modelValue, updateURL, ...extra },
     global: {
       plugins: [createVuetify({ components }), i18n],
-      stubs: { VDialog: dialog },
+      stubs: { VDialog: dialog, ShadowrocketChains: true },
     },
   })
   const click = (id: string) => wrapper.get(key(id)).trigger('click')
@@ -78,6 +78,7 @@ describe('Shadowrocket settings draft', () => {
     const { click, wrapper, result } = createEditor(source + '[General]\nupdate-url = bad\n')
     expect(wrapper.emitted('validity')?.[0]).toEqual([false])
     await click('build')
+    await click('check')
     await wrapper.get('.issue').trigger('click')
     const field = wrapper.get<HTMLTextAreaElement>(key('source'))
     expect(field.element.value.slice(field.element.selectionStart, field.element.selectionEnd)).toBe('update-url = bad')
@@ -125,9 +126,9 @@ describe('Shadowrocket settings draft', () => {
     await click('tab-general')
     const dns = wrapper.get(key('field-dns-server') + ' input')
     await dns.setValue('https://dns.invalid/test#no-h3, 192.0.2.1')
-    const boolean = wrapper.findAllComponents(components.VSelect).find(field => field.props('modelValue') === 'false')
+    const boolean = wrapper.getComponent<typeof components.VSwitch>(key('field-ipv6'))
     expect(boolean).toBeDefined()
-    boolean!.vm.$emit('update:modelValue', 'true')
+    boolean.vm.$emit('update:modelValue', true)
     await flushPromises()
     await click('tab-sections')
     const form = wrapper.get(key('section-body') + ' textarea')
@@ -147,6 +148,98 @@ describe('Shadowrocket settings draft', () => {
     await click('submit')
     await click('apply')
     expect(result()).toBe('[Proxy Group]\nA = select,DIRECT,PROXY\n[Rule]\nFINAL,A\n')
+  })
+
+  it('edits a rule both ways in the live .conf field and keeps comments and line endings', async () => {
+    const { click, wrapper, result } = createEditor()
+    await click('build')
+    await click('rule-edit-4')
+    const mini = wrapper.get<HTMLTextAreaElement>(key('mini-conf') + ' textarea')
+    expect(mini.element.value).toBe('DOMAIN,sample.test,DIRECT # annotated')
+    await wrapper.get(key('match') + ' input').setValue('form.test')
+    expect(mini.element.value).toBe('DOMAIN,form.test,DIRECT # annotated')
+    await mini.setValue('DOMAIN-SUFFIX, raw.test, PROXY # changed')
+    expect(wrapper.get<HTMLInputElement>(key('match') + ' input').element.value).toBe('raw.test')
+    expect(wrapper.getComponent<typeof components.VCombobox>(key('policy')).props('modelValue')).toBe('PROXY')
+    await mini.setValue('DOMAIN-SUFFIX, raw.test, PROXY\nFINAL,REJECT')
+    expect(wrapper.get(key('submit')).attributes('disabled')).toBeDefined()
+    await click('restore-mini')
+    expect(mini.element.value).toBe('DOMAIN-SUFFIX, raw.test, PROXY # changed')
+    await wrapper.get(key('match') + ' input').setValue('last.test')
+    expect(mini.element.value).toBe('DOMAIN-SUFFIX, last.test, PROXY # changed')
+    await click('submit')
+    await click('apply')
+    expect(result()).toBe(source.replace('DOMAIN,sample.test,DIRECT # annotated', 'DOMAIN-SUFFIX, last.test, PROXY # changed'))
+  })
+
+  it('updates group controls from .conf and preserves typed options', async () => {
+    const { click, wrapper, result } = createEditor('[Proxy Group]\nA = select,PROXY,REJECT\n[Rule]\nFINAL,A\n')
+    await click('build')
+    await click('tab-groups')
+    await click('group-edit-2')
+    const mini = wrapper.get<HTMLTextAreaElement>(key('mini-conf') + ' textarea')
+    await mini.setValue('A = fallback,DIRECT,PROXY,interval=300 # group')
+    expect(wrapper.findComponent(components.VCombobox).props('modelValue')).toEqual(['DIRECT', 'PROXY'])
+    const interval = wrapper.get<HTMLInputElement>(key('group-option-interval') + ' input')
+    expect(interval.element.value).toBe('300')
+    await interval.setValue('600')
+    expect(mini.element.value).toBe('A = fallback,DIRECT,PROXY,interval=600 # group')
+    await click('submit')
+    await click('apply')
+    expect(result()).toBe('[Proxy Group]\nA = fallback,DIRECT,PROXY,interval=600 # group\n[Rule]\nFINAL,A\n')
+  })
+
+  it('moves an edited rule by its position while keeping neighboring comments and line endings', async () => {
+    const original = '[Rule]\r\nDOMAIN,a.invalid,DIRECT\n# comment\r\nDOMAIN,b.invalid,PROXY\r\nFINAL,DIRECT'
+    const { click, wrapper, result } = createEditor(original)
+    await click('build')
+    await click('rule-edit-2')
+    const position = wrapper.get(key('position') + ' input')
+    await position.setValue('0')
+    expect(wrapper.get(key('submit')).attributes('disabled')).toBeDefined()
+    await position.setValue('2')
+    await click('submit')
+    await click('apply')
+    expect(result()).toBe('[Rule]\r\nDOMAIN,b.invalid,PROXY\n# comment\r\nDOMAIN,a.invalid,DIRECT\r\nFINAL,DIRECT')
+  })
+
+  it('shows general changes in the live .conf and applies source edits back to its switches', async () => {
+    const { click, wrapper, result } = createEditor('[General]\nipv6 = false\n[Rule]\nFINAL,DIRECT\n')
+    await click('build')
+    await click('tab-general')
+    const ipv6 = () => wrapper.getComponent<typeof components.VSwitch>(key('field-ipv6'))
+    const conf = wrapper.get<HTMLTextAreaElement>(key('general-conf') + ' textarea')
+    ipv6().vm.$emit('update:modelValue', true)
+    await flushPromises()
+    expect(conf.element.value).toContain('ipv6 = true')
+    await conf.setValue('[General]\nipv6 = false\n[Rule]\nFINAL,DIRECT\n# kept\n')
+    expect(ipv6().props('modelValue')).toBe(false)
+    await click('apply')
+    expect(result()).toBe('[General]\nipv6 = false\n[Rule]\nFINAL,DIRECT\n# kept\n')
+  })
+
+  it('applies chain drafts only with the constructor and keeps Clash independent', async () => {
+    const { click, wrapper, result } = createEditor(source, { chains: '[]', warpOnly: '[]' })
+    const changed = '[{"profile_id":1,"node_id":1}]'
+    await click('build')
+    await click('tab-chains')
+    const chains = () => wrapper.getComponent({ name: 'ShadowrocketChains' })
+    expect(chains().props('modelValue')).toBe('[]')
+    chains().vm.$emit('update:modelValue', changed)
+    await flushPromises()
+    expect(wrapper.emitted('update:chains')).toBeUndefined()
+    await click('cancel')
+    await click('confirm')
+    expect(wrapper.emitted('update:chains')).toBeUndefined()
+    await click('build')
+    await click('tab-chains')
+    expect(chains().props('modelValue')).toBe('[]')
+    chains().vm.$emit('update:warpOnly', changed)
+    await flushPromises()
+    await click('apply')
+    expect(wrapper.emitted('update:warpOnly')).toEqual([[changed]])
+    expect(wrapper.emitted('update:chains')).toBeUndefined()
+    expect(result()).toBeUndefined()
   })
 
   it('binds localized visual labels for all six panel locales', async () => {

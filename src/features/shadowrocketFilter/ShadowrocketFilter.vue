@@ -29,6 +29,7 @@
           />
           <template v-else>
             <v-switch
+              v-tooltip:top="t('srFilter.explain')"
               data-testid="sr-filter-enable"
               color="primary"
               hide-details
@@ -37,9 +38,6 @@
               :disabled="disabled"
               @update:model-value="toggle($event === true)"
             />
-            <p class="text-body-2 mb-3">
-              {{ t('srFilter.explain') }}
-            </p>
             <v-alert
               v-if="policy.enabled && !policy.allow.length"
               data-testid="sr-filter-empty"
@@ -55,7 +53,10 @@
               density="compact"
               :text="t('srFilter.full')"
             />
-            <h4 class="text-subtitle-2 mt-4 mb-2">
+            <h4
+              v-tooltip:top="t('srFilter.dependencies')"
+              class="text-subtitle-2 mt-4 mb-2"
+            >
               {{ t('srFilter.approvals') }} · {{ policy.allow.length }}
             </h4>
             <PermitRows
@@ -71,19 +72,14 @@
             >
               {{ t('srFilter.start') }}
             </p>
-            <p class="text-caption mt-2">
-              {{ t('srFilter.dependencies') }}
-            </p>
             <v-divider class="my-4" />
             <h4 class="text-subtitle-1 font-weight-medium">
               {{ t('srFilter.preview') }}
             </h4>
-            <p class="text-body-2 mb-3">
-              {{ t('srFilter.snapshot') }}
-            </p>
             <div class="filter-picker d-flex align-center flex-wrap">
               <v-autocomplete
                 v-model="client"
+                v-tooltip:top="t('srFilter.snapshot')"
                 data-testid="sr-filter-client"
                 :label="t('srFilter.client')"
                 :items="clients"
@@ -162,12 +158,10 @@
                 v-if="preview.sources.length"
                 class="mb-3 text-body-2"
               >
-                <p class="mb-1">
-                  {{ t('srFilter.remote') }}
-                </p>
                 <v-btn
                   v-for="item in preview.sources"
                   :key="item.index"
+                  v-tooltip:top="t('srFilter.remote')"
                   size="small"
                   class="me-2 mb-1"
                   variant="outlined"
@@ -175,7 +169,7 @@
                   :disabled="disabled"
                   @click="refresh(item.source)"
                 >
-                  {{ t('srFilter.inspect') }} #{{ item.index }} · {{ item.source.slice(4, 12) }}
+                  {{ t('srFilter.inspect') }} {{ item.index }}
                 </v-btn>
               </div>
               <template v-if="preview.candidates.length">
@@ -198,9 +192,10 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Data from '@/store/modules/data'
+import Nodes from '@/features/nodes/state/nodes'
 import PermitRows from './PermitRows.vue'
 import CandidatePicker from './CandidatePicker.vue'
 import { maxBytes, readPolicy, ruleId, type Permit, type Policy } from './policy'
@@ -213,6 +208,10 @@ const { t } = useI18n()
 const { issue } = useLabels()
 const expanded = ref<string>()
 const open = computed(() => expanded.value === 'filter')
+const nodes = Nodes()
+watch(open, value => {
+  if (value && !nodes.loaded && !nodes.loading) void nodes.load()
+})
 const oversize = ref(false)
 const policy = computed(() => readPolicy(model.value))
 const status = computed(() => {

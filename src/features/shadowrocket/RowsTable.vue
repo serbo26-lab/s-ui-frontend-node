@@ -39,9 +39,6 @@
       </v-btn>
     </div>
   </div>
-  <p class="text-body-2 text-medium-emphasis">
-    {{ rules ? tr('firstMatch') : tr('proxy') }}
-  </p>
   <output class="text-caption">
     {{ filtered.length ? filtered.length + ' / ' + items.length : $t('noData') }}
   </output>
@@ -63,10 +60,10 @@
           {{ rules ? $t('type') : tr('name') }}
         </th>
         <th scope="col">
-          {{ rules ? $t('objects.value') : $t('type') }}
+          {{ rules ? nativeText('condition') : $t('type') }}
         </th>
         <th scope="col">
-          {{ rules ? tr('policy') : tr('members') }}
+          {{ rules ? nativeText('target') : tr('members') }}
         </th>
         <th
           scope="col"
@@ -87,15 +84,15 @@
             variant="text"
             class="line-number"
             :aria-label="tr('line') + ' ' + (line.index + 1)"
-            :title="tr('text')"
+            :title="tr('line') + ' ' + (line.index + 1)"
             @click="emit('jump', line.index)"
           >
-            {{ line.index + 1 }}
+            {{ position + 1 }}
           </v-btn>
         </td>
         <template v-if="line.rule">
           <td
-            class="entry-type"
+            class="text-body-2 entry-type"
             dir="ltr"
           >
             {{ line.rule.type }}
@@ -127,7 +124,7 @@
             {{ line.group.name }}
           </td>
           <td
-            class="entry-type"
+            class="text-body-2 entry-type"
             dir="ltr"
           >
             {{ line.group.type }}
@@ -186,6 +183,7 @@ import { useI18n } from 'vue-i18n'
 import { type Document, type Line, insertLines, rows, swapLines } from './document'
 import { type Edit } from './edit'
 import { useText } from './text'
+import { useVisualText } from '@/features/clashVisual/text'
 
 const props = defineProps<{ doc: Document; rules: boolean }>()
 const emit = defineEmits<{
@@ -195,6 +193,7 @@ const emit = defineEmits<{
   remove: [index: number]
 }>()
 const tr = useText()
+const nativeText = useVisualText()
 const { t } = useI18n()
 const query = ref('')
 const filter = ref<string | null>(null)
@@ -253,7 +252,6 @@ function actions(line: Line, position: number) {
   white-space: normal;
 }
 .entry-type {
-  font-size: 12px;
   white-space: nowrap;
 }
 .entries { overflow: auto; }

@@ -17,9 +17,6 @@
         variant="tonal"
         :text="t('sr.http')"
       />
-      <p class="text-body-2 my-3">
-        {{ t('sr.count') }}: {{ info.count }}
-      </p>
       <v-alert
         v-if="issues.length"
         data-testid="sr-link-issues"
@@ -30,18 +27,12 @@
         <div
           v-for="(issue, i) of issues"
           :key="i"
+          :title="issue"
           class="text-body-2"
         >
           {{ describe(issue) }}
         </div>
       </v-alert>
-      <v-alert
-        v-if="!info.install"
-        data-testid="sr-install-unavailable"
-        type="info"
-        variant="tonal"
-        :text="t('sr.noInstall')"
-      />
       <template v-if="mode === 'links'">
         <v-row
           v-for="kind in visibleKinds"
@@ -178,7 +169,10 @@ const feedback = ref<{ kind: LinkKind; state: 'copied' | 'manual' }>()
 const info = ref<LinkInfo>()
 const selected = ref<LinkKind>()
 // Independent Clash assignments are normal, not a publication failure.
-const issues = computed(() => (info.value?.issues ?? []).filter(issue => issue !== 'warp:chain'))
+const issues = computed(() => (info.value?.issues ?? []).filter(issue => {
+  const reason = issue.split(':')[1] ?? ''
+  return issue !== 'warp:chain' && reason !== 'deferred' && reason !== 'warp_only.unbound' && !['filter.denied', 'filter.source', 'filter.unused', 'filter.hop'].includes(reason)
+}))
 function feedbackText(kind: LinkKind) {
   return feedback.value?.kind === kind ? t('sr.' + feedback.value.state) : ''
 }
@@ -205,10 +199,10 @@ function describe(issue: string) {
   const [origin, reason = 'invalid'] = issue.split(':')
   const [key, detail] = reason.split('.')
   const message = key === 'chain' && detail ? chainMessage(detail) : key
-  const label = te('sr.' + message) ? t('sr.' + message) : t('sr.invalid') + ' · ' + key
+  const label = reason === 'filter.target' ? t('srFilter.target') : te('sr.' + message) ? t('sr.' + message) : t('sr.invalid')
   const [scope, id] = origin.split('.')
-  const source = scope === 'warp' ? 'WARP' : t('sr.' + scope)
-  return [source, id, label, key === 'chain' ? undefined : detail].filter(Boolean).join(' · ')
+  const source = scope === 'warp' ? 'WARP' : t('sr.' + (scope === 'sub' ? 'external' : te('sr.' + scope) ? scope : 'unavailable'))
+  return [source + (id && /^\d+$/.test(id) ? ' #' + id : ''), label].filter(Boolean).join(': ')
 }
 function selectText(event: FocusEvent) {
   if (event.target instanceof HTMLInputElement) event.target.select()

@@ -11,11 +11,11 @@
     "appCheck": "Check the links for",
     "appRestore": "Restore default links",
     "appBadLaunch": "Invalid launch template. Restore the default or check the app command.",
-    "srImportHint": "Also enable publishing in Shadowrocket Subscription. This switch controls only the installation page. Server and rules links remain independent.",
+    "srImportHint": "Installation page only. Publishing is enabled separately.",
     "srLaunch": "Subscription import method",
     "srDirect": "Direct URL",
-    "srJune": "June method · Base64 and remarks",
-    "srLaunchHint": "Test both methods on your device. You can also paste the servers link into Subscribe. Add the rules separately."
+    "srJune": "Encoded URL",
+    "srLaunchHint": "Choose the import method supported by the app."
   },
   "ru": {
     "appImport": "Быстрое подключение",
@@ -29,11 +29,11 @@
     "appCheck": "Проверьте ссылки приложения",
     "appRestore": "Восстановить стандартные ссылки",
     "appBadLaunch": "Проверьте команду запуска или восстановите стандартный шаблон.",
-    "srImportHint": "Включите также публикацию на вкладке «Shadowrocket подписка». Этот переключатель управляет только страницей установки. Ссылки на подключения и правила независимы.",
+    "srImportHint": "Только страница установки. Публикация подписки включается отдельно.",
     "srLaunch": "Способ добавления подписки",
     "srDirect": "Прямой URL",
-    "srJune": "Июньский вариант · Base64 и remarks",
-    "srLaunchHint": "Проверьте оба варианта на устройстве. Можно также вставить ссылку подключений в Subscribe. Правила добавляются отдельно."
+    "srJune": "Кодированный URL",
+    "srLaunchHint": "Выберите способ автоимпорта, поддерживаемый приложением."
   },
   "vi": {
     "appImport": "Nhập đăng ký nhanh",
@@ -47,11 +47,11 @@
     "appCheck": "Kiểm tra liên kết của",
     "appRestore": "Khôi phục liên kết mặc định",
     "appBadLaunch": "Kiểm tra lệnh mở ứng dụng hoặc khôi phục mẫu mặc định.",
-    "srImportHint": "Hãy bật cả tùy chọn xuất bản trong Đăng ký Shadowrocket. Công tắc này chỉ điều khiển trang cài đặt. Liên kết máy chủ và quy tắc vẫn độc lập.",
+    "srImportHint": "Chỉ trang cài đặt. Bật công bố riêng.",
     "srLaunch": "Phương thức nhập đăng ký",
     "srDirect": "URL trực tiếp",
-    "srJune": "Cách tháng 6 · Base64 và remarks",
-    "srLaunchHint": "Hãy thử cả hai cách trên thiết bị. Bạn cũng có thể dán liên kết máy chủ vào Subscribe. Thêm quy tắc riêng."
+    "srJune": "URL mã hóa",
+    "srLaunchHint": "Chọn cách nhập được ứng dụng hỗ trợ."
   },
   "fa": {
     "appImport": "ورود سریع اشتراک",
@@ -65,11 +65,11 @@
     "appCheck": "پیوندهای این برنامه را بررسی کنید",
     "appRestore": "بازیابی پیوندهای پیش‌فرض",
     "appBadLaunch": "دستور اجرای برنامه را بررسی کنید یا الگوی پیش‌فرض را بازیابی کنید.",
-    "srImportHint": "انتشار را در زبانهٔ اشتراک Shadowrocket هم فعال کنید. این کلید فقط صفحهٔ نصب را کنترل می‌کند. پیوندهای سرورها و قوانین مستقل می‌مانند.",
+    "srImportHint": "فقط صفحهٔ نصب. انتشار جداگانه فعال می‌شود.",
     "srLaunch": "روش ورود اشتراک",
     "srDirect": "نشانی مستقیم",
-    "srJune": "روش ژوئن · Base64 و remarks",
-    "srLaunchHint": "هر دو روش را روی دستگاه امتحان کنید. همچنین می‌توانید پیوند سرورها را در Subscribe وارد کنید. قوانین را جداگانه اضافه کنید."
+    "srJune": "نشانی کدگذاری‌شده",
+    "srLaunchHint": "روش ورود پشتیبانی‌شده در برنامه را انتخاب کنید."
   },
   "zhHans": {
     "appImport": "快速导入订阅",
@@ -83,11 +83,11 @@
     "appCheck": "请检查以下应用的链接",
     "appRestore": "恢复默认链接",
     "appBadLaunch": "请检查启动命令或恢复默认模板。",
-    "srImportHint": "还需在 Shadowrocket 订阅选项卡中启用发布。此开关仅控制安装页面。服务器和规则链接彼此独立。",
+    "srImportHint": "仅控制安装页面。订阅发布单独启用。",
     "srLaunch": "订阅导入方式",
     "srDirect": "直接使用 URL",
-    "srJune": "六月方案 · Base64 和 remarks",
-    "srLaunchHint": "请在设备上测试两种方式。也可将服务器链接粘贴到 Subscribe 中。请单独添加规则。"
+    "srJune": "编码 URL",
+    "srLaunchHint": "选择应用支持的导入方式。"
   },
   "zhHant": {
     "appImport": "快速匯入訂閱",
@@ -101,10 +101,10 @@
     "appCheck": "請檢查以下應用程式的連結",
     "appRestore": "還原預設連結",
     "appBadLaunch": "請檢查啟動指令或還原預設範本。",
-    "srImportHint": "還需在 Shadowrocket 訂閱分頁中啟用發布。此開關只控制安裝頁面。伺服器和規則連結彼此獨立。",
+    "srImportHint": "僅控制安裝頁面。訂閱發布獨立啟用。",
     "srLaunch": "訂閱匯入方式",
     "srDirect": "直接使用網址",
-    "srJune": "六月方案 · Base64 和 remarks",
-    "srLaunchHint": "請在裝置上測試兩種方式。也可將伺服器連結貼到 Subscribe 中。請另外加入規則。"
+    "srJune": "編碼 URL",
+    "srLaunchHint": "選擇應用程式支援的匯入方式。"
   }
 }

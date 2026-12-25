@@ -41,6 +41,7 @@
         class="mb-3"
       >
         <v-switch
+          v-tooltip:top="app === 'shadowrocket' ? $t('setting.srImportHint') : ''"
           :model-value="!catalog[app]?.disabled"
           :label="appNames[app]"
           :disabled="disabled || enabled !== 'true'"
@@ -48,12 +49,6 @@
           hide-details
           @update:model-value="source = updateImport(source, app, { disabled: !$event }, defaults)"
         />
-        <p
-          v-if="app === 'shadowrocket'"
-          class="text-body-2 mb-2"
-        >
-          {{ $t('setting.srImportHint') }}
-        </p>
         <v-expansion-panels variant="accordion">
           <v-expansion-panel :title="$t('setting.appLinks')">
             <v-expansion-panel-text>
@@ -69,14 +64,14 @@
                 >
                   <v-select
                     v-if="app === 'shadowrocket' && field === 'launch'"
+                    v-tooltip:top="$t('setting.srLaunchHint')"
                     data-testid="sr-launch-mode"
                     :model-value="catalog[app]?.launch"
                     :label="$t('setting.srLaunch')"
                     :items="launchChoices"
                     :disabled="disabled"
                     :error-messages="errorFor(app, field)"
-                    :hint="$t('setting.srLaunchHint')"
-                    persistent-hint
+                    hide-details
                     @update:model-value="edit(app, field, $event)"
                   />
                   <v-text-field

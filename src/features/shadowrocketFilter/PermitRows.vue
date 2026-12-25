@@ -21,6 +21,7 @@
         <tr
           v-for="({ rule, candidate, index }) in rows"
           :key="index"
+          :title="rule.signature"
         >
           <td :data-field="headings[0]">
             <div>
@@ -35,10 +36,6 @@
               >
                 SNI · {{ candidate.sni }}
               </div>
-              <code
-                class="text-caption text-medium-emphasis"
-                dir="ltr"
-              >{{ rule.signature.slice(0, 12) }}</code>
             </div>
           </td>
           <td :data-field="headings[1]">

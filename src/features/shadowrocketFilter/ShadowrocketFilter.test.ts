@@ -43,6 +43,7 @@ async function toggle(w: VueWrapper) {
   await flushPromises()
 }
 function screen(modelValue = empty) {
+  vi.spyOn(HttpUtils, 'get').mockResolvedValue({ success: true, msg: '', obj: { nodes: [], nodeinbounds: [], nodetemplates: [] } })
   const pinia = createPinia()
   setActivePinia(pinia)
   const w = mount(ShadowrocketFilter, {

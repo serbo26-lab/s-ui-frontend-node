@@ -504,59 +504,54 @@
           v-if="settings.subShadowrocket !== undefined"
           value="shadowrocket"
         >
-          <v-alert
-            class="mb-4"
-            variant="tonal"
-            type="info"
-            :text="$t('sr.note')"
-          />
-          <v-row align="center">
-            <v-col
-              cols="12"
-              md="5"
-            >
-              <v-switch
-                v-model="settings.subShadowrocket"
-                data-testid="sr-enable"
-                color="primary"
-                true-value="true"
-                false-value="false"
-                hide-details
-                :label="$t('sr.enable')"
-              />
-            </v-col>
-            <v-col
-              cols="12"
-              md="7"
-            >
-              <v-text-field
-                v-model="settings.subShadowrocketIP"
-                :label="$t('sr.ip')"
-                :error-messages="srInvalidIP ? $t('sr.invalidIP') : []"
-                :hint="$t('sr.hint')"
-                persistent-hint
-                dir="ltr"
-              />
-            </v-col>
-          </v-row>
-          <v-alert
-            v-if="!srBase || srBase.startsWith('http:')"
-            class="my-4"
-            variant="tonal"
-            type="warning"
-            :text="$t(srBase ? 'sr.http' : 'sr.base')"
-          />
-          <ShadowrocketEditor
-            v-model="settings.subShadowrocketConf"
-            :update-u-r-l="(srBase || 'https://subscription.invalid/') + '{client-token}/shadowrocket.conf'"
-            @validity="srValid = $event"
-          />
-          <ShadowrocketChains
-            v-if="ready && typeof settings.subShadowrocketChains === 'string'"
-            v-model="settings.subShadowrocketChains"
-            v-model:warp-only="settings.subShadowrocketWarpOnlyChains"
-            :disabled="loading || stale"
-          />
+          <v-card>
+            <v-row align="center">
+              <v-col
+                cols="12"
+                md="4"
+              >
+                <v-switch
+                  v-model="settings.subShadowrocket"
+                  data-testid="sr-enable"
+                  color="primary"
+                  true-value="true"
+                  false-value="false"
+                  hide-details
+                  :label="$t('sr.enable')"
+                />
+              </v-col>
+              <v-col
+                cols="12"
+                md="4"
+              >
+                <v-text-field
+                  v-model="settings.subShadowrocketIP"
+                  v-tooltip:top="$t('sr.hint')"
+                  :label="$t('sr.ip')"
+                  :error-messages="srInvalidIP ? $t('sr.invalidIP') : []"
+                  hide-details="auto"
+                  dir="ltr"
+                />
+              </v-col>
+            </v-row>
+            <v-alert
+              v-if="settings.subShadowrocket === 'true' && (!srBase || srBase.startsWith('http:'))"
+              class="my-4"
+              variant="tonal"
+              type="warning"
+              :text="$t(srBase ? 'sr.http' : 'sr.base')"
+            />
+            <ShadowrocketEditor
+              v-model="settings.subShadowrocketConf"
+              :chains="ready ? settings.subShadowrocketChains : undefined"
+              :warp-only="ready ? settings.subShadowrocketWarpOnlyChains : undefined"
+              :disabled="loading || stale"
+              :update-u-r-l="(srBase || 'https://subscription.invalid/') + '{client-token}/shadowrocket.conf'"
+              @validity="srValid = $event"
+              @update:chains="settings.subShadowrocketChains = $event"
+              @update:warp-only="settings.subShadowrocketWarpOnlyChains = $event"
+            />
+          </v-card>
           <ShadowrocketFilter
             v-if="ready && typeof settings.subShadowrocketFilter === 'string' && stamps?.subShadowrocketFilter"
             v-model="settings.subShadowrocketFilter"
@@ -569,7 +564,6 @@
 </template>
 
 <script lang="ts" setup>
-import ShadowrocketChains from '@/features/warp/ShadowrocketChains.vue'
 import ShadowrocketFilter from '@/features/shadowrocketFilter/ShadowrocketFilter.vue'
 import ShadowrocketEditor from '@/features/shadowrocket/ShadowrocketEditor.vue'
 import { previewBase, publicShadowrocketIP, trimSubscriptionIP } from '@/features/shadowrocketLinks/urls'

@@ -550,34 +550,15 @@
             {{ tr(finding.term) }}{{ finding.detail }}
           </v-alert>
         </template>
-        <section class="group-preview-section">
-          <div class="group-preview-heading">
-            YAML
-          </div>
-          <textarea
-            class="visual-rule-preview mini-yaml-input"
-            aria-label="YAML"
-            spellcheck="false"
-            :value="miniText"
-            :aria-invalid="!!miniError"
-            @input="changeMiniText"
-            @blur="finishMiniText"
-          />
-          <div
-            v-if="miniError"
-            class="mini-yaml-error"
-            role="alert"
-          >
-            <span>{{ miniError }}</span>
-            <v-btn
-              variant="text"
-              size="small"
-              @click="restoreMiniText"
-            >
-              {{ tr('restoreYamlFields') }}
-            </v-btn>
-          </div>
-        </section>
+        <MiniConfigEditor
+          label="YAML"
+          :model-value="miniText"
+          :error="miniError"
+          :restore-label="tr('restoreYamlFields')"
+          @update:model-value="changeMiniText"
+          @blur="finishMiniText"
+          @restore="restoreMiniText"
+        />
       </v-card-text><v-divider />
       <v-card-actions>
         <v-spacer /><v-btn
@@ -715,6 +696,7 @@
   </v-dialog>
 </template>
 <script setup lang="ts">
+import MiniConfigEditor from '@/components/MiniConfigEditor.vue'
 import {
   cloneValue,
   scalarText,
@@ -1259,8 +1241,7 @@ function updateMiniRule(text: string) {
   logicalChildren.value = readChildren(parsed)
   editError.value = ''
 }
-function changeMiniText(event: Event) {
-  const text = (event.target as HTMLTextAreaElement).value
+function changeMiniText(text: string) {
   miniText.value = text
   fromMini = true
   try {
@@ -1642,31 +1623,6 @@ async function jump(f: Finding) {
     padding: 10px !important;
   }
 }
-.visual-rule-preview {
-  margin: 0;
-  padding: 10px 12px;
-  border-radius: 6px;
-  background: rgba(var(--v-theme-on-surface), 0.035);
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 12px;
-  line-height: 1.55;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  user-select: text;
-  min-width: 0;
-}
-.group-preview-section {
-  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 8px;
-  padding: 12px;
-  min-width: 0;
-}
-.group-preview-heading {
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 20px;
-  margin-bottom: 10px;
-}
 .mini-form-fields {
   display: grid;
   gap: 12px;
@@ -1674,35 +1630,5 @@ async function jump(f: Finding) {
 }
 .mini-form-paused {
   opacity: 0.6;
-}
-.mini-yaml-input {
-  display: block;
-  width: 100%;
-  min-height: 66px;
-  max-height: 300px;
-  field-sizing: content;
-  resize: vertical;
-  box-sizing: border-box;
-  color: rgb(var(--v-theme-on-surface));
-  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  outline: none;
-  overflow: auto;
-  tab-size: 2;
-}
-.mini-yaml-input:focus {
-  border-color: rgb(var(--v-theme-primary));
-}
-.mini-yaml-input[aria-invalid='true'] {
-  border-color: rgb(var(--v-theme-error));
-}
-.mini-yaml-error {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-  color: rgb(var(--v-theme-error));
-  font-size: 12px;
-  margin-top: 8px;
 }
 </style>

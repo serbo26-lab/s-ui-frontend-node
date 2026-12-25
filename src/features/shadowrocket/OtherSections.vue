@@ -1,8 +1,5 @@
 <template>
   <div class="other-sections">
-    <p class="text-body-2">
-      {{ tr('rawSections') }}
-    </p>
     <div class="other-actions">
       <v-select
         v-model="selected"

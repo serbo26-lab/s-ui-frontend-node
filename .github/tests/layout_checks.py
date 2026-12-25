@@ -4,6 +4,7 @@ Inspect layout, not a screenshot hash. Scrollable tables, tab strips and editor
 surfaces may deliberately scroll, while ordinary cards and controls must fit.
 """
 import json
+import re
 
 from playwright.sync_api import expect
 
@@ -173,6 +174,15 @@ def panel_layout(browser, theme, base, intercept, assert_separate_cards):
     active.get_by_role("button", name="Закрыть", exact=True).last.click()
     expect(active).not_to_be_visible()
     go("clients")
+    main.get_by_label("QR-код", exact=True).first.click()
+    expect(active).to_be_visible()
+    active.get_by_test_id("sr-qr-tab").click()
+    expect(active.get_by_test_id("sr-qr-servers")).to_be_visible()
+    expect(active.get_by_test_id("sr-link-issues")).to_have_count(0)
+    check_geometry(page, theme + "/shadowrocket-qr", active, DIALOG_WIDTHS, min_cards=1)
+    active.get_by_label("Закрыть", exact=True).click()
+    expect(active).not_to_be_visible()
+    go("clients")
     open_dialog("ip-control", page.get_by_role("button", name="Контроль IP", exact=True),
                 expansion=("Дополнительные настройки", "Журнал"))
     for route, count in (("inbounds",6),("outbounds",6),("services",6),("endpoints",4),
@@ -205,10 +215,27 @@ def panel_layout(browser, theme, base, intercept, assert_separate_cards):
     go("settings")
     main.get_by_role("tab", name="Clash подписка", exact=True).click()
     open_dialog("clash-constructor", main.get_by_role("button", name="Конструктор", exact=True), scan_tabs=True)
+    # The same reusable mini editor must remain two-way in Clash.
+    go("settings")
+    main.get_by_role("tab", name="Clash подписка", exact=True).click()
+    main.get_by_role("button", name="Конструктор", exact=True).click()
+    active.get_by_role("button", name="Редактировать 1", exact=True).click()
+    clash_entry = page.locator(DIALOG).last
+    yaml_text = clash_entry.get_by_label("YAML", exact=True)
+    expect(yaml_text).to_have_value("DOMAIN-SUFFIX,example.test,Auto")
+    yaml_text.fill("DOMAIN,changed.example.test,DIRECT")
+    expect(clash_entry.get_by_label("Условие", exact=True)).to_have_value("changed.example.test")
+    clash_entry.get_by_role("button", name="Отмена", exact=True).click()
+    expect(page.get_by_label("YAML", exact=True)).not_to_be_visible()
+    active.get_by_role("button", name="Закрыть", exact=True).last.click()
+    expect(active).not_to_be_visible()
     chain_mode = "populated"
     go("settings")
     page.get_by_test_id("sr-tab").click()
-    chains = page.get_by_test_id("sr-chains")
+    page.get_by_test_id("sr-build").click()
+    expect(active).to_be_visible()
+    active.get_by_test_id("sr-tab-chains").click()
+    chains = active.get_by_test_id("sr-chains")
     expect(chains.get_by_test_id("sr-chains-profile-1")).to_be_visible()
     expect(chains.get_by_test_id("sr-chains-local-1").locator("input[type=text]")).to_be_enabled()
     expect(chains.get_by_test_id("sr-chains-nodes-1").locator("input[type=text]")).to_be_enabled()
@@ -226,9 +253,43 @@ def panel_layout(browser, theme, base, intercept, assert_separate_cards):
     details = chains.get_by_test_id("sr-chain-details")
     expect(details).to_have_attribute("aria-expanded", "false")
     details.click()
-    expect(chains.locator(".v-alert")).to_be_visible()
+    expect(chains.get_by_text("Цепочки поддерживают VLESS", exact=False)).to_be_visible()
     details.click()
-    expect(chains.locator(".v-alert")).not_to_be_visible()
+    expect(chains.get_by_text("Цепочки поддерживают VLESS", exact=False)).not_to_be_visible()
+    # Test the actual live editors, not simply the tab geometry.
+    active.get_by_test_id("sr-tab-rules").click()
+    active.get_by_test_id("sr-rule-edit-2").click()
+    entry = page.locator(DIALOG).last
+    mini = entry.get_by_test_id("sr-mini-conf").locator("textarea")
+    expect(mini).to_have_value("DOMAIN-SUFFIX,example.test,PROXY")
+    entry.get_by_test_id("sr-match").locator("input").fill("changed.example.test")
+    expect(mini).to_have_value("DOMAIN-SUFFIX,changed.example.test,PROXY")
+    mini.fill("DOMAIN,edited.example.test,DIRECT")
+    expect(entry.get_by_test_id("sr-match").locator("input")).to_have_value("edited.example.test")
+    mini.fill("invalid")
+    expect(entry.get_by_test_id("sr-submit")).to_be_disabled()
+    entry.get_by_test_id("sr-restore-mini").click()
+    expect(mini).to_have_value("DOMAIN,edited.example.test,DIRECT")
+    screen("shadowrocket-rule-edit", entry, DIALOG_WIDTHS, cards=1)
+    entry.get_by_test_id("sr-entry-cancel").click()
+    expect(page.get_by_test_id("sr-mini-conf")).not_to_be_visible()
+    active.get_by_test_id("sr-tab-groups").click()
+    active.get_by_test_id("sr-group-edit-5").click()
+    entry = page.locator(DIALOG).last
+    mini = entry.get_by_test_id("sr-mini-conf").locator("textarea")
+    mini.fill("Edited = select,DIRECT,PROXY")
+    expect(entry.get_by_test_id("sr-group-name").locator("input")).to_have_value("Edited")
+    screen("shadowrocket-group-edit", entry, DIALOG_WIDTHS, cards=1)
+    entry.get_by_test_id("sr-entry-cancel").click()
+    expect(page.get_by_test_id("sr-mini-conf")).not_to_be_visible()
+    active.get_by_test_id("sr-tab-general").click()
+    active.get_by_test_id("sr-field-ipv6").click()
+    expect(active.get_by_test_id("sr-general-conf").locator("textarea")).to_have_value(
+        re.compile(r"ipv6 = true"))
+    active.get_by_test_id("sr-cancel").click()
+    page.get_by_test_id("sr-confirm").click()
+    expect(active).not_to_be_visible()
+
     page.get_by_test_id("sr-filter-toggle").click()
     screen("shadowrocket-filter", cards=1)
     client = page.get_by_test_id("sr-filter-client")
@@ -240,7 +301,10 @@ def panel_layout(browser, theme, base, intercept, assert_separate_cards):
     chain_mode = "sparse"
     go("settings")
     page.get_by_test_id("sr-tab").click()
-    chains = page.get_by_test_id("sr-chains")
+    page.get_by_test_id("sr-build").click()
+    expect(active).to_be_visible()
+    active.get_by_test_id("sr-tab-chains").click()
+    chains = active.get_by_test_id("sr-chains")
     expect(chains.get_by_test_id("sr-chain-no-nodes")).to_be_visible()
     expect(chains.get_by_test_id("sr-chains-local-1")).to_be_visible()
     expect(chains.get_by_test_id("sr-chains-empty-nodes-1")).to_have_count(0)
@@ -248,6 +312,8 @@ def panel_layout(browser, theme, base, intercept, assert_separate_cards):
     expect(chains.get_by_test_id("sr-chains-empty-local-2")).to_be_visible()
     expect(chains.get_by_test_id("sr-chains-nodes-1")).to_have_count(0)
     check_geometry(page, theme + "/shadowrocket-chains-sparse", chains, WIDTHS + (2048,))
+    active.get_by_test_id("sr-cancel").click()
+    expect(active).not_to_be_visible()
     assert not errors, (theme, errors)
     page.close()
     print(theme, "full layout OK", flush=True)
