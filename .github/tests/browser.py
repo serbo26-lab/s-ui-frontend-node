@@ -1,11 +1,13 @@
 """Exercise the built panel with an in-memory API. No HTTP requests leave Chromium."""
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 import json
 import re
 import time
 
 from playwright.sync_api import sync_playwright, expect
+from layout_fixture import populated_layout
+from layout_checks import panel_layout
 
 DIST = Path("dist").resolve()
 BASE = "https://panel.test/app/"
@@ -20,7 +22,7 @@ ZONE = dict(id="fixture", name="zone.test")
 PROFILE = dict(id=1, name="Test zone", zones=[ZONE])
 
 
-def intercept(route):
+def intercept(route, layout=False):
     req = route.request
     if not req.url.startswith(BASE):
         return route.abort()
@@ -43,6 +45,10 @@ def intercept(route):
             "inbounds": dict(inbounds=[dict(id=1, tag="Local", users=[])]),
             "nodes": dict(nodes=[], nodetemplates=[], nodeinbounds=[]),
         }
+        if layout:
+            data = populated_layout(data, SETTINGS, CLIENT, now)
+            if path == "api/load" and parse_qs(urlsplit(req.url).query).get("changeStamp") == ["fixture"]:
+                data["load"] = dict(maintenance=True, onlines={})
         return route.fulfill(json=dict(success=True, msg="", obj=data.get(path[4:], {})))
     asset = (DIST / path).resolve() if path.startswith("assets/") else DIST / "index.html"
     if not asset.is_relative_to(DIST) or not asset.is_file():
@@ -141,20 +147,28 @@ def endpoints(page):
     cards = page.locator("main .v-card").filter(has_text="WARP-AWG").filter(
         has=page.locator(".v-card-title", has_text="Fixture"))
     expect(cards).to_have_count(4)
-    for width in (1280, 768, 390):
-        page.set_viewport_size(dict(width=width, height=850))
-        page.evaluate("document.fonts.ready")
-        page.evaluate("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-        boxes = [card.bounding_box() for card in cards.all()]
-        for i, a in enumerate(boxes):
-            assert a and a["width"] > 0 and a["x"] >= -1 and a["x"] + a["width"] <= width + 1
-            for b in boxes[:i]:
-                assert any(a[k]+a[d] <= b[k]+1 or b[k]+b[d] <= a[k]+1
-                           for k, d in (("x", "width"), ("y", "height"))), boxes
+    assert_separate_cards(page, cards, (1280, 768, 390))
     page.get_by_text("Add AWG", exact=True).click()
     dialog = page.locator(".v-dialog.v-overlay--active").last
     expect(dialog).to_contain_text("Persistent Keepalive")
     expect(dialog).to_contain_text("Preset")
+
+
+def assert_separate_cards(page, cards, widths):
+    page.mouse.move(page.viewport_size["width"] - 2, 1)
+    for width in widths:
+        page.set_viewport_size(dict(width=width, height=850))
+        page.evaluate("document.fonts.ready")
+        page.evaluate("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        boxes = [card.bounding_box() for card in cards.all()]
+        assert boxes, f"No cards at {width}px"
+        for i, a in enumerate(boxes):
+            assert a and a["width"] > 0 and a["x"] >= -1 and a["x"] + a["width"] <= width + 1, (width, a)
+            for b in boxes[:i]:
+                assert any(a[k]+a[d] <= b[k]+1 or b[k]+b[d] <= a[k]+1
+                           for k, d in (("x", "width"), ("y", "height"))), (width, boxes)
+        # Tooltip leave transitions can retain their pre-resize position briefly.
+        page.wait_for_function("document.documentElement.scrollWidth <= innerWidth + 1", timeout=2000)
 
 
 def exercise(browser, theme, locale, labels):
@@ -188,4 +202,6 @@ if __name__ == "__main__":
         for theme in ("nodes", "light"):
             for locale, labels in messages.items():
                 exercise(chromium, theme, locale, labels)
+        for theme in ("nodes", "light"):
+            panel_layout(chromium, theme, BASE, intercept, assert_separate_cards)
         chromium.close()

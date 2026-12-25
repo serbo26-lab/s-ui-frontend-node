@@ -1,26 +1,36 @@
 <template>
-  <div class="filter-options mb-3">
-    <v-text-field
-      v-model="query"
-      :label="t('srFilter.search')"
-      data-testid="sr-filter-search"
-      prepend-inner-icon="mdi-magnify"
-      hide-details
-      density="compact"
-      clearable
-    />
-    <v-select
+  <v-row class="mb-3">
+    <v-col
+      cols="12"
+      md="4"
+    >
+      <v-text-field
+        v-model="query"
+        :label="t('srFilter.search')"
+        data-testid="sr-filter-search"
+        prepend-inner-icon="mdi-magnify"
+        hide-details
+        density="compact"
+        clearable
+      />
+    </v-col>
+    <v-col
       v-for="field in fields"
       :key="field.key"
-      v-model="selection[field.key]"
-      :data-testid="'sr-filter-' + field.key"
-      :label="field.label"
-      :items="field.items"
-      clearable
-      density="compact"
-      hide-details
-    />
-  </div>
+      cols="6"
+      md="4"
+    >
+      <v-select
+        v-model="selection[field.key]"
+        :data-testid="'sr-filter-' + field.key"
+        :label="field.label"
+        :items="field.items"
+        clearable
+        density="compact"
+        hide-details
+      />
+    </v-col>
+  </v-row>
   <PermitRows
     v-if="matches.length"
     :candidates="matches"
@@ -57,11 +67,14 @@ function title(key: typeof keys[number], value: string) {
   if (key === 'role') return t('srFilter.' + value)
   return value.toUpperCase()
 }
-const fields = computed(() => keys.map(key => ({
-  key,
-  label: key === 'tls' ? 'TLS' : t('srFilter.' + key),
-  items: [...new Set(props.candidates.map(c => c.rule[key]))].map(value => ({ value, title: title(key, value) })),
-})))
+const fields = computed(() => keys.map(key => {
+  const labelKey = key === 'source' ? 'sourceFilter' : key
+  return {
+    key,
+    label: key === 'tls' ? 'TLS' : t('srFilter.' + labelKey),
+    items: [...new Set(props.candidates.map(c => c.rule[key]))].map(value => ({ value, title: title(key, value) })),
+  }
+}))
 const matches = computed(() => {
   const words = query.value?.trim().toLowerCase().split(/\s+/u) ?? []
   return props.candidates.filter(({ rule: p, sni }) => {
@@ -72,11 +85,3 @@ const matches = computed(() => {
   })
 })
 </script>
-
-<style scoped>
-.filter-options {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: 12px;
-}
-</style>

@@ -1,6 +1,11 @@
 <template>
   <div class="permit-rows">
-    <table class="text-body-2">
+    <v-table
+      density="compact"
+      fixed-header
+      height="auto"
+      class="border rounded"
+    >
       <thead>
         <tr>
           <th
@@ -80,7 +85,7 @@
           </td>
         </tr>
       </tbody>
-    </table>
+    </v-table>
   </div>
 </template>
 
@@ -109,32 +114,38 @@ const headings = computed(() => [
 </script>
 
 <style scoped>
-.permit-rows {
-  container-type: inline-size;
-  max-height: 26rem;
-  overflow: auto;
-  border: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 6px;
-}
-table { border-collapse: collapse; width: 100%; }
-td, th { text-align: start; padding: 10px 12px; }
-th { position: sticky; top: 0; z-index: 1; background: rgb(var(--v-theme-surface)); }
-tr { border-bottom: thin solid rgba(var(--v-border-color), var(--v-border-opacity)); }
-tbody tr:last-child { border-bottom: 0; }
-td { overflow-wrap: anywhere; }
+.permit-rows { container-type: inline-size; }
+.permit-rows :deep(.v-table__wrapper) { max-height: 26rem; overflow: auto; }
+.permit-rows :deep(table) { table-layout: fixed; }
+th:first-child { width: 30%; }
+th:last-child { width: 20%; }
+th:nth-child(1):nth-last-child(6) { width: 26%; }
+th:nth-child(2):nth-last-child(5) { width: 18%; }
+th:nth-child(3):nth-last-child(4) { width: 10%; }
+th:nth-child(4):nth-last-child(3) { width: 12%; }
+th:nth-child(5):nth-last-child(2),
+th:nth-child(6) { width: 17%; }
+.permit-rows :deep(td),
+.permit-rows :deep(th) { overflow-wrap: anywhere; padding-inline: 8px; }
+.permit-rows :deep(td) { padding-block: 4px; }
 td [dir="ltr"] { text-align: match-parent; }
+td :deep(.v-btn) { max-width: 100%; white-space: normal; }
+td :deep(.v-btn__content) { white-space: normal; overflow-wrap: anywhere; }
 
-@container (width < 760px) {
-  table, tbody, tr { display: block; }
+@container (width < 620px) {
+  .permit-rows :deep(table), tbody, tr { display: block; }
   thead { position: absolute; clip-path: inset(50%); }
-  td {
-    display: flex;
+  .permit-rows :deep(tbody td) {
+    display: grid;
+    grid-template-columns: minmax(0, 36%) minmax(0, 1fr);
+    gap: 8px;
     align-items: baseline;
-    gap: 12px;
-    justify-content: space-between;
-    padding: 5px 12px;
+    height: auto;
+    border-bottom: 0;
   }
-  td::before { content: attr(data-field); font-weight: 500; flex: 0 0 35%; }
-  tr { padding-block: 8px; }
+  td::before { content: attr(data-field); font-weight: 500; }
+  tbody tr:not(:last-child) { border-bottom: thin solid rgba(var(--v-border-color), var(--v-border-opacity)); }
+  tbody tr { padding-block: 4px; }
+  td :deep(.v-btn) { justify-self: start; }
 }
 </style>

@@ -2,12 +2,6 @@
 html[data-sui-nodes] .nodes-certificate {
   grid-template-columns: repeat(auto-fill,minmax(min(100%,310px),1fr));
 }
-html[data-sui-nodes] :is(.nodes-certificate,.nodes-library)>.v-col>.v-card {
-  border: 1px solid var(--nodes-line);
-  border-radius: 4px 12px 12px 4px!important;
-  border-inline-start: 4px solid var(--nodes-accent);
-  background: linear-gradient(125deg,var(--nodes-raised),var(--nodes-surface) 64%)!important;
-}
 html[data-sui-nodes] :is(.nodes-certificate,.nodes-library)>.v-col>.v-card>.v-card-item {
   padding: 17px 18px 5px!important;
 }
@@ -18,38 +12,18 @@ html[data-sui-nodes] :is(.nodes-certificate,.nodes-library)>.v-col>.v-card>.v-ca
 html[data-sui-nodes] :is(.nodes-certificate,.nodes-library)>.v-col>.v-card>.v-card-text {
   padding: 12px 18px 14px!important;
 }
-html[data-sui-nodes] .nodes-sequence .v-card-title {
-  font-size: 33px!important;
-  line-height: 39px;
-  letter-spacing: -1px;
-  color: var(--nodes-accent);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
 html[data-sui-nodes] .nodes-sequence .v-card-text>.v-row.nodes-rule-action,html[data-sui-nodes] .nodes-sequence .v-card-text>.v-row.nodes-rule-target {
   background: var(--nodes-bg);
   border-radius: 6px;
   padding: 9px!important;
 }
-html[data-sui-nodes] .nodes-sequence .v-card-text>.v-row.nodes-rule-action>.v-col:last-child {
-  font-size: 16px!important;
-  font-weight: 600;
-  color: var(--nodes-accent);
-}
-html[data-sui-nodes] .nodes-resolver>.v-col>.v-card {
-  border-radius: 14px 14px 6px 6px!important;
-}
 html[data-sui-nodes] .nodes-resolver .v-card-text>.v-row:first-child {
   grid-column: 1/-1;
-  padding: 10px!important;
-  background: var(--nodes-bg);
-  border-radius: 8px;
 }
 html[data-sui-nodes] .nodes-resolver .v-card-text>.v-row:first-child>.v-col:last-child {
   font-family: ui-monospace,Consolas,monospace;
-  color: var(--nodes-accent);
-  font-size: 16px!important;
-  line-height: 23px;
+  font-size: 13px!important;
+  line-height: 20px;
 }
 html[data-sui-nodes] .nodes-settings {
   display: grid!important;
@@ -101,10 +75,7 @@ html[data-sui-nodes] .nodes-settings .v-window-item>.v-row {
 }
 html[data-sui-nodes] .nodes-settings .v-window-item>.v-row>.v-col {
   flex: 1 1 270px;
-  background: var(--nodes-surface);
-  border: 1px solid var(--nodes-line);
-  border-radius: 8px;
-  padding: 8px!important;
+  padding: 0!important;
   min-width: 0;
   max-width: none!important;
   width: auto!important;
@@ -218,9 +189,8 @@ html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text>.v-row
 }
 html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text>.v-row.nodes-rule-condition {
   grid-area: condition;
-  border: 1px dashed var(--nodes-line);
+  border: 1px solid var(--nodes-line);
   border-radius: 7px;
-  background: var(--nodes-raised);
   padding: 11px!important;
   min-height: 70px;
   align-items: stretch;
@@ -267,7 +237,7 @@ html[data-sui-nodes] .v-main>.nodes-basic-tiles {
 html[data-sui-nodes] .v-main>.nodes-basic-tiles>.v-expansion-panel {
   background: var(--nodes-surface)!important;
   border: 1px solid var(--nodes-line)!important;
-  border-radius: 10px!important;
+  border-radius: var(--nodes-tile-radius)!important;
   margin: 0!important;
   min-width: 0!important;
 }
@@ -279,9 +249,9 @@ html[data-sui-nodes] .v-main>.nodes-basic-tiles>.v-expansion-panel>.v-expansion-
 }
 html[data-sui-nodes] .v-main>.nodes-basic-tiles>.v-expansion-panel>.v-expansion-panel-title {
   padding: 18px 20px!important;
-  font-size: 17px!important;
+  font-size: 14px!important;
   gap: 10px;
-  min-height: 112px!important;
+  min-height: 56px!important;
 }
 html[data-sui-nodes] .v-main>.nodes-basic-tiles>.v-expansion-panel--active {
   grid-column: 1/-1;
@@ -507,9 +477,6 @@ html[data-sui-nodes] .nodes-policy-workspace > :is(.nodes-sequence,.nodes-librar
   }
   html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence>.v-col>.v-card>.v-card-text {
     padding: 0 12px 12px!important;
-  }
-  html[data-sui-nodes] .nodes-settings .v-window-item>.v-row>.v-col {
-    padding: 6px!important;
   }
   html[data-sui-nodes] .nodes-policy-workspace .nodes-config .v-field,html[data-sui-nodes] .nodes-settings .v-window-item>.v-row .v-field {
     min-height: 54px;

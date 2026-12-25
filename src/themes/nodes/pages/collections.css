@@ -100,41 +100,21 @@ html[data-sui-nodes] .nodes-socket>.v-col>.v-card>.v-card-text {
 }
 html[data-sui-nodes] .nodes-socket .v-card-text>.v-row.nodes-socket-address {
   grid-column: span 2;
-  background: var(--nodes-bg);
-  border-radius: 7px 0 0 7px;
-  padding: 10px!important;
-  margin-inline-end: -14px!important;
-}
-html[data-sui-nodes] .nodes-socket .v-card-text>.v-row.nodes-socket-port {
-  background: var(--nodes-bg);
-  border-radius: 0 7px 7px 0;
-  padding: 10px!important;
 }
 html[data-sui-nodes] .nodes-socket .v-card-text>.v-row:is(.nodes-socket-address,.nodes-socket-port)>.v-col:last-child {
   font-family: ui-monospace,Consolas,monospace;
-  font-size: 20px!important;
-  line-height: 27px;
-  font-weight: 600;
-  color: var(--nodes-accent);
-}
-html[data-sui-nodes] .nodes-socket .v-card-subtitle {
-  color: var(--nodes-accent);
-  font-weight: 500;
+  font-size: 13px!important;
+  line-height: 20px;
 }
 html[data-sui-nodes] .nodes-destination {
   grid-template-columns: repeat(auto-fill,minmax(min(100%,320px),1fr));
-}
-html[data-sui-nodes] .nodes-destination>.v-col>.v-card {
-  border-top: 3px solid var(--nodes-accent);
-  border-radius: 8px!important;
 }
 html[data-sui-nodes] .nodes-destination .v-card-text>.nodes-outbound-address {
   grid-column: 1/-1;
 }
 html[data-sui-nodes] .nodes-destination .v-card-text>.nodes-outbound-address>.v-col:last-child {
   font-family: ui-monospace,Consolas,monospace;
-  font-size: 17px!important;
-  color: var(--nodes-text);
+  font-size: 13px!important;
 }
 html[data-sui-nodes] .nodes-destination .v-card-text>.v-row.nodes-outbound-delay {
   grid-column: 1/-1;
@@ -166,34 +146,17 @@ html[data-sui-nodes] .nodes-endpoint .v-card-text>.v-row:first-child {
 }
 html[data-sui-nodes] .nodes-endpoint .v-card-text>.v-row:first-child>.v-col:last-child {
   font-family: ui-monospace,Consolas,monospace;
-  color: var(--nodes-accent);
-  font-size: 23px!important;
-  line-height: 30px;
+  font-size: 13px!important;
+  line-height: 20px;
 }
 html[data-sui-nodes] .nodes-service {
   grid-template-columns: repeat(auto-fill,minmax(min(100%,255px),1fr));
-}
-html[data-sui-nodes] .nodes-service>.v-col>.v-card {
-  border-radius: 6px!important;
-  border-inline-start: 3px solid var(--nodes-accent);
 }
 html[data-sui-nodes] .nodes-service .v-card-text>.v-row:first-child {
   grid-column: 1/-1;
 }
 html[data-sui-nodes] .nodes-identity {
   grid-template-columns: repeat(auto-fill,minmax(min(100%,350px),1fr));
-}
-html[data-sui-nodes] .nodes-identity>.v-col>.v-card {
-  background: transparent!important;
-  border: 0;
-  border-top: 1px solid var(--nodes-line);
-  border-bottom: 1px solid var(--nodes-line);
-  border-radius: 0!important;
-}
-html[data-sui-nodes] .nodes-identity>.v-col>.v-card>.v-card-item .v-card-title {
-  font-size: 23px!important;
-  font-weight: 600;
-  line-height: 31px;
 }
 html[data-sui-nodes] .nodes-identity>.v-col>.v-card>.v-card-text>.v-row:last-child {
   grid-column: 1/-1;

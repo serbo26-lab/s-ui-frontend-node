@@ -7,7 +7,7 @@
     "srSelection": "更新後，Shadowrocket 可能選取其他伺服器或只選取 WARP-AWG (HOP)。即使名稱不變，連線前也請核對所選 VLESS (EXIT) 的位址、連接埠及其與 HOP 的關聯。僅憑 WIREGUARD 標示無法確認實際路由。",
     "srDetails": "詳情",
     "srAllNodes": "所有用戶端的節點",
-    "srWarpOnly": "僅限 WARP-only 群組",
+    "srWarpOnly": "WARP-only 節點",
     "srScopeHint": "在最後一欄選取僅對 WARP-only 群組使用中繼的節點。這些節點的其他用戶端仍可直連。每個節點只能在一個設定檔的一個欄位中選取。",
     "srWarning": "EXIT 排在對應的 HOP 前面。使用者仍可單獨選取 HOP。對於該指派適用的用戶端，節點僅發佈透過 WebSocket 傳輸 TCP 流量且未啟用 TLS 的 VLESS。中繼無法使用時不會提供直連備用項目。解除通用關聯可能恢復一般群組的直連。",
     "srNeeds": "請在 WARP 設定檔中啟用 AmneziaWG 和 UDP，並在本機或受管理節點上啟用至少一個 VLESS 入站。",

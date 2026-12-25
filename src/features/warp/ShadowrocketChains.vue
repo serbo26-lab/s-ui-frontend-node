@@ -74,7 +74,7 @@
         :data-testid="'sr-chains-profile-' + group.id"
         class="mt-4"
       >
-        <h4 class="text-body-1 font-weight-medium text-break">
+        <h4 class="text-subtitle-2 text-break">
           <bdi>{{ group.tag }}</bdi>
         </h4>
         <p
@@ -83,19 +83,25 @@
         >
           {{ $t('warp.srStale') }}
         </p>
-        <div class="chain-fields mt-2">
-          <AssignmentSelect
+        <v-row class="mt-1">
+          <v-col
             v-for="field in fields"
             :key="field.key"
-            :data-testid="'sr-chains-' + field.name + '-' + group.id"
-            :model-value="group[field.key].selected"
-            :items="group[field.key].choices"
-            :label="$t(field.label)"
-            :disabled="disabled || !group[field.key].choices.length"
-            closable-chips
-            @update:model-value="update(group.id, field.key, $event)"
-          />
-        </div>
+            cols="12"
+            sm="6"
+            :lg="fields.length === 2 ? 6 : 4"
+          >
+            <AssignmentSelect
+              :data-testid="'sr-chains-' + field.name + '-' + group.id"
+              :model-value="group[field.key].selected"
+              :items="group[field.key].choices"
+              :label="$t(field.label)"
+              :disabled="disabled || !group[field.key].choices.length"
+              closable-chips
+              @update:model-value="update(group.id, field.key, $event)"
+            />
+          </v-col>
+        </v-row>
       </section>
     </template>
   </v-card>
@@ -166,11 +172,3 @@ async function loadTargets() {
 
 onMounted(loadTargets)
 </script>
-
-<style scoped>
-.chain-fields {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-  gap: 1rem;
-}
-</style>

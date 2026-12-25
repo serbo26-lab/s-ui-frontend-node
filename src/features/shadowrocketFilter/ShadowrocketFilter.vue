@@ -5,27 +5,29 @@
     data-testid="sr-filter"
   >
     <h3>
-      <button
-        type="button"
+      <v-btn
+        block
+        variant="text"
+        height="auto"
         data-testid="sr-filter-toggle"
-        class="filter-toggle d-flex w-100 align-center pa-4 text-start text-subtitle-1 font-weight-medium"
+        class="filter-toggle px-4 py-2 text-start text-subtitle-1 font-weight-medium"
         :aria-expanded="open"
         :aria-controls="panelId"
         @click="open = !open"
       >
-        <v-icon
-          :icon="open ? 'mdi-chevron-up' : 'mdi-chevron-down'"
-          aria-hidden="true"
-        />
-        <span>{{ t('srFilter.title') }}</span>
-        <v-spacer />
+        <span class="filter-title">{{ t('srFilter.title') }}</span>
         <v-chip
           size="small"
           :color="statusColor"
         >
           {{ status }}
         </v-chip>
-      </button>
+        <v-icon
+          :icon="open ? 'mdi-chevron-up' : 'mdi-chevron-down'"
+          size="small"
+          aria-hidden="true"
+        />
+      </v-btn>
     </h3>
     <div
       v-show="open"
@@ -136,9 +138,9 @@
             <div
               v-for="name in metrics"
               :key="name"
-              class="bg-surface-light rounded pa-3"
+              class="d-flex align-center"
             >
-              <strong class="text-h6">{{ preview[name] }}</strong>
+              <strong class="text-body-1">{{ preview[name] }}</strong>
               <span class="ms-2 text-body-2">{{ t('srFilter.' + name) }}</span>
             </div>
           </div>
@@ -265,8 +267,10 @@ function remove(rule: Permit) {
 </script>
 
 <style scoped>
-.filter-toggle, .filter-picker, .filter-summary { gap: 12px; }
-.filter-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
-.filter-summary > div { flex: 1 1 12rem; }
+.filter-picker, .filter-summary { gap: 12px; }
+.filter-toggle { min-height: 44px; letter-spacing: normal; text-transform: none; }
+.filter-toggle :deep(.v-btn__content) { width: 100%; gap: 8px; white-space: normal; }
+.filter-title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.filter-summary > div { flex: 0 1 auto; }
 .filter-picker .v-autocomplete { flex: 1 1 18rem; min-width: 0; }
 </style>
