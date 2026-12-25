@@ -47,7 +47,8 @@ def populated_layout(base, settings, client, now):
         "happ": dict(launch="happ://add/{url}", ios="https://apps.example.test/happ"),
         "shadowrocket": dict(launch="shadowrocket://add/{url}", ios="https://apps.example.test/rocket"),
     })
-    panel_settings = dict(settings, subImportEnabled="true", subImportApps=apps,
+    panel_settings = dict(settings, subURI="https://sub.example.test/feed/",
+                          subImportEnabled="true", subImportApps=apps,
                           subShadowrocket="true", subShadowrocketIP="",
                           subShadowrocketConf="[Rule]\nDOMAIN-SUFFIX,example.test,PROXY\nFINAL,PROXY\n",
                           subShadowrocketChains='[{"profile_id":1,"inbound_id":1}]',
