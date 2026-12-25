@@ -5,6 +5,7 @@
     "retrySummary": "Retry {total} registration requests for {profile}? The result is unknown for {unknown} of them.",
     "srHint": "Assign each inbound or node to one WARP-AWG profile with UDP. Each published profile registration gives the client a separate VLESS entry with dialer-proxy. Clash settings are independent.",
     "srSelection": "After a refresh, Shadowrocket may select a different server or just WARP-AWG (HOP). Before connecting, verify the selected VLESS (EXIT) address, port and link to HOP, even if the name is unchanged. The WIREGUARD indicator alone cannot confirm the route.",
+    "srDetails": "Details",
     "srWarning": "EXIT precedes its HOP. The user can still select HOP alone. Assignments affect all clients of the inbound or node. Only VLESS over WebSocket without TLS is published for TCP. Other connections on the node are hidden. A missing relay gives no direct fallback. Removing the assignment may restore direct access.",
     "srNeeds": "Enable AmneziaWG and UDP on a WARP profile and enable at least one VLESS inbound locally or on a managed node.",
     "srUnavailable": "unavailable",

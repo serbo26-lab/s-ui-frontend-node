@@ -58,8 +58,9 @@ describe('Shadowrocket settings draft', () => {
     await click('confirm')
     expect(result()).toBeUndefined()
     await click('edit')
+    expect(wrapper.get('[data-testid=sr-apply]').attributes('disabled')).toBeDefined()
     await click('apply')
-    expect(result()).toBe(source)
+    expect(result()).toBeUndefined()
   })
 
   it('retains the open draft after an external update and blocks a stale apply', async () => {

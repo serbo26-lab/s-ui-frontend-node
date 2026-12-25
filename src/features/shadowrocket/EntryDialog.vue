@@ -5,7 +5,7 @@
     scrollable
     @update:model-value="emit('cancel')"
   >
-    <v-card>
+    <v-card class="rounded-lg">
       <v-card-title class="text-wrap">
         {{ title }}
         <span
@@ -119,7 +119,10 @@
       <v-divider />
       <v-card-actions>
         <v-spacer />
-        <v-btn @click="emit('cancel')">
+        <v-btn
+          variant="outlined"
+          @click="emit('cancel')"
+        >
           {{ tr('cancel') }}
         </v-btn>
         <v-btn

@@ -89,7 +89,9 @@ it.each(languages.map(lang => lang.value))('asks to verify the selected endpoint
     const warning = wrapper.get('[type="warning"]').text()
     const selection = i18n.global.t('warp.srSelection')
     expect(warning).toContain(selection)
-    expect(warning).toContain(i18n.global.t('warp.srWarning'))
+    expect(warning).not.toContain(i18n.global.t('warp.srWarning'))
+    await wrapper.get('[data-testid=sr-chain-details]').trigger('click')
+    expect(wrapper.get('[type=warning]').text()).toContain(i18n.global.t('warp.srWarning'))
     for (const term of ['Shadowrocket', 'HOP', 'EXIT', 'VLESS', 'WARP-AWG', 'WIREGUARD', ...endpointTerms[locale]]) {
       expect(selection).toContain(term)
     }
@@ -152,7 +154,7 @@ it('preserves stale selections until removal, without allowing new ones on a mis
 it('keeps the original assignments after a failed read and allows a retry', async () => {
   const { wrapper, field, event } = await open('[{"profile_id":1,"inbound_id":2}]', true)
   expect(wrapper.findComponent(AssignmentSelect).exists()).toBe(false)
-  await wrapper.get('button').trigger('click')
+  await wrapper.get('[data-testid=sr-chain-retry]').trigger('click')
   await flushPromises()
   expect(field('local-1').props('modelValue')).toEqual([2])
   await wrapper.setProps({ disabled: true })

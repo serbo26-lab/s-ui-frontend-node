@@ -1,5 +1,8 @@
 <template>
-  <div class="filter-row mb-3">
+  <div
+    class="filter-row mb-3"
+    :class="{ 'group-filter': !rules }"
+  >
     <v-text-field
       v-model="query"
       :label="tr('search')"
@@ -49,14 +52,27 @@
   >
     <thead>
       <tr>
-        <th scope="col">
-          {{ tr('line') }}
+        <th
+          scope="col"
+          class="line-column"
+          :aria-label="tr('line')"
+        >
+          #
         </th>
         <th scope="col">
-          {{ rules ? $t('objects.rule') : tr('groups') }}
+          {{ rules ? $t('type') : tr('name') }}
         </th>
         <th scope="col">
-          {{ $t('actions.action') }}
+          {{ rules ? $t('objects.value') : $t('type') }}
+        </th>
+        <th scope="col">
+          {{ rules ? tr('policy') : tr('members') }}
+        </th>
+        <th
+          scope="col"
+          class="actions-column"
+        >
+          {{ tr('actions') }}
         </th>
       </tr>
     </thead>
@@ -65,9 +81,9 @@
         v-for="{ line, position } in visible"
         :key="line.index"
       >
-        <td>
+        <td class="line-column">
           <v-btn
-            size="small"
+            size="x-small"
             variant="text"
             class="line-number"
             :aria-label="tr('line') + ' ' + (line.index + 1)"
@@ -77,29 +93,67 @@
             {{ line.index + 1 }}
           </v-btn>
         </td>
-        <td>
-          <div
-            class="entry-text"
+        <template v-if="line.rule">
+          <td
+            class="entry-type"
             dir="ltr"
           >
-            <template v-if="line.rule">
-              <strong>{{ line.rule.type }}</strong>
-              <span>{{ line.rule.value }}</span>
-              <span class="text-primary">{{ line.rule.target }}</span>
-              <small>{{ line.rule.flags.join(', ') }}</small>
-            </template>
-            <template v-else-if="line.group">
-              <strong>{{ line.group.name }}</strong>
-              <span>{{ line.group.type }}</span>
-              <span class="text-primary">{{ line.group.members.join(', ') }}</span>
-              <small>{{ line.group.options.join(', ') }}</small>
-            </template>
-            <template v-else>
-              {{ line.content }}
-            </template>
-          </div>
+            {{ line.rule.type }}
+          </td>
+          <td
+            class="entry-value"
+            dir="ltr"
+          >
+            {{ line.rule.value || '—' }}
+            <div
+              v-if="line.rule.flags.length"
+              class="text-caption text-medium-emphasis"
+            >
+              {{ line.rule.flags.join(', ') }}
+            </div>
+          </td>
+          <td
+            class="entry-value"
+            dir="ltr"
+          >
+            {{ line.rule.target }}
+          </td>
+        </template>
+        <template v-else-if="line.group">
+          <td
+            class="entry-value"
+            dir="ltr"
+          >
+            {{ line.group.name }}
+          </td>
+          <td
+            class="entry-type"
+            dir="ltr"
+          >
+            {{ line.group.type }}
+          </td>
+          <td
+            class="entry-value"
+            dir="ltr"
+          >
+            {{ line.group.members.join(', ') }}
+            <div
+              v-if="line.group.options.length"
+              class="text-caption text-medium-emphasis"
+            >
+              {{ line.group.options.join(', ') }}
+            </div>
+          </td>
+        </template>
+        <td
+          v-else
+          colspan="3"
+          class="entry-value"
+          dir="ltr"
+        >
+          {{ line.content }}
         </td>
-        <td>
+        <td class="actions-column">
           <div class="entry-actions">
             <v-btn
               v-for="action in actions(line, position)"
@@ -109,7 +163,7 @@
               :aria-label="action.label + ' ' + (line.index + 1)"
               :data-testid="action.id + '-' + (line.index + 1)"
               :disabled="action.disabled"
-              size="small"
+              size="x-small"
               variant="text"
               @click="action.run"
             />
@@ -164,39 +218,71 @@ function actions(line: Line, position: number) {
   const index = line.index
   const swap = (delta: number) => emit('change', swapLines(props.doc, index, items.value[position + delta].index))
   const result = [
-    { icon: 'mdi-arrow-up', id: 'sr-up', label: t('actions.moveUp'), disabled: !position, run: () => swap(-1) },
-    { icon: 'mdi-arrow-down', id: 'sr-down', label: t('actions.moveDown'),
+    { icon: 'mdi-chevron-up', id: 'sr-up', label: t('actions.moveUp'), disabled: !position, run: () => swap(-1) },
+    { icon: 'mdi-chevron-down', id: 'sr-down', label: t('actions.moveDown'),
       disabled: position === items.value.length - 1, run: () => swap(1) },
     { icon: 'mdi-delete-outline', id: 'sr-remove', label: t('actions.del'), disabled: false, run: () => emit('remove', index) },
   ]
-  if (props.rules) result.unshift(
+  if (props.rules) result.splice(2, 0,
     { icon: 'mdi-plus', id: 'sr-before', label: tr('before'), disabled: false, run: () => emit('edit', { mode: 'rule', before: index }) },
     { icon: 'mdi-content-copy', id: 'sr-clone', label: t('actions.clone'), disabled: false,
       run: () => emit('change', insertLines(props.doc, 'Rule', [line.raw], index + 1)) },
   )
   if (line.rule || line.group) {
-    result.unshift({ icon: 'mdi-pencil-outline', id: props.rules ? 'sr-rule-edit' : 'sr-group-edit',
+    result.splice(2, 0, { icon: 'mdi-pencil-outline', id: props.rules ? 'sr-rule-edit' : 'sr-group-edit',
       label: t('actions.edit'), disabled: false, run: () => emit('edit', { mode: props.rules ? 'rule' : 'group', index }) })
   }
   return result
 }
 </script>
 <style scoped>
-.filter-row {display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 0.6fr) auto; gap:12px}
-.entry-text, .entry-actions {display:flex; align-items:center; flex-wrap:wrap}
-.entry-actions {justify-content:flex-end}
-.entry-text {gap:3px 12px; overflow-wrap:anywhere; font-size:14px; padding-block:8px}
-.entry-text span:empty, .entry-text small:empty {display:none}
-.entries {max-height:44vh; overflow:auto}
-.entries :deep(table) {table-layout:fixed}
-.entries th:first-child {width:5.5em}
-.entries th:last-child {width:264px; text-align:end}
-.line-number {min-width:0; padding-inline:4px}
-@media (max-width:780px) {
-  .filter-row {grid-template-columns: minmax(0, 1fr)}
-  .entries thead {display:none}
-  .entries tr {display:grid; grid-template-columns: 3.5rem minmax(0, 1fr); align-items:center; border-bottom:1px solid rgba(var(--v-border-color),var(--v-border-opacity))}
-  .entries tr td {height:auto !important; border:0 !important; padding: 3px !important}
-  .entries tr td:last-child {grid-column:1 / -1}
+.filter-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.6fr) auto;
+  gap: 12px;
+}
+.group-filter { grid-template-columns: minmax(0, 1fr) auto; }
+.entry-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+.entry-value {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.entry-type {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.entries { overflow: auto; }
+.entries :deep(th) { white-space: nowrap; }
+.line-column { width: 65px; }
+.actions-column { width: 236px; }
+.line-number { min-width: 0; padding-inline: 4px; }
+@media (max-width: 780px) {
+  .filter-row, .group-filter { grid-template-columns: minmax(0, 1fr); }
+  .entries :deep(table) { table-layout: fixed; }
+  .entries thead { display: none; }
+  .entries tr {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr) minmax(0, 0.75fr);
+    align-items: center;
+    border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  }
+  .entries tr td {
+    width: auto;
+    min-width: 0;
+    height: auto !important;
+    padding: 4px !important;
+    border: 0 !important;
+  }
+  .entries tr td:first-child { grid-row: 1 / span 2; }
+  .entries tr td:nth-child(2) { grid-column: 2 / -1; white-space: normal; font-weight: 500; }
+  .entries tr td:nth-child(3) { grid-column: 2; }
+  .entries tr td:nth-child(4) { grid-column: 3; }
+  .entries tr td:last-child { grid-column: 1 / -1; }
+  .entry-actions { justify-content: flex-end; }
 }
 </style>

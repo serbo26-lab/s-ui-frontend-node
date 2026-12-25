@@ -417,12 +417,6 @@
                 :client="client"
               />
             </v-window-item>
-            <v-window-item value="shadowrocket">
-              <ShadowrocketLinks
-                v-if="id > 0 && visible && tab === 'shadowrocket'"
-                :client-id="id"
-              />
-            </v-window-item>
             <v-window-item value="t3">
               <NodeClientLinks
                 v-slot="{ links: displayedLinks }"
@@ -498,6 +492,13 @@
                   />
                 </v-col>
               </v-row>
+            </v-window-item>
+            <v-window-item value="shadowrocket">
+              <ShadowrocketLinks
+                v-if="id > 0 && visible && tab === 'shadowrocket'"
+                :client-id="id"
+                mode="links"
+              />
             </v-window-item>
           </v-window>
         </v-container>

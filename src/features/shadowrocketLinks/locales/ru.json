@@ -1,5 +1,5 @@
 {
-  "tab": "Подписка Shadowrocket",
+  "tab": "Shadowrocket подписка",
   "enable": "Публиковать ссылки Shadowrocket",
   "ip": "Публичный IP при отсутствии домена",
   "invalidIP": "Укажите публичный IPv4 или IPv6 либо оставьте поле пустым.",

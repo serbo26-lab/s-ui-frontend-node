@@ -25,6 +25,8 @@ const terms = {
   options: ['Group options', 'Параметры группы', 'گزینه‌های گروه', 'Tùy chọn nhóm', '组参数', '群組選項'],
   before: ['Insert before', 'Вставить перед', 'درج پیش از', 'Chèn trước', '插入到此行前', '插入於此行前'],
   position: ['Position', 'Позиция', 'موقعیت', 'Vị trí', '位置', '位置'],
+  notSet: ['Not set', 'Не задано', 'تنظیم نشده', 'Chưa đặt', '未设置', '未設定'],
+  actions: ['Actions', 'Действия', 'عملیات', 'Thao tác', '操作', '操作'],
   line: ['Line', 'Строка', 'خط', 'Dòng', '行', '行'],
   firstMatch: [
     'Rules run in order. New rules go before FINAL unless a position is selected.',

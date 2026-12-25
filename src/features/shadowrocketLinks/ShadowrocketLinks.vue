@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="pa-3"
-    data-testid="sr-links"
-  >
+  <div data-testid="sr-links">
     <v-progress-linear
       v-if="!info"
       indeterminate
@@ -44,61 +41,119 @@
         variant="tonal"
         :text="t('sr.noInstall')"
       />
-      <div
-        v-for="kind in visibleKinds"
-        :key="kind"
-        class="text-center my-3"
+      <template v-if="mode === 'links'">
+        <v-row
+          v-for="kind in visibleKinds"
+          :key="kind"
+        >
+          <v-col>
+            <v-text-field
+              v-if="info[kind]"
+              :model-value="info[kind]"
+              :label="t('sr.' + kind)"
+              :data-testid="'sr-url-' + kind"
+              readonly
+              hide-details
+              dir="ltr"
+              @focus="selectText"
+            >
+              <template #append-inner>
+                <v-btn
+                  icon="mdi-content-copy"
+                  variant="text"
+                  size="x-small"
+                  :title="t('sr.copy')"
+                  :aria-label="t('sr.copy') + ' · ' + t('sr.' + kind)"
+                  :data-testid="'sr-copy-' + kind"
+                  @click.stop="copy(kind, info[kind]!)"
+                />
+                <v-btn
+                  v-if="fitsQR(info[kind]!)"
+                  icon="mdi-qrcode"
+                  variant="text"
+                  size="x-small"
+                  :title="t('a11y.qrCode')"
+                  :aria-label="t('a11y.qrCode') + ' · ' + t('sr.' + kind)"
+                  :data-testid="'sr-show-qr-' + kind"
+                  @click.stop="selected = kind"
+                />
+              </template>
+            </v-text-field>
+            <p
+              v-else
+              class="text-body-2"
+            >
+              {{ t('sr.' + kind) }} · {{ t('sr.missing') }}
+            </p>
+            <output
+              class="sr-feedback text-body-2"
+              aria-live="polite"
+              :data-testid="'sr-feedback-' + kind"
+            >
+              {{ feedbackText(kind) }}
+            </output>
+          </v-col>
+        </v-row>
+      </template>
+      <template v-else>
+        <v-row
+          v-for="kind in visibleKinds"
+          :key="kind"
+        >
+          <ShadowrocketQR
+            v-if="info[kind]"
+            :address="info[kind]!"
+            :label="t('sr.' + kind)"
+            :kind="kind"
+            :size="renderSize"
+            :manual="feedback?.kind === kind && feedback.state === 'manual'"
+            :feedback="feedbackText(kind)"
+            @copy="copy(kind, info[kind]!)"
+          />
+          <v-col
+            v-else
+            class="text-center text-body-2"
+          >
+            {{ t('sr.' + kind) }} · {{ t('sr.missing') }}
+          </v-col>
+        </v-row>
+      </template>
+      <v-dialog
+        :model-value="!!selected"
+        width="400"
+        @update:model-value="selected = undefined"
       >
-        <v-divider class="mb-3" />
-        <h3 class="text-subtitle-1 font-weight-medium mb-2">
-          {{ t('sr.' + kind) }}
-        </h3>
-        <template v-if="info[kind]">
-          <QrcodeVue
-            v-if="fitsQR(info[kind]!)"
-            render-as="canvas"
-            :value="info[kind]!"
-            :margin="4"
-            :size="250"
-            level="M"
-            class="sr-qr"
-            :data-testid="'sr-qr-' + kind"
-          />
-          <p v-else>
-            {{ t('sr.qrSize') }}
-          </p>
-          <v-text-field
-            class="mt-2"
-            :model-value="info[kind]"
-            :aria-label="t('sr.' + kind)"
-            :data-testid="'sr-url-' + kind"
-            readonly
-            hide-details
-            dir="ltr"
-            density="compact"
-            @focus="selectText"
-          />
-          <v-btn
-            class="mt-2"
-            variant="tonal"
-            prepend-icon="mdi-content-copy"
-            :data-testid="'sr-copy-' + kind"
-            @click="copy(kind, info[kind]!)"
-          >
-            {{ t('sr.copy') }}
-          </v-btn>
-          <output
-            class="sr-feedback text-body-2 mt-1"
-            aria-live="polite"
-            :data-testid="'sr-feedback-' + kind"
-          >
-            {{ feedback?.kind === kind ? t('sr.' + feedback.state) : '' }}
-          </output>
-        </template>
-        <p v-else>
-          {{ t('sr.missing') }}
-        </p>
-      </div>
+        <v-card
+          v-if="selected && info[selected]"
+          class="rounded-lg"
+        >
+          <v-card-title class="d-flex align-center">
+            {{ t('a11y.qrCode') }}
+            <v-spacer />
+            <v-btn
+              icon="mdi-close"
+              variant="text"
+              size="small"
+              :aria-label="t('actions.close')"
+              @click="selected = undefined"
+            />
+          </v-card-title>
+          <v-divider />
+          <v-card-text>
+            <v-row>
+              <ShadowrocketQR
+                :address="info[selected]!"
+                :label="t('sr.' + selected)"
+                :kind="selected"
+                :size="renderSize"
+                :manual="feedback?.kind === selected && feedback.state === 'manual'"
+                :feedback="feedbackText(selected)"
+                @copy="copy(selected!, info[selected!]!)"
+              />
+            </v-row>
+          </v-card-text>
+        </v-card>
+      </v-dialog>
     </template>
   </div>
 </template>
@@ -106,22 +161,30 @@
 <script lang="ts" setup>
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import QrcodeVue from 'qrcode.vue'
+import { useDisplay } from 'vuetify'
+import ShadowrocketQR from './ShadowrocketQR.vue'
 import HttpUtils from '@/plugins/httputil'
-import { fitsQR } from './urls'
+import { fitsQR, subscriptionQRSize } from './urls'
 
 const kinds = ['install', 'servers', 'rules'] as const
 type LinkInfo = Partial<Record<typeof kinds[number], string>> & { problem?: string; issues?: string[]; count?: number }
-const props = defineProps<{ clientId: number }>()
+const props = withDefaults(defineProps<{ clientId: number; mode?: 'links' | 'qr' }>(), { mode: 'qr' })
 const { t, te } = useI18n()
+const display = useDisplay()
+const renderSize = computed(() => subscriptionQRSize(display.width.value))
 type LinkKind = typeof kinds[number]
 const feedback = ref<{ kind: LinkKind; state: 'copied' | 'manual' }>()
 const info = ref<LinkInfo>()
+const selected = ref<LinkKind>()
+function feedbackText(kind: LinkKind) {
+  return feedback.value?.kind === kind ? t('sr.' + feedback.value.state) : ''
+}
 const visibleKinds = computed(() => kinds.filter(kind => kind !== 'install' || info.value?.install))
 watch(() => props.clientId, async (id, _, invalidate) => {
   let active = true
   invalidate(() => { active = false })
   feedback.value = undefined
+  selected.value = undefined
   info.value = undefined
   try {
     const msg = await HttpUtils.get<LinkInfo>('api/shadowrocket/links', { id })
@@ -160,6 +223,6 @@ async function copy(kind: LinkKind, value: string) {
 </script>
 
 <style scoped>
-.sr-feedback {display:block;min-height:1.5rem}
-.sr-qr {max-width:100%;height:auto!important;display:block;margin:auto}
+.sr-feedback {display:block}
+.sr-feedback:empty {display:none}
 </style>

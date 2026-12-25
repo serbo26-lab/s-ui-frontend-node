@@ -33,7 +33,19 @@ def exercise(page, admin, saved):
             search.fill(prefix)
             line = next(i for i, row in enumerate(expected.splitlines(), 1) if row.startswith(prefix))
             find(f"sr-rule-edit-{line}").wait_for(state="visible")
+        if page.viewport_size["width"] >= 1200:
+            row = page.locator(".entries tbody tr").first
+            buttons = row.locator(".entry-actions button")
+            boxes = [button.bounding_box() for button in buttons.all()]
+            assert boxes and all(box and box["width"] == 32 and box["height"] == 32 for box in boxes)
+            assert len({box["y"] for box in boxes}) == 1
         find("sr-tab-text").click()
+        metrics = page.locator(".document-editor").evaluate(
+            "(e) => [...e.children].map(x => ({top: x.getBoundingClientRect().top, "
+            "margin: getComputedStyle(x).marginTop, padding: getComputedStyle(x).paddingTop, "
+            "line: getComputedStyle(x).lineHeight}))"
+        )
+        assert metrics[0] == metrics[1]
 
     def check_qr():
         page.goto(admin + "clients")
@@ -43,7 +55,16 @@ def exercise(page, admin, saved):
         links = response.value.json()["obj"]
         for kind in ("servers", "rules", "install"):
             find("sr-qr-" + kind).wait_for(state="visible")
+            assert find("sr-copy-" + kind).is_visible()
+        if page.viewport_size["width"] > 400:
+            assert find("sr-qr-servers").bounding_box()["width"] == 300
+        assert find("sr-url-servers").count() == 0
+        page.goto(admin + "clients")
+        page.locator(".mdi-pencil").first.click()
+        find("sr-client-tab").click()
+        for kind in ("servers", "rules", "install"):
             assert find("sr-url-" + kind).locator("input").input_value() == links[kind]
+            assert find("sr-show-qr-" + kind).is_visible()
 
     try:
         reopen(saved)

@@ -37,7 +37,7 @@
         {{ $t('editor') }}
       </v-btn>
       <v-btn
-        variant="text"
+        variant="outlined"
         data-testid="sr-preview"
         @click="open('preview')"
       >
@@ -54,7 +54,7 @@
     :fullscreen="$vuetify.display.xs"
   >
     <v-card
-      class="sr-dialog"
+      class="rounded-lg sr-dialog"
       @keydown.esc.stop="requestClose"
     >
       <v-card-title class="d-flex align-center">
@@ -170,7 +170,7 @@
             >{{ numbers }}</pre>
             <textarea
               ref="area"
-              :value="section === 'text' ? normalize(draft) : normalize(preview(doc, updateURL))"
+              :value="displayedText"
               :aria-label="tr(section) + ' .conf'"
               :readonly="section === 'preview'"
               :data-testid="section === 'text' ? 'sr-source' : 'sr-result'"
@@ -242,18 +242,23 @@
       </v-card-text>
       <v-divider />
       <v-card-actions class="sr-footer">
+        <span
+          v-if="changed"
+          class="text-caption text-medium-emphasis"
+        >{{ tr('saved') }}</span>
         <v-spacer />
         <v-btn
           data-testid="sr-cancel"
+          variant="outlined"
           @click="requestClose"
         >
-          {{ tr('cancel') }}
+          {{ $t('actions.close') }}
         </v-btn>
         <v-btn
           variant="tonal"
           color="primary"
           data-testid="sr-apply"
-          :disabled="stale || !!errors"
+          :disabled="stale || !!errors || !changed"
           @click="apply"
         >
           {{ $t('actions.apply') }}
@@ -323,7 +328,9 @@ watch(valid, value => emit('validity', value), { immediate: true })
 
 const stale = computed(() => visible.value && source.value !== props.modelValue)
 const doc = computed(() => parseDocument(draft.value))
-const numbers = computed(() => normalize(draft.value).split('\n').map((_, i) => i + 1).join('\n'))
+const displayedText = computed(() => normalize(section.value === 'preview' ? preview(doc.value, props.updateURL) : draft.value))
+const numbers = computed(() => displayedText.value.split('\n').map((_, i) => i + 1).join('\n'))
+const changed = computed(() => draft.value !== source.value)
 const problems = computed(() => inspect(doc.value, draft.value))
 const errors = computed(() => problems.value.filter(i => i.error).length)
 const issuePage = ref(1)
@@ -375,7 +382,7 @@ function accept() {
 }
 
 function apply() {
-  if (stale.value || errors.value) return
+  if (stale.value || errors.value || !changed.value) return
   emit('update:modelValue', draft.value)
   visible.value = false
 }
@@ -504,11 +511,44 @@ async function jump(index: number) {
 .sr-dialog {min-width:0}
 .sr-body {min-height:0; overflow:auto}
 .sr-body code {display:block; overflow-wrap:anywhere; white-space:pre-wrap}
-.document-editor {display:flex; border:1px solid rgba(var(--v-border-color), var(--v-border-opacity)); border-radius:6px; background:rgb(var(--v-theme-background))}
-.document-editor:focus-within {outline:2px solid rgb(var(--v-theme-primary))}
-.document-editor pre, .document-editor textarea {font:14px/21px monospace; height:42vh; min-height:160px; padding:12px; color:inherit}
-.document-editor pre {text-align:right; opacity:0.65; overflow:hidden; user-select:none; flex:none}
-.document-editor textarea {flex:1; resize:none; min-width:0; white-space:pre; overflow:auto; outline:none}
+.document-editor {
+  display: flex;
+  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  border-radius: 4px;
+  overflow: hidden;
+  background: rgb(var(--v-theme-background));
+}
+.document-editor:focus-within { outline: 2px solid rgb(var(--v-theme-primary)); }
+.document-editor pre, .document-editor textarea {
+  box-sizing: border-box;
+  margin: 0;
+  font: 14px/21px monospace;
+  height: 42vh;
+  min-height: 160px;
+  color: inherit;
+}
+.document-editor pre {
+  width: 40px;
+  padding: 12px 8px 12px 4px;
+  text-align: right;
+  opacity: 0.85;
+  overflow: hidden;
+  user-select: none;
+  flex: none;
+  background: rgb(var(--v-theme-surface));
+}
+.document-editor textarea {
+  flex: 1;
+  padding: 12px 8px;
+  min-width: 0;
+  resize: none;
+  white-space: pre;
+  overflow: auto;
+  outline: none;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
 summary {cursor:pointer}
 .issue-list {max-height:160px; overflow:auto}
 .issue {display:block; width:100%; text-align:start; padding:6px; white-space:normal; overflow-wrap:anywhere}
@@ -516,6 +556,7 @@ summary {cursor:pointer}
 @media (max-width:600px) {
   .sr-body {padding: 12px !important}
   .sr-footer {flex-wrap:wrap}
+  .sr-footer > span {flex-basis:100%}
   .summary-buttons :deep(.v-btn) {font-size:13px; letter-spacing:normal}
   .toolbar {gap:6px}
 }

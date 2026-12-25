@@ -78,3 +78,10 @@ export function previewBase(data: BaseSettings) {
 export function fitsQR(value: string) {
   return new TextEncoder().encode(value).length <= 2200
 }
+
+// The same responsive size as the panel QR dialog.
+export function subscriptionQRSize(width: number) {
+  if (width > 380) return 300
+  if (width > 330) return 280
+  return 250
+}

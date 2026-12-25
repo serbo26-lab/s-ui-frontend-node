@@ -19,7 +19,23 @@
       <p class="font-weight-medium mb-2">
         {{ $t('warp.srSelection') }}
       </p>
-      <p>{{ $t('warp.srWarning') }}</p>
+      <v-btn
+        variant="text"
+        size="small"
+        class="px-0"
+        :prepend-icon="detailsOpen ? 'mdi-chevron-up' : 'mdi-chevron-down'"
+        data-testid="sr-chain-details"
+        :aria-expanded="detailsOpen"
+        @click="detailsOpen = !detailsOpen"
+      >
+        {{ $t('warp.srDetails') }}
+      </v-btn>
+      <p
+        v-if="detailsOpen"
+        class="mt-2"
+      >
+        {{ $t('warp.srWarning') }}
+      </p>
     </v-alert>
     <v-alert
       v-if="!rows"
@@ -33,6 +49,7 @@
     />
     <v-btn
       v-else-if="loadError"
+      data-testid="sr-chain-retry"
       :disabled="disabled"
       @click="load(); loadTargets()"
     >
@@ -49,12 +66,11 @@
         v-for="group in groups"
         :key="group.id"
         :data-testid="'sr-chains-profile-' + group.id"
-        class="mt-1"
         align="center"
       >
         <v-col
           cols="12"
-          md="4"
+          sm="4"
           class="text-break"
         >
           <bdi>{{ group.tag }}</bdi>
@@ -69,7 +85,7 @@
           v-for="field in fields"
           :key="field.key"
           cols="12"
-          md="4"
+          sm="4"
         >
           <AssignmentSelect
             :data-testid="'sr-chains-' + field.name + '-' + group.id"
@@ -102,6 +118,7 @@ const { t } = useI18n()
 const store = Nodes()
 const { profiles, failed, loading, load } = useProfiles()
 const local = ref<Inbound[]>([])
+const detailsOpen = ref(false)
 const fetching = ref(false)
 const unavailable = ref(false)
 const busy = computed(() => loading.value || store.loading || fetching.value)

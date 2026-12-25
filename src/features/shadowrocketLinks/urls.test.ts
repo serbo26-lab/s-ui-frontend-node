@@ -91,10 +91,10 @@ describe('subscription preview', () => {
   })
 })
 
-function mountLinks() {
+function mountLinks(mode: 'links' | 'qr' = 'qr') {
   i18n.global.locale.value = 'en'
   return mount(ShadowrocketLinks, {
-    props: { clientId: 7 },
+    props: { clientId: 7, mode },
     global: { plugins: [createVuetify({ components }), i18n], stubs: { QrcodeVue: true } },
   })
 }
@@ -125,6 +125,12 @@ describe('client links', () => {
     await flushPromises()
     for (const [kind, url] of Object.entries(links)) {
       expect(wrapper.get('[data-testid=sr-qr-' + kind + ']').attributes('value')).toBe(url)
+      expect(wrapper.find('[data-testid=sr-url-' + kind + ']').exists()).toBe(false)
+    }
+    await wrapper.setProps({ mode: 'links' })
+    for (const [kind, url] of Object.entries(links)) {
+      expect(wrapper.find('[data-testid=sr-qr-' + kind + ']').exists()).toBe(false)
+      expect(wrapper.find('[data-testid=sr-show-qr-' + kind + ']').exists()).toBe(true)
       const input = wrapper.get<HTMLInputElement>('[data-testid=sr-url-' + kind + '] input')
       expect(input.element.value).toBe(url)
       expect(input.element.readOnly).toBe(true)
@@ -170,6 +176,7 @@ it('keeps clipboard feedback beside the current URL and provides a fallback', as
     await flushPromises()
     expect(wrapper.get('[data-testid=sr-feedback-servers]').text()).toBe('')
     expect(wrapper.get('[data-testid=sr-feedback-rules]').text()).toBe(shadowrocketMessages.en.manual)
+    expect(wrapper.get<HTMLInputElement>('[data-testid=sr-url-rules] input').element.value).toBe(rules)
     expect(writeText.mock.calls).toEqual([[servers], [rules]])
   } finally {
     clipboard.mockRestore()
@@ -194,4 +201,17 @@ it('hides installation when import is unavailable and retains both independent U
     expect(wrapper.get('[data-testid=sr-qr-' + kind + ']').attributes('value')).toBe(url)
     expect(wrapper.find('[data-testid=sr-copy-' + kind + ']').exists()).toBe(true)
   }
+})
+
+it('opens only the requested QR in the compact client tab', async () => {
+  const servers = 'https://list.invalid/test?format=shadowrocket'
+  get.mockResolvedValueOnce({ success: true, obj: { servers, rules: 'https://list.invalid/rules.conf' } })
+  const wrapper = mountLinks('links')
+  await flushPromises()
+  expect(wrapper.find('[data-testid=sr-qr-servers]').exists()).toBe(false)
+  await wrapper.get('[data-testid=sr-show-qr-servers]').trigger('click')
+  await flushPromises()
+  const qr = wrapper.findComponent({ name: 'ShadowrocketQR' })
+  expect(qr.props('address')).toBe(servers)
+  expect(qr.props('kind')).toBe('servers')
 })

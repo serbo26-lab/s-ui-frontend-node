@@ -23,7 +23,7 @@
           :id="inputId + item.key + item.line?.index"
           :items="choices(item.key)"
           :model-value="item.line?.entry?.value ?? null"
-          :placeholder="$t('none')"
+          :placeholder="tr('notSet')"
           clearable
           persistent-placeholder
           density="compact"
