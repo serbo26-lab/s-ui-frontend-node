@@ -10,6 +10,12 @@
     <p class="text-body-2 mb-3">
       {{ $t('warp.srHint') }}
     </p>
+    <p
+      v-if="warpOnly !== undefined"
+      class="text-body-2 mb-3"
+    >
+      {{ $t('warp.srScopeHint') }}
+    </p>
     <v-alert
       class="mb-3"
       variant="tonal"
@@ -62,32 +68,25 @@
       >
         {{ $t('warp.srNeeds') }}
       </p>
-      <v-row
+      <section
         v-for="group in groups"
         :key="group.id"
         :data-testid="'sr-chains-profile-' + group.id"
-        align="center"
+        class="mt-4"
       >
-        <v-col
-          cols="12"
-          sm="4"
-          class="text-break"
-        >
+        <h4 class="text-body-1 font-weight-medium text-break">
           <bdi>{{ group.tag }}</bdi>
-          <div
-            v-if="group.inbound_id.stale || group.node_id.stale"
-            class="text-caption"
-          >
-            {{ $t('warp.srStale') }}
-          </div>
-        </v-col>
-        <v-col
-          v-for="field in fields"
-          :key="field.key"
-          cols="12"
-          sm="4"
+        </h4>
+        <p
+          v-if="group.inbound_id.stale || group.node_id.stale || group.warpOnly.stale"
+          class="text-caption"
         >
+          {{ $t('warp.srStale') }}
+        </p>
+        <div class="chain-fields mt-2">
           <AssignmentSelect
+            v-for="field in fields"
+            :key="field.key"
             :data-testid="'sr-chains-' + field.name + '-' + group.id"
             :model-value="group[field.key].selected"
             :items="group[field.key].choices"
@@ -96,8 +95,8 @@
             closable-chips
             @update:model-value="update(group.id, field.key, $event)"
           />
-        </v-col>
-      </v-row>
+        </div>
+      </section>
     </template>
   </v-card>
 </template>
@@ -110,9 +109,10 @@ import Nodes from '@/features/nodes/state/nodes'
 import HttpUtils from '@/plugins/httputil'
 import type { Inbound } from '@/types/inbounds'
 import { useProfiles } from './api'
-import { chainGroups, changeTarget, readChains, targetLists } from './shadowrocketChains'
+import { chainGroups, changeTarget, readAssignments, targetLists } from './shadowrocketChains'
 
 const draft = defineModel<string>({ required: true })
+const warpOnly = defineModel<string>('warpOnly')
 const props = defineProps<{ disabled?: boolean }>()
 const { t } = useI18n()
 const store = Nodes()
@@ -123,20 +123,27 @@ const fetching = ref(false)
 const unavailable = ref(false)
 const busy = computed(() => loading.value || store.loading || fetching.value)
 const loadError = computed(() => failed.value || store.failed || !store.loaded || unavailable.value)
-const fields = [
+const commonFields = [
   { key: 'inbound_id', name: 'local', label: 'client.inboundTags' },
   { key: 'node_id', name: 'nodes', label: 'nodes.title' },
 ] as const
-const rows = computed(() => readChains(draft.value))
+const fields = computed(() => warpOnly.value === undefined ? commonFields : [
+  commonFields[0],
+  { ...commonFields[1], label: 'warp.srAllNodes' },
+  { key: 'warpOnly', name: 'warp-only', label: 'warp.srWarpOnly' },
+] as const)
+const rows = computed(() => readAssignments(draft.value, warpOnly.value))
 const lists = computed(() => targetLists(local.value, store.nodes, store.inbounds))
-const groups = computed(() => chainGroups(rows.value ?? [], profiles.value, lists.value, t('warp.srUnavailable')))
+const groups = computed(() => rows.value ? chainGroups(rows.value, profiles.value, lists.value, t('warp.srUnavailable')) : [])
 
-function update(profile: number, kind: typeof fields[number]['key'], ids: number[]) {
+function update(profile: number, kind: typeof fields.value[number]['key'], ids: number[]) {
   if (props.disabled || busy.value || loadError.value || !rows.value) return
   const group = groups.value.find(g => g.id === profile)
   if (!group) return
   const next = changeTarget(rows.value, group, kind, ids)
-  if (next) draft.value = JSON.stringify(next)
+  if (!next) return
+  if (kind === 'warpOnly') warpOnly.value = JSON.stringify(next)
+  else draft.value = JSON.stringify(next)
 }
 
 async function loadTargets() {
@@ -159,3 +166,11 @@ async function loadTargets() {
 
 onMounted(loadTargets)
 </script>
+
+<style scoped>
+.chain-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 1rem;
+}
+</style>

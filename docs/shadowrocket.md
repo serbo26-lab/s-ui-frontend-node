@@ -61,18 +61,27 @@ import.
 ## Assign a WARP-AWG relay to VLESS
 
 The **Chains** card below the rules editor appears when the backend supports
-`subShadowrocketChains`. This feature is experimental. Assignments affect the subscriptions of
-**every client using that inbound or node**. Assigning a relay does not grant clients a WARP
-registration. The shared `.conf` and Clash assignments remain independent. Initially, the list
-of assignments is empty.
+`subShadowrocketChains`. This feature is experimental. Assigning a relay does not grant a WARP
+registration. The shared `.conf` and Clash assignments remain independent. Both lists start empty.
+
+- **Nodes for all clients** and the local inbound field apply to every client using the chosen
+  target. Existing assignments keep this scope.
+- **WARP-only groups only** appears when the backend provides `subShadowrocketWarpOnlyChains`.
+  Select a node here to require a relay only for clients whose group is marked WARP-only on that
+  node. A manual assignment does not override this restriction. Ordinary groups on the same node
+  keep their existing direct entries.
+- A node can appear only once across both fields and all profiles. To change scope, clear the old
+  selection, select the node in the new field and save both edits together. Removing a binding
+  does not lift the WARP-only restriction. Without a matching binding, these clients receive no
+  entry for the node.
 
 1. Choose a WARP profile with AmneziaWG and UDP enabled. Select one or more local VLESS
    inbounds, managed nodes with an active VLESS inbound, or both. The **All** control selects
    the available targets in that field. Each target can belong to just one profile. To move it,
    clear its previous selection first.
-2. Review the impact before saving. Assigning a node covers **every inbound on that node**.
-   Currently, only VLESS over WebSocket without TLS or a mandatory UDP requirement is eligible
-   for publication through the relay. The other connections on a selected node are omitted. The
+2. Review the impact before saving. For the selected clients this covers **every inbound on
+   that node**. Only VLESS over WebSocket without TLS for TCP is eligible for publication
+   through the relay. The other connections on a selected node are omitted. The
    panel omits the dependent connection when no usable relay is available. It does not publish a
    direct copy of the selected target.
 3. Save settings. Check the client’s assignments and published WARP registrations. Each eligible
@@ -82,8 +91,8 @@ of assignments is empty.
 4. Saved dependencies remain visible if a target or profile becomes unavailable. You can keep an
    existing assignment while editing other targets. New and reassigned targets require an
    available destination and an eligible profile. Remove those assignments explicitly if
-   appropriate and save before deleting the profile or target. Removing a dependency can make an
-   otherwise eligible connection direct again. A client may retain a previous list after an
+   appropriate and save before deleting the profile or target. Removing a common dependency can
+   make an ordinary client's connection direct again. A client may retain a previous list after an
    unsuccessful or empty update. Revoke access on the server when required.
 
 **Before connecting.** Open the group after each update or restart. Even if the highlighted name
