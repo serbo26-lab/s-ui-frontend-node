@@ -30,6 +30,7 @@ const ok = {
 const field = { props: ['modelValue', 'disabled'], emits: ['update:modelValue'], template: '<div />' }
 const container = { template: '<div><slot /></div>' }
 const stub = { VAutocomplete: field, VSwitch: field, VSelect: field, VTextField: field, VAlert: true,
+  VRow: container, VCol: container, VTable: { template: '<table><slot /></table>' },
   VProgressLinear: true, VDivider: true, VIcon: true, VSpacer: true, VChip: container, VCard: container,
   VBtn: { template: '<button><slot /></button>' } }
 const id = (name: string) => '[data-testid="sr-filter-' + name + '"]'
@@ -58,7 +59,10 @@ it('starts closed, uses the selected client and sends an inspect ID only after a
   const post = vi.spyOn(HttpUtils, 'post').mockResolvedValue(ok)
   const { w, input, last } = screen()
   expect(w.get(id('toggle')).attributes('aria-expanded')).toBe('false')
+  const panelId = w.get(id('toggle')).attributes('aria-controls')
+  expect(w.get('[id="' + panelId + '"]').attributes('style')).toContain('display: none')
   await w.get(id('toggle')).trigger('click')
+  expect(w.get('[id="' + panelId + '"]').attributes('style') ?? '').not.toContain('display: none')
   expect(post).not.toHaveBeenCalled()
   Data().clients = []
   await input('client', 17)

@@ -26,14 +26,10 @@ html[data-sui-nodes] .nodes-node-workspace>.nodes-node-tabs>.v-col {
   padding: 0!important;
 }
 html[data-sui-nodes] .nodes-node-field .nodes-node-card>.v-card-item {
-  padding: 17px 18px 4px;
-}
-html[data-sui-nodes] .nodes-node-field .nodes-node-card .v-card-title {
-  font-size: 19px!important;
-  line-height: 26px;
+  padding: 16px 16px 4px;
 }
 html[data-sui-nodes] .nodes-node-field .nodes-node-card>.v-card-subtitle {
-  padding: 0 18px 12px!important;
+  padding: 0 16px 12px!important;
   margin: 0!important;
   border: 0!important;
 }
@@ -46,7 +42,7 @@ html[data-sui-nodes] .nodes-node-field .nodes-node-card>.v-card-subtitle .v-col 
   overflow-wrap: anywhere;
 }
 html[data-sui-nodes] .nodes-node-field .nodes-node-card>.v-card-text {
-  padding: 0 18px 14px;
+  padding: 0 16px 14px;
 }
 html[data-sui-nodes] .nodes-node-field .nodes-node-metrics {
   display: grid;
@@ -86,9 +82,9 @@ html[data-sui-nodes] .nodes-node-field .nodes-node-stat>.v-col:first-child {
   padding: 0!important;
 }
 html[data-sui-nodes] .nodes-node-field .nodes-node-stat>.v-col:last-child {
-  font-size: 23px!important;
-  line-height: 29px;
-  font-weight: 600;
+  font-size: 13px!important;
+  line-height: 20px;
+  font-weight: 500;
   padding: 0!important;
 }
 html[data-sui-nodes] .nodes-node-field .nodes-node-card>.v-card-actions {
@@ -127,7 +123,7 @@ html[data-sui-nodes] .nodes-node-content > :is(.nodes-node-field,.nodes-node-col
   height: 100%;
   background: var(--nodes-surface)!important;
   border: 1px solid var(--nodes-line)!important;
-  border-radius: 10px!important;
+  border-radius: var(--nodes-tile-radius)!important;
   min-width: 0!important;
 }
 html[data-sui-nodes] .nodes-node-collection .nodes-node-card>.v-card-item {
@@ -155,12 +151,10 @@ html[data-sui-nodes] .nodes-node-collection .nodes-node-card>.v-card-text {
 html[data-sui-nodes] .nodes-node-collection .nodes-node-card>.v-card-text>.v-row {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 3px;
   margin: 0!important;
   min-width: 0;
-  padding: 9px;
-  background: var(--nodes-bg);
-  border-radius: 7px;
+  padding: 0;
   justify-content: flex-start;
   align-content: start;
 }

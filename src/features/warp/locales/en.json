@@ -7,7 +7,7 @@
     "srSelection": "After a refresh, Shadowrocket may select a different server or just WARP-AWG (HOP). Before connecting, verify the selected VLESS (EXIT) address, port and link to HOP, even if the name is unchanged. The WIREGUARD indicator alone cannot confirm the route.",
     "srDetails": "Details",
     "srAllNodes": "Nodes for all clients",
-    "srWarpOnly": "WARP-only groups only",
+    "srWarpOnly": "WARP-only nodes",
     "srScopeHint": "Use the last field for nodes that need a relay only for WARP-only groups. Other clients on these nodes keep direct entries. A node can appear in only one field across all profiles.",
     "srWarning": "EXIT precedes its HOP. The user can still select HOP alone. For clients covered by the assignment, the node publishes only VLESS over WebSocket without TLS for TCP. No relay means no direct fallback. Removing a common assignment may restore direct entries for ordinary groups.",
     "srNeeds": "Enable AmneziaWG and UDP on a WARP profile and enable at least one VLESS inbound locally or on a managed node.",
