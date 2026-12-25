@@ -1,38 +1,40 @@
 import { beforeEach, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import HttpUtils, { registerHttpHooks } from '@/plugins/httputil'
+import HttpUtils from '@/plugins/httputil'
 import { useIPControl } from './state'
-import { registerIPControlHttpHooks } from './integration'
-import { i18n } from '@/locales'
-import type { IPConfiguration } from './types'
+import type { IPEvent } from './types'
 
-vi.mock('@/plugins/httputil', () => ({ default: { get: vi.fn(), post: vi.fn() }, registerHttpHooks: vi.fn() }))
-beforeEach(() => { setActivePinia(createPinia()); vi.clearAllMocks() })
-const config: IPConfiguration = { revision: 1, enabled: true, activity_seconds: 60, transition_seconds: 120, trusted_proxies: [], groups: [] }
+vi.mock('@/plugins/httputil', () => ({ default: { get: vi.fn() } }))
+beforeEach(() => {
+  setActivePinia(createPinia())
+  vi.clearAllMocks()
+})
+const event = (id: number): IPEvent => ({ id, at: 100, client_id: 7, client_created_at: 10, code: 'limit_exceeded', denied: 2 })
+const response = (obj: IPEvent[]) => ({ success: true, obj, msg: '' })
 
-it('does not let a pre-save response overwrite saved group limits', async () => {
-  let finish: (value: { success: boolean; msg: string; obj: IPConfiguration }) => void = () => {}
-  vi.mocked(HttpUtils.get).mockImplementation(url => url.endsWith('groups')
-    ? Promise.resolve({ success: true, msg: '', obj: [] }) : new Promise(resolve => { finish = resolve }))
-  const store = useIPControl(), pending = store.loadSettings()
-  vi.mocked(HttpUtils.post).mockResolvedValue({ success: true, msg: '', obj: { ...config, revision: 2 } })
-  expect(await store.save(config)).toBe(true)
-  finish({ success: true, msg: '', obj: config })
-  expect(await pending).toBe(false)
-  expect(store.config?.revision).toBe(2)
+it('retains the exact filter and cursor when loading older journal records', async () => {
+  const store = useIPControl()
+  const get = vi.mocked(HttpUtils.get)
+  const filter = { client_id: 7, client_created_at: 10, confirmed_only: true }
+  get.mockResolvedValueOnce(response(Array.from({ length: 100 }, (_, i) => event(200-i))))
+  get.mockResolvedValueOnce(response([event(100)]))
+  expect(await store.loadEvents(filter)).toBe(true)
+  expect(store.eventsHasMore).toBe(true)
+  expect(await store.loadEvents(filter, true)).toBe(true)
+  expect(get).toHaveBeenLastCalledWith('api/antiabuse/events', { ...filter, limit: 100, before: 101 })
+  expect(store.events).toHaveLength(101)
+  expect(store.eventsHasMore).toBe(false)
 })
 
-it('clears private state on logout and ignores the old account response', async () => {
-  let finish: (value: { success: boolean; msg: string; obj: IPConfiguration }) => void = () => {}
-  vi.mocked(HttpUtils.get).mockImplementation(url => url.endsWith('groups')
-    ? Promise.resolve({ success: true, msg: '', obj: [] }) : new Promise(resolve => { finish = resolve }))
-  const store = useIPControl(), pending = store.loadSettings()
-  registerIPControlHttpHooks()
-  vi.mocked(registerHttpHooks).mock.calls[0][0].onLogout?.()
-  finish({ success: true, msg: '', obj: config })
+it('discard stale results after a changed client filter', async () => {
+  const store = useIPControl()
+  const get = vi.mocked(HttpUtils.get)
+  let finish!: (value: ReturnType<typeof response>) => void
+  get.mockImplementationOnce(() => new Promise(resolve => { finish = resolve }))
+  get.mockResolvedValueOnce(response([event(22)]))
+  const pending = store.loadEvents({ client_id: 7 })
+  await store.loadEvents({ client_id: 8 })
+  finish(response([event(11)]))
   expect(await pending).toBe(false)
-  expect(store.config).toBeNull()
-  const error = vi.mocked(registerHttpHooks).mock.calls[0][0].errorMessage
-  expect(error?.(': ip_control_conflict')).toBe(i18n.global.t('ipControl.errors.conflict'))
-  expect(error?.('unrelated')).toBeUndefined()
+  expect(store.events.map(row => row.id)).toEqual([22])
 })

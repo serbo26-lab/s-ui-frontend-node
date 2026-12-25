@@ -2,6 +2,8 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { i18n } from '@/locales'
+import Data from '@/store/modules/data'
+import type { Client } from '@/types/clients'
 import { useIPControl } from '../state'
 import type { IPConfiguration } from '../types'
 import IPControlDialog from './IPControlDialog.vue'
@@ -21,9 +23,10 @@ function open() {
       VForm: { template: '<form><slot /></form>' }, VContainer: { template: '<div><slot /></div>' },
       VRow: { template: '<div><slot /></div>' }, VCol: { template: '<div><slot /></div>' },
       VTextField: { name: 'VTextField', props: ['modelValue', 'label'], template: '<input :value="modelValue" :aria-label="label">' },
-      VSwitch: true, VDivider: true, VExpansionPanels: { template: '<div><slot /></div>' },
+      VSwitch: { name: 'VSwitch', props: ['modelValue', 'label'], template: '<div />' }, VDivider: true, VExpansionPanels: { name: 'VExpansionPanels', props: ['modelValue'], template: '<div><slot /></div>' },
       VExpansionPanel: { name: 'VExpansionPanel', props: ['title'], template: '<section :aria-label="title"><slot /></section>' },
       VExpansionPanelText: { template: '<div><slot /></div>' },
+      VAutocomplete: { name: 'VAutocomplete', props: ['modelValue', 'items'], template: '<div />' },
       VCombobox: { name: 'VCombobox', props: ['modelValue', 'label'], template: '<div />' },
       VBtn: { template: '<button><slot /></button>' }, VDataTable: true,
     },
@@ -43,5 +46,25 @@ it('puts default and group limits before advanced windows and allows a future gr
   await flushPromises()
   expect(group.props('modelValue')).toBe('future-group')
   expect(wrapper.findAllComponents({ name: 'VExpansionPanel' })[0].props('title')).toBe(i18n.global.t('ipControl.advanced'))
+  wrapper.unmount()
+})
+
+it('requests the full journal by exact client identity and confirmation filter', async () => {
+  Data().clients = [{ id: 7, createdAt: 100, name: 'Synthetic', remark: 'Fixture' } as Client]
+  const { wrapper, store } = open()
+  const load = vi.spyOn(store, 'loadEvents').mockResolvedValue(true)
+  await flushPromises()
+  wrapper.findAllComponents({ name: 'VExpansionPanels' })[1].vm.$emit('update:modelValue', 0)
+  await flushPromises()
+  const picker = wrapper.findComponent({ name: 'VAutocomplete' })
+  expect(picker.props('items')).toEqual([{ title: 'Synthetic · Fixture · #7', value: '7:100' }])
+  picker.vm.$emit('update:modelValue', '7:100')
+  await flushPromises()
+  expect(load).toHaveBeenLastCalledWith({ confirmed_only: false, client_id: 7, client_created_at: 100 }, false)
+  const confirmation = wrapper.findAllComponents({ name: 'VSwitch' }).find(field =>
+    field.props('label') === i18n.global.t('ipControl.confirmedOnly'))!
+  confirmation.vm.$emit('update:modelValue', true)
+  await flushPromises()
+  expect(load).toHaveBeenLastCalledWith({ confirmed_only: true, client_id: 7, client_created_at: 100 }, false)
   wrapper.unmount()
 })

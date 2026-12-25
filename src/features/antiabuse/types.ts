@@ -11,7 +11,9 @@ export interface IPConfiguration {
 }
 export interface ClientIPStatus {
   client_id: number
-  limit_source: "client" | "group" | "default"
+  client_created_at?: number
+  last_exceeded_at?: number | null
+  limit_source: "" | "client" | "group" | "default"
   requested_revision: number
   applied_revision: number
   limit: number
@@ -32,8 +34,17 @@ export interface IPEvent {
   at: number
   client_id?: number
   client_created_at?: number
-  code: 'configuration_changed' | 'admission_changed' | 'client_limit_set' | 'client_limit_reset'
+  code: 'configuration_changed' | 'admission_changed' | 'limit_exceeded' | 'client_limit_set' | 'client_limit_reset'
   denied: number
+  active_count?: number | null
+  limit?: number | null
+  checking?: boolean
+}
+
+export interface IPEventFilter {
+  client_id?: number
+  client_created_at?: number
+  confirmed_only?: boolean
 }
 
 export function validLimit(value: unknown): boolean {
