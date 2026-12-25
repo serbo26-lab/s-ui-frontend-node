@@ -62,6 +62,8 @@ server-side inbound, DNS or routing configuration.
 
 [Client WARP-AWG](warp.md) adds numbered WireGuard proxies and optional node chains to Clash/Mihomo YAML. Direct connections remain available. Automatic groups exclude WARP and its chains.
 
+<a id="quick-subscription-import"></a>
+
 ## Quick subscription import
 
 In subscription settings, enable **Quick subscription import**. Select the apps and expand **Download links and launch template**. Clear unused platform fields and save. To show only iOS and macOS, also clear Other versions and any unused regional links. Installed apps can still open without download links.
@@ -74,8 +76,18 @@ Use `happ://add/{url}` for Happ or `clashmi://install-config?url={encoded}` for 
 
 ### Shadowrocket
 
-Choose **Shadowrocket** alongside Clash Mi and Happ in **Quick subscription import**. Its installation page also requires publishing under **Shadowrocket Subscription**. If quick import is off globally or for Shadowrocket, the enabled publication still supplies the server list and rules. The bot continues to support Clash Mi and Happ.
+Choose **Shadowrocket** alongside Clash Mi and Happ in **Quick subscription import**. Its
+installation page also requires publishing under **Shadowrocket Subscription**. If quick import
+is off globally or for Shadowrocket, the enabled publication still supplies the server list and
+rules. The bot continues to support Clash Mi and Happ.
 
-Choose **Direct URL** or the **June method**. The second method wraps the full subscription URL in standard Base64 and passes the name in `remarks`. Neither option encodes the YAML body. Test both on the target device. A third option is to paste the original server URL in **Subscribe**. Import the rules URL separately.
+Choose **Direct URL** or the **June method**. The second method wraps the full subscription URL
+in standard Base64 and passes the name in `remarks`. Neither option encodes the YAML body. Test
+both on the target device. A third option is to paste the original server URL in **Subscribe**.
+Import the rules URL separately.
 
-Set HTTPS download links for the platforms you offer. The iOS, macOS, US and KZ fields use App Store links by default. Keep placeholders, markup and credentials out of these links. Restoring Shadowrocket defaults preserves its switch and other apps. On an older two-app catalog, server defaults supply the initial Shadowrocket fields without rewriting the existing entries. An older backend that supplies no Shadowrocket settings will still show two apps.
+Set HTTPS download links for the platforms you offer. The iOS, macOS, US and KZ fields use App
+Store links by default. Keep placeholders, markup and credentials out of these links. Restoring
+Shadowrocket defaults preserves its switch and other apps. On an older two-app catalog, server
+defaults supply the initial Shadowrocket fields without rewriting the existing entries. An older
+backend that supplies no Shadowrocket settings will still show two apps.
