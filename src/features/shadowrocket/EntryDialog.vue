@@ -184,8 +184,11 @@ const { t } = useI18n()
 const line = props.edit.index === undefined ? undefined : props.doc.lines[props.edit.index]
 const title = computed(() => {
   if (props.edit.mode === 'bulk') return t('actions.addbulk')
-  return line ? nativeText('edit') + ' #' + (rows(props.doc, props.edit.mode === 'group' ? 'proxy group' : 'rule').findIndex(l => l.index === line.index) + 1)
-    : nativeText(props.edit.mode === 'group' ? 'addGroup' : 'addRule')
+  if (line) {
+    const kind = props.edit.mode === 'group' ? 'proxy group' : 'rule'
+    return nativeText('edit') + ' #' + (rows(props.doc, kind).findIndex(l => l.index === line.index) + 1)
+  }
+  return nativeText(props.edit.mode === 'group' ? 'addGroup' : 'addRule')
 })
 const type = ref(line?.rule?.type ?? 'DOMAIN')
 const value = ref(line?.rule?.value ?? '')
@@ -285,8 +288,8 @@ const visibleDiagnostics = computed(() => proposal.value.diagnostics.filter(prob
 
 function changeMiniText(text: string) {
   const group = props.edit.mode === 'group'
-  const parsed = /[\r\n]/.test(text) ? undefined :
-    parseDocument((group ? '[Proxy Group]' : '[Rule]') + '\n' + text).lines[1]
+  const header = group ? '[Proxy Group]' : '[Rule]'
+  const parsed = /[\r\n]/.test(text) ? undefined : parseDocument(header + '\n' + text).lines[1]
   if (!parsed || (group ? !parsed.group : !parsed.rule)) {
     invalidSample.value = text
     miniError.value = group ? 'badGroup' : 'badRule'

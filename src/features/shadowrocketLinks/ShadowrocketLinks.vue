@@ -112,6 +112,7 @@
       </template>
       <v-dialog
         :model-value="!!selected"
+        transition="dialog-bottom-transition"
         width="400"
         @update:model-value="selected = undefined"
       >
@@ -119,16 +120,18 @@
           v-if="selected && info[selected]"
           class="rounded-lg"
         >
-          <v-card-title class="d-flex align-center">
-            {{ t('a11y.qrCode') }}
-            <v-spacer />
-            <v-btn
-              icon="mdi-close"
-              variant="text"
-              size="small"
-              :aria-label="t('actions.close')"
-              @click="selected = undefined"
-            />
+          <v-card-title>
+            <v-row>
+              <v-col>{{ t('a11y.qrCode') }}</v-col>
+              <v-spacer />
+              <v-col cols="auto">
+                <v-icon
+                  icon="mdi-close-box"
+                  :aria-label="t('actions.close')"
+                  @click="selected = undefined"
+                />
+              </v-col>
+            </v-row>
           </v-card-title>
           <v-divider />
           <v-card-text>
@@ -199,9 +202,14 @@ function describe(issue: string) {
   const [origin, reason = 'invalid'] = issue.split(':')
   const [key, detail] = reason.split('.')
   const message = key === 'chain' && detail ? chainMessage(detail) : key
-  const label = reason === 'filter.target' ? t('srFilter.target') : te('sr.' + message) ? t('sr.' + message) : t('sr.invalid')
+  let label = t('sr.invalid')
+  if (reason === 'filter.target') label = t('srFilter.target')
+  else if (te('sr.' + message)) label = t('sr.' + message)
   const [scope, id] = origin.split('.')
-  const source = scope === 'warp' ? 'WARP' : t('sr.' + (scope === 'sub' ? 'external' : te('sr.' + scope) ? scope : 'unavailable'))
+  let source = t('sr.unavailable')
+  if (scope === 'warp') source = 'WARP'
+  else if (scope === 'sub') source = t('sr.external')
+  else if (te('sr.' + scope)) source = t('sr.' + scope)
   return [source + (id && /^\d+$/.test(id) ? ' #' + id : ''), label].filter(Boolean).join(': ')
 }
 function selectText(event: FocusEvent) {

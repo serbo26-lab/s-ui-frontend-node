@@ -21,7 +21,7 @@
         <tr
           v-for="({ rule, candidate, index }) in rows"
           :key="index"
-          :title="rule.signature"
+          :title="rule.source + ' · ' + rule.signature"
         >
           <td :data-field="headings[0]">
             <div>

@@ -27,7 +27,7 @@ export function useLabels() {
     const [kind, id, inbound] = value.split('.')
     const node = kind === 'node' ? nodes.nodes.find(row => row.id === Number(id)) : undefined
     const local = kind === 'local' ? data.inbounds.find(row => row.id === Number(id)) : undefined
-    const parts = [sourceLabel(kind), node?.name || local?.tag || (id && '#' + id.slice(0, 8))]
+    const parts = [sourceLabel(kind), node?.name || local?.tag || (/^\d+$/.test(id ?? '') ? '#' + id : '')]
     if (kind === 'node' && inbound) {
       const row = nodes.inbounds.find(item => item.node_id === Number(id) && item.id === Number(inbound))
       parts.push(row?.display_name || row?.tag || (t('srFilter.inbound') + ' #' + inbound))

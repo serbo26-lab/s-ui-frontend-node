@@ -34,6 +34,8 @@ const stub = { VAutocomplete: field, VSwitch: field, VSelect: field, VTextField:
   VProgressLinear: true, VDivider: true, VIcon: true, VSpacer: true, VChip: container,
   VExpansionPanels: { name: 'VExpansionPanels', props: ['modelValue'], emits: ['update:modelValue'], template: '<div><slot /></div>' },
   VExpansionPanel: container, VExpansionPanelTitle: container, VExpansionPanelText: container,
+  VDialog: { props: ['modelValue'], template: '<div v-if="modelValue"><slot /></div>' },
+  VCard: container, VCardText: container, VCardActions: container,
   VBtn: { template: '<button><slot /></button>' } }
 const id = (name: string) => '[data-testid="sr-filter-' + name + '"]'
 const wrappers: VueWrapper[] = []
@@ -99,7 +101,8 @@ it('narrows the candidate picker without combining fields or changing the policy
   await input('client', 1)
   await input('tls', 'tls')
   expect(w.find(id('add-1')).exists()).toBe(false)
-  expect(w.get(id('candidates')).text()).toContain(source.slice(4, 12))
+  expect(w.get(id('candidates')).text()).not.toContain(source.slice(4, 12))
+  expect(w.get(id('candidates')).text()).toContain(i18n.global.t('srFilter.subscription'))
   await input('source', 'node.1.2')
   expect(w.find(id('candidates')).exists()).toBe(false)
   await input('tls', null)
@@ -111,8 +114,6 @@ it('narrows the candidate picker without combining fields or changing the policy
 })
 
 it('allows an active empty list, requires consent to disable and preserves approved rows', async () => {
-  const confirm = vi.fn().mockReturnValueOnce(false).mockReturnValueOnce(true)
-  vi.stubGlobal('confirm', confirm)
   const { w, input, last } = screen()
   await toggle(w)
   await input('enable', true)
@@ -121,12 +122,15 @@ it('allows an active empty list, requires consent to disable and preserves appro
   expect(w.find(id('empty')).exists()).toBe(true)
   await w.setProps({ modelValue: JSON.stringify({ version: 1, enabled: true, allow: [item] }) })
   await input('enable', false)
+  expect(w.find(id('cancel-disable')).exists()).toBe(true)
+  await w.get(id('cancel-disable')).trigger('click')
   expect(w.emitted('update:modelValue')).toHaveLength(1)
   await input('enable', false)
+  await w.get(id('confirm-disable')).trigger('click')
   expect(JSON.parse(last()!)).toEqual({ version: 1, enabled: false, allow: [item] })
   await w.setProps({ disabled: true })
   await input('enable', false)
-  expect(confirm).toHaveBeenCalledTimes(2)
+  expect(w.find(id('confirm-disable')).exists()).toBe(false)
   expect(w.emitted('update:modelValue')).toHaveLength(2)
 })
 

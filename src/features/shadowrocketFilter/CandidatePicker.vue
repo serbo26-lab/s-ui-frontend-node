@@ -54,7 +54,7 @@ import PermitRows from './PermitRows.vue'
 import { useLabels } from './labels'
 import type { Candidate, Permit } from './policy'
 
-const props = defineProps<{ candidates: Candidate[]; allow: Permit[]; disabled: boolean }>()
+const props = defineProps<{ candidates: Candidate[]; allow: Permit[]; disabled: boolean; sources?: { source: string; index: number }[] }>()
 defineEmits<{ add: [Permit] }>()
 const { t } = useI18n()
 const { source, tls, role } = useLabels()
@@ -62,7 +62,12 @@ const query = ref('')
 const keys = ['source', 'protocol', 'transport', 'tls', 'role'] as const
 const selection = ref<Partial<Record<typeof keys[number], string | null>>>({})
 function title(key: typeof keys[number], value: string) {
-  if (key === 'source') return source(value)
+  if (key === 'source') {
+    const index = props.sources?.find(item => item.source === value)?.index
+    if (index !== undefined) return source(value) + ' #' + index
+    const peers = [...new Set(props.candidates.map(c => c.rule.source))].filter(id => source(id) === source(value))
+    return peers.length > 1 ? source(value) + ' #' + (peers.indexOf(value) + 1) : source(value)
+  }
   if (key === 'tls') return tls(value)
   if (key === 'role') return t('srFilter.' + value)
   return value.toUpperCase()

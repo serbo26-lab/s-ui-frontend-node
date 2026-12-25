@@ -178,6 +178,7 @@
                 </h4>
                 <CandidatePicker
                   :candidates="preview.candidates"
+                  :sources="preview.sources"
                   :allow="policy.allow"
                   :disabled="disabled"
                   @add="add"
@@ -189,6 +190,31 @@
       </v-expansion-panel-text>
     </v-expansion-panel>
   </v-expansion-panels>
+  <v-dialog
+    v-model="confirmDisable"
+    max-width="420"
+  >
+    <v-card>
+      <v-card-text>{{ t('srFilter.confirm') }}</v-card-text>
+      <v-card-actions>
+        <v-spacer />
+        <v-btn
+          data-testid="sr-filter-cancel-disable"
+          @click="confirmDisable = false"
+        >
+          {{ t('actions.close') }}
+        </v-btn>
+        <v-btn
+          data-testid="sr-filter-confirm-disable"
+          color="primary"
+          variant="tonal"
+          @click="disableFilter"
+        >
+          {{ t('actions.apply') }}
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
 </template>
 
 <script lang="ts" setup>
@@ -213,6 +239,7 @@ watch(open, value => {
   if (value && !nodes.loaded && !nodes.loading) void nodes.load()
 })
 const oversize = ref(false)
+const confirmDisable = ref(false)
 const policy = computed(() => readPolicy(model.value))
 const status = computed(() => {
   if (!policy.value) return t('sr.invalid')
@@ -239,8 +266,15 @@ function update(next: Policy) {
 }
 function toggle(enabled: boolean) {
   if (!policy.value || props.disabled || policy.value.enabled === enabled) return
-  if (!enabled && !window.confirm(t('srFilter.confirm'))) return
+  if (!enabled) {
+    confirmDisable.value = true
+    return
+  }
   update({ ...policy.value, enabled })
+}
+function disableFilter() {
+  confirmDisable.value = false
+  if (policy.value?.enabled) update({ ...policy.value, enabled: false })
 }
 function add(rule: Permit) {
   const draft = policy.value

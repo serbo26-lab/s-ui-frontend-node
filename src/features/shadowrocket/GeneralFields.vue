@@ -92,7 +92,8 @@ const labels: Record<string, Term> = {
   'close-if-proxy-chain-missing': 'missingChain', 'update-url': 'updatesUrl',
 }
 function label(key: string) {
-  return key === 'ipv6' ? 'IPv6' : labels[key] ? tr(labels[key]) : key
+  if (key === 'ipv6') return 'IPv6'
+  return labels[key] ? tr(labels[key]) : key
 }
 
 function entries(keys: string[]): Field[] {
