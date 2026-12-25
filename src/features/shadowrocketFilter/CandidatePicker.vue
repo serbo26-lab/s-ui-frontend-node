@@ -67,11 +67,14 @@ function title(key: typeof keys[number], value: string) {
   if (key === 'role') return t('srFilter.' + value)
   return value.toUpperCase()
 }
-const fields = computed(() => keys.map(key => ({
-  key,
-  label: key === 'tls' ? 'TLS' : t('srFilter.' + (key === 'source' ? 'sourceFilter' : key)),
-  items: [...new Set(props.candidates.map(c => c.rule[key]))].map(value => ({ value, title: title(key, value) })),
-})))
+const fields = computed(() => keys.map(key => {
+  const labelKey = key === 'source' ? 'sourceFilter' : key
+  return {
+    key,
+    label: key === 'tls' ? 'TLS' : t('srFilter.' + labelKey),
+    items: [...new Set(props.candidates.map(c => c.rule[key]))].map(value => ({ value, title: title(key, value) })),
+  }
+}))
 const matches = computed(() => {
   const words = query.value?.trim().toLowerCase().split(/\s+/u) ?? []
   return props.candidates.filter(({ rule: p, sni }) => {
