@@ -81,7 +81,7 @@ installation page also requires publishing under **Shadowrocket Subscription**. 
 is off globally or for Shadowrocket, the enabled publication still supplies the server list and
 rules. The bot continues to support Clash Mi and Happ.
 
-Choose **Direct URL** or the **June method**. The second method wraps the full subscription URL
+Choose **Direct URL** or the **Encoded URL**. The second method wraps the full subscription URL
 in standard Base64 and passes the name in `remarks`. Neither option encodes the YAML body. Test
 both on the target device. A third option is to paste the original server URL in **Subscribe**.
 Import the rules URL separately.

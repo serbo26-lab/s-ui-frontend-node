@@ -7,71 +7,103 @@
     <h3 class="text-subtitle-1 font-weight-medium mb-2">
       {{ tr(category) }}
     </h3>
-    <div class="general-options">
-      <div
+    <v-row align="center">
+      <v-col
         v-for="item in entries(keys)"
-        :key="item.key + '-' + item.line?.index"
-        class="general-option"
+        :key="item.key + '-' + item.occurrence"
+        cols="12"
+        sm="6"
+        md="4"
       >
-        <label
-          :for="inputId + item.key + item.line?.index"
-          dir="ltr"
-          class="text-caption font-weight-medium"
-        >{{ item.key }} <span v-if="item.line"> · {{ tr('line') }} {{ item.line.index + 1 }}</span></label>
+        <div
+          v-if="toggles.has(item.key) && (!item.line || /^(true|false)$/i.test(item.line.entry?.value ?? ''))"
+          class="d-flex align-center"
+        >
+          <v-switch
+            :model-value="item.line?.entry?.value.toLowerCase() === 'true'"
+            :label="label(item.key)"
+            :data-testid="'sr-field-' + item.key"
+            density="compact"
+            color="primary"
+            hide-details
+            @update:model-value="set(item, String($event === true))"
+          />
+          <v-btn
+            v-if="item.line"
+            icon="mdi-close"
+            variant="text"
+            size="x-small"
+            :aria-label="$t('actions.del') + ' ' + label(item.key)"
+            @click="set(item, null)"
+          />
+        </div>
         <v-select
-          v-if="choices(item.key)"
-          :id="inputId + item.key + item.line?.index"
+          v-else-if="choices(item.key)"
+          :label="label(item.key)"
           :items="choices(item.key)"
           :model-value="item.line?.entry?.value ?? null"
-          :placeholder="tr('notSet')"
           clearable
-          persistent-placeholder
           density="compact"
           hide-details
           @update:model-value="set(item, $event)"
         />
         <v-text-field
           v-else
-          :id="inputId + item.key + item.line?.index"
-          :model-value="item.line?.entry?.value ?? ''"
-          :placeholder="item.key === 'update-url' ? updateURL : $t('commaSeparated')"
+          :label="label(item.key)"
+          :model-value="editing[fieldId(item)] ?? item.line?.entry?.value ?? ''"
+          :placeholder="item.key === 'update-url' ? updateURL : undefined"
           :data-testid="'sr-field-' + item.key"
           density="compact"
           hide-details
           dir="ltr"
           autocomplete="off"
           clearable
-          @change="set(item, $event.target.value)"
-          @click:clear="set(item, null)"
+          @update:model-value="type(item, $event)"
+          @blur="delete editing[fieldId(item)]"
         />
-      </div>
-    </div>
+      </v-col>
+    </v-row>
   </div>
 </template>
 <script setup lang="ts">
-import { computed, useId } from 'vue'
+import { computed, ref } from 'vue'
 import {
   changeLine, formatEntry, generalFields, insertLines, removeLine, rows,
   toggles, udpKey, type Document, type Line,
 } from './document'
-import { useText } from './text'
+import { useText, type Term } from './text'
 
 const props = defineProps<{ doc: Document; updateURL: string }>()
 const emit = defineEmits<{ change: [value: string] }>()
 const tr = useText()
-const inputId = useId()
 const general = computed(() => rows(props.doc, 'general'))
-interface Field { key: string; line?: Line }
+interface Field { key: string; occurrence: number; line?: Line }
+const editing = ref<Record<string, string>>({})
+function fieldId(item: Field) { return item.key + ':' + item.occurrence }
+function type(item: Field, input: string | null) {
+  editing.value[fieldId(item)] = input ?? ''
+  set(item, input)
+}
+const labels: Record<string, Term> = {
+  'dns-server': 'dnsPrimary', 'fallback-dns-server': 'dnsFallback', 'proxy-dns-server': 'dnsProxy',
+  'dns-direct-system': 'dnsSystem', 'private-ip-answer': 'privateIp', 'skip-proxy': 'skipProxy',
+  'tun-excluded-routes': 'excludedRoutes', 'bypass-system': 'bypassSystem', 'prefer-ipv6': 'preferIpv6',
+  'icmp-auto-reply': 'icmpReply', 'udp-policy-not-supported-behaviour': 'udpFallback',
+  'close-if-proxy-chain-missing': 'missingChain', 'update-url': 'updatesUrl',
+}
+function label(key: string) {
+  if (key === 'ipv6') return 'IPv6'
+  return labels[key] ? tr(labels[key]) : key
+}
 
 function entries(keys: string[]): Field[] {
   return keys.flatMap(key => {
     const matches = general.value.filter(l => l.entry?.key.toLowerCase() === key)
-    return matches.length ? matches.map(line => ({ key, line })) : [{ key }]
+    return matches.length ? matches.map((line, occurrence) => ({ key, line, occurrence })) : [{ key, occurrence: 0 }]
   })
 }
 
 function choices(key: string) {
-  if (toggles.has(key)) return ['true', 'false']
   if (key === udpKey) return ['DIRECT', 'REJECT']
 }
 
@@ -86,8 +118,3 @@ function set({ key, line }: Field, input: string | null) {
   emit('change', line ? changeLine(doc, line.index, body) : insertLines(doc, 'General', [body]))
 }
 </script>
-<style scoped>
-.general-options {display:grid; grid-template-columns:repeat(auto-fit, minmax(min(310px, 100%), 1fr)); gap:12px}
-.general-option {min-width:0}
-.general-option label {display:block; overflow-wrap:anywhere; margin-block-end:3px}
-</style>

@@ -1,4 +1,6 @@
 import { useI18n } from 'vue-i18n'
+import Data from '@/store/modules/data'
+import Nodes from '@/features/nodes/state/nodes'
 import type { Permit } from './policy'
 
 const filterReasons: Record<string, string> = {
@@ -12,6 +14,8 @@ const filterReasons: Record<string, string> = {
 
 export function useLabels() {
   const { t, te } = useI18n()
+  const data = Data()
+  const nodes = Nodes()
   function sourceLabel(kind: string) {
     if (kind === 'warp') return 'WARP'
     if (kind === 'sub') return t('srFilter.subscription')
@@ -21,8 +25,13 @@ export function useLabels() {
 
   function source(value: string) {
     const [kind, id, inbound] = value.split('.')
-    const parts = [sourceLabel(kind), id && '#' + id.slice(0, 10)]
-    if (kind === 'node' && inbound) parts.push(t('srFilter.inbound') + ' #' + inbound)
+    const node = kind === 'node' ? nodes.nodes.find(row => row.id === Number(id)) : undefined
+    const local = kind === 'local' ? data.inbounds.find(row => row.id === Number(id)) : undefined
+    const parts = [sourceLabel(kind), node?.name || local?.tag || (/^\d+$/.test(id ?? '') ? '#' + id : '')]
+    if (kind === 'node' && inbound) {
+      const row = nodes.inbounds.find(item => item.node_id === Number(id) && item.id === Number(inbound))
+      parts.push(row?.display_name || row?.tag || (t('srFilter.inbound') + ' #' + inbound))
+    }
     return parts.filter(Boolean).join(' · ')
   }
 

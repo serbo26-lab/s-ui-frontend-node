@@ -36,13 +36,13 @@ import.
    out of it.
 3. Switch between the editor, visual editor and preview. Search or filter **Rules**. Use the row
    actions to insert above, edit, duplicate, move or remove. Check the proposed lines before
-   bulk insertion. Put specific matches before broader ones and the fallback `FINAL` last.
+   bulk insertion. The rule and group fields and editable .conf line update each other instantly. Put specific matches before broader ones and the fallback `FINAL` last.
 4. Choose DNS, bypass and route options under **General**. Clearing an optional value removes
    the directive. An explicit `false` remains a setting. Check group membership and policy
    references. A named proxy may be absent from another client's list. Built-in `PROXY` is the
    candidate for the selected server without copying credentials. Verify the actual selection on
    device.
-5. Follow the line numbers in diagnostics. Errors block applying the draft. Warnings include
+5. Choose **Check** and follow the line numbers. Errors block applying a changed template. Warnings include
    possible overlaps, unknown fields and unresolved names. Unknown blocks stay in the document.
    Review them as text. The editor does not run scripts, evaluate regexes, fetch rule sets or
    simulate the device.
@@ -51,7 +51,7 @@ import.
    applying the draft. The original source is retained in the draft and file export. External
    references elsewhere remain visible to recipients.
 7. Use undo/redo as needed. Closing a modified draft asks for confirmation before discarding
-   changes. **Apply** copies a changed draft into Settings and is disabled when unchanged. **Save** persists the settings. Reopen to
+   changes. **Apply** copies a changed draft and chain assignments into Settings and is disabled when unchanged. **Save** persists the settings. Reopen to
    check the stored source. On a conflict, export your draft, reload the current settings and
    reconcile the edits.
 
@@ -61,7 +61,7 @@ import.
 
 ## Assign a WARP-AWG relay to VLESS
 
-The **Chains** card below the rules editor appears when the backend supports
+The **Chains** tab in the constructor appears when the backend supports
 `subShadowrocketChains`. This feature is experimental. Assigning a relay does not grant a WARP
 registration. The shared `.conf` and Clash assignments remain independent. Both lists start empty.
 
@@ -130,7 +130,7 @@ assignments can still be saved separately.
 
 ## Limit published connections
 
-Open **Publication limits** below the chain editor. The panel shows this collapsed section
+In subscription settings, open **Publication limits**. The panel shows this collapsed section
 when the backend supplies a versioned `subShadowrocketFilter` setting. Limits start off,
 independently of publishing. The same list applies to all clients. It can only narrow existing
 assignments. It does not change Clash, Happ, sing-box, quotas or account credentials.
@@ -141,7 +141,7 @@ assignments. It does not change Clash, Happ, sing-box, quotas or account credent
    subscription.
 2. Select **Add** for each verified combination. The panel keeps the entire server-issued row,
    including the source ID, endpoint, role and a signature of effective connection parameters.
-   The short fingerprint distinguishes otherwise similar rows. A new endpoint, a different
+   The connection signature is available on hover. A new endpoint, a different
    transport or changed TLS parameters require a fresh approval. Node and local inbound IDs
    are separate. A row is useful only to clients who have that assignment.
 3. For a chain, approve both the EXIT and its matching HOP. A used HOP remains visible and
@@ -172,8 +172,7 @@ Open the **Shadowrocket** tab in the saved client card. Each compact row contain
 the installation page, the YAML connection list or the `.conf` rules. Actions beside it copy the
 address or open its QR code. In the dedicated QR dialog, select the same tab and click the QR
 code or its copy button. If clipboard access fails or the address is too long for a QR, a
-manual-copy field appears. Check eligible counts and omissions; external sources are loaded when
-the list is requested.
+manual-copy field appears. Check eligible connections in the filter preview; external sources are loaded when the list is requested.
 
 The installation page requires
 [Quick subscription import](subscriptions.md#quick-subscription-import) to be enabled globally

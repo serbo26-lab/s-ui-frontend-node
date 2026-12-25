@@ -1,48 +1,43 @@
 <template>
-  <v-card
-    variant="outlined"
-    class="pa-4 mt-4"
+  <div
     data-testid="sr-chains"
   >
-    <h3 class="text-subtitle-1 font-weight-medium">
-      {{ $t('warp.chains') }} · <bdi dir="ltr">Shadowrocket → WARP-AWG → VLESS</bdi>
-    </h3>
-    <p class="text-body-2 mb-3">
+    <v-row
+      align="center"
+      no-gutters
+      class="mb-2"
+    >
+      <v-col>
+        <h3 class="text-subtitle-1 font-weight-medium">
+          WARP-AWG
+        </h3>
+      </v-col>
+      <v-col cols="auto">
+        <v-btn
+          variant="text"
+          size="small"
+          :prepend-icon="detailsOpen ? 'mdi-chevron-up' : 'mdi-information-outline'"
+          data-testid="sr-chain-details"
+          :aria-expanded="detailsOpen"
+          @click="detailsOpen = !detailsOpen"
+        >
+          {{ $t('warp.srDetails') }}
+        </v-btn>
+      </v-col>
+    </v-row>
+    <div class="text-body-2 mb-2">
       {{ $t('warp.srHint') }}
-    </p>
-    <p
-      v-if="warpOnly !== undefined"
-      class="text-body-2 mb-3"
+    </div>
+    <div
+      v-if="detailsOpen"
+      class="text-body-2 text-medium-emphasis mb-2"
     >
-      {{ $t('warp.srScopeHint') }}
-    </p>
-    <v-alert
-      class="mb-3"
-      variant="tonal"
-      density="compact"
-      type="warning"
-    >
-      <p class="font-weight-medium mb-2">
-        {{ $t('warp.srSelection') }}
-      </p>
-      <v-btn
-        variant="text"
-        size="small"
-        class="px-0"
-        :prepend-icon="detailsOpen ? 'mdi-chevron-up' : 'mdi-chevron-down'"
-        data-testid="sr-chain-details"
-        :aria-expanded="detailsOpen"
-        @click="detailsOpen = !detailsOpen"
-      >
-        {{ $t('warp.srDetails') }}
-      </v-btn>
-      <p
-        v-if="detailsOpen"
-        class="mt-2"
-      >
-        {{ $t('warp.srWarning') }}
-      </p>
-    </v-alert>
+      <div v-if="warpOnly !== undefined">
+        {{ $t('warp.srScopeHint') }}
+      </div>
+      <div>{{ $t('warp.srWarning') }}</div>
+      <div>{{ $t('warp.srSelection') }}</div>
+    </div>
     <v-alert
       v-if="!rows"
       type="error"
@@ -64,47 +59,74 @@
     <template v-else>
       <p
         v-if="!groups.length || (!lists.node_id.length && !lists.inbound_id.length)"
-        class="text-body-2"
+        class="text-body-2 text-medium-emphasis mb-2"
       >
         {{ $t('warp.srNeeds') }}
       </p>
-      <section
-        v-for="group in groups"
+      <template v-else>
+        <p
+          v-if="!lists.node_id.length"
+          class="text-body-2 text-medium-emphasis mb-2"
+          data-testid="sr-chain-no-nodes"
+        >
+          {{ $t('warp.srNoNodes') }}
+        </p>
+        <p
+          v-if="!lists.inbound_id.length"
+          class="text-body-2 text-medium-emphasis mb-2"
+        >
+          {{ $t('warp.srNoLocal') }}
+        </p>
+      </template>
+      <v-row
+        v-for="group in visibleFields.length ? groups : []"
         :key="group.id"
         :data-testid="'sr-chains-profile-' + group.id"
-        class="mt-4"
+        align="center"
       >
-        <h4 class="text-subtitle-2 text-break">
-          <bdi>{{ group.tag }}</bdi>
-        </h4>
-        <p
-          v-if="group.inbound_id.stale || group.node_id.stale || group.warpOnly.stale"
-          class="text-caption"
+        <v-col
+          cols="12"
+          :md="visibleFields.length === 3 ? 3 : 4"
+          class="text-break"
+          :data-testid="'sr-chain-tag-' + group.id"
         >
-          {{ $t('warp.srStale') }}
-        </p>
-        <v-row class="mt-1">
-          <v-col
-            v-for="field in fields"
-            :key="field.key"
-            cols="12"
-            sm="6"
-            :lg="fields.length === 2 ? 6 : 4"
+          <bdi>{{ group.tag }}</bdi>
+          <div
+            v-if="group.inbound_id.stale || group.node_id.stale || group.warpOnly.stale"
+            class="text-caption text-medium-emphasis"
           >
-            <AssignmentSelect
-              :data-testid="'sr-chains-' + field.name + '-' + group.id"
-              :model-value="group[field.key].selected"
-              :items="group[field.key].choices"
-              :label="$t(field.label)"
-              :disabled="disabled || !group[field.key].choices.length"
-              closable-chips
-              @update:model-value="update(group.id, field.key, $event)"
-            />
-          </v-col>
-        </v-row>
-      </section>
+            {{ $t('warp.srStale') }}
+          </div>
+        </v-col>
+        <v-col
+          v-for="field in visibleFields"
+          :key="field.key"
+          cols="12"
+          sm="6"
+          :md="visibleFields.length === 3 ? 3 : 4"
+        >
+          <AssignmentSelect
+            v-if="group[field.key].choices.length"
+            :data-testid="'sr-chains-' + field.name + '-' + group.id"
+            :model-value="group[field.key].selected"
+            :items="group[field.key].choices"
+            :label="$t(field.label)"
+            :disabled="disabled"
+            closable-chips
+            @update:model-value="update(group.id, field.key, $event)"
+          />
+          <div
+            v-else
+            :data-testid="'sr-chains-empty-' + field.name + '-' + group.id"
+            class="text-body-2 text-medium-emphasis"
+            :aria-label="$t(field.label) + ' · ' + $t('warp.srNoTargets')"
+          >
+            {{ $t(field.label) }}: {{ visibleFields.length === 1 ? $t('warp.srNoTargets') : '—' }}
+          </div>
+        </v-col>
+      </v-row>
     </template>
-  </v-card>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -141,6 +163,8 @@ const fields = computed(() => warpOnly.value === undefined ? commonFields : [
 const rows = computed(() => readAssignments(draft.value, warpOnly.value))
 const lists = computed(() => targetLists(local.value, store.nodes, store.inbounds))
 const groups = computed(() => rows.value ? chainGroups(rows.value, profiles.value, lists.value, t('warp.srUnavailable')) : [])
+// Do not draw an entire empty column when no profile can select or clear a target.
+const visibleFields = computed(() => fields.value.filter(field => groups.value.some(group => group[field.key].choices.length)))
 
 function update(profile: number, kind: typeof fields.value[number]['key'], ids: number[]) {
   if (props.disabled || busy.value || loadError.value || !rows.value) return

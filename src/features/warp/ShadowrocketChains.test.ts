@@ -55,7 +55,7 @@ async function open(modelValue = '[]', failure = false, warpOnly?: string) {
       plugins: [i18n],
       directives: { tooltip: {} },
       stubs: {
-        VCard: container, VRow: container, VCol: container, VAlert: container, VProgressLinear: true,
+        VDivider: true, VRow: container, VCol: container, VAlert: container, VProgressLinear: true,
         VBtn: { template: '<button><slot /></button>' },
         VSelect: { template: '<div><slot name="append" /></div>' }, VIcon: { template: '<button />' },
       },
@@ -71,31 +71,18 @@ async function open(modelValue = '[]', failure = false, warpOnly?: string) {
 
 afterEach(() => vi.restoreAllMocks())
 
-const endpointTerms = {
-  en: ['address', 'port'],
-  ru: ['адрес', 'порт'],
-  fa: ['نشانی', 'درگاه'],
-  vi: ['địa chỉ', 'cổng'],
-  zhHans: ['地址', '端口'],
-  zhHant: ['位址', '連接埠'],
-}
-
 it.each(languages.map(lang => lang.value))('asks to verify the selected endpoint and hop in %s without changing assignments', async locale => {
   const initial = i18n.global.locale.value
   const { wrapper, field, event } = await open('[{"profile_id":1,"inbound_id":2}]')
   try {
     i18n.global.locale.value = locale
     await flushPromises()
-    expect(i18n.global.te('warp.srSelection', locale)).toBe(true)
-    const warning = wrapper.get('[type="warning"]').text()
-    const selection = i18n.global.t('warp.srSelection')
-    expect(warning).toContain(selection)
-    expect(warning).not.toContain(i18n.global.t('warp.srWarning'))
+    expect(wrapper.text()).toContain(i18n.global.t('warp.srHint'))
+    expect(wrapper.text()).not.toContain(i18n.global.t('warp.srSelection'))
     await wrapper.get('[data-testid=sr-chain-details]').trigger('click')
-    expect(wrapper.get('[type=warning]').text()).toContain(i18n.global.t('warp.srWarning'))
-    for (const term of ['Shadowrocket', 'HOP', 'EXIT', 'VLESS', 'WARP-AWG', 'WIREGUARD', ...endpointTerms[locale]]) {
-      expect(selection).toContain(term)
-    }
+    expect(wrapper.text()).toContain(i18n.global.t('warp.srSelection'))
+    expect(wrapper.text()).toContain(i18n.global.t('warp.srWarning'))
+    expect(wrapper.find('[type="warning"]').exists()).toBe(false)
     expect(field('local-1').props('modelValue')).toEqual([2])
     expect(event()).toBeUndefined()
   } finally {
@@ -111,7 +98,7 @@ it('selects ten managed nodes and two local VLESS inbounds, reserving each targe
   expect(field('local-1').props('items')).toHaveLength(2)
   await field('nodes-1').get('button').trigger('click')
   await wrapper.setProps({ modelValue: event() })
-  expect(field('nodes-2').props('disabled')).toBe(true)
+  expect(wrapper.get('[data-testid=sr-chains-empty-nodes-2]').attributes('aria-label')).toContain(i18n.global.t('warp.srNoTargets'))
   expect(field('local-2').props('disabled')).toBe(false)
   await field('local-1').get('button').trigger('keydown.enter')
   await wrapper.setProps({ modelValue: event() })
@@ -120,8 +107,8 @@ it('selects ten managed nodes and two local VLESS inbounds, reserving each targe
     { profile_id: 1, inbound_id: 1 }, { profile_id: 1, inbound_id: 2 },
     ...Array.from({ length: 10 }, (_, n) => ({ profile_id: 1, node_id: n + 1 })),
   ])
-  field('nodes-2').vm.$emit('update:modelValue', [1])
-  field('local-2').vm.$emit('update:modelValue', [2])
+  expect(wrapper.find('[data-testid=sr-chains-nodes-2]').exists()).toBe(false)
+  expect(wrapper.find('[data-testid=sr-chains-local-2]').exists()).toBe(false)
   field('nodes-1').vm.$emit('update:modelValue', [11])
   expect(wrapper.emitted('update:modelValue')).toHaveLength(2)
   field('nodes-1').vm.$emit('update:modelValue', [1, 1])
@@ -145,7 +132,7 @@ it('reserves nodes across scopes and profiles while keeping local IDs independen
   expect(event()).toBeUndefined()
   await wrapper.setProps({ warpOnly: conditional() })
   expect(field('nodes-1').props('items').map(i => i.value)).toEqual([1])
-  expect(field('nodes-2').props('disabled')).toBe(true)
+  expect(wrapper.get('[data-testid=sr-chains-empty-nodes-2]').attributes('aria-label')).toContain(i18n.global.t('warp.srNoTargets'))
   expect(field('local-1').props('modelValue')).toEqual([2])
   field('nodes-1').vm.$emit('update:modelValue', [2])
   expect(event()).toBeUndefined()
@@ -161,7 +148,7 @@ it('keeps orphaned WARP-only dependencies until the operator explicitly clears t
   const stale = [{ profile_id: 1, node_id: 20 }, { profile_id: 30, node_id: 1 }]
   const { wrapper, field, event, conditional } = await open('[]', false, JSON.stringify(stale))
   expect(field('warp-only-30').props('modelValue')).toEqual([1])
-  expect(field('nodes-30').props('disabled')).toBe(true)
+  expect(wrapper.get('[data-testid=sr-chains-empty-nodes-30]').attributes('aria-label')).toContain(i18n.global.t('warp.srNoTargets'))
   expect(field('nodes-1').props('items').map(i => i.value)).not.toContain(1)
   await field('warp-only-1').get('button').trigger('keydown.space')
   expect(JSON.parse(conditional()!)).toEqual(expect.arrayContaining(stale))
@@ -192,7 +179,7 @@ it('preserves stale selections until removal, without allowing new ones on a mis
   expect(event()).toBeUndefined()
   expect(field('nodes-1').props('items')).toHaveLength(9)
   expect(field('nodes-30').props('items')).toHaveLength(1)
-  expect(field('local-30').props('disabled')).toBe(true)
+  expect(wrapper.get('[data-testid=sr-chains-empty-local-30]').attributes('aria-label')).toContain(i18n.global.t('warp.srNoTargets'))
   field('nodes-30').vm.$emit('update:modelValue', [2])
   expect(event()).toBeUndefined()
   await field('local-1').get('button').trigger('click')

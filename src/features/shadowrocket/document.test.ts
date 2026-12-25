@@ -101,6 +101,15 @@ describe('Shadowrocket physical document', () => {
     expect(insertLines(parseDocument('[Rule]\r\nFINAL,PROXY'), 'General', ['ipv6 = false'])).toBe('[Rule]\r\nFINAL,PROXY\r\n[General]\r\nipv6 = false')
   })
 
+  it('inserts a rule at the explicit last position without overriding the operator at FINAL', () => {
+    const doc = parseDocument('[Rule]\nFINAL,DIRECT\n')
+    expect(proposeRule(doc, { mode: 'rule', position: 1 }, rule).text)
+      .toBe('[Rule]\nFINAL,DIRECT\nDOMAIN,sample.test,PROXY\n')
+    expect(proposeRule(doc, { mode: 'rule', position: 0 }, rule).text)
+      .toBe('[Rule]\nDOMAIN,sample.test,PROXY\nFINAL,DIRECT\n')
+    expect(proposeRule(doc, { mode: 'rule', position: 2 }, rule).diagnostics.some(p => p.error)).toBe(true)
+  })
+
   it('preserves line endings through textarea normalization, edits and movement', () => {
     const text = '[Rule]\r\nDOMAIN,sample.test,PROXY\n# comment\r\nFINAL,REJECT'
     expect(reconcile(text, normalize(text))).toBe(text)

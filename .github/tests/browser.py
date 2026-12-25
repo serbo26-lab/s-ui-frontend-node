@@ -6,7 +6,7 @@ import re
 import time
 
 from playwright.sync_api import sync_playwright, expect
-from layout_fixture import populated_layout
+from layout_fixture import populated_layout, with_chain_targets
 from layout_checks import panel_layout
 
 DIST = Path("dist").resolve()
@@ -22,7 +22,7 @@ ZONE = dict(id="fixture", name="zone.test")
 PROFILE = dict(id=1, name="Test zone", zones=[ZONE])
 
 
-def intercept(route, layout=False):
+def intercept(route, layout=False, chain_mode=None):
     req = route.request
     if not req.url.startswith(BASE):
         return route.abort()
@@ -47,6 +47,8 @@ def intercept(route, layout=False):
         }
         if layout:
             data = populated_layout(data, SETTINGS, CLIENT, now)
+            if chain_mode:
+                data = with_chain_targets(data, chain_mode)
             if path == "api/load" and parse_qs(urlsplit(req.url).query).get("changeStamp") == ["fixture"]:
                 data["load"] = dict(maintenance=True, onlines={})
         return route.fulfill(json=dict(success=True, msg="", obj=data.get(path[4:], {})))

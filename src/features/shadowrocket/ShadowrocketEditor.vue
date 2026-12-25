@@ -1,54 +1,26 @@
 <template>
-  <v-card
-    variant="outlined"
-    class="pa-4 sr-summary"
-  >
-    <div>
-      <h3 class="text-subtitle-1 font-weight-medium">
-        Shadowrocket · .conf
-      </h3>
-      <p class="text-body-2 text-medium-emphasis">
-        {{ tr('saved') }}
-      </p>
-      <div class="summary-metrics mt-2">
-        <span>{{ $t('pages.rules') }} · {{ rows(saved, 'rule').length }}</span>
-        <span>{{ tr('groups') }} · {{ rows(saved, 'proxy group').length }}</span>
-        <span
-          v-if="savedIssues.length"
-          :class="valid ? 'text-warning' : 'text-error'"
-        >{{ tr('diagnostics') }} · {{ savedIssues.length }}</span>
-      </div>
-    </div>
-    <div class="summary-buttons">
-      <v-btn
-        variant="outlined"
-        prepend-icon="mdi-tune-variant"
-        data-testid="sr-build"
-        @click="open('rules')"
-      >
-        {{ tr('visual') }}
-      </v-btn>
-      <v-btn
-        variant="outlined"
-        prepend-icon="mdi-code-tags"
-        data-testid="sr-edit"
-        @click="open('text')"
-      >
-        {{ $t('editor') }}
-      </v-btn>
-      <v-btn
-        variant="outlined"
-        data-testid="sr-preview"
-        @click="open('preview')"
-      >
-        {{ tr('preview') }}
-      </v-btn>
-    </div>
-  </v-card>
+  <v-card-actions class="flex-wrap justify-end">
+    <v-btn
+      variant="outlined"
+      prepend-icon="mdi-tune-variant"
+      data-testid="sr-build"
+      :disabled="disabled"
+      @click="open('rules')"
+    >
+      {{ tr('visual') }}
+    </v-btn>
+    <v-btn
+      variant="outlined"
+      data-testid="sr-edit"
+      @click="open('text')"
+    >
+      {{ $t('editor') }}
+    </v-btn>
+  </v-card-actions>
 
   <v-dialog
     v-model="visible"
-    width="1160"
+    width="1200"
     scrollable
     persistent
     :fullscreen="$vuetify.display.xs"
@@ -58,7 +30,7 @@
       @keydown.esc.stop="requestClose"
     >
       <v-card-title class="d-flex align-center">
-        Shadowrocket · .conf
+        {{ tr('visual') }} — Shadowrocket
         <v-spacer />
         <v-btn
           icon="mdi-close"
@@ -117,6 +89,17 @@
           >
             {{ tr('write') }}
           </v-btn>
+          <v-btn
+            variant="outlined"
+            prepend-icon="mdi-shield-check-outline"
+            data-testid="sr-check"
+            :color="errors ? 'error' : undefined"
+            @click="checking = true"
+          >
+            {{ tr('check') }}<template v-if="problems.length">
+              ({{ problems.length }})
+            </template>
+          </v-btn>
         </div>
         <v-alert
           v-if="stale || fileError"
@@ -127,16 +110,6 @@
         >
           {{ tr(stale ? 'settingsChanged' : fileError!) }}
         </v-alert>
-        <v-alert
-          v-if="hasUpdate && section !== 'preview'"
-          type="info"
-          density="compact"
-          variant="tonal"
-          class="mb-2"
-        >
-          {{ tr('managed') }}
-          <code dir="ltr">{{ updateURL }}</code>
-        </v-alert>
         <v-tabs
           v-model="section"
           show-arrows
@@ -145,21 +118,16 @@
           class="mb-4"
         >
           <v-tab
-            v-for="tab in tabs"
+            v-for="tab in availableTabs"
             :key="tab"
             :value="tab"
             :data-testid="'sr-tab-' + tab"
           >
-            {{ tab === 'rules' ? $t('pages.rules') : tr(tab) }}
+            {{ tab === 'rules' ? $t('pages.rules') : tab === 'chains' ? $t('warp.chains') : tr(tab) }}
           </v-tab>
         </v-tabs>
+        <v-divider class="mb-3" />
         <template v-if="section === 'text' || section === 'preview'">
-          <p
-            v-if="section === 'preview'"
-            class="mb-2 text-body-2"
-          >
-            {{ hasUpdate ? tr('managed') : tr('proxy') }}
-          </p>
           <div
             class="document-editor"
             dir="ltr"
@@ -195,11 +163,24 @@
           @remove="deletion = $event"
           @jump="jump"
         />
-        <GeneralFields
-          v-else-if="section === 'general'"
-          :doc="doc"
-          :update-u-r-l="updateURL"
-          @change="change"
+        <template v-else-if="section === 'general'">
+          <GeneralFields
+            :doc="doc"
+            :update-u-r-l="updateURL"
+            @change="change"
+          />
+          <MiniConfigEditor
+            label=".conf"
+            :model-value="normalize(draft)"
+            test-id="sr-general-conf"
+            @update:model-value="change(reconcile(draft, $event))"
+          />
+        </template>
+        <ShadowrocketChains
+          v-else-if="section === 'chains' && chainDraft !== undefined"
+          v-model="chainDraft"
+          v-model:warp-only="warpDraft"
+          :disabled="stale"
         />
         <OtherSections
           v-else
@@ -207,45 +188,21 @@
           @jump="jump"
           @change="change"
         />
-        <details
-          v-if="problems.length"
-          class="mt-4"
-          :open="errors > 0"
-        >
-          <summary class="text-body-2">
-            {{ tr('diagnostics') }} ·
-            <strong :class="{ 'text-error': errors }">{{ tr('errors') }} {{ errors }}</strong> ·
-            {{ tr('warnings') }} {{ problems.length - errors }}
-          </summary>
-          <div class="issue-list">
-            <button
-              v-for="(problem, i) of shown"
-              :key="i"
-              type="button"
-              class="issue text-body-2"
-              :class="{ 'text-error': problem.error }"
-              @click="jump(problem.index)"
-            >
-              <strong>{{ tr(problem.error ? 'failure' : 'warning') }} · {{ tr('line') }} {{ problem.index + 1 }}</strong>
-              {{ tr(problem.code) }}
-              <span v-if="problem.previous !== undefined">({{ tr('line') }} {{ problem.previous + 1 }})</span>
-            </button>
-          </div>
-          <v-pagination
-            v-if="problems.length > 25"
-            v-model="issuePage"
-            density="compact"
-            :length="Math.ceil(problems.length / 25)"
-            :total-visible="5"
-          />
-        </details>
+        <v-alert
+          v-if="problems.some(p => p.code === 'shared')"
+          type="warning"
+          variant="tonal"
+          density="compact"
+          :text="tr('shared')"
+          class="mt-2"
+        />
       </v-card-text>
       <v-divider />
       <v-card-actions class="sr-footer">
         <span
           v-if="changed"
           class="text-caption text-medium-emphasis"
-        >{{ tr('saved') }}</span>
+        >{{ tr('changed') }}</span>
         <v-spacer />
         <v-btn
           data-testid="sr-cancel"
@@ -258,10 +215,62 @@
           variant="tonal"
           color="primary"
           data-testid="sr-apply"
-          :disabled="stale || !!errors || !changed"
+          :disabled="stale || (confChanged && !!errors) || invalidChainDraft || !changed"
           @click="apply"
         >
           {{ $t('actions.apply') }}
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+
+  <v-dialog
+    v-model="checking"
+    width="760"
+    scrollable
+  >
+    <v-card class="rounded-lg">
+      <v-card-title>{{ tr('check') }}</v-card-title>
+      <v-divider />
+      <v-card-text>
+        <div
+          v-if="!problems.length"
+          class="text-body-2"
+        >
+          {{ tr('noIssues') }}
+        </div>
+        <template v-else>
+          <div class="text-body-2 mb-2">
+            {{ tr('errors') }}: {{ errors }} · {{ tr('warnings') }}: {{ problems.length - errors }}
+          </div>
+          <v-list density="compact">
+            <v-list-item
+              v-for="(problem, i) of shown"
+              :key="i"
+              class="issue"
+              :prepend-icon="problem.error ? 'mdi-alert-circle-outline' : 'mdi-alert-outline'"
+              :title="tr(problem.code)"
+              :subtitle="tr('line') + ' ' + (problem.index + 1)"
+              @click="checking = false; jump(problem.index)"
+            />
+          </v-list>
+          <v-pagination
+            v-if="problems.length > 25"
+            v-model="issuePage"
+            density="compact"
+            :length="Math.ceil(problems.length / 25)"
+            :total-visible="5"
+          />
+        </template>
+      </v-card-text>
+      <v-divider />
+      <v-card-actions>
+        <v-spacer />
+        <v-btn
+          variant="outlined"
+          @click="checking = false"
+        >
+          {{ $t('actions.close') }}
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -303,22 +312,31 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, shallowRef, useId, watch } from 'vue'
 import { inspect } from './checks'
-import { maxBytes, normalize, parseDocument, preview, reconcile, removeLine, rows, updateLines } from './document'
+import { maxBytes, normalize, parseDocument, preview, reconcile, removeLine } from './document'
 import EntryDialog from './EntryDialog.vue'
+import MiniConfigEditor from '@/components/MiniConfigEditor.vue'
+import ShadowrocketChains from '@/features/warp/ShadowrocketChains.vue'
+import { readAssignments } from '@/features/warp/shadowrocketChains'
 import GeneralFields from './GeneralFields.vue'
 import OtherSections from './OtherSections.vue'
 import RowsTable from './RowsTable.vue'
 import { type Edit } from './edit'
 import { useText, type Term } from './text'
 
-const props = defineProps<{ modelValue: string; updateURL: string }>()
-const emit = defineEmits<{ 'update:modelValue': [value: string]; validity: [valid: boolean] }>()
+const props = defineProps<{ modelValue: string; updateURL: string; chains?: string; warpOnly?: string; disabled?: boolean }>()
+const emit = defineEmits<{ 'update:modelValue': [value: string]; 'update:chains': [value: string]; 'update:warpOnly': [value: string]; validity: [valid: boolean] }>()
 const tr = useText()
-const tabs = ['rules', 'general', 'groups', 'sections', 'text', 'preview'] as const
+const tabs = ['rules', 'groups', 'general', 'chains', 'sections', 'text', 'preview'] as const
+const availableTabs = computed(() => tabs.filter(tab => tab !== 'chains' || props.chains !== undefined))
 const section = ref<typeof tabs[number]>('text')
 const visible = ref(false)
 const source = ref('')
 const draft = ref('')
+const chainSource = ref<string>()
+const warpSource = ref<string>()
+const chainDraft = ref<string>()
+const warpDraft = ref<string>()
+const checking = ref(false)
 const past = shallowRef<string[]>([])
 const future = shallowRef<string[]>([])
 const saved = computed(() => parseDocument(props.modelValue))
@@ -326,16 +344,18 @@ const savedIssues = computed(() => inspect(saved.value, props.modelValue))
 const valid = computed(() => !savedIssues.value.some(i => i.error))
 watch(valid, value => emit('validity', value), { immediate: true })
 
-const stale = computed(() => visible.value && source.value !== props.modelValue)
+const stale = computed(() => !!props.disabled || (visible.value && (source.value !== props.modelValue || chainSource.value !== props.chains || warpSource.value !== props.warpOnly)))
 const doc = computed(() => parseDocument(draft.value))
 const displayedText = computed(() => normalize(section.value === 'preview' ? preview(doc.value, props.updateURL) : draft.value))
 const numbers = computed(() => displayedText.value.split('\n').map((_, i) => i + 1).join('\n'))
-const changed = computed(() => draft.value !== source.value)
-const problems = computed(() => inspect(doc.value, draft.value))
+const chainChanged = computed(() => chainDraft.value !== chainSource.value || warpDraft.value !== warpSource.value)
+const invalidChainDraft = computed(() => chainChanged.value && (chainDraft.value === undefined || !readAssignments(chainDraft.value, warpDraft.value)))
+const confChanged = computed(() => draft.value !== source.value)
+const changed = computed(() => confChanged.value || chainChanged.value)
+const problems = computed(() => inspect(doc.value, draft.value).filter(i => i.code !== 'managed'))
 const errors = computed(() => problems.value.filter(i => i.error).length)
 const issuePage = ref(1)
 const shown = computed(() => problems.value.slice((issuePage.value - 1) * 25, issuePage.value * 25))
-const hasUpdate = computed(() => updateLines(doc.value).length > 0)
 const edit = ref<Edit | null>(null)
 const deletion = ref<number | null>(null)
 const discard = ref(false)
@@ -358,6 +378,9 @@ let revision = 0
 function open(tab: typeof tabs[number]) {
   source.value = props.modelValue
   draft.value = props.modelValue
+  chainSource.value = chainDraft.value = props.chains
+  warpSource.value = warpDraft.value = props.warpOnly
+  checking.value = false
   section.value = tab
   past.value = []
   future.value = []
@@ -370,8 +393,8 @@ function open(tab: typeof tabs[number]) {
 }
 
 function requestClose() {
-  if (edit.value || confirm.value) return
-  if (draft.value !== source.value) discard.value = true
+  if (edit.value || confirm.value || checking.value) return
+  if (changed.value) discard.value = true
   else visible.value = false
 }
 
@@ -382,8 +405,10 @@ function accept() {
 }
 
 function apply() {
-  if (stale.value || errors.value || !changed.value) return
-  emit('update:modelValue', draft.value)
+  if (stale.value || (confChanged.value && errors.value) || invalidChainDraft.value || !changed.value) return
+  if (draft.value !== source.value) emit('update:modelValue', draft.value)
+  if (chainDraft.value !== undefined && chainDraft.value !== chainSource.value) emit('update:chains', chainDraft.value)
+  if (warpDraft.value !== undefined && warpDraft.value !== warpSource.value) emit('update:warpOnly', warpDraft.value)
   visible.value = false
 }
 
@@ -505,12 +530,9 @@ async function jump(index: number) {
 }
 </script>
 <style scoped>
-.sr-summary, .summary-buttons, .summary-metrics, .toolbar {display:flex; align-items:center; flex-wrap:wrap; gap:10px}
-.sr-summary {justify-content:space-between}
-.summary-metrics {font-size:13px}
+.toolbar {display:flex; align-items:center; flex-wrap:wrap; gap:10px}
 .sr-dialog {min-width:0}
 .sr-body {min-height:0; overflow:auto}
-.sr-body code {display:block; overflow-wrap:anywhere; white-space:pre-wrap}
 .document-editor {
   display: flex;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
@@ -549,15 +571,11 @@ async function jump(index: number) {
   border-radius: 0;
   background: transparent;
 }
-summary {cursor:pointer}
-.issue-list {max-height:160px; overflow:auto}
-.issue {display:block; width:100%; text-align:start; padding:6px; white-space:normal; overflow-wrap:anywhere}
-.issue:hover {background:rgba(var(--v-theme-on-surface),0.06)}
+
 @media (max-width:600px) {
   .sr-body {padding: 12px !important}
   .sr-footer {flex-wrap:wrap}
   .sr-footer > span {flex-basis:100%}
-  .summary-buttons :deep(.v-btn) {font-size:13px; letter-spacing:normal}
   .toolbar {gap:6px}
 }
 </style>

@@ -17,30 +17,22 @@
         variant="tonal"
         :text="t('sr.http')"
       />
-      <p class="text-body-2 my-3">
-        {{ t('sr.count') }} · {{ info.count }}
-      </p>
       <v-alert
-        v-if="info.issues?.length"
+        v-if="issues.length"
+        data-testid="sr-link-issues"
         class="my-2"
         variant="tonal"
         type="warning"
       >
         <div
-          v-for="(issue, i) of info.issues"
+          v-for="(issue, i) of issues"
           :key="i"
+          :title="issue"
           class="text-body-2"
         >
           {{ describe(issue) }}
         </div>
       </v-alert>
-      <v-alert
-        v-if="!info.install"
-        data-testid="sr-install-unavailable"
-        type="info"
-        variant="tonal"
-        :text="t('sr.noInstall')"
-      />
       <template v-if="mode === 'links'">
         <v-row
           v-for="kind in visibleKinds"
@@ -83,7 +75,7 @@
               v-else
               class="text-body-2"
             >
-              {{ t('sr.' + kind) }} · {{ t('sr.missing') }}
+              {{ t('sr.' + kind) }}: {{ t(kind === 'rules' ? 'sr.missing' : 'sr.unavailable') }}
             </p>
             <output
               class="sr-feedback text-body-2"
@@ -114,12 +106,13 @@
             v-else
             class="text-center text-body-2"
           >
-            {{ t('sr.' + kind) }} · {{ t('sr.missing') }}
+            {{ t('sr.' + kind) }}: {{ t(kind === 'rules' ? 'sr.missing' : 'sr.unavailable') }}
           </v-col>
         </v-row>
       </template>
       <v-dialog
         :model-value="!!selected"
+        transition="dialog-bottom-transition"
         width="400"
         @update:model-value="selected = undefined"
       >
@@ -127,16 +120,18 @@
           v-if="selected && info[selected]"
           class="rounded-lg"
         >
-          <v-card-title class="d-flex align-center">
-            {{ t('a11y.qrCode') }}
-            <v-spacer />
-            <v-btn
-              icon="mdi-close"
-              variant="text"
-              size="small"
-              :aria-label="t('actions.close')"
-              @click="selected = undefined"
-            />
+          <v-card-title>
+            <v-row>
+              <v-col>{{ t('a11y.qrCode') }}</v-col>
+              <v-spacer />
+              <v-col cols="auto">
+                <v-icon
+                  icon="mdi-close-box"
+                  :aria-label="t('actions.close')"
+                  @click="selected = undefined"
+                />
+              </v-col>
+            </v-row>
           </v-card-title>
           <v-divider />
           <v-card-text>
@@ -176,6 +171,11 @@ type LinkKind = typeof kinds[number]
 const feedback = ref<{ kind: LinkKind; state: 'copied' | 'manual' }>()
 const info = ref<LinkInfo>()
 const selected = ref<LinkKind>()
+// Independent Clash assignments are normal, not a publication failure.
+const issues = computed(() => (info.value?.issues ?? []).filter(issue => {
+  const reason = issue.split(':')[1] ?? ''
+  return issue !== 'warp:chain' && reason !== 'deferred' && reason !== 'warp_only.unbound' && !['filter.denied', 'filter.source', 'filter.unused', 'filter.hop'].includes(reason)
+}))
 function feedbackText(kind: LinkKind) {
   return feedback.value?.kind === kind ? t('sr.' + feedback.value.state) : ''
 }
@@ -199,13 +199,18 @@ function chainMessage(detail: string) {
 }
 
 function describe(issue: string) {
-  const [origin, reason] = issue.split(':')
+  const [origin, reason = 'invalid'] = issue.split(':')
   const [key, detail] = reason.split('.')
   const message = key === 'chain' && detail ? chainMessage(detail) : key
-  const label = te('sr.' + message) ? t('sr.' + message) : t('sr.invalid') + ' · ' + key
+  let label = t('sr.invalid')
+  if (reason === 'filter.target') label = t('srFilter.target')
+  else if (te('sr.' + message)) label = t('sr.' + message)
   const [scope, id] = origin.split('.')
-  const source = scope === 'warp' ? 'WARP' : t('sr.' + scope)
-  return [source, id, label, detail].filter(Boolean).join(' · ')
+  let source = t('sr.unavailable')
+  if (scope === 'warp') source = 'WARP'
+  else if (scope === 'sub') source = t('sr.external')
+  else if (te('sr.' + scope)) source = t('sr.' + scope)
+  return [source + (id && /^\d+$/.test(id) ? ' #' + id : ''), label].filter(Boolean).join(': ')
 }
 function selectText(event: FocusEvent) {
   if (event.target instanceof HTMLInputElement) event.target.select()
