@@ -45,12 +45,12 @@ const local = { success: true, msg: '', obj: { inbounds: [
 ] } }
 const container = { template: '<div><slot /></div>' }
 
-async function open(modelValue = '[]', failure = false) {
+async function open(modelValue = '[]', failure = false, warpOnly?: string) {
   const get = vi.spyOn(HttpUtils, 'get')
   if (failure) get.mockResolvedValueOnce({ success: false, obj: null, msg: 'error' })
   get.mockResolvedValue(local)
   const wrapper = mount(ShadowrocketChains, {
-    props: { modelValue },
+    props: { modelValue, warpOnly },
     global: {
       plugins: [i18n],
       directives: { tooltip: {} },
@@ -65,7 +65,8 @@ async function open(modelValue = '[]', failure = false) {
   const field = (name: string) => wrapper.findAllComponents(AssignmentSelect)
     .find(w => w.attributes('data-testid') === 'sr-chains-' + name)!
   const event = () => wrapper.emitted<string[]>('update:modelValue')?.at(-1)?.[0]
-  return { wrapper, field, event }
+  const conditional = () => wrapper.emitted<string[]>('update:warpOnly')?.at(-1)?.[0]
+  return { wrapper, field, event, conditional }
 }
 
 afterEach(() => vi.restoreAllMocks())
@@ -127,6 +128,60 @@ it('selects ten managed nodes and two local VLESS inbounds, reserving each targe
   await wrapper.setProps({ modelValue: event() })
   expect(JSON.parse(event()!)).toEqual(rows.slice(0, 3))
   expect(field('nodes-2').props('items')).toHaveLength(9)
+  wrapper.unmount()
+})
+
+it('reserves nodes across scopes and profiles while keeping local IDs independent', async () => {
+  const common = '[{"profile_id":1,"node_id":1},{"profile_id":1,"inbound_id":2}]'
+  const { wrapper, field, event, conditional } = await open(common, false, '[]')
+  expect(wrapper.findAllComponents(AssignmentSelect)).toHaveLength(6)
+  expect(field('warp-only-1').props('label')).toBe(i18n.global.t('warp.srWarpOnly'))
+  expect(field('warp-only-1').props('items')).toHaveLength(9)
+  field('warp-only-1').vm.$emit('update:modelValue', [1])
+  field('warp-only-2').vm.$emit('update:modelValue', [1])
+  expect(conditional()).toBeUndefined()
+  await field('warp-only-2').get('button').trigger('click')
+  expect(JSON.parse(conditional()!)).toEqual(Array.from({ length: 9 }, (_, i) => ({ profile_id: 2, node_id: i + 2 })))
+  expect(event()).toBeUndefined()
+  await wrapper.setProps({ warpOnly: conditional() })
+  expect(field('nodes-1').props('items').map(i => i.value)).toEqual([1])
+  expect(field('nodes-2').props('disabled')).toBe(true)
+  expect(field('local-1').props('modelValue')).toEqual([2])
+  field('nodes-1').vm.$emit('update:modelValue', [2])
+  expect(event()).toBeUndefined()
+  field('warp-only-2').vm.$emit('update:modelValue', [])
+  expect(conditional()).toBe('[]')
+  await wrapper.setProps({ warpOnly: conditional() })
+  field('nodes-1').vm.$emit('update:modelValue', [1, 2])
+  expect(JSON.parse(event()!)).toContainEqual({ profile_id: 1, node_id: 2 })
+  wrapper.unmount()
+})
+
+it('keeps orphaned WARP-only dependencies until the operator explicitly clears them', async () => {
+  const stale = [{ profile_id: 1, node_id: 20 }, { profile_id: 30, node_id: 1 }]
+  const { wrapper, field, event, conditional } = await open('[]', false, JSON.stringify(stale))
+  expect(field('warp-only-30').props('modelValue')).toEqual([1])
+  expect(field('nodes-30').props('disabled')).toBe(true)
+  expect(field('nodes-1').props('items').map(i => i.value)).not.toContain(1)
+  await field('warp-only-1').get('button').trigger('keydown.space')
+  expect(JSON.parse(conditional()!)).toEqual(expect.arrayContaining(stale))
+  expect(event()).toBeUndefined()
+  await wrapper.setProps({ warpOnly: conditional() })
+  field('warp-only-30').vm.$emit('update:modelValue', [])
+  await wrapper.setProps({ warpOnly: conditional() })
+  expect(field('nodes-1').props('items').map(i => i.value)).toEqual([1])
+  wrapper.unmount()
+})
+
+it.each([
+  'null', '[{"profile_id":1,"inbound_id":2}]',
+  '[{"profile_id":1,"node_id":1}]', '[{"profile_id":2,"node_id":1}]',
+  '[{"profile_id":2,"node_id":2,"node_id":3}]',
+])('disables both sections when the conditional list is invalid or overlaps common nodes: %s', async warpOnly => {
+  const { wrapper, event, conditional } = await open('[{"profile_id":1,"node_id":1}]', false, warpOnly)
+  expect(wrapper.findComponent(AssignmentSelect).exists()).toBe(false)
+  expect(event()).toBeUndefined()
+  expect(conditional()).toBeUndefined()
   wrapper.unmount()
 })
 

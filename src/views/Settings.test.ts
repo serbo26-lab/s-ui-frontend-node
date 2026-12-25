@@ -232,6 +232,7 @@ it('saves only Shadowrocket assignments and their stamp, independently of Clash 
   const { wrapper, action } = await form()
   const chains = () => wrapper.getComponent({ name: 'ShadowrocketChains' })
   expect(chains().props('modelValue')).toBe('[]')
+  expect(chains().props('warpOnly')).toBeUndefined()
   chains().vm.$emit('update:modelValue', changed)
   await wrapper.vm.$nextTick()
   expect(wrapper.getComponent({ name: 'ClashVisualDialog' }).props('chains')).toBe(clash)
@@ -243,6 +244,41 @@ it('saves only Shadowrocket assignments and their stamp, independently of Clash 
   })
   expect(chains().props('modelValue')).toBe(changed)
   expect(action().props('disabled')).toBe(true)
+  wrapper.unmount()
+})
+
+it('saves the WARP-only field separately and moves a node between scopes in a single guarded update', async () => {
+  const selected = '[{"profile_id":2,"node_id":1}]'
+  const key = 'subShadowrocketWarpOnlyChains'
+  const obj = { ...subscriptions, subShadowrocketChains: '[]', [key]: '[]' }
+  const next = { ...obj, [key]: selected }
+  vi.spyOn(HttpUtils, 'get').mockResolvedValue(editor({ ...initial, obj }, '-before'))
+  const post = vi.spyOn(HttpUtils, 'post').mockResolvedValueOnce(editor({ ...initial, obj: next }, '-after'))
+    .mockResolvedValue({ success: false, msg: 'settings_conflict', obj: null })
+  const { wrapper, action } = await form()
+  const chains = () => wrapper.getComponent({ name: 'ShadowrocketChains' })
+  expect(chains().props('warpOnly')).toBe('[]')
+  chains().vm.$emit('update:warpOnly', selected)
+  await wrapper.vm.$nextTick()
+  await action().trigger('click')
+  await flushPromises()
+  expect(post).toHaveBeenLastCalledWith('api/save', {
+    object: 'settings', action: 'set', data: JSON.stringify({ [key]: selected }),
+    settingsBase: JSON.stringify({ [key]: key + '-before' }),
+  })
+  expect(chains().props('warpOnly')).toBe(selected)
+  expect(action().props('disabled')).toBe(true)
+  chains().vm.$emit('update:warpOnly', '[]')
+  chains().vm.$emit('update:modelValue', selected)
+  await wrapper.vm.$nextTick()
+  await action().trigger('click')
+  await flushPromises()
+  const submitted = post.mock.calls[1][1] as { data: string; settingsBase: string }
+  expect(JSON.parse(submitted.data)).toEqual({ subShadowrocketChains: selected, [key]: '[]' })
+  expect(JSON.parse(submitted.settingsBase)).toEqual({ subShadowrocketChains: 'subShadowrocketChains-after', [key]: key + '-after' })
+  expect(chains().props('disabled')).toBe(true)
+  expect(chains().props('modelValue')).toBe(selected)
+  expect(chains().props('warpOnly')).toBe('[]')
   wrapper.unmount()
 })
 

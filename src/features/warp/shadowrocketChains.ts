@@ -5,6 +5,8 @@ import { setTargets, type Chain, type Profile } from './types'
 
 type Choice = { title: string; value: number }
 type Target = 'node_id' | 'inbound_id'
+type Scope = 'common' | 'warpOnly'
+type Assignments = Record<Scope, Chain[]>
 
 const isID = (id: unknown): id is number => typeof id === 'number' && Number.isSafeInteger(id) && id > 0
 
@@ -35,6 +37,17 @@ export function readChains(value: string): Chain[] | undefined {
   }
 }
 
+// Older servers have no conditional setting. A malformed or conflicting pair
+// must never be treated as an empty selection by either field.
+export function readAssignments(value: string, conditional?: string): Assignments | undefined {
+  const common = readChains(value)
+  const warpOnly = conditional === undefined ? [] : readChains(conditional)
+  if (!common || !warpOnly) return
+  const taken = new Set(common.map(r => r.node_id))
+  if (warpOnly.some(r => !r.node_id || taken.has(r.node_id))) return
+  return { common, warpOnly }
+}
+
 function eligible({ options: o }: Profile) {
   return o?.udp && (o.noise || o.initial || o.timings || (o.extensions && (o.random_trailers || o.disable_cookies)))
 }
@@ -49,16 +62,20 @@ export function targetLists(local: Inbound[], nodes: NodeRecord[], remote: NodeI
   }
 }
 
-export function chainGroups(rows: Chain[], profiles: Profile[], lists: ReturnType<typeof targetLists>, missing: string) {
+export function chainGroups(assignments: Assignments, profiles: Profile[], lists: ReturnType<typeof targetLists>, missing: string) {
+  const { common, warpOnly } = assignments
   const usable = new Map(profiles.filter(eligible).map(p => [p.id, p.tag]))
+  const rows = [...common, ...warpOnly]
   const ids = new Set([...usable.keys(), ...rows.map(r => r.profile_id)])
-  const owners = (kind: Target) => new Map(rows.map(r => [r[kind], r.profile_id]))
-  const ownersByKind = { node_id: owners('node_id'), inbound_id: owners('inbound_id') }
-  function field(profile: number, kind: Target) {
-    const selected = rows.flatMap(r => r.profile_id === profile && r[kind] ? [r[kind]] : [])
-    const taken = ownersByKind[kind]
+  const taken = {
+    node_id: new Set(rows.map(r => r.node_id)),
+    inbound_id: new Set(common.map(r => r.inbound_id)),
+  }
+  function field(profile: number, kind: Target, scope: Scope = 'common') {
+    const selected = assignments[scope].flatMap(r => r.profile_id === profile && r[kind] ? [r[kind]] : [])
+    const own = new Set(selected)
     const choices: Choice[] = usable.has(profile)
-      ? lists[kind].filter(i => !taken.has(i.value) || taken.get(i.value) === profile)
+      ? lists[kind].filter(i => !taken[kind].has(i.value) || own.has(i.value))
       : []
     // Keep unavailable selections visible and removable. Select all must not
     // silently remove an existing dependency or offer it to another profile.
@@ -69,13 +86,15 @@ export function chainGroups(rows: Chain[], profiles: Profile[], lists: ReturnTyp
   return [...ids].sort((a, b) => a - b).map(id => ({
     id, tag: usable.get(id) ?? 'WARP-AWG #' + id + ' · ' + missing,
     inbound_id: field(id, 'inbound_id'), node_id: field(id, 'node_id'),
+    warpOnly: field(id, 'node_id', 'warpOnly'),
   }))
 }
 
-export function changeTarget(rows: Chain[], group: ReturnType<typeof chainGroups>[number], kind: Target, ids: number[]) {
+export function changeTarget(rows: Assignments, group: ReturnType<typeof chainGroups>[number], kind: Target | 'warpOnly', ids: number[]) {
   const choices = new Set(group[kind].choices.map(i => i.value))
   if (!ids.every(id => choices.has(id))) return
-  return setTargets(rows, group.id,
+  if (kind === 'warpOnly') return setTargets(rows.warpOnly, group.id, ids, [])
+  return setTargets(rows.common, group.id,
     kind === 'node_id' ? ids : group.node_id.selected,
     kind === 'inbound_id' ? ids : group.inbound_id.selected)
 }

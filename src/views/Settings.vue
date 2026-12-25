@@ -554,6 +554,7 @@
           <ShadowrocketChains
             v-if="ready && typeof settings.subShadowrocketChains === 'string'"
             v-model="settings.subShadowrocketChains"
+            v-model:warp-only="settings.subShadowrocketWarpOnlyChains"
             :disabled="loading || stale"
           />
         </v-window-item>
@@ -621,6 +622,7 @@ const settings = ref({
   subShadowrocket: "false",
   subShadowrocketConf: "",
   subShadowrocketChains: "[]",
+  subShadowrocketWarpOnlyChains: "[]",
   subShadowrocketIP: "",
   warpChains: "[]",
   subClashNoDefGrp: "false",
