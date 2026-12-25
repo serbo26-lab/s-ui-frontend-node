@@ -1,4 +1,5 @@
 import certificates from '@/features/certificates/messages.json'
+import { shadowrocketMessages } from '@/features/shadowrocketLinks/locales'
 import { warpMessages } from '@/features/warp/locales'
 import { createI18n } from 'vue-i18n'
 import en from './en'
@@ -37,6 +38,7 @@ function panelMessages<T extends typeof en>(base: T, lang: PanelLocale) {
       openvpn: { ...vpn, ...forms.openvpn, tls: { ...vpn.tls, ...forms.openvpn.tls } },
     },
     savedRefresh: savedRefresh[lang],
+    sr: shadowrocketMessages[lang],
     trafficActions: trafficMessages[lang],
     client: { ...base.client, ...clientDialogMessages[lang] },
     setting: { ...base.setting, ...log.setting, ...trustedProxyMessages[lang], ...subImportMessages[lang] },

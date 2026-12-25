@@ -50,6 +50,7 @@
           v-model="tab"
           density="compact"
           fixed-tabs
+          show-arrows
           align-tabs="center"
         >
           <v-tab value="sub">
@@ -57,6 +58,12 @@
           </v-tab>
           <v-tab value="link">
             {{ $t('client.links') }}
+          </v-tab>
+          <v-tab
+            value="shadowrocket"
+            data-testid="sr-qr-tab"
+          >
+            Shadowrocket
           </v-tab>
         </v-tabs>
         <v-window
@@ -188,6 +195,12 @@
               </v-row>
             </NodeClientLinks>
           </v-window-item>
+          <v-window-item value="shadowrocket">
+            <ShadowrocketLinks
+              v-if="visible && tab === 'shadowrocket'"
+              :client-id="id"
+            />
+          </v-window-item>
         </v-window>
       </v-card-text>
     </v-card>
@@ -195,6 +208,9 @@
 </template>
 
 <script lang="ts">
+import { isHttpUrl } from '@/plugins/httpUrl'
+import ShadowrocketLinks from '@/features/shadowrocketLinks/ShadowrocketLinks.vue'
+import { subscriptionQRSize } from '@/features/shadowrocketLinks/urls'
 import QrcodeVue from 'qrcode.vue'
 import NodeClientLinks from '@/features/nodes/components/NodeClientLinks.vue'
 import { useClientRecord } from '@/composables/useClientRecord'
@@ -204,7 +220,7 @@ import { i18n } from '@/locales'
 import { push } from 'notivue'
 
 export default {
-  components: { QrcodeVue, NodeClientLinks },
+  components: { ShadowrocketLinks, QrcodeVue, NodeClientLinks },
   props: {
     id: { type: Number, required: true },
     visible: { type: Boolean, required: true },
@@ -222,7 +238,7 @@ export default {
       // The subscription handler accepts a single /:subid path segment.
       if (!name || name.includes('/') || name === '.' || name === '..') return ''
       const base = Data().subURI
-      if (!URL.canParse(base) || !['https:', 'http:'].includes(new URL(base).protocol)) return ''
+      if (!isHttpUrl(base)) return ''
       return base + encodeURIComponent(name)
     },
     singbox() {
@@ -238,9 +254,7 @@ export default {
       return "ghostlane://add/" + this.clientSub
     },
     size() {
-      if (window.innerWidth > 380) return 300
-      if (window.innerWidth > 330) return 280
-      return 250
+      return subscriptionQRSize(window.innerWidth)
     }
   },
   watch: {

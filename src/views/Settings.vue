@@ -26,6 +26,13 @@
       <v-tab value="t4">
         {{ $t('setting.clashSub') }}
       </v-tab>
+      <v-tab
+        v-if="settings.subShadowrocket !== undefined"
+        value="shadowrocket"
+        data-testid="sr-tab"
+      >
+        {{ $t('sr.tab') }}
+      </v-tab>
     </v-tabs>
     <v-card-text>
       <ConfigConflict
@@ -493,12 +500,72 @@
             @open-constructor="visualOpen=true"
           />
         </v-window-item>
+        <v-window-item
+          v-if="settings.subShadowrocket !== undefined"
+          value="shadowrocket"
+        >
+          <v-alert
+            class="mb-4"
+            variant="tonal"
+            type="info"
+            :text="$t('sr.note')"
+          />
+          <v-row align="center">
+            <v-col
+              cols="12"
+              md="5"
+            >
+              <v-switch
+                v-model="settings.subShadowrocket"
+                data-testid="sr-enable"
+                color="primary"
+                true-value="true"
+                false-value="false"
+                hide-details
+                :label="$t('sr.enable')"
+              />
+            </v-col>
+            <v-col
+              cols="12"
+              md="7"
+            >
+              <v-text-field
+                v-model="settings.subShadowrocketIP"
+                :label="$t('sr.ip')"
+                :error-messages="srInvalidIP ? $t('sr.invalidIP') : []"
+                :hint="$t('sr.hint')"
+                persistent-hint
+                dir="ltr"
+              />
+            </v-col>
+          </v-row>
+          <v-alert
+            v-if="!srBase || srBase.startsWith('http:')"
+            class="my-4"
+            variant="tonal"
+            type="warning"
+            :text="$t(srBase ? 'sr.http' : 'sr.base')"
+          />
+          <ShadowrocketEditor
+            v-model="settings.subShadowrocketConf"
+            :update-u-r-l="(srBase || 'https://subscription.invalid/') + '{client-token}/shadowrocket.conf'"
+            @validity="srValid = $event"
+          />
+          <ShadowrocketChains
+            v-if="ready && typeof settings.subShadowrocketChains === 'string'"
+            v-model="settings.subShadowrocketChains"
+            :disabled="loading || stale"
+          />
+        </v-window-item>
       </v-window>
     </v-card-text>
   </v-card>
 </template>
 
 <script lang="ts" setup>
+import ShadowrocketChains from '@/features/warp/ShadowrocketChains.vue'
+import ShadowrocketEditor from '@/features/shadowrocket/ShadowrocketEditor.vue'
+import { previewBase, publicShadowrocketIP, trimSubscriptionIP } from '@/features/shadowrocketLinks/urls'
 import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
 import { i18n } from '@/locales'
 import { Ref, computed, inject, onMounted, ref } from 'vue'
@@ -551,6 +618,10 @@ const settings = ref({
   subImportApps: "",
   subJsonExt: "",
   subClashExt: "",
+  subShadowrocket: "false",
+  subShadowrocketConf: "",
+  subShadowrocketChains: "[]",
+  subShadowrocketIP: "",
   warpChains: "[]",
   subClashNoDefGrp: "false",
   subClashSprtAll: "false",
@@ -562,6 +633,8 @@ const settings = ref({
 
 // The panel settings, exactly as the block above spells them out.
 type PanelSettings = typeof settings.value
+const srValid = ref(true)
+const srBase = computed(() => previewBase(settings.value))
 
 const importDefaults = ref('')
 type EditorSettings = { subImportDefaults?: string; settings: PanelSettings; settingsBase?: Record<string, string> }
@@ -641,6 +714,7 @@ const save = async () => {
       await loadData().catch(() => undefined)
       return
     }
+    importDefaults.value = updated.subImportDefaults ?? importDefaults.value
     setData(updated.settings, updated.settingsBase)
     push.success({
       title: i18n.global.t('success'),
@@ -747,8 +821,15 @@ const subUpdates = computed({
 })
 
 const importErrors = computed(() => settings.value.subImportApps === oldSettings.value.subImportApps
-  ? [] : invalidApps(settings.value.subImportApps))
-const validSettings = computed(() => validTrafficAge.value && !importErrors.value.length)
+  ? [] : invalidApps(settings.value.subImportApps, importDefaults.value))
+// The backend validates every submitted IP, even when a proxy URI takes
+// precedence. Leave unrelated settings editable on older installations.
+const srInvalidIP = computed(() => {
+  const ip = settings.value.subShadowrocketIP
+  const normalized = trimSubscriptionIP(ip ?? '')
+  return ip !== oldSettings.value.subShadowrocketIP && !!normalized && !publicShadowrocketIP(normalized)
+})
+const validSettings = computed(() => validTrafficAge.value && srValid.value && !srInvalidIP.value && !importErrors.value.length)
 const stateChange = computed(() => {
   return !FindDiff.deepCompare(settings.value,oldSettings.value)
 })

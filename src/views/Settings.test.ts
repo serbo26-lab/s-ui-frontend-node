@@ -142,3 +142,231 @@ it('keeps stale settings until explicit reload and submits only the original sta
   expect(post).toHaveBeenLastCalledWith('api/save', expect.objectContaining({ settingsBase: JSON.stringify({ webListen: 'webListen-third' }) }))
   wrapper.unmount()
 })
+
+const subscriptions = {
+  ...initial.obj,
+  subURI: 'https://list.invalid/client/',
+  subKeyFile: '', subCertFile: '', subDomain: '', subPath: '/private/',
+  subImportEnabled: 'true', subImportApps: '{}',
+  subShadowrocket: 'true', subShadowrocketIP: '', subShadowrocketConf: '[Rule]\nFINAL,DIRECT\n',
+}
+
+it.each(['', subscriptions.subURI])('guards edited IPs even if the subscription URI is %s', async subURI => {
+  const snapshot = { ...initial, obj: { ...subscriptions, subURI } }
+  vi.spyOn(HttpUtils, 'get').mockResolvedValue(editor(snapshot, '-before'))
+  const post = vi.spyOn(HttpUtils, 'post').mockResolvedValue({ success: false, msg: 'error', obj: null })
+  const { wrapper, action } = await form()
+  const field = wrapper.findAllComponents({ name: 'VTextField' }).find(input => input.props('label') === i18n.global.t('sr.ip'))!
+  const preview = () => wrapper.getComponent({ name: 'ShadowrocketEditor' }).props('updateURL')
+  field.vm.$emit('update:modelValue', '10.0.0.7')
+  await wrapper.vm.$nextTick()
+  expect(preview()).toBe((subURI || 'https://subscription.invalid/') + '{client-token}/shadowrocket.conf')
+  expect(action().props('disabled')).toBe(true)
+  expect(field.props('errorMessages')).toBe(i18n.global.t('sr.invalidIP'))
+  await action().trigger('click')
+  expect(post).not.toHaveBeenCalled()
+  field.vm.$emit('update:modelValue', '\uFEFF192.0.2.1')
+  await wrapper.vm.$nextTick()
+  expect(preview()).toBe((subURI || 'https://subscription.invalid/') + '{client-token}/shadowrocket.conf')
+  expect(action().props('disabled')).toBe(true)
+  await action().trigger('click')
+  expect(post).not.toHaveBeenCalled()
+  const pasted = '\u0085192.0.2.1\u0085'
+  field.vm.$emit('update:modelValue', pasted)
+  await wrapper.vm.$nextTick()
+  expect(preview()).toBe((subURI || 'http://192.0.2.1:2096/private/') + '{client-token}/shadowrocket.conf')
+  expect(action().props('disabled')).toBe(false)
+  await action().trigger('click')
+  await flushPromises()
+  expect(post).toHaveBeenCalledWith('api/save', expect.objectContaining({
+    data: JSON.stringify({ subShadowrocketIP: pasted }),
+    settingsBase: JSON.stringify({ subShadowrocketIP: 'subShadowrocketIP-before' }),
+  }))
+  field.vm.$emit('update:modelValue', '192.0.2.1')
+  await wrapper.vm.$nextTick()
+  expect(preview()).toBe((subURI || 'http://192.0.2.1:2096/private/') + '{client-token}/shadowrocket.conf')
+  expect(action().props('disabled')).toBe(false)
+  await action().trigger('click')
+  expect(post).toHaveBeenCalledWith('api/save', expect.objectContaining({ data: JSON.stringify({ subShadowrocketIP: '192.0.2.1' }) }))
+  wrapper.unmount()
+})
+
+it('does not repair a saved empty port or block unrelated changes', async () => {
+  const snapshot = { ...initial, obj: { ...subscriptions, subURI: 'https://proxy.invalid:/' } }
+  vi.spyOn(HttpUtils, 'get').mockResolvedValue(editor(snapshot, '-before'))
+  const post = vi.spyOn(HttpUtils, 'post').mockResolvedValue({ success: false, msg: 'error', obj: null })
+  const { wrapper, submit } = await form()
+  expect(wrapper.getComponent({ name: 'ShadowrocketEditor' }).props('updateURL'))
+    .toBe('https://subscription.invalid/{client-token}/shadowrocket.conf')
+  await submit('localhost')
+  expect(post).toHaveBeenCalledWith('api/save', expect.objectContaining({
+    data: JSON.stringify({ webListen: 'localhost' }),
+    settingsBase: JSON.stringify({ webListen: 'webListen-before' }),
+  }))
+  wrapper.unmount()
+})
+
+it('allows clearing a legacy IP and saving unrelated settings without resending it', async () => {
+  const snapshot = { ...initial, obj: { ...subscriptions, subShadowrocketIP: 'host.invalid' } }
+  vi.spyOn(HttpUtils, 'get').mockResolvedValue(editor(snapshot, '-before'))
+  const post = vi.spyOn(HttpUtils, 'post').mockResolvedValue({ success: false, msg: 'error', obj: null })
+  const { wrapper, submit, action } = await form()
+  await submit('localhost')
+  expect(post).toHaveBeenCalledWith('api/save', expect.objectContaining({ data: JSON.stringify({ webListen: 'localhost' }) }))
+  const field = wrapper.findAllComponents({ name: 'VTextField' }).find(input => input.props('label') === i18n.global.t('sr.ip'))!
+  field.vm.$emit('update:modelValue', '')
+  await wrapper.vm.$nextTick()
+  expect(action().props('disabled')).toBe(false)
+  await action().trigger('click')
+  expect(post).toHaveBeenLastCalledWith('api/save', expect.objectContaining({ data: JSON.stringify({ webListen: 'localhost', subShadowrocketIP: '' }) }))
+  wrapper.unmount()
+})
+
+it('saves only Shadowrocket assignments and their stamp, independently of Clash and rules', async () => {
+  const clash = '[{"profile_id":4,"node_id":1}]'
+  const changed = '[{"profile_id":2,"node_id":1}]'
+  const obj = { ...subscriptions, warpChains: clash, subShadowrocketChains: '[]' }
+  const next = { ...obj, subShadowrocketChains: changed }
+  vi.spyOn(HttpUtils, 'get').mockResolvedValue(editor({ ...initial, obj }, '-before'))
+  const post = vi.spyOn(HttpUtils, 'post').mockResolvedValue(editor({ ...initial, obj: next }, '-after'))
+  const { wrapper, action } = await form()
+  const chains = () => wrapper.getComponent({ name: 'ShadowrocketChains' })
+  expect(chains().props('modelValue')).toBe('[]')
+  chains().vm.$emit('update:modelValue', changed)
+  await wrapper.vm.$nextTick()
+  expect(wrapper.getComponent({ name: 'ClashVisualDialog' }).props('chains')).toBe(clash)
+  await action().trigger('click')
+  await flushPromises()
+  expect(post).toHaveBeenCalledWith('api/save', {
+    object: 'settings', action: 'set', data: JSON.stringify({ subShadowrocketChains: changed }),
+    settingsBase: JSON.stringify({ subShadowrocketChains: 'subShadowrocketChains-before' }),
+  })
+  expect(chains().props('modelValue')).toBe(changed)
+  expect(action().props('disabled')).toBe(true)
+  wrapper.unmount()
+})
+
+it('guards only the edited Shadowrocket template and keeps it until an explicit conflict reload', async () => {
+  const snapshot = { ...initial, obj: subscriptions }
+  const changed = '\uFEFF[Rule]\r\n# тест + &\r\nFINAL,PROXY\r\n'
+  const other = { ...subscriptions, subShadowrocketConf: '[Rule]\nFINAL,REJECT\n' }
+  const get = vi.spyOn(HttpUtils, 'get').mockResolvedValueOnce(editor(snapshot, '-before'))
+    .mockResolvedValueOnce(editor({ ...initial, obj: other }, '-after'))
+  const post = vi.spyOn(HttpUtils, 'post').mockResolvedValue({ success: false, msg: 'settings_conflict', obj: null })
+  const { wrapper, action } = await form()
+  const conf = () => wrapper.getComponent({ name: 'ShadowrocketEditor' })
+  expect(wrapper.findComponent({ name: 'ShadowrocketChains' }).exists()).toBe(false)
+  expect(conf().props('updateURL')).toBe('https://list.invalid/client/{client-token}/shadowrocket.conf')
+  conf().vm.$emit('update:modelValue', changed)
+  await wrapper.vm.$nextTick()
+  await action().trigger('click')
+  await flushPromises()
+  expect(post).toHaveBeenCalledWith('api/save', {
+    object: 'settings', action: 'set', data: JSON.stringify({ subShadowrocketConf: changed }),
+    settingsBase: JSON.stringify({ subShadowrocketConf: 'subShadowrocketConf-before' }),
+  })
+  expect(conf().props('modelValue')).toBe(changed)
+  expect(action().props('disabled')).toBe(true)
+  await action().trigger('click')
+  expect(post).toHaveBeenCalledTimes(1)
+  expect(get).toHaveBeenCalledTimes(1)
+  wrapper.getComponent({ name: 'ConfigConflict' }).vm.$emit('reload')
+  await flushPromises()
+  expect(conf().props('modelValue')).toBe(other.subShadowrocketConf)
+  expect(action().props('disabled')).toBe(true)
+  wrapper.unmount()
+})
+
+it('preserves both Shadowrocket and application catalog validation in the same Settings form', async () => {
+  vi.spyOn(HttpUtils, 'get').mockResolvedValue(editor({ ...initial, obj: subscriptions }, '-read'))
+  const post = vi.spyOn(HttpUtils, 'post')
+  const { wrapper, action } = await form()
+  const conf = wrapper.getComponent({ name: 'ShadowrocketEditor' })
+  const catalog = wrapper.getComponent({ name: 'SubImportSettings' })
+  conf.vm.$emit('update:modelValue', '[Rule]\nFINAL,PROXY\n')
+  conf.vm.$emit('validity', false)
+  await wrapper.vm.$nextTick()
+  expect(action().props('disabled')).toBe(true)
+  await action().trigger('click')
+  conf.vm.$emit('validity', true)
+  catalog.vm.$emit('update:modelValue', 'malformed')
+  await wrapper.vm.$nextTick()
+  expect(action().props('disabled')).toBe(true)
+  await action().trigger('click')
+  expect(post).not.toHaveBeenCalled()
+  catalog.vm.$emit('update:modelValue', subscriptions.subImportApps)
+  await wrapper.vm.$nextTick()
+  expect(action().props('disabled')).toBe(false)
+  wrapper.unmount()
+})
+
+it('protects catalog changes with the original field stamp independently from rule publication', async () => {
+  const old = { clash: { launch: 'clashmi://install-config?url={encoded}' }, happ: { launch: 'happ://add/{url}' } }
+  const snapshot = { ...initial, obj: { ...subscriptions, subImportApps: JSON.stringify(old) } }
+  const before = editor(snapshot, '-initial')
+  const defaults = JSON.stringify({ ...old, shadowrocket: { launch: 'shadowrocket://add/{url}' } })
+  vi.spyOn(HttpUtils, 'get').mockResolvedValue({ ...before, obj: { ...before.obj, subImportDefaults: defaults } })
+  const post = vi.spyOn(HttpUtils, 'post').mockResolvedValue({ success: false, msg: 'settings_conflict', obj: null })
+  const { wrapper, action } = await form()
+  const catalog = wrapper.getComponent({ name: 'SubImportSettings' })
+  expect(catalog.props('defaults')).toBe(defaults)
+  expect(action().props('disabled')).toBe(true)
+  catalog.vm.$emit('update:modelValue', defaults)
+  await wrapper.vm.$nextTick()
+  await action().trigger('click')
+  await flushPromises()
+  expect(post).toHaveBeenCalledWith('api/save', {
+    object: 'settings', action: 'set', data: JSON.stringify({ subImportApps: defaults }),
+    settingsBase: JSON.stringify({ subImportApps: 'subImportApps-initial' }),
+  })
+  expect(catalog.props('modelValue')).toBe(defaults)
+  expect(action().props('disabled')).toBe(true)
+  expect(wrapper.getComponent({ name: 'ShadowrocketEditor' }).props('modelValue')).toBe(subscriptions.subShadowrocketConf)
+  wrapper.unmount()
+})
+
+it('leaves a malformed Shadowrocket binding untouched when saving Clash settings', async () => {
+  const damaged = '[{"profile_id":1,"node_id":1,"node_id":2}]'
+  const clash = '[{"profile_id":1,"node_id":1}]'
+  const obj = { ...subscriptions, warpChains: '[]', subShadowrocketChains: damaged }
+  vi.spyOn(HttpUtils, 'get').mockResolvedValue(editor({ ...initial, obj }, '-before'))
+  const next = { ...obj, warpChains: clash }
+  const post = vi.spyOn(HttpUtils, 'post').mockResolvedValue(editor({ ...initial, obj: next }, '-after'))
+  const { wrapper, action } = await form()
+  wrapper.getComponent({ name: 'ClashVisualDialog' }).vm.$emit('update:chains', clash)
+  await wrapper.vm.$nextTick()
+  await action().trigger('click')
+  await flushPromises()
+  expect(post).toHaveBeenCalledWith('api/save', {
+    object: 'settings', action: 'set', data: JSON.stringify({ warpChains: clash }),
+    settingsBase: JSON.stringify({ warpChains: 'warpChains-before' }),
+  })
+  expect(wrapper.getComponent({ name: 'ShadowrocketChains' }).props('modelValue')).toBe(damaged)
+  wrapper.unmount()
+})
+
+it('preserves a conflicted chain draft until explicit reload and never retries with a stale stamp', async () => {
+  const initialRow = '[{"profile_id":1,"node_id":1}]'
+  const replacement = '[{"profile_id":2,"node_id":1}]'
+  const snapshot = { ...subscriptions, subShadowrocketChains: initialRow }
+  const changed = { ...snapshot, subShadowrocketChains: replacement }
+  vi.spyOn(HttpUtils, 'get').mockResolvedValueOnce(editor({ ...initial, obj: snapshot }, '-before'))
+    .mockResolvedValueOnce(editor({ ...initial, obj: changed }, '-changed'))
+  const post = vi.spyOn(HttpUtils, 'post').mockResolvedValue({ success: false, msg: 'settings_conflict', obj: null })
+  const { wrapper, action } = await form()
+  const chains = () => wrapper.getComponent({ name: 'ShadowrocketChains' })
+  chains().vm.$emit('update:modelValue', '[]')
+  await wrapper.vm.$nextTick()
+  await action().trigger('click')
+  await flushPromises()
+  expect(chains().props('modelValue')).toBe('[]')
+  expect(chains().props('disabled')).toBe(true)
+  await action().trigger('click')
+  expect(post).toHaveBeenCalledTimes(1)
+  wrapper.getComponent({ name: 'ConfigConflict' }).vm.$emit('reload')
+  await flushPromises()
+  expect(chains().props('modelValue')).toBe(replacement)
+  expect(chains().props('disabled')).toBe(false)
+  expect(action().props('disabled')).toBe(true)
+  wrapper.unmount()
+})

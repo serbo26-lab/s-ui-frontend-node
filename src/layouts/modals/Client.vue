@@ -56,6 +56,13 @@
             <v-tab value="t3">
               {{ $t('client.links') }}
             </v-tab>
+            <v-tab
+              v-if="id > 0"
+              value="shadowrocket"
+              data-testid="sr-client-tab"
+            >
+              Shadowrocket
+            </v-tab>
           </v-tabs>
           <v-window v-model="tab">
             <v-window-item value="t1">
@@ -486,6 +493,13 @@
                 </v-col>
               </v-row>
             </v-window-item>
+            <v-window-item value="shadowrocket">
+              <ShadowrocketLinks
+                v-if="id > 0 && visible && tab === 'shadowrocket'"
+                :client-id="id"
+                mode="links"
+              />
+            </v-window-item>
           </v-window>
         </v-container>
       </v-card-text>
@@ -513,6 +527,7 @@
 </template>
 
 <script lang="ts">
+import ShadowrocketLinks from '@/features/shadowrocketLinks/ShadowrocketLinks.vue'
 import { groupLabel } from '@/composables/clientGroups'
 import { usageColor, usagePercent } from '@/types/clientUsage'
 import { clientPayload, clientSchedule, createClient, randomConfigs, updateConfigs, Link, shuffleConfigs } from '@/types/clients'
@@ -541,7 +556,7 @@ interface InboundTag {
 }
 
 export default {
-  components: { AssignmentSelect, WarpSelect, WarpRegistrations, DatePick, NodeSelect, NodeClientLinks, ClientIPLimit, ClientIPCount },
+  components: { ShadowrocketLinks, AssignmentSelect, WarpSelect, WarpRegistrations, DatePick, NodeSelect, NodeClientLinks, ClientIPLimit, ClientIPCount },
   props: {
     visible: { type: Boolean, required: true },
     id: { type: Number, required: true },
