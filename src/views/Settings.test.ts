@@ -282,6 +282,38 @@ it('saves the WARP-only field separately and moves a node between scopes in a si
   wrapper.unmount()
 })
 
+it('saves an empty allowlist with its own stamp, preserving the disabled publication and chain settings', async () => {
+  const key = 'subShadowrocketFilter'
+  const initialFilter = '{"version":1,"enabled":false,"allow":[]}'
+  const restricted = '{"version":1,"enabled":true,"allow":[]}'
+  const obj = { ...subscriptions, subShadowrocket: 'false', subShadowrocketChains: '[]',
+    subShadowrocketWarpOnlyChains: '[]', [key]: initialFilter }
+  const updated = { ...obj, [key]: restricted }
+  vi.spyOn(HttpUtils, 'get').mockResolvedValue(editor({ ...initial, obj }, '-before'))
+  const post = vi.spyOn(HttpUtils, 'post').mockResolvedValueOnce(editor({ ...initial, obj: updated }, '-after'))
+    .mockResolvedValue({ success: false, msg: 'settings_conflict', obj: null })
+  const { wrapper, action } = await form()
+  const filter = () => wrapper.getComponent({ name: 'ShadowrocketFilter' })
+  expect(filter().props('modelValue')).toBe(initialFilter)
+  filter().vm.$emit('update:modelValue', restricted)
+  await wrapper.vm.$nextTick()
+  await action().trigger('click')
+  await flushPromises()
+  expect(post).toHaveBeenLastCalledWith('api/save', {
+    object: 'settings', action: 'set', data: JSON.stringify({ [key]: restricted }),
+    settingsBase: JSON.stringify({ [key]: key + '-before' }),
+  })
+  expect(action().props('disabled')).toBe(true)
+  filter().vm.$emit('update:modelValue', initialFilter)
+  await wrapper.vm.$nextTick()
+  await action().trigger('click')
+  await flushPromises()
+  expect(post).toHaveBeenLastCalledWith('api/save', expect.objectContaining({ settingsBase: JSON.stringify({ [key]: key + '-after' }) }))
+  expect(filter().props('disabled')).toBe(true)
+  expect(filter().props('modelValue')).toBe(initialFilter)
+  wrapper.unmount()
+})
+
 it('guards only the edited Shadowrocket template and keeps it until an explicit conflict reload', async () => {
   const snapshot = { ...initial, obj: subscriptions }
   const changed = '\uFEFF[Rule]\r\n# тест + &\r\nFINAL,PROXY\r\n'
@@ -292,6 +324,7 @@ it('guards only the edited Shadowrocket template and keeps it until an explicit 
   const { wrapper, action } = await form()
   const conf = () => wrapper.getComponent({ name: 'ShadowrocketEditor' })
   expect(wrapper.findComponent({ name: 'ShadowrocketChains' }).exists()).toBe(false)
+  expect(wrapper.findComponent({ name: 'ShadowrocketFilter' }).exists()).toBe(false)
   expect(conf().props('updateURL')).toBe('https://list.invalid/client/{client-token}/shadowrocket.conf')
   conf().vm.$emit('update:modelValue', changed)
   await wrapper.vm.$nextTick()

@@ -1,0 +1,160 @@
+import { mount, flushPromises, type VueWrapper } from '@vue/test-utils'
+import { afterEach, expect, it, vi } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
+import type { ComponentPublicInstance } from 'vue'
+import { i18n } from '@/locales'
+import HttpUtils from '@/plugins/httputil'
+import Data from '@/store/modules/data'
+import ShadowrocketFilter from './ShadowrocketFilter.vue'
+import { type Permit } from './policy'
+
+const signature = 'a'.repeat(64)
+const source = 'sub.' + 'b'.repeat(64)
+const item: Permit = {
+  source: 'node.1.2', protocol: 'vless', transport: 'ws', tls: 'none', role: 'direct',
+  endpoint: 'a.invalid:443', signature,
+}
+const empty = JSON.stringify({ version: 1, enabled: false, allow: [] })
+const active = JSON.stringify({ version: 1, enabled: true, allow: [] })
+const ok = {
+  success: true, msg: '', obj: {
+    count: 1, excluded: 1, deferred: 1,
+    candidates: [
+      { rule: item, allowed: true, sni: 'a.invalid' },
+      { rule: { ...item, source, tls: 'tls' }, allowed: false, reason: 'filter.denied' },
+    ],
+    issues: ['node.1:warp_only.unbound', 'warp:filter.unused', 'node.2:filter.hop'],
+    sources: [{ source, index: 2 }],
+  },
+}
+const field = { props: ['modelValue', 'disabled'], emits: ['update:modelValue'], template: '<div />' }
+const container = { template: '<div><slot /></div>' }
+const stub = { VAutocomplete: field, VSwitch: field, VSelect: field, VTextField: field, VAlert: true,
+  VProgressLinear: true, VDivider: true, VIcon: true, VSpacer: true, VChip: container, VCard: container,
+  VBtn: { template: '<button><slot /></button>' } }
+const id = (name: string) => '[data-testid="sr-filter-' + name + '"]'
+const wrappers: VueWrapper[] = []
+function screen(modelValue = empty) {
+  const pinia = createPinia()
+  setActivePinia(pinia)
+  const w = mount(ShadowrocketFilter, {
+    props: { modelValue, disabled: false }, global: { plugins: [pinia, i18n], stubs: stub },
+  })
+  wrappers.push(w)
+  const input = async (name: string, value: unknown) => {
+    w.getComponent<ComponentPublicInstance>(id(name)).vm.$emit('update:modelValue', value)
+    await flushPromises()
+  }
+  const last = () => w.emitted<string[]>('update:modelValue')?.at(-1)?.[0]
+  return { w, input, last }
+}
+afterEach(() => {
+  wrappers.splice(0).forEach(w => w.unmount())
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
+
+it('starts closed, uses the selected client and sends an inspect ID only after an explicit click', async () => {
+  const post = vi.spyOn(HttpUtils, 'post').mockResolvedValue(ok)
+  const { w, input, last } = screen()
+  expect(w.get(id('toggle')).attributes('aria-expanded')).toBe('false')
+  await w.get(id('toggle')).trigger('click')
+  expect(post).not.toHaveBeenCalled()
+  Data().clients = []
+  await input('client', 17)
+  expect(post).toHaveBeenLastCalledWith('api/shadowrocketPreview', { id: 17, policy: empty }, expect.anything())
+  expect(w.get(id('summary')).text()).toContain(i18n.global.t('srFilter.deferred'))
+  expect(w.get(id('issues')).text()).toContain(i18n.global.t('srFilter.unbound'))
+  expect(w.get(id('issues')).text()).toContain(i18n.global.t('srFilter.missingHop'))
+  expect(w.get(id('candidates')).text()).toContain('SNI · a.invalid')
+  await w.get(id('inspect-2')).trigger('click')
+  await flushPromises()
+  expect(post).toHaveBeenLastCalledWith('api/shadowrocketPreview', { id: 17, policy: empty, inspect: source }, expect.anything())
+  await w.get(id('add-0')).trigger('click')
+  expect(JSON.parse(last()!)).toEqual({ version: 1, enabled: false, allow: [item] })
+  await w.setProps({ modelValue: last() })
+  await flushPromises()
+  expect(post).toHaveBeenLastCalledWith('api/shadowrocketPreview', { id: 17, policy: last() }, expect.anything())
+  expect(w.get(id('add-0')).attributes('disabled')).toBeDefined()
+  await w.get(id('remove-0')).trigger('click')
+  expect(last()).toEqual(empty)
+  expect(post.mock.calls.filter(call => Object.hasOwn(call[1]!, 'inspect'))).toHaveLength(1)
+})
+
+it('narrows the candidate picker without combining fields or changing the policy', async () => {
+  vi.spyOn(HttpUtils, 'post').mockResolvedValue(ok)
+  const { w, input, last } = screen()
+  await w.get(id('toggle')).trigger('click')
+  await input('client', 1)
+  await input('tls', 'tls')
+  expect(w.find(id('add-1')).exists()).toBe(false)
+  expect(w.get(id('candidates')).text()).toContain(source.slice(4, 12))
+  await input('source', 'node.1.2')
+  expect(w.find(id('candidates')).exists()).toBe(false)
+  await input('tls', null)
+  await input('search', 'VLESS WS a.invalid')
+  expect(w.find(id('candidates')).exists()).toBe(true)
+  expect(last()).toBeUndefined()
+  await w.get(id('add-0')).trigger('click')
+  expect(JSON.parse(last()!).allow).toEqual([item])
+})
+
+it('allows an active empty list, requires consent to disable and preserves approved rows', async () => {
+  const confirm = vi.fn().mockReturnValueOnce(false).mockReturnValueOnce(true)
+  vi.stubGlobal('confirm', confirm)
+  const { w, input, last } = screen()
+  await w.get(id('toggle')).trigger('click')
+  await input('enable', true)
+  expect(last()).toBe(active)
+  await w.setProps({ modelValue: active })
+  expect(w.find(id('empty')).exists()).toBe(true)
+  await w.setProps({ modelValue: JSON.stringify({ version: 1, enabled: true, allow: [item] }) })
+  await input('enable', false)
+  expect(w.emitted('update:modelValue')).toHaveLength(1)
+  await input('enable', false)
+  expect(JSON.parse(last()!)).toEqual({ version: 1, enabled: false, allow: [item] })
+  await w.setProps({ disabled: true })
+  await input('enable', false)
+  expect(confirm).toHaveBeenCalledTimes(2)
+  expect(w.emitted('update:modelValue')).toHaveLength(2)
+})
+
+it('ignores a stale client response and clears a previous preview on access or transport failure', async () => {
+  let reply!: (result: typeof ok) => void
+  const late = new Promise<typeof ok>(resolve => { reply = resolve })
+  vi.spyOn(HttpUtils, 'post').mockReturnValueOnce(late).mockResolvedValueOnce({ success: true, msg: '', obj: { problem: 'access' } })
+    .mockResolvedValueOnce(ok).mockRejectedValueOnce(new Error('unavailable'))
+  const { w, input } = screen()
+  await w.get(id('toggle')).trigger('click')
+  await input('client', 1)
+  await input('client', 2)
+  reply(ok)
+  await flushPromises()
+  expect(w.find(id('summary')).exists()).toBe(false)
+  expect(w.getComponent({ name: 'VAlert' }).attributes('text')).toBe(i18n.global.t('sr.access'))
+  await input('client', 3)
+  expect(w.find(id('summary')).exists()).toBe(true)
+  await w.get(id('refresh')).trigger('click')
+  await flushPromises()
+  expect(w.find(id('summary')).exists()).toBe(false)
+})
+
+it('explains an unsupported rules template or missing route target without any candidates', async () => {
+  vi.spyOn(HttpUtils, 'post').mockResolvedValue({
+    success: true, msg: '', obj: {
+      count: 0, excluded: 1, deferred: 0, candidates: null, sources: null, issues: ['rules:filter.target'],
+    },
+  })
+  const { w, input } = screen(active)
+  await w.get(id('toggle')).trigger('click')
+  await input('client', 17)
+  expect(w.get(id('route-warning')).attributes('text')).toBe(i18n.global.t('srFilter.target'))
+  expect(w.find(id('candidates')).exists()).toBe(false)
+})
+
+it('refuses to edit unknown policy versions or silently treat them as disabled', async () => {
+  const { w, last } = screen(empty.replace('1', '2'))
+  await w.get(id('toggle')).trigger('click')
+  expect(w.find(id('enable')).exists()).toBe(false)
+  expect(last()).toBeUndefined()
+})

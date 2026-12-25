@@ -1,0 +1,272 @@
+<template>
+  <v-card
+    variant="outlined"
+    class="mt-4"
+    data-testid="sr-filter"
+  >
+    <h3>
+      <button
+        type="button"
+        data-testid="sr-filter-toggle"
+        class="filter-toggle d-flex w-100 align-center pa-4 text-start text-subtitle-1 font-weight-medium"
+        :aria-expanded="open"
+        :aria-controls="panelId"
+        @click="open = !open"
+      >
+        <v-icon
+          :icon="open ? 'mdi-chevron-up' : 'mdi-chevron-down'"
+          aria-hidden="true"
+        />
+        <span>{{ t('srFilter.title') }}</span>
+        <v-spacer />
+        <v-chip
+          size="small"
+          :color="statusColor"
+        >
+          {{ status }}
+        </v-chip>
+      </button>
+    </h3>
+    <div
+      v-show="open"
+      :id="panelId"
+      class="px-4 pb-4"
+    >
+      <v-alert
+        v-if="!policy"
+        type="error"
+        variant="tonal"
+        :text="t('srFilter.invalid')"
+      />
+      <template v-else>
+        <v-switch
+          data-testid="sr-filter-enable"
+          color="primary"
+          hide-details
+          :model-value="policy.enabled"
+          :label="t('srFilter.enable')"
+          :disabled="disabled"
+          @update:model-value="toggle($event === true)"
+        />
+        <p class="text-body-2 mb-3">
+          {{ t('srFilter.explain') }}
+        </p>
+        <v-alert
+          v-if="policy.enabled && !policy.allow.length"
+          data-testid="sr-filter-empty"
+          type="warning"
+          variant="tonal"
+          density="compact"
+          :text="t('srFilter.blockAll')"
+        />
+        <v-alert
+          v-if="oversize"
+          type="error"
+          variant="tonal"
+          density="compact"
+          :text="t('srFilter.full')"
+        />
+        <h4 class="text-subtitle-2 mt-4 mb-2">
+          {{ t('srFilter.approvals') }} · {{ policy.allow.length }}
+        </h4>
+        <PermitRows
+          v-if="policy.allow.length"
+          data-testid="sr-filter-allow"
+          :disabled="disabled"
+          :allow="policy.allow"
+          @remove="remove"
+        />
+        <p
+          v-else
+          class="text-body-2 text-medium-emphasis"
+        >
+          {{ t('srFilter.start') }}
+        </p>
+        <p class="text-caption mt-2">
+          {{ t('srFilter.dependencies') }}
+        </p>
+        <v-divider class="my-4" />
+        <h4 class="text-subtitle-1 font-weight-medium">
+          {{ t('srFilter.preview') }}
+        </h4>
+        <p class="text-body-2 mb-3">
+          {{ t('srFilter.snapshot') }}
+        </p>
+        <div class="filter-picker d-flex align-center flex-wrap">
+          <v-autocomplete
+            v-model="client"
+            data-testid="sr-filter-client"
+            :label="t('srFilter.client')"
+            :items="clients"
+            :list-props="{ class: 'client-name-list' }"
+            :disabled="disabled"
+            clearable
+            hide-details
+            density="comfortable"
+          />
+          <v-btn
+            data-testid="sr-filter-refresh"
+            variant="outlined"
+            prepend-icon="mdi-refresh"
+            :disabled="disabled || !client || pending"
+            @click="refresh()"
+          >
+            {{ t('actions.update') }}
+          </v-btn>
+        </div>
+        <v-progress-linear
+          v-if="pending"
+          indeterminate
+          class="mt-4"
+          :aria-label="t('srFilter.preview')"
+        />
+        <v-alert
+          v-else-if="problem"
+          variant="tonal"
+          type="warning"
+          class="mt-4"
+          :text="t(problem)"
+        />
+        <template v-else-if="preview">
+          <div
+            class="filter-summary d-flex flex-wrap my-4"
+            data-testid="sr-filter-summary"
+            aria-live="polite"
+          >
+            <div
+              v-for="name in metrics"
+              :key="name"
+              class="bg-surface-light rounded pa-3"
+            >
+              <strong class="text-h6">{{ preview[name] }}</strong>
+              <span class="ms-2 text-body-2">{{ t('srFilter.' + name) }}</span>
+            </div>
+          </div>
+          <v-alert
+            v-if="preview.issues.includes('rules:filter.target')"
+            class="mb-3"
+            variant="tonal"
+            density="compact"
+            type="warning"
+            data-testid="sr-filter-route-warning"
+            :text="t('srFilter.target')"
+          />
+          <details
+            v-if="issues.length"
+            class="mb-3 text-body-2"
+            data-testid="sr-filter-issues"
+          >
+            <summary class="cursor-pointer">
+              {{ t('srFilter.reasons') }} · {{ issues.length }}
+            </summary>
+            <ul class="ps-5">
+              <li
+                v-for="(note, i) in issues"
+                :key="i"
+              >
+                <bdi>{{ issue(note) }}</bdi>
+              </li>
+            </ul>
+          </details>
+          <div
+            v-if="preview.sources.length"
+            class="mb-3 text-body-2"
+          >
+            <p class="mb-1">
+              {{ t('srFilter.remote') }}
+            </p>
+            <v-btn
+              v-for="item in preview.sources"
+              :key="item.index"
+              size="small"
+              class="me-2 mb-1"
+              variant="outlined"
+              :data-testid="'sr-filter-inspect-' + item.index"
+              :disabled="disabled"
+              @click="refresh(item.source)"
+            >
+              {{ t('srFilter.inspect') }} #{{ item.index }} · {{ item.source.slice(4, 12) }}
+            </v-btn>
+          </div>
+          <template v-if="preview.candidates.length">
+            <h4 class="text-subtitle-2 mb-2">
+              {{ t('srFilter.candidates') }}
+            </h4>
+            <CandidatePicker
+              :candidates="preview.candidates"
+              :allow="policy.allow"
+              :disabled="disabled"
+              @add="add"
+            />
+          </template>
+        </template>
+      </template>
+    </div>
+  </v-card>
+</template>
+
+<script lang="ts" setup>
+import { computed, ref, useId } from 'vue'
+import { useI18n } from 'vue-i18n'
+import Data from '@/store/modules/data'
+import PermitRows from './PermitRows.vue'
+import CandidatePicker from './CandidatePicker.vue'
+import { maxBytes, readPolicy, ruleId, type Permit, type Policy } from './policy'
+import { useLabels } from './labels'
+import { usePreview } from './usePreview'
+
+const props = defineProps<{ disabled: boolean }>()
+const model = defineModel<string>({ required: true })
+const { t } = useI18n()
+const { issue } = useLabels()
+const panelId = useId()
+const open = ref(false)
+const oversize = ref(false)
+const policy = computed(() => readPolicy(model.value))
+const status = computed(() => {
+  if (!policy.value) return t('sr.invalid')
+  return policy.value.enabled ? t('srFilter.on') + ' · ' + policy.value.allow.length : t('srFilter.off')
+})
+const statusColor = computed(() => {
+  if (!policy.value) return 'error'
+  if (policy.value.enabled) return policy.value.allow.length ? 'primary' : 'warning'
+  return undefined
+})
+const data = Data()
+const client = ref<number | null>(null)
+const clients = computed(() => data.clients.filter(c => c.id).map(c => ({ title: c.name, value: c.id })))
+const metrics = ['count', 'excluded', 'deferred'] as const
+const active = computed(() => open.value && !!policy.value && !props.disabled)
+const { preview, pending, problem, refresh } = usePreview(client, model, active)
+const issues = computed(() => preview.value?.issues.filter(value => value !== 'rules:filter.target') ?? [])
+
+function update(next: Policy) {
+  if (props.disabled || !policy.value) return
+  const raw = JSON.stringify(next)
+  oversize.value = new TextEncoder().encode(raw).length > maxBytes
+  if (!oversize.value) model.value = raw
+}
+function toggle(enabled: boolean) {
+  if (!policy.value || props.disabled || policy.value.enabled === enabled) return
+  if (!enabled && !window.confirm(t('srFilter.confirm'))) return
+  update({ ...policy.value, enabled })
+}
+function add(rule: Permit) {
+  const draft = policy.value
+  const selected = preview.value?.candidates.find(c => ruleId(c.rule) === ruleId(rule))
+  if (!draft || !selected) return
+  if (draft.allow.some(p => ruleId(p) === ruleId(rule))) return
+  update({ ...draft, allow: [...draft.allow, selected.rule] })
+}
+function remove(rule: Permit) {
+  const draft = policy.value
+  if (draft) update({ ...draft, allow: draft.allow.filter(p => ruleId(p) !== ruleId(rule)) })
+}
+</script>
+
+<style scoped>
+.filter-toggle, .filter-picker, .filter-summary { gap: 12px; }
+.filter-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+.filter-summary > div { flex: 1 1 12rem; }
+.filter-picker .v-autocomplete { flex: 1 1 18rem; min-width: 0; }
+</style>

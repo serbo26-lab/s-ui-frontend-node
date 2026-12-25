@@ -4,6 +4,7 @@ import { registerHttpHooks } from '@/plugins/httputil'
 export function registerWarpHttpHooks() {
   registerHttpHooks({
     errorMessage(message) {
+      if (message === 'shadowrocket_filter_invalid') return i18n.global.t('srFilter.invalid')
       const code = /\b(shadowrocket_chain_[a-z_]+)\b/.exec(message)?.[1] ??
         /\bwarp_([a-z]+(?:_[a-z]+)*)\b/.exec(message)?.[1]
       const key = 'warp.errors.' + code

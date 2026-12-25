@@ -557,6 +557,11 @@
             v-model:warp-only="settings.subShadowrocketWarpOnlyChains"
             :disabled="loading || stale"
           />
+          <ShadowrocketFilter
+            v-if="ready && typeof settings.subShadowrocketFilter === 'string' && stamps?.subShadowrocketFilter"
+            v-model="settings.subShadowrocketFilter"
+            :disabled="loading || stale"
+          />
         </v-window-item>
       </v-window>
     </v-card-text>
@@ -565,6 +570,7 @@
 
 <script lang="ts" setup>
 import ShadowrocketChains from '@/features/warp/ShadowrocketChains.vue'
+import ShadowrocketFilter from '@/features/shadowrocketFilter/ShadowrocketFilter.vue'
 import ShadowrocketEditor from '@/features/shadowrocket/ShadowrocketEditor.vue'
 import { previewBase, publicShadowrocketIP, trimSubscriptionIP } from '@/features/shadowrocketLinks/urls'
 import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
@@ -623,6 +629,7 @@ const settings = ref({
   subShadowrocketConf: "",
   subShadowrocketChains: "[]",
   subShadowrocketWarpOnlyChains: "[]",
+  subShadowrocketFilter: "",
   subShadowrocketIP: "",
   warpChains: "[]",
   subClashNoDefGrp: "false",
