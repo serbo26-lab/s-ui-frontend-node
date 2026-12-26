@@ -135,8 +135,11 @@ when the backend supplies a versioned `subShadowrocketFilter` setting. Limits st
 independently of publishing. The same list applies to all clients. It can only narrow existing
 assignments. It does not change Clash, Happ, sing-box, quotas or account credentials.
 
-1. Choose a client to preview the current draft with **saved** assignments and chains, even
-   before publishing. Narrow the candidate list by source, protocol, transport, TLS and role.
+1. Click **Apply** in the constructor, then choose a client. Preview combines the client's saved
+   assignments with the draft rules, chains and filter. You can check the template before
+   selecting a client. With limits enabled, an unsupported directive blocks saving and the panel
+   shows its line number. Use static `select` groups in this mode.
+   Narrow the candidate list by source, protocol, transport, TLS and role.
    Search for an endpoint, SNI or ID. These controls help you find rows and do not change the
    subscription.
 2. Select **Add** for each verified combination. The panel keeps the entire server-issued row,

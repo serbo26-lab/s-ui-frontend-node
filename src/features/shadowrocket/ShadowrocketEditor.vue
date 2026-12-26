@@ -178,9 +178,11 @@
         </template>
         <ShadowrocketChains
           v-else-if="section === 'chains' && chainDraft !== undefined"
-          v-model="chainDraft"
-          v-model:warp-only="warpDraft"
+          :model-value="chainDraft"
+          :warp-only="warpDraft"
           :disabled="stale"
+          @update:model-value="change(draft, $event, warpDraft)"
+          @update:warp-only="change(draft, chainDraft, $event)"
         />
         <OtherSections
           v-else
@@ -337,8 +339,9 @@ const warpSource = ref<string>()
 const chainDraft = ref<string>()
 const warpDraft = ref<string>()
 const checking = ref(false)
-const past = shallowRef<string[]>([])
-const future = shallowRef<string[]>([])
+type Snapshot = { text: string; chains?: string; warpOnly?: string }
+const past = shallowRef<Snapshot[]>([])
+const future = shallowRef<Snapshot[]>([])
 const saved = computed(() => parseDocument(props.modelValue))
 const savedIssues = computed(() => inspect(saved.value, props.modelValue))
 const valid = computed(() => !savedIssues.value.some(i => i.error))
@@ -412,21 +415,32 @@ function apply() {
   visible.value = false
 }
 
-function record(stack: string[]) {
-  // At most 100 snapshots and ~8 Mi UTF-16 code units per stack.
-  let size = draft.value.length
-  let i = stack.length
-  while (i > 0 && stack.length - i < 99 && size + stack[i - 1].length <= 8 * 1024 * 1024) {
-    size += stack[--i].length
-  }
-  return [...stack.slice(i), draft.value]
+function snapshotSize(row: Snapshot) {
+  return row.text.length + (row.chains?.length ?? 0) + (row.warpOnly?.length ?? 0)
 }
 
-function change(next: string) {
-  if (draft.value === next) return
+function record(stack: Snapshot[]) {
+  // At most 100 snapshots and ~8 Mi UTF-16 code units per stack.
+  const row = { text: draft.value, chains: chainDraft.value, warpOnly: warpDraft.value }
+  let size = snapshotSize(row)
+  let i = stack.length
+  while (i > 0 && stack.length - i < 99 && size + snapshotSize(stack[i - 1]) <= 8 * 1024 * 1024) {
+    size += snapshotSize(stack[--i])
+  }
+  return [...stack.slice(i), row]
+}
+
+function restore(row: Snapshot) {
+  draft.value = row.text
+  chainDraft.value = row.chains
+  warpDraft.value = row.warpOnly
+}
+
+function change(next: string, chains = chainDraft.value, warpOnly = warpDraft.value) {
+  if (draft.value === next && chains === chainDraft.value && warpOnly === warpDraft.value) return
   past.value = record(past.value)
   future.value = []
-  draft.value = next
+  restore({ text: next, chains, warpOnly })
 }
 
 function submit(value: string) {
@@ -437,14 +451,14 @@ function submit(value: string) {
 function undo() {
   if (!past.value.length) return
   future.value = record(future.value)
-  draft.value = past.value.at(-1)!
+  restore(past.value.at(-1)!)
   past.value = past.value.slice(0, -1)
 }
 
 function redo() {
   if (!future.value.length) return
   past.value = record(past.value)
-  draft.value = future.value.at(-1)!
+  restore(future.value.at(-1)!)
   future.value = future.value.slice(0, -1)
 }
 

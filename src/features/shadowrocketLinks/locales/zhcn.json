@@ -39,5 +39,9 @@
   "wgOptions": "WireGuard 地址或对端选项无效",
   "reality": "缺少 REALITY 公钥、TLS 或 SNI",
   "obfs": "混淆参数不完整或不受支持",
-  "noInstall": "安装页面不可用。"
+  "noInstall": "安装页面不可用。",
+  "emptyFilter": "过滤器已排除所有连接。请检查 Shadowrocket 设置中的允许连接列表。",
+  "filterRules": "规则或组引用了不可用的连接，或使用了过滤器无法验证的选项。请检查 Shadowrocket 模板。",
+  "reapprove": "连接参数或面板密钥已变更。请检查并重新批准受影响的连接。",
+  "awgCompatibility": "请在目标设备上测试 AWG 3 或服务器地址刷新功能。支持情况取决于应用版本。"
 }

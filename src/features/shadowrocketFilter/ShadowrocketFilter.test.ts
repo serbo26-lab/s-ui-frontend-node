@@ -65,6 +65,21 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+it('previews unsaved rules and chains without repeating an external inspection', async () => {
+  const post = vi.spyOn(HttpUtils, 'post').mockResolvedValue(ok)
+  const { w, input } = screen()
+  const routes = { template: '[Rule]\nFINAL,PROXY', chains: '[]', warpOnly: '[]' }
+  await w.setProps({ routes })
+  await toggle(w)
+  await input('client', 17)
+  await w.get(id('inspect-2')).trigger('click')
+  await flushPromises()
+  const next = { ...routes, template: '', chains: '[{"profile_id":1,"node_id":2}]' }
+  await w.setProps({ routes: next })
+  await flushPromises()
+  expect(post).toHaveBeenLastCalledWith('api/shadowrocketPreview', { id: 17, policy: empty, ...next }, expect.anything())
+})
+
 it('starts closed, uses the selected client and sends an inspect ID only after an explicit click', async () => {
   const post = vi.spyOn(HttpUtils, 'post').mockResolvedValue(ok)
   const { w, input, last } = screen()

@@ -541,6 +541,32 @@
               type="warning"
               :text="$t(srBase ? 'sr.http' : 'sr.base')"
             />
+            <v-progress-linear
+              v-if="checkingTemplate"
+              indeterminate
+            />
+            <v-alert
+              v-else-if="filterLine || checkFailed"
+              type="warning"
+              variant="tonal"
+              density="compact"
+              class="ma-2"
+              data-testid="sr-template-warning"
+            >
+              <template v-if="filterLine">
+                {{ $t('srFilter.line', { line: filterLine }) }}
+                <bdi v-if="filterGroup"> · {{ filterGroup }}</bdi>
+              </template>
+              <template v-else>
+                {{ $t('srFilter.checkFailed') }}
+                <v-btn
+                  variant="text"
+                  @click="retryCheck"
+                >
+                  {{ $t('actions.update') }}
+                </v-btn>
+              </template>
+            </v-alert>
             <ShadowrocketEditor
               v-model="settings.subShadowrocketConf"
               :chains="ready ? settings.subShadowrocketChains : undefined"
@@ -555,6 +581,7 @@
           <ShadowrocketFilter
             v-if="ready && typeof settings.subShadowrocketFilter === 'string' && stamps?.subShadowrocketFilter"
             v-model="settings.subShadowrocketFilter"
+            :routes="srRoutes"
             :disabled="loading || stale"
           />
         </v-window-item>
@@ -564,6 +591,8 @@
 </template>
 
 <script lang="ts" setup>
+import { useTemplateCheck } from '@/features/shadowrocketFilter/useTemplateCheck'
+import { readPolicy } from '@/features/shadowrocketFilter/policy'
 import ShadowrocketFilter from '@/features/shadowrocketFilter/ShadowrocketFilter.vue'
 import ShadowrocketEditor from '@/features/shadowrocket/ShadowrocketEditor.vue'
 import { previewBase, publicShadowrocketIP, trimSubscriptionIP } from '@/features/shadowrocketLinks/urls'
@@ -646,6 +675,21 @@ let initialSettings: PanelSettings | undefined
 const stale = ref(false)
 const ready = ref(false)
 const refreshPending = ref(false)
+const srRoutes = computed(() => ({
+  template: settings.value.subShadowrocketConf ?? '',
+  chains: settings.value.subShadowrocketChains ?? '[]',
+  warpOnly: settings.value.subShadowrocketWarpOnlyChains ?? '[]',
+}))
+const filterEdited = computed(() => settings.value.subShadowrocketConf !== oldSettings.value.subShadowrocketConf ||
+  settings.value.subShadowrocketFilter !== oldSettings.value.subShadowrocketFilter)
+const restrictedTemplate = computed(() => {
+  if (!ready.value || !stamps.value?.subShadowrocketFilter || (!filterEdited.value && tab.value !== 'shadowrocket')) return ''
+  return readPolicy(settings.value.subShadowrocketFilter)?.enabled ? srRoutes.value.template : ''
+})
+const {
+  line: filterLine, group: filterGroup, pending: checkingTemplate, failed: checkFailed,
+  invalid: invalidTemplate, retry: retryCheck,
+} = useTemplateCheck(restrictedTemplate)
 
 // All numeric fields used by the computed inputs are strings on the wire.
 const usableSettings = (data?: PanelSettings): data is PanelSettings => {
@@ -832,7 +876,7 @@ const srInvalidIP = computed(() => {
   const normalized = trimSubscriptionIP(ip ?? '')
   return ip !== oldSettings.value.subShadowrocketIP && !!normalized && !publicShadowrocketIP(normalized)
 })
-const validSettings = computed(() => validTrafficAge.value && srValid.value && !srInvalidIP.value && !importErrors.value.length)
+const validSettings = computed(() => validTrafficAge.value && srValid.value && (!filterEdited.value || !invalidTemplate.value) && !srInvalidIP.value && !importErrors.value.length)
 const stateChange = computed(() => {
   return !FindDiff.deepCompare(settings.value,oldSettings.value)
 })

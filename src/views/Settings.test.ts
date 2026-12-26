@@ -290,13 +290,16 @@ it('saves an empty allowlist with its own stamp, preserving the disabled publica
     subShadowrocketWarpOnlyChains: '[]', [key]: initialFilter }
   const updated = { ...obj, [key]: restricted }
   vi.spyOn(HttpUtils, 'get').mockResolvedValue(editor({ ...initial, obj }, '-before'))
-  const post = vi.spyOn(HttpUtils, 'post').mockResolvedValueOnce(editor({ ...initial, obj: updated }, '-after'))
+  const post = vi.spyOn(HttpUtils, 'post')
+    .mockResolvedValueOnce({ success: true, msg: '', obj: { line: 0 } })
+    .mockResolvedValueOnce(editor({ ...initial, obj: updated }, '-after'))
     .mockResolvedValue({ success: false, msg: 'settings_conflict', obj: null })
   const { wrapper, action } = await form()
   const filter = () => wrapper.getComponent({ name: 'ShadowrocketFilter' })
   expect(filter().props('modelValue')).toBe(initialFilter)
   filter().vm.$emit('update:modelValue', restricted)
-  await wrapper.vm.$nextTick()
+  await flushPromises()
+  expect(post).toHaveBeenCalledWith('api/shadowrocketPreview', { checkTemplate: obj.subShadowrocketConf }, expect.anything())
   await action().trigger('click')
   await flushPromises()
   expect(post).toHaveBeenLastCalledWith('api/save', {
@@ -311,6 +314,54 @@ it('saves an empty allowlist with its own stamp, preserving the disabled publica
   expect(post).toHaveBeenLastCalledWith('api/save', expect.objectContaining({ settingsBase: JSON.stringify({ [key]: key + '-after' }) }))
   expect(filter().props('disabled')).toBe(true)
   expect(filter().props('modelValue')).toBe(initialFilter)
+  wrapper.unmount()
+})
+
+it('blocks a filtered template before saving and releases it after correction', async () => {
+  const obj = { ...subscriptions, subShadowrocketFilter: '{"version":1,"enabled":true,"allow":[]}' }
+  vi.spyOn(HttpUtils, 'get').mockResolvedValue(editor({ ...initial, obj }, '-before'))
+  const post = vi.spyOn(HttpUtils, 'post')
+    .mockResolvedValueOnce({ success: true, msg: '', obj: { line: 2 } })
+    .mockResolvedValueOnce({ success: true, msg: '', obj: { line: 0 } })
+  const { wrapper, action } = await form()
+  const conf = wrapper.getComponent({ name: 'ShadowrocketEditor' })
+  const text = '[Proxy Group]\nDemo = fallback,DIRECT,PROXY\n[Rule]\nFINAL,Demo'
+  conf.vm.$emit('update:modelValue', text)
+  await flushPromises()
+  expect(wrapper.get('[data-testid="sr-template-warning"]').text()).toContain('Demo')
+  expect(action().props('disabled')).toBe(true)
+  await action().trigger('click')
+  expect(post).toHaveBeenCalledTimes(1)
+  conf.vm.$emit('update:modelValue', text.replace('fallback', 'select'))
+  await flushPromises()
+  expect(wrapper.find('[data-testid="sr-template-warning"]').exists()).toBe(false)
+  expect(action().props('disabled')).toBe(false)
+  wrapper.unmount()
+})
+
+it('ignores obsolete template checks and can retry a failed check', async () => {
+  const obj = { ...subscriptions, subShadowrocketFilter: '{"version":1,"enabled":true,"allow":[]}' }
+  vi.spyOn(HttpUtils, 'get').mockResolvedValue(editor({ ...initial, obj }, '-before'))
+  let finish!: () => void
+  vi.spyOn(HttpUtils, 'post')
+    .mockImplementationOnce(() => new Promise(resolve => {
+      finish = () => resolve({ success: true, msg: '', obj: { line: 0 } })
+    }))
+    .mockRejectedValueOnce(new Error('offline'))
+    .mockResolvedValueOnce({ success: true, msg: '', obj: { line: 0 } })
+  const { wrapper, action } = await form()
+  const conf = wrapper.getComponent({ name: 'ShadowrocketEditor' })
+  conf.vm.$emit('update:modelValue', '[Rule]\nFINAL,REJECT')
+  await flushPromises()
+  expect(action().props('disabled')).toBe(true)
+  conf.vm.$emit('update:modelValue', '[Rule]\nFINAL,PROXY')
+  await flushPromises()
+  finish()
+  await flushPromises()
+  expect(action().props('disabled')).toBe(true)
+  await wrapper.get('[data-testid="sr-template-warning"]').get('v-btn-stub').trigger('click')
+  await flushPromises()
+  expect(action().props('disabled')).toBe(false)
   wrapper.unmount()
 })
 
