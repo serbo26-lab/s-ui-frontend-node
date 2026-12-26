@@ -153,8 +153,10 @@ Keep all required options in the original file.
 
 **Removal and backup.** Delete removes the profile from future downloads. For existing
 copies, revoke the key on the peer. Keep the matching state key with a protected panel
-backup. Compatibility exports omit personal profiles. Disable publishing and review
-personal approvals before downgrading.
+backup. Compatibility exports omit personal profiles. Before downgrading, disable publishing
+and remove references to personal profiles from rules and all `personal.*` permissions
+using the current version. Older builds reject the saved filter even when it is off.
+Restore the previous binary together with its matching database and state key.
 
 <a id="publication-limits"></a>
 

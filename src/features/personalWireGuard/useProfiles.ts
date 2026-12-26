@@ -48,6 +48,7 @@ export function useProfiles(props: { clientId: number; createdAt?: number }, cha
     (!!draft.value.name.trim() && (!needsFile.value || !!draft.value.file))))
 
   let generation = 0
+  let refreshOnRead = false
   function reset() {
     generation++
     saved.value = undefined
@@ -55,7 +56,10 @@ export function useProfiles(props: { clientId: number; createdAt?: number }, cha
     problem.value = ''
     pending.value = false
   }
-  watch([() => props.clientId, () => props.createdAt], reset)
+  watch([() => props.clientId, () => props.createdAt], () => {
+    refreshOnRead = false
+    reset()
+  })
   onScopeDispose(reset)
 
   function edit(mode?: Mode, profile?: Profile) {
@@ -69,17 +73,26 @@ export function useProfiles(props: { clientId: number; createdAt?: number }, cha
     // both error toasts and the page. Uncertain saves require a fresh read.
     const message = typeof code === 'string' && code.startsWith('wg') && Object.hasOwn(messages.en, code)
       ? code : 'wgRequest'
-    if (['wgRequest', 'wgConflict', 'wgStorage'].includes(message)) reset()
+    if (['wgRequest', 'wgConflict', 'wgStorage'].includes(message)) {
+      // A write may have committed even if the response was lost. Keep the
+      // refresh pending across failed reads for this client only.
+      if (saved.value) refreshOnRead = true
+      reset()
+    }
     problem.value = message
   }
 
-  function accept(result: Msg<Saved>) {
+  function accept(result: Msg<Saved>, afterSave = false) {
     if (!result?.success) return fail(result?.msg)
     const data = result.obj
     if (!data?.owner || !Array.isArray(data.profiles)) return fail('wgRequest')
     if (data.createdAt !== props.createdAt || (saved.value && data.owner !== saved.value.owner)) return fail('wgConflict')
     saved.value = data
     draft.value = undefined
+    if (afterSave || refreshOnRead) {
+      refreshOnRead = false
+      changed()
+    }
   }
 
   async function load() {
@@ -121,8 +134,7 @@ export function useProfiles(props: { clientId: number; createdAt?: number }, cha
         timeout: 30000, validateStatus: status => status >= 200 && status < 500,
       })
       if (ticket !== generation) return
-      accept(result.data)
-      if (result.data?.success) changed()
+      accept(result.data, true)
     } catch {
       if (ticket === generation) fail('wgRequest')
     } finally {
