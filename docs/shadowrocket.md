@@ -11,6 +11,7 @@
 
 1. [Prepare a shared template](#topic-1)
 1. [Assign a WARP-AWG relay to VLESS](#topic-2)
+1. [Personal WireGuard and AmneziaWG](#personal-wg)
 1. [Limit published connections](#publication-limits)
 1. [Give the client access](#topic-3)
 <!-- /contents -->
@@ -107,6 +108,53 @@ when only the relay is in use. If both hops are required, enforce the route on t
 and verify traffic at both ends. See the
 [device tests and naming changes](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/shadowrocket.md#device-compatibility).
 The current naming scheme still needs verification on the device.
+
+<a id="personal-wg"></a>
+
+## Personal WireGuard and AmneziaWG
+
+1. Open a saved client and choose **Shadowrocket → Personal WG / AWG → Add**.
+   Use HTTPS for the panel and subscriptions. Enter a unique name and choose the
+   client's UTF-8 file (up to 64 KiB). Keep this file and keys out of shared rules.
+2. Select **Save profile**. Profile changes take effect immediately, independently of
+   **Save** on the client card. Each file creates one direct connection for this client's
+   Shadowrocket YAML only. It does not create a peer, WARP registration or relay.
+3. Check the endpoint, addresses, routes, DNS, MTU, PSK status and options on the card.
+   Keys stay hidden. **Rename** keeps the saved configuration. **Replace file** replaces
+   all values, including credentials. If another admin edited the profile, reopen the card.
+4. In [Publication limits](#publication-limits), preview the same client. Match the profile
+   number, endpoint and direct role. With limits on, approve the new row after importing,
+   renaming or changing parameters, including keys. After saving, refresh the server list
+   in Shadowrocket. A rules update does not download the new profile.
+
+**Client file.** Use one `[Interface]` followed by one `[Peer]`. Enter each setting once
+and separate list items with commas. The importer refuses missing or empty required
+values, extra peers, unknown options and commands such as `PostUp`.
+
+| Section | Required | Optional |
+| --- | --- | --- |
+| Interface | Client `PrivateKey`, `Address` with one IPv4 /32, one IPv6 /128 or both | `DNS` (IP addresses), `MTU` (576–9000, minimum 1280 with IPv6), `UDP`, `RemoteDNSResolve` (requires DNS when enabled) |
+| Peer | Peer `PublicKey`, `Endpoint` (host and port, IPv6 in brackets), explicit `AllowedIPs` as canonical network prefixes | `PresharedKey`, `PersistentKeepalive` (0–65535 seconds, 0 or off disables it) |
+
+Provide an interface address for each family used by DNS and AllowedIPs. The importer
+adds no default routes. If required, set `Reserved` once in either section as three
+decimal bytes. Omit unused keys, including PSK.
+
+**Experimental AWG options.** The interface accepts `Jc`, `Jmin` and `Jmax` together
+(or `Jc=0` alone), `I1` in the literal form `<b 0x…>`, and individual settings from
+the panel's 3.x groups. The latter include `RandomTrailers`, `DisableCookies` and
+six settings that accept a value or range (`n` or `n-m`). These are `ContentPaddingAddition`, `RekeyAfterTime`,
+`RekeyTimeout`, `RejectAfterTime`, `KeepaliveTimeout` and `MaxHandshakeAttempts`.
+These groups emit `version: 3`. An explicit `Version=3` is accepted only with a 3.x
+option. The AWG timeout is independent of WireGuard's persistent keepalive.
+Verify behavior on the device and peer. These fields do not establish full support for
+a particular AWG version. Files requiring S/H, I2–I5 or HeaderProtectionKey are refused.
+Keep all required options in the original file.
+
+**Removal and backup.** Delete removes the profile from future downloads. For existing
+copies, revoke the key on the peer. Keep the matching state key with a protected panel
+backup. Compatibility exports omit personal profiles. Disable publishing and review
+personal approvals before downgrading.
 
 <a id="publication-limits"></a>
 

@@ -43,5 +43,5 @@
   "emptyFilter": "Bộ lọc đã loại tất cả kết nối. Kiểm tra danh sách cho phép trong cài đặt Shadowrocket.",
   "filterRules": "Quy tắc hoặc nhóm dùng kết nối không khả dụng hoặc tùy chọn mà bộ lọc không thể kiểm tra. Kiểm tra mẫu Shadowrocket.",
   "reapprove": "Tham số kết nối hoặc khóa bảng điều khiển đã thay đổi. Kiểm tra và cho phép lại các kết nối bị ảnh hưởng.",
-  "awgCompatibility": "Kiểm tra AWG 3 hoặc tính năng làm mới địa chỉ máy chủ trên thiết bị. Khả năng hỗ trợ tùy phiên bản ứng dụng."
+  "awgCompatibility": "Kiểm tra AWG hoặc tính năng làm mới địa chỉ máy chủ trên thiết bị. Khả năng hỗ trợ tùy phiên bản ứng dụng."
 }

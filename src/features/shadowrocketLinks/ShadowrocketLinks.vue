@@ -182,6 +182,7 @@ const selected = ref<LinkKind>()
 // Independent Clash assignments are normal, not a publication failure.
 const issues = computed(() => (info.value?.issues ?? []).filter(issue => {
   const reason = issue.split(':')[1] ?? ''
+  if (issue === 'personal:experimentalAWG' && info.value?.experimentalAWG) return false
   return issue !== 'warp:chain' && reason !== 'deferred' && reason !== 'warp_only.unbound' && !['filter.denied', 'filter.source', 'filter.unused', 'filter.hop'].includes(reason)
 }))
 function feedbackText(kind: LinkKind) {

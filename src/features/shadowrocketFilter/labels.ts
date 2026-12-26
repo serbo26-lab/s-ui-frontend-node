@@ -19,12 +19,13 @@ export function useLabels() {
   function sourceLabel(kind: string) {
     if (kind === 'warp') return 'WARP'
     if (kind === 'sub') return t('srFilter.subscription')
-    if (['node', 'local', 'external'].includes(kind)) return t('sr.' + kind)
+    if (['node', 'local', 'external', 'personal'].includes(kind)) return t('sr.' + kind)
     return ''
   }
 
-  function source(value: string) {
+  function source(value: string, personalId?: number) {
     const [kind, id, inbound] = value.split('.')
+    if (kind === 'personal' && personalId) return sourceLabel(kind) + ' #' + personalId
     const node = kind === 'node' ? nodes.nodes.find(row => row.id === Number(id)) : undefined
     const local = kind === 'local' ? data.inbounds.find(row => row.id === Number(id)) : undefined
     const parts = [sourceLabel(kind), node?.name || local?.tag || (/^\d+$/.test(id ?? '') ? '#' + id : '')]
@@ -47,7 +48,7 @@ export function useLabels() {
   function issue(value: string) {
     const [from, code] = value.split(':')
     if (!code) return reason(from)
-    const label = /^(local|node|external|sub|warp)(?:\.[0-9a-f]+){0,2}$/u.test(from) ? source(from) : ''
+    const label = /^(local|node|external|personal|sub|warp)(?:\.[0-9a-f]+){0,2}$/u.test(from) ? source(from) : ''
     return [label, reason(code)].filter(Boolean).join(' · ')
   }
 

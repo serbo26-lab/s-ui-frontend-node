@@ -63,6 +63,8 @@ const keys = ['source', 'protocol', 'transport', 'tls', 'role'] as const
 const selection = ref<Partial<Record<typeof keys[number], string | null>>>({})
 function title(key: typeof keys[number], value: string) {
   if (key === 'source') {
+    const personalId = props.candidates.find(c => c.rule.source === value)?.personalId
+    if (personalId) return source(value, personalId)
     const index = props.sources?.find(item => item.source === value)?.index
     if (index !== undefined) return source(value) + ' #' + index
     const peers = [...new Set(props.candidates.map(c => c.rule.source))].filter(id => source(id) === source(value))
@@ -82,9 +84,9 @@ const fields = computed(() => keys.map(key => {
 }))
 const matches = computed(() => {
   const words = query.value?.trim().toLowerCase().split(/\s+/u) ?? []
-  return props.candidates.filter(({ rule: p, sni }) => {
+  return props.candidates.filter(({ rule: p, sni, personalId }) => {
     if (keys.some(key => selection.value[key] && p[key] !== selection.value[key])) return false
-    const text = [source(p.source), p.source, p.endpoint, p.protocol, p.transport, p.tls, tls(p.tls), role(p),
+    const text = [source(p.source, personalId), p.source, p.endpoint, p.protocol, p.transport, p.tls, tls(p.tls), role(p),
       p.signature.slice(0, 12), sni].join(' ').toLowerCase()
     return words.every(w => text.includes(w))
   })

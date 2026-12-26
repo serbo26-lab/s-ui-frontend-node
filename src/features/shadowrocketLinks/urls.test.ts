@@ -246,3 +246,17 @@ it('opens only the requested QR in the compact client tab', async () => {
   expect(qr.props('address')).toBe(servers)
   expect(qr.props('kind')).toBe('servers')
 })
+
+it('presents the personal AWG compatibility notice only once and keeps profile errors visible', async () => {
+  get.mockResolvedValueOnce({ success: true, obj: {
+    servers: 'https://list.invalid/a', experimentalAWG: true,
+    issues: ['personal:experimentalAWG', 'personal:wgOptions'],
+  } })
+  const wrapper = mountLinks('links')
+  await flushPromises()
+  expect(wrapper.text()).toContain(shadowrocketMessages.en.awgCompatibility)
+  const details = wrapper.get('[data-testid=sr-link-issues]').text()
+  expect(details).toContain(i18n.global.t('personalWG.title'))
+  expect(details).toContain(i18n.global.t('sr.wgOptions'))
+  expect(details).not.toContain(i18n.global.t('personalWG.experimentalAWG'))
+})

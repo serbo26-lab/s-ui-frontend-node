@@ -496,8 +496,15 @@
             <v-window-item value="shadowrocket">
               <ShadowrocketLinks
                 v-if="id > 0 && visible && tab === 'shadowrocket'"
+                :key="srRevision"
                 :client-id="id"
                 mode="links"
+              />
+              <PersonalWireGuard
+                v-if="id > 0 && visible && tab === 'shadowrocket'"
+                :client-id="id"
+                :created-at="record.createdAt"
+                @changed="srRevision++"
               />
             </v-window-item>
           </v-window>
@@ -527,6 +534,7 @@
 </template>
 
 <script lang="ts">
+import PersonalWireGuard from '@/features/personalWireGuard/PersonalWireGuard.vue'
 import ShadowrocketLinks from '@/features/shadowrocketLinks/ShadowrocketLinks.vue'
 import { groupLabel } from '@/composables/clientGroups'
 import { usageColor, usagePercent } from '@/types/clientUsage'
@@ -556,7 +564,7 @@ interface InboundTag {
 }
 
 export default {
-  components: { ShadowrocketLinks, AssignmentSelect, WarpSelect, WarpRegistrations, DatePick, NodeSelect, NodeClientLinks, ClientIPLimit, ClientIPCount },
+  components: { PersonalWireGuard, ShadowrocketLinks, AssignmentSelect, WarpSelect, WarpRegistrations, DatePick, NodeSelect, NodeClientLinks, ClientIPLimit, ClientIPCount },
   props: {
     visible: { type: Boolean, required: true },
     id: { type: Number, required: true },
@@ -572,6 +580,7 @@ export default {
       saving: false,
       resetTraffic: false,
       enableExplicit: false,
+      srRevision: 0,
       tab: "t1",
       clientConfig: <ClientConfig>{},
       extLinks: <Link[]>[],
