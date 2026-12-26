@@ -12,6 +12,14 @@
     />
     <template v-else>
       <v-alert
+        v-if="info.experimentalAWG"
+        variant="tonal"
+        type="info"
+        class="my-2"
+        density="compact"
+        :text="t('sr.awgCompatibility')"
+      />
+      <v-alert
         v-if="info.servers?.startsWith('http:')"
         type="warning"
         variant="tonal"
@@ -162,7 +170,7 @@ import HttpUtils from '@/plugins/httputil'
 import { fitsQR, subscriptionQRSize } from './urls'
 
 const kinds = ['install', 'servers', 'rules'] as const
-type LinkInfo = Partial<Record<typeof kinds[number], string>> & { problem?: string; issues?: string[]; count?: number }
+type LinkInfo = Partial<Record<typeof kinds[number], string>> & { problem?: string; issues?: string[]; count?: number; experimentalAWG?: boolean }
 const props = withDefaults(defineProps<{ clientId: number; mode?: 'links' | 'qr' }>(), { mode: 'qr' })
 const { t, te } = useI18n()
 const display = useDisplay()
@@ -203,6 +211,7 @@ function describe(issue: string) {
   const [key, detail] = reason.split('.')
   const message = key === 'chain' && detail ? chainMessage(detail) : key
   let label = t('sr.invalid')
+  if (reason === 'reapprove') return t('sr.reapprove')
   if (reason === 'filter.target') label = t('srFilter.target')
   else if (te('sr.' + message)) label = t('sr.' + message)
   const [scope, id] = origin.split('.')

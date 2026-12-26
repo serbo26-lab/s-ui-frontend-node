@@ -216,6 +216,24 @@ it('hides installation when import is unavailable and retains both independent U
   }
 })
 
+it.each(['emptyFilter', 'reapprove', 'filterRules'] as const)('distinguishes %s from an inactive client', async problem => {
+  get.mockResolvedValueOnce({ success: true, obj: { problem } })
+  const wrapper = mountLinks()
+  await flushPromises()
+  expect(wrapper.text()).toContain(shadowrocketMessages.en[problem])
+  expect(wrapper.text()).not.toContain(shadowrocketMessages.en.access)
+})
+
+it('reports experimental AWG separately from publication errors', async () => {
+  const servers = 'https://list.invalid/test?format=shadowrocket'
+  get.mockResolvedValueOnce({ success: true, obj: { servers, experimentalAWG: true } })
+  const wrapper = mountLinks()
+  await flushPromises()
+  expect(wrapper.text()).toContain(shadowrocketMessages.en.awgCompatibility)
+  expect(wrapper.find('[data-testid=sr-link-issues]').exists()).toBe(false)
+  expect(wrapper.get('[data-testid=sr-qr-servers]').attributes('value')).toBe(servers)
+})
+
 it('opens only the requested QR in the compact client tab', async () => {
   const servers = 'https://list.invalid/test?format=shadowrocket'
   get.mockResolvedValueOnce({ success: true, obj: { servers, rules: 'https://list.invalid/rules.conf' } })

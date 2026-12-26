@@ -10,7 +10,9 @@ function previewProblem(code: string) {
   return 'sr.unavailable'
 }
 
-export function usePreview(client: Ref<number | null>, model: Ref<string>, active: Ref<boolean>) {
+export type RouteDraft = { template: string; chains: string; warpOnly: string }
+
+export function usePreview(client: Ref<number | null>, model: Ref<string>, active: Ref<boolean>, routes: Ref<RouteDraft | undefined>) {
   const preview = shallowRef<Preview>()
   const pending = ref(false)
   const problem = ref('')
@@ -34,7 +36,7 @@ export function usePreview(client: Ref<number | null>, model: Ref<string>, activ
     pending.value = true
     try {
       const result = await HttpUtils.post<Reply>('api/shadowrocketPreview', {
-        id: client.value, policy: model.value, ...(inspect ? { inspect } : {}),
+        id: client.value, policy: model.value, ...routes.value, ...(inspect ? { inspect } : {}),
       }, { timeout: 30_000, signal: controller.signal })
       if (request !== controller || !result.success || !result.obj) return
       if (result.obj.problem) {
@@ -52,7 +54,7 @@ export function usePreview(client: Ref<number | null>, model: Ref<string>, activ
       }
     }
   }
-  watch([client, model, active], () => refresh())
+  watch([client, model, active, routes], () => refresh())
   onScopeDispose(cancel)
   return { preview, pending, problem, refresh }
 }

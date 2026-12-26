@@ -13,7 +13,7 @@
     "start": "Choose a client below.",
     "dependencies": "Approve both parts of a chain.",
     "preview": "Client preview",
-    "snapshot": "Preview uses saved assignments and chains.",
+    "snapshot": "Preview uses saved client assignments and the current draft of rules and chains.",
     "client": "Choose a client",
     "count": "Published",
     "excluded": "Excluded",
@@ -45,7 +45,9 @@
     "unused": "No matching exit",
     "sourceDenied": "Source excluded",
     "unbound": "No relay assigned",
-    "target": "The template contains an unsupported directive or a route target is unavailable."
+    "target": "The template contains an unsupported directive or a route target is unavailable.",
+    "line": "Line {line} is incompatible with publication limits. Only select groups are supported.",
+    "checkFailed": "Could not check the template. Try again."
   },
   "ru": {
     "title": "Ограничения выдачи",
@@ -61,7 +63,7 @@
     "start": "Выберите клиента ниже.",
     "dependencies": "Разрешите обе части цепочки.",
     "preview": "Предпросмотр",
-    "snapshot": "Предпросмотр использует сохранённые назначения и цепочки.",
+    "snapshot": "Предпросмотр учитывает сохранённые назначения клиента и текущий черновик правил и цепочек.",
     "client": "Выбрать клиента",
     "count": "В выдаче",
     "excluded": "Исключено",
@@ -93,7 +95,9 @@
     "unused": "Нет подходящего выхода",
     "sourceDenied": "Источник исключён",
     "unbound": "Посредник не назначен",
-    "target": "В шаблоне есть неподдерживаемая директива или недоступна цель маршрута."
+    "target": "В шаблоне есть неподдерживаемая директива или недоступна цель маршрута.",
+    "line": "Строка {line} несовместима с ограничениями публикации. Из групп доступен только тип select.",
+    "checkFailed": "Не удалось проверить шаблон. Повторите проверку."
   },
   "fa": {
     "title": "محدودیت‌های انتشار",
@@ -109,7 +113,7 @@
     "start": "کاربر را انتخاب کنید.",
     "dependencies": "هر دو بخش زنجیره را مجاز کنید.",
     "preview": "پیش‌نمایش کاربر",
-    "snapshot": "پیش‌نمایش با تخصیص‌ها و زنجیره‌های ذخیره‌شده.",
+    "snapshot": "پیش‌نمایش بر اساس تخصیص‌های ذخیره‌شدهٔ کاربر و پیش‌نویس فعلی قوانین و زنجیره‌ها است.",
     "client": "انتخاب کاربر",
     "count": "منتشرشده",
     "excluded": "حذف‌شده",
@@ -141,7 +145,9 @@
     "unused": "EXIT مناسب موجود نیست",
     "sourceDenied": "منبع حذف شده است",
     "unbound": "واسطه‌ای برای WARP-only تعیین نشده است",
-    "target": "الگو شامل دستور پشتیبانی‌نشده است یا مقصد مسیر در دسترس نیست."
+    "target": "الگو شامل دستور پشتیبانی‌نشده است یا مقصد مسیر در دسترس نیست.",
+    "line": "خط {line} با محدودیت‌های انتشار سازگار نیست. فقط گروه‌های select پشتیبانی می‌شوند.",
+    "checkFailed": "بررسی الگو انجام نشد. دوباره تلاش کنید."
   },
   "vi": {
     "title": "Giới hạn công bố",
@@ -157,7 +163,7 @@
     "start": "Chọn máy khách bên dưới.",
     "dependencies": "Cho phép cả hai phần của chuỗi.",
     "preview": "Xem trước theo máy khách",
-    "snapshot": "Xem trước dùng chỉ định và chuỗi đã lưu.",
+    "snapshot": "Bản xem trước dùng các kết nối đã gán cho khách hàng và bản nháp quy tắc, chuỗi hiện tại.",
     "client": "Chọn máy khách",
     "count": "Được công bố",
     "excluded": "Bị loại",
@@ -189,7 +195,9 @@
     "unused": "Không có EXIT phù hợp",
     "sourceDenied": "Nguồn bị loại",
     "unbound": "Chưa gán máy chủ trung gian cho WARP-only",
-    "target": "Mẫu có chỉ thị không được hỗ trợ hoặc đích định tuyến không khả dụng."
+    "target": "Mẫu có chỉ thị không được hỗ trợ hoặc đích định tuyến không khả dụng.",
+    "line": "Dòng {line} không tương thích với giới hạn xuất bản. Chỉ hỗ trợ nhóm select.",
+    "checkFailed": "Không thể kiểm tra mẫu. Hãy thử lại."
   },
   "zhHans": {
     "title": "发布限制",
@@ -205,7 +213,7 @@
     "start": "请选择客户端。",
     "dependencies": "允许链路的两个部分。",
     "preview": "客户端预览",
-    "snapshot": "预览使用已保存的分配和链路。",
+    "snapshot": "预览使用已保存的客户端分配和当前的规则及链路草稿。",
     "client": "选择客户端",
     "count": "发布条目",
     "excluded": "已排除",
@@ -237,7 +245,9 @@
     "unused": "无可用的 EXIT",
     "sourceDenied": "已排除来源",
     "unbound": "未给 WARP-only 分配中继",
-    "target": "模板包含不支持的指令或路由目标不可用。"
+    "target": "模板包含不支持的指令或路由目标不可用。",
+    "line": "第 {line} 行与发布限制不兼容。仅支持 select 类型的组。",
+    "checkFailed": "无法检查模板，请重试。"
   },
   "zhHant": {
     "title": "發佈限制",
@@ -253,7 +263,7 @@
     "start": "請選擇用戶端。",
     "dependencies": "允許鏈路的兩個部分。",
     "preview": "用戶端預覽",
-    "snapshot": "預覽使用已儲存的指派和鏈路。",
+    "snapshot": "預覽使用已儲存的用戶端指派和目前的規則及鏈路草稿。",
     "client": "選擇用戶端",
     "count": "發佈項目",
     "excluded": "已排除",
@@ -285,6 +295,8 @@
     "unused": "無可用的 EXIT",
     "sourceDenied": "已排除來源",
     "unbound": "未給 WARP-only 指派中繼",
-    "target": "範本包含不支援的指令或路由目標無法使用。"
+    "target": "範本包含不支援的指令或路由目標無法使用。",
+    "line": "第 {line} 行與發佈限制不相容。僅支援 select 類型的群組。",
+    "checkFailed": "無法檢查範本，請重試。"
   }
 }

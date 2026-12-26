@@ -15,10 +15,12 @@
 1. [Give the client access](#topic-3)
 <!-- /contents -->
 
-Shadowrocket publishing is off by default. It requires a matching backend. The panel prepares an
-experimental YAML server list and a separate remote `.conf`. Check each import, refresh and
-connection on the intended app version before relying on it. Opening the app only requests an
-import.
+Shadowrocket downloads the server list (YAML) and the routing rules (`.conf`) separately.
+You can publish the list without rules. Both links are personal, even when all clients use the
+same rules. The installation page guides the client through both imports.
+
+Publishing is off by default and requires a backend with Shadowrocket support. The integration
+is experimental. Test import, refresh and the actual connection on the app version you use.
 
 <a id="shared-template"></a>
 
@@ -26,34 +28,35 @@ import.
 
 ## Prepare a shared template
 
-1. In **Settings**, set the public subscription URL for your reverse proxy, including the
-   external port and base path. For a direct listener use its subscription domain or fill in the
-   public IP under **Shadowrocket Subscription**. Use HTTPS with a matching certificate. The
-   preview masks the client token.
-2. Open **Shadowrocket Subscription** next to Clash and enable publishing. Start with an empty
-   editor, paste text or import a UTF-8 `.conf` (up to 512 KiB). All eligible clients get this
-   template. Keep personal credentials, private proxy definitions, scripts and privileged URLs
-   out of it.
-3. Switch between the editor, visual editor and preview. Search or filter **Rules**. Use the row
-   actions to insert above, edit, duplicate, move or remove. Check the proposed lines before
-   bulk insertion. The rule and group fields and editable .conf line update each other instantly. Put specific matches before broader ones and the fallback `FINAL` last.
-4. Choose DNS, bypass and route options under **General**. Clearing an optional value removes
-   the directive. An explicit `false` remains a setting. Check group membership and policy
-   references. A named proxy may be absent from another client's list. Built-in `PROXY` is the
-   candidate for the selected server without copying credentials. Verify the actual selection on
-   device.
-5. Choose **Check** and follow the line numbers. Errors block applying a changed template. Warnings include
-   possible overlaps, unknown fields and unresolved names. Unknown blocks stay in the document.
-   Review them as text. The editor does not run scripts, evaluate regexes, fetch rule sets or
-   simulate the device.
-6. Review any `update-url` in `[General]`. Delivery substitutes the recipient's rules address
-   for that value alone. Remove the directive to omit it. A duplicate or empty directive blocks
-   applying the draft. The original source is retained in the draft and file export. External
-   references elsewhere remain visible to recipients.
-7. Use undo/redo as needed. Closing a modified draft asks for confirmation before discarding
-   changes. **Apply** copies a changed draft and chain assignments into Settings and is disabled when unchanged. **Save** persists the settings. Reopen to
-   check the stored source. On a conflict, export your draft, reload the current settings and
-   reconcile the edits.
+1. In **Settings**, configure the public subscription address. Behind a reverse proxy, enter
+   the full HTTPS URL, including the external port and base path. For direct access, use the
+   subscription domain or enter the public IP under **Shadowrocket Subscription**. The
+   certificate must cover that domain or IP.
+2. Open **Shadowrocket Subscription** and enable publishing. Choose **Visual editor** to build
+   rules or **Editor** to paste a configuration. You can also import a UTF-8 `.conf` file up
+   to 512 KiB. Every eligible client can read the template, including external links.
+   Keep credentials, private proxy definitions, scripts and privileged URLs out of it.
+3. In **Rules**, put specific matches before broader ones and place `FINAL` last. Search or
+   filter the list to find a rule. The row controls let you insert above it, edit, duplicate,
+   move or delete it. Review the proposed lines before inserting several rules at once.
+   When you edit a rule or group, the form and the `.conf` line update each other.
+4. In **General**, set DNS, routing and bypass options. Clear an optional field to remove the
+   directive. Setting it to `false` keeps the directive. A server named in a group or rule
+   must be available to each client who uses it. If you use `PROXY` for the selected server,
+   check which server the app actually chooses.
+5. Click **Check** and select a line number to review a problem. Errors prevent you from
+   applying changes to the template. Warnings flag possible overlaps, unknown fields and
+   unresolved names. Edit unrecognized sections as text. The editor preserves them without
+   running scripts, evaluating regular expressions or fetching rule sets.
+6. Open **Preview** to see how `update-url` in `[General]` will look with a placeholder for
+   the client token. At download time the panel replaces just that value with the client's
+   rules URL. Delete the line to omit it. Duplicate or empty values block the change.
+   Exporting a file keeps the original template.
+7. **Apply** transfers your edits to Settings. Click **Save** there to publish them.
+   **Apply** stays disabled until you change something. Undo and redo cover rules and chain
+   assignments. If you close a modified draft, the editor asks before discarding it. If
+   another administrator saved changes, export your text, reload Settings and compare both
+   versions. Review chain assignments separately.
 
 <a id="warp-awg-relay"></a>
 
@@ -61,106 +64,86 @@ import.
 
 ## Assign a WARP-AWG relay to VLESS
 
-The **Chains** tab in the constructor appears when the backend supports
-`subShadowrocketChains`. This feature is experimental. Assigning a relay does not grant a WARP
-registration. The shared `.conf` and Clash assignments remain independent. Both lists start empty.
-
-- **Nodes for all clients** and the local inbound field apply to every client using the chosen
-  target. Existing assignments keep this scope.
-- **WARP-only groups only** appears when the backend provides `subShadowrocketWarpOnlyChains`.
-  Select a node here to require a relay only for clients whose group is marked WARP-only on that
-  node. A manual assignment does not override this restriction. Ordinary groups on the same node
-  keep their existing direct entries.
-- A node can appear only once across both fields and all profiles. To change scope, clear the old
-  selection, select the node in the new field and save both edits together. Removing a binding
-  does not lift the WARP-only restriction. Without a matching binding, these clients receive no
-  entry for the node.
+Open **Visual editor → Chains**. The tab appears when the backend supports Shadowrocket
+chains. The panel stores these assignments separately from the rules file and Clash chains.
+A client needs access to the VLESS server and a published registration for the chosen WARP
+profile. Assigning a chain grants neither.
 
 1. Choose a WARP profile with AmneziaWG and UDP enabled. Select one or more local VLESS
-   inbounds, managed nodes with an active VLESS inbound, or both. The **All** control selects
-   the available targets in that field. Each target can belong to just one profile. To move it,
-   clear its previous selection first.
-2. Review the impact before saving. For the selected clients this covers **every inbound on
-   that node**. Only VLESS over WebSocket without TLS for TCP is eligible for publication
-   through the relay. The other connections on a selected node are omitted. The
-   panel omits the dependent connection when no usable relay is available. It does not publish a
-   direct copy of the selected target.
-3. Save settings. Check the client’s assignments and published WARP registrations. Each eligible
-   registration can produce a separate VLESS entry that references its relay using
-   `dialer-proxy`. The expected path goes through WARP-AWG to VLESS. Verify both hops
-   independently after refreshing the server list.
-4. Saved dependencies remain visible if a target or profile becomes unavailable. You can keep an
-   existing assignment while editing other targets. New and reassigned targets require an
-   available destination and an eligible profile. Remove those assignments explicitly if
-   appropriate and save before deleting the profile or target. Removing a common dependency can
-   make an ordinary client's connection direct again. A client may retain a previous list after an
-   unsuccessful or empty update. Revoke access on the server when required.
+   inbounds, managed nodes with an active VLESS inbound, or both. The select-all button acts
+   on the available entries in its field.
+2. Choose which clients need the relay. Local inbounds and **Nodes for all** apply to every
+   client assigned to them. **WARP-only nodes** applies only to groups marked WARP-only on
+   the selected node. Other groups keep direct access. A manual assignment cannot override
+   a group's WARP-only setting.
+3. Click **Apply**, then **Save**. Refresh the server list and select the VLESS entry marked
+   `[EXIT …]`. Each eligible registration can produce its own entry. In YAML, its
+   `dialer-proxy` must match the full name of the WARP-AWG relay (HOP).
 
-**Before connecting.** Open the group after each update or restart. Even if the highlighted name
-is unchanged, check the selected VLESS (EXIT) address, port and link to the intended WARP-AWG
-relay (HOP). In the YAML, `dialer-proxy` must match that HOP’s full published name. If the EXIT
-is missing or the link is unclear, stop and check the assignment and registration. The WIREGUARD
-indicator alone cannot establish the route.
+A node selection covers **all its inbounds**. The chain supports TCP over VLESS with
+WebSocket and no TLS. The panel omits incompatible entries and any exit without a usable
+relay. It never adds a direct alternative for that assignment.
 
-**First update from an older version.** All previously generated experimental EXIT names change
-once. The old generator could give an independent server a name used by an EXIT in a previous
-list. The panel cannot see which names the app cached. Ordinary independent names without
-reserved suffixes stay unchanged. If the selected name disappears, Shadowrocket may select an
-independent server or just HOP. Keep the VPN off until you have manually selected the
-intended EXIT and checked its address, port and relay.
+Each target can belong to one profile. To move a node, clear its old selection and assign it
+in the new field before saving. Removing a chain can restore direct access for ordinary
+groups. WARP-only groups lose that node from the list until you assign a suitable chain.
 
-Independent entries retain their order and can precede the pair. EXIT appears before its HOP.
-After migration, renaming only HOP updates the reference and preserves the EXIT name.
+If a profile or target goes offline, the editor keeps its existing assignment. You can still
+edit other rows. New assignments require an available target and a compatible profile.
+Remove a binding before deleting either item. If the stored list is malformed, chain editing
+is blocked. Check for duplicate fields and nonpositive or noninteger IDs. Other settings and
+Clash chains can still be saved.
 
-In isolated tests of the previous output, the app retained earlier entries after failures and
-could change the actual route under the same selected name. See the observations and required
-verification scenarios in the
-[backend guide](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/shadowrocket.md#device-compatibility).
-The current output with new EXIT names still needs device testing.
+### Check the route after an update
 
-The user can still select HOP alone. A successful response is possible through HOP alone. Where
-both hops are mandatory, restrict the relay’s outbound access to the intended EXIT, enforce
-access at EXIT and verify the request independently on both servers.
+On the first refresh after upgrading from the older naming scheme, generated EXIT names
+change. Shadowrocket may select a different server or the relay alone. Before connecting,
+check the selected entry's full name, address, port and relay. Repeat after a refresh or
+restart. If the choice changed, select the intended EXIT again.
 
-If the saved list is malformed, the editor blocks changes to chains to preserve dependencies.
-Check for duplicate fields and ensure IDs are positive integers. Other settings and Clash
-assignments can still be saved separately.
+Independent entries may appear first. Each EXIT precedes its HOP. Renaming the relay alone
+updates `dialer-proxy` and preserves the EXIT name. A WIREGUARD indicator can also appear
+when only the relay is in use. If both hops are required, enforce the route on the servers
+and verify traffic at both ends. See the
+[device tests and naming changes](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/shadowrocket.md#device-compatibility).
+The current naming scheme still needs verification on the device.
 
 <a id="publication-limits"></a>
 
 ## Limit published connections
 
-In subscription settings, open **Publication limits**. The panel shows this collapsed section
-when the backend supplies a versioned `subShadowrocketFilter` setting. Limits start off,
-independently of publishing. The same list applies to all clients. It can only narrow existing
-assignments. It does not change Clash, Happ, sing-box, quotas or account credentials.
+Expand **Publication limits** in **Settings → Shadowrocket Subscription**. The filter is
+off by default. The same list applies to all clients, but each client can only receive
+connections already assigned to them. Changing the filter leaves other subscription formats,
+account credentials and quotas alone.
 
-1. Choose a client to preview the current draft with **saved** assignments and chains, even
-   before publishing. Narrow the candidate list by source, protocol, transport, TLS and role.
-   Search for an endpoint, SNI or ID. These controls help you find rows and do not change the
-   subscription.
-2. Select **Add** for each verified combination. The panel keeps the entire server-issued row,
-   including the source ID, endpoint, role and a signature of effective connection parameters.
-   The connection signature is available on hover. A new endpoint, a different
-   transport or changed TLS parameters require a fresh approval. Node and local inbound IDs
-   are separate. A row is useful only to clients who have that assignment.
-3. For a chain, approve both the EXIT and its matching HOP. A used HOP remains visible and
-   selectable. The standalone role can publish a WARP profile independently. It cannot replace
-   approval for HOP. A missing dependency excludes the EXIT without a direct fallback.
-4. Review the counts and exclusion details. Remote subscriptions can change the total.
-   **Load source** requests only the chosen assigned subscription once. It contacts that
-   provider. Ordinary previews and edits do not fetch feeds. Approve only the required
-   returned rows. Changes to the source URI or the selected connection may require approval
-   again. No provider URI is stored in this list.
-5. Turn the limit on and check another client before saving. An enabled empty list permits
-   nothing. The general **Save** action applies the draft to all clients. If another editor
-   changed the setting, reload and reconcile the draft. Unknown or damaged policies are
-   blocked from editing. You can still disable publishing separately.
+1. If you edited rules or chains, click **Apply** first. Choose a client in **Client preview**.
+   The preview uses saved client assignments with the current draft of rules, chains and
+   limits. Search by address, SNI or ID, or narrow the table by source, protocol, transport,
+   TLS and role. These controls only change the view.
+2. Click **Add** for each connection you want to allow. Hover over a row to see its signature.
+   If the endpoint, transport, TLS settings or panel signing key changes, check the connection
+   and approve it again.
+3. For a chain, approve both the VLESS exit and its WARP relay. Allowing WARP as a standalone
+   connection does not authorize its use as a relay. Without an approved relay the exit is
+   omitted. The relay remains selectable in the app.
+4. For an external subscription, **Load source** contacts that provider once. Review the
+   returned connections and add the ones you need. The panel stores a source identifier in
+   the list of approvals. A change of URL requires new approvals. Ordinary previews do not
+   fetch external subscriptions, so the final count can differ.
+5. Turn on **Limit Shadowrocket subscriptions**. An empty list blocks all Shadowrocket
+   downloads. Check the counts and reasons for exclusions for more than one client before
+   clicking **Save**.
 
-Disabling the limit requires confirmation and keeps the approved rows. Existing WARP-only
-restrictions and mandatory relay assignments still apply. The two personal URLs stay the same.
-Previously downloaded entries may remain cached after an unsuccessful or empty update.
-Before reverting to a backend without this feature, disable Shadowrocket publishing.
+With limits on, use static `select` groups. The panel checks the template even before you
+choose a client. If it flags a line, correct it in the editor and apply the change again.
+For example, a `fallback` or `url-test` group cannot be saved with limits on. Check named
+servers in the client preview, since assignments vary.
+
+Turning off the filter requires confirmation. The approvals remain saved, and WARP-only
+restrictions and required chains still apply. Reload Settings after a conflict. If the
+filter is damaged or uses an unknown version, you can still disable publishing. Disable it
+before downgrading to a backend without filter support.
 
 <a id="client-access"></a>
 
@@ -168,34 +151,31 @@ Before reverting to a backend without this feature, disable Shadowrocket publish
 
 ## Give the client access
 
-Open the **Shadowrocket** tab in the saved client card. Each compact row contains an address:
-the installation page, the YAML connection list or the `.conf` rules. Actions beside it copy the
-address or open its QR code. In the dedicated QR dialog, select the same tab and click the QR
-code or its copy button. If clipboard access fails or the address is too long for a QR, a
-manual-copy field appears. Check eligible connections in the filter preview; external sources are loaded when the list is requested.
+Open **Shadowrocket** in the saved client card. Copy the installation page, server list
+or rules URL, or open its QR code. In the separate QR dialog, choose the same tab and
+click the code or its copy button. If clipboard access fails or the address is too long for
+a QR code, use the manual copy field. Share links and codes privately.
 
-The installation page requires
-[Quick subscription import](subscriptions.md#quick-subscription-import) to be enabled globally
-and for Shadowrocket. When the page is unavailable, give the client the server and rules URLs
-privately. In Shadowrocket, paste the first into **Subscribe** and add the second as a remote
-configuration. A missing rules URL requires a saved template.
+The installation page requires [Quick subscription import](subscriptions.md#quick-subscription-import)
+to be on globally and for Shadowrocket. If the page is off, import the server list URL as
+a subscription and the rules URL as a remote configuration.
 
-When available, send the personal installation page through a private channel. Anyone with it
-can read the connection list. Do not put links or QR images in tickets or public logs.
+1. Under **Add subscription**, click **Open Shadowrocket**. Check the imported list in the
+   app and return to the page. If the app did not open, use **Copy link**.
+2. If rules are available, tick **I checked the server list**. Under **Add configuration**,
+   open Shadowrocket or copy the rules link. In the app, check the selected file and the
+   global routing mode. The page cannot confirm the import or switch on the VPN.
+3. Refresh the server list after changing assignments. Refresh the remote configuration
+   after editing rules. Check the selected server and routing after either change.
 
-1. Choose **Add subscription**, inspect the server list in Shadowrocket and return. If the
-   action is unavailable, copy the servers URL and add it as a subscription.
-2. Confirm you checked the list. Choose **Add configuration** or copy the rules URL into the
-   remote configuration importer. Inspect the active configuration and global routing before
-   selecting the new file. No action on the page initiates a VPN switch or verifies success.
-3. Refresh the two objects separately. After an assignment change only the server list should
-   change. After a rule edit refresh the remote configuration at the same address. Check the
-   other object, the selected server and global routing after each step.
+If the rules link is missing, save a nonempty template. If a client cannot download the
+list, check publication, account status, quota, expiry, public URL, certificate and proxy
+path. A rename requires new links. For refresh failures on a connected device, check DNS and
+access to the subscription host through the selected proxy. The panel adds no bypass rules.
 
-If rules are missing, save a non-empty template. For an access error check publishing, client
-status, quota, expiration, URL, certificate and proxy path. A rename requires new links. Check
-the device's network and DNS if refresh fails with the selected proxy. The panel adds no bypass
-routes. Unsupported options are reported in the client tab. AWG field retention and actual
-routing require device tests.
+If a link is missing, check the warning on the client card. For individual exclusions,
+use the filter preview. Test any AWG options flagged on the card in the app.
+An unsuccessful or empty refresh can leave an older list on the device. Revoke access on
+the server when necessary.
 
 See also [other subscription formats](subscriptions.md).

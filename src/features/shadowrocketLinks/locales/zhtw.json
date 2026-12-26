@@ -39,5 +39,9 @@
   "wgOptions": "WireGuard 位址或對等端選項無效",
   "reality": "缺少 REALITY 公鑰、TLS 或 SNI",
   "obfs": "混淆參數不完整或不受支援",
-  "noInstall": "安裝頁面無法使用。"
+  "noInstall": "安裝頁面無法使用。",
+  "emptyFilter": "篩選器已排除所有連線。請檢查 Shadowrocket 設定中的允許連線清單。",
+  "filterRules": "規則或群組引用了無法使用的連線，或使用了篩選器無法驗證的選項。請檢查 Shadowrocket 範本。",
+  "reapprove": "連線參數或面板金鑰已變更。請檢查並重新核准受影響的連線。",
+  "awgCompatibility": "請在目標裝置上測試 AWG 3 或伺服器位址重新整理功能。支援情況取決於應用程式版本。"
 }

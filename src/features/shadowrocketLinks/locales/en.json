@@ -39,5 +39,9 @@
   "wgOptions": "Invalid WireGuard addresses or peer options",
   "reality": "Missing REALITY public key, TLS or SNI",
   "obfs": "Unsupported or incomplete obfuscation",
-  "noInstall": "Installation page unavailable."
+  "noInstall": "Installation page unavailable.",
+  "emptyFilter": "No connections passed the filter. Check the allowed connections in Shadowrocket settings.",
+  "filterRules": "A rule or group uses an unavailable connection or an option the filter cannot verify. Check the Shadowrocket template.",
+  "reapprove": "Connection settings or the panel key changed. Review and approve the affected connections again.",
+  "awgCompatibility": "Check AWG 3 or server address refresh on the target device. Support depends on the app version."
 }

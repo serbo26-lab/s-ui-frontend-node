@@ -137,6 +137,14 @@
                 data-testid="sr-filter-route-warning"
                 :text="t('srFilter.target')"
               />
+              <v-alert
+                v-if="preview.issues.includes('filter:reapprove')"
+                class="mb-3"
+                variant="tonal"
+                density="compact"
+                type="warning"
+                :text="t('sr.reapprove')"
+              />
               <details
                 v-if="issues.length"
                 class="mb-3 text-body-2"
@@ -226,9 +234,9 @@ import PermitRows from './PermitRows.vue'
 import CandidatePicker from './CandidatePicker.vue'
 import { maxBytes, readPolicy, ruleId, type Permit, type Policy } from './policy'
 import { useLabels } from './labels'
-import { usePreview } from './usePreview'
+import { usePreview, type RouteDraft } from './usePreview'
 
-const props = defineProps<{ disabled: boolean }>()
+const props = defineProps<{ disabled: boolean; routes?: RouteDraft }>()
 const model = defineModel<string>({ required: true })
 const { t } = useI18n()
 const { issue } = useLabels()
@@ -255,8 +263,8 @@ const client = ref<number | null>(null)
 const clients = computed(() => data.clients.filter(c => c.id).map(c => ({ title: c.name, value: c.id })))
 const metrics = ['count', 'excluded', 'deferred'] as const
 const active = computed(() => open.value && !!policy.value && !props.disabled)
-const { preview, pending, problem, refresh } = usePreview(client, model, active)
-const issues = computed(() => preview.value?.issues.filter(value => !['rules:filter.target', 'warp:chain'].includes(value)) ?? [])
+const { preview, pending, problem, refresh } = usePreview(client, model, active, computed(() => props.routes))
+const issues = computed(() => preview.value?.issues.filter(value => !['rules:filter.target', 'filter:reapprove', 'warp:chain'].includes(value)) ?? [])
 
 function update(next: Policy) {
   if (props.disabled || !policy.value) return
