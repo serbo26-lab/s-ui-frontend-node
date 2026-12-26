@@ -62,3 +62,20 @@ it('supplies every label and reason in all six languages', () => {
     }
   }
 })
+
+it('accepts a signed personal WG direct row and keeps the display ID outside approvals', () => {
+  const personal = { ...base, source: 'personal.' + signature, protocol: 'wireguard', transport: 'udp' }
+  const preview = (rule: Permit, personalId: number) => readPreview({
+    count: 1, excluded: 0, deferred: 0, candidates: [{ rule, personalId, allowed: true }],
+  })
+  expect(readPolicy(raw(personal))?.allow).toEqual([personal])
+  expect(preview(personal, 7)?.candidates[0].personalId).toBe(7)
+  expect(preview(personal, 0)).toBeUndefined()
+  expect(preview(base, 7)).toBeUndefined()
+  for (const change of [{ role: 'hop' }, { role: 'standalone' }, { role: 'exit', profile: 1 },
+    { tls: 'tls' }, { protocol: 'vless' }, { transport: 'tcp' }, { source: 'personal.1' }, { personalId: 7 }]) {
+    const rule = { ...personal, ...change } as Permit
+    expect(readPolicy(raw(rule))).toBeUndefined()
+    expect(preview(rule, 7)).toBeUndefined()
+  }
+})

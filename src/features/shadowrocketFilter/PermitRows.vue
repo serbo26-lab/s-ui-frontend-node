@@ -25,7 +25,7 @@
         >
           <td :data-field="headings[0]">
             <div>
-              <bdi>{{ source(rule.source) }}</bdi>
+              <bdi>{{ source(rule.source, candidate?.personalId) }}</bdi>
               <div dir="ltr">
                 {{ rule.endpoint }}
               </div>

@@ -188,3 +188,24 @@ it('refuses to edit unknown policy versions or silently treat them as disabled',
   expect(w.find(id('enable')).exists()).toBe(false)
   expect(last()).toBeUndefined()
 })
+
+it('distinguishes personal profiles at one endpoint without adding metadata to the approval', async () => {
+  const first: Permit = { ...item, protocol: 'wireguard', transport: 'udp', source: 'personal.' + signature }
+  const second = { ...first, source: 'personal.' + 'b'.repeat(64), signature: 'c'.repeat(64) }
+  vi.spyOn(HttpUtils, 'post').mockResolvedValue({
+    success: true, msg: '', obj: {
+      count: 0, excluded: 2, deferred: 0, issues: ['personal:experimentalAWG'],
+      candidates: [{ rule: first, personalId: 1, allowed: false }, { rule: second, personalId: 22, allowed: false }],
+    },
+  })
+  const { w, input, last } = screen(active)
+  await toggle(w)
+  await input('client', 17)
+  expect(w.get(id('personal-awg')).attributes('text')).toBe(i18n.global.t('personalWG.experimentalAWG'))
+  expect(w.find(id('issues')).exists()).toBe(false)
+  await input('search', '#22')
+  expect(w.get(id('candidates')).text()).toContain(i18n.global.t('personalWG.title') + ' #22')
+  expect(w.get(id('candidates')).text()).not.toContain('#1')
+  await w.get(id('add-0')).trigger('click')
+  expect(JSON.parse(last()!).allow).toEqual([second])
+})

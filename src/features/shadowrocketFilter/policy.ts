@@ -12,7 +12,7 @@ export interface Permit {
 }
 
 export interface Policy { version: 1; enabled: boolean; allow: Permit[] }
-export interface Candidate { rule: Permit; allowed: boolean; reason?: string; sni?: string }
+export interface Candidate { rule: Permit; allowed: boolean; reason?: string; sni?: string; personalId?: number }
 interface Source { source: string; index: number }
 export interface Preview {
   count: number
@@ -36,7 +36,7 @@ const identity = (value: string) => {
   const [kind, ...parts] = value.split('.')
   if (kind === 'node') return parts.length === 2 && parts.every(id)
   if (kind === 'local' || kind === 'warp') return parts.length === 1 && id(parts[0])
-  return /^(external|sub)\.[a-f0-9]{64}$/u.test(value)
+  return /^(external|sub|personal)\.[a-f0-9]{64}$/u.test(value)
 }
 
 function endpoint(value: string) {
@@ -52,6 +52,7 @@ function endpoint(value: string) {
 
 function validRole(p: Permit) {
   const kind = sourceKind(p)
+  if (kind === 'personal') return p.role === 'direct' && p.protocol === 'wireguard' && p.transport === 'udp' && p.tls === 'none'
   if (p.role === 'direct') return kind !== 'warp'
   if (p.role === 'exit') {
     return (kind === 'node' || kind === 'local') && typeof p.profile === 'number' &&
@@ -98,6 +99,7 @@ export function readPreview(obj: Partial<Preview>): Preview | undefined {
   if (sources.some(s => !s || !count(s.index) || typeof s.source !== 'string' || !remote.test(s.source))) return
   if (issues.some(s => typeof s !== 'string') || candidates.some(c => !c || !validPermit(c.rule) ||
     typeof c.allowed !== 'boolean' || (c.reason !== undefined && typeof c.reason !== 'string') ||
+    (c.personalId !== undefined && (sourceKind(c.rule) !== 'personal' || !count(c.personalId) || !c.personalId)) ||
     (c.sni !== undefined && typeof c.sni !== 'string'))) return
   return { count: shown, excluded, deferred, candidates, sources, issues }
 }

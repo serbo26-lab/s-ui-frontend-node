@@ -1,5 +1,6 @@
 import certificates from '@/features/certificates/messages.json'
 import { shadowrocketMessages } from '@/features/shadowrocketLinks/locales'
+import personalWG from '@/features/personalWireGuard/messages.json'
 import filterMessages from '@/features/shadowrocketFilter/messages.json'
 import { warpMessages } from '@/features/warp/locales'
 import { createI18n } from 'vue-i18n'
@@ -39,7 +40,12 @@ function panelMessages<T extends typeof en>(base: T, lang: PanelLocale) {
       openvpn: { ...vpn, ...forms.openvpn, tls: { ...vpn.tls, ...forms.openvpn.tls } },
     },
     savedRefresh: savedRefresh[lang],
-    sr: { ...shadowrocketMessages[lang], filter: filterMessages[lang].denied, warp_only: filterMessages[lang].unbound },
+    sr: {
+      ...shadowrocketMessages[lang],
+      personal: personalWG[lang].title, experimentalAWG: personalWG[lang].experimentalAWG,
+      filter: filterMessages[lang].denied, warp_only: filterMessages[lang].unbound,
+    },
+    personalWG: personalWG[lang],
     srFilter: filterMessages[lang],
     trafficActions: trafficMessages[lang],
     client: { ...base.client, ...clientDialogMessages[lang] },

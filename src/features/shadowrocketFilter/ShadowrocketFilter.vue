@@ -145,6 +145,15 @@
                 type="warning"
                 :text="t('sr.reapprove')"
               />
+              <v-alert
+                v-if="preview.issues.includes('personal:experimentalAWG')"
+                class="mb-3"
+                variant="tonal"
+                density="compact"
+                type="info"
+                data-testid="sr-filter-personal-awg"
+                :text="t('personalWG.experimentalAWG')"
+              />
               <details
                 v-if="issues.length"
                 class="mb-3 text-body-2"
@@ -264,7 +273,7 @@ const clients = computed(() => data.clients.filter(c => c.id).map(c => ({ title:
 const metrics = ['count', 'excluded', 'deferred'] as const
 const active = computed(() => open.value && !!policy.value && !props.disabled)
 const { preview, pending, problem, refresh } = usePreview(client, model, active, computed(() => props.routes))
-const issues = computed(() => preview.value?.issues.filter(value => !['rules:filter.target', 'filter:reapprove', 'warp:chain'].includes(value)) ?? [])
+const issues = computed(() => preview.value?.issues.filter(value => !['rules:filter.target', 'filter:reapprove', 'warp:chain', 'personal:experimentalAWG'].includes(value)) ?? [])
 
 function update(next: Policy) {
   if (props.disabled || !policy.value) return
