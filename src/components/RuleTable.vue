@@ -5,19 +5,37 @@
   >
     <thead>
       <tr>
-        <th class="narrow" />
-        <th class="narrow">
+        <th
+          scope="col"
+          class="narrow"
+        />
+        <th
+          scope="col"
+          class="narrow"
+        >
           #
         </th>
-        <th class="narrow">
+        <th
+          scope="col"
+          class="narrow"
+        >
           {{ $t('enable') }}
         </th>
-        <th>{{ $t('rule.name') }}</th>
+        <th scope="col">
+          {{ $t('rule.name') }}
+        </th>
         <template v-if="!smAndDown">
-          <th>{{ $t('rule.conditions') }}</th>
-          <th>{{ $t('admin.action') }}</th>
+          <th scope="col">
+            {{ $t('rule.conditions') }}
+          </th>
+          <th scope="col">
+            {{ $t('admin.action') }}
+          </th>
         </template>
-        <th class="narrow" />
+        <th
+          scope="col"
+          class="narrow"
+        />
       </tr>
     </thead>
     <tbody ref="body">
@@ -255,7 +273,7 @@ const move = async (from: number, to: number) => {
 
 const body = ref<HTMLElement | null>(null)
 let sortable: Sortable | undefined
-let next: Node | null = null
+let next: ChildNode | null = null
 onMounted(() => {
   if (!body.value) return
   sortable = Sortable.create(body.value, {
@@ -272,7 +290,8 @@ onMounted(() => {
     onStart: () => { held.value = shown.value },
     onEnd: ({ item, from, oldDraggableIndex, newDraggableIndex }) => {
       // The row goes back to where Vue put it, and Vue moves it.
-      from.insertBefore(item, next)
+      if (next?.parentNode === from) next.before(item)
+      else from.append(item)
       next = null
       void move(oldDraggableIndex ?? 0, newDraggableIndex ?? 0)
     },

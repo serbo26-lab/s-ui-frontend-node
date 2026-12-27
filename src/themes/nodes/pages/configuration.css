@@ -126,9 +126,13 @@ html[data-sui-nodes] .nodes-policy-workspace>.nodes-config {
 }
 html[data-sui-nodes] .nodes-policy-workspace>:is(.nodes-library,.nodes-resolver) {
   grid-area: library;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)) !important;
+  gap: var(--nodes-space-3) !important;
+  align-items: stretch;
 }
 html[data-sui-nodes] .nodes-policy-workspace>.nodes-sequence {
   grid-area: sequence;
+  grid-template-columns: minmax(0, 1fr) !important;
 }
 html[data-sui-nodes] .nodes-policy-workspace .nodes-config>.nodes-section-heading {
   padding: 0 0 12px!important;
@@ -364,11 +368,6 @@ html[data-sui-nodes] .nodes-policy-options .v-label {
   padding-inline-end: var(--nodes-space-1);
   white-space: normal;
 }
-html[data-sui-nodes] .nodes-policy-workspace > :is(.nodes-library,.nodes-resolver) {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)) !important;
-  gap: var(--nodes-space-3) !important;
-  align-items: stretch;
-}
 html[data-sui-nodes] .nodes-policy-workspace > :is(.nodes-sequence,.nodes-library,.nodes-resolver) > .nodes-section-heading {
   grid-column: 1 / -1;
   padding: 0 0 var(--nodes-space-2) !important;
@@ -395,9 +394,6 @@ html[data-sui-nodes] .nodes-policy-workspace > :is(.nodes-sequence,.nodes-librar
   html[data-sui-nodes] .nodes-policy-fields {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-html[data-sui-nodes] .nodes-policy-workspace > .nodes-sequence {
-  grid-template-columns: minmax(0, 1fr) !important;
 }
 html[data-sui-nodes] .nodes-sequence > .v-col {
   min-width: 0;

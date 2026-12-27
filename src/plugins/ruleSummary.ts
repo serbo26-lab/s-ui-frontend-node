@@ -21,7 +21,9 @@ const valueText = (value: unknown): string => {
     const more = value.length - SHOWN
     return value.slice(0, SHOWN).map(valueText).join(', ') + (more > 0 ? ` +${more}` : '')
   }
-  return typeof value == 'object' ? JSON.stringify(value) : String(value)
+  if (typeof value === 'string') return value
+  if (typeof value === 'number' || typeof value === 'bigint') return value.toString()
+  return JSON.stringify(value) ?? ''
 }
 
 const conditionText = (c: Condition): string => c.text ? `${c.key}: ${c.text}` : c.key
