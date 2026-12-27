@@ -273,7 +273,7 @@ const move = async (from: number, to: number) => {
 
 const body = ref<HTMLElement | null>(null)
 let sortable: Sortable | undefined
-let next: ChildNode | null = null
+let next: Node['nextSibling'] = null
 onMounted(() => {
   if (!body.value) return
   sortable = Sortable.create(body.value, {
