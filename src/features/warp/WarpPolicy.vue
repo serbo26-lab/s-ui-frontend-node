@@ -6,6 +6,7 @@
     :icon="showLabel ? undefined : 'mdi-cloud-lock-outline'"
     color="primary"
     :loading="loading"
+    data-testid="warp-policy"
     @click="open"
   >
     <template
@@ -26,11 +27,12 @@
       <v-card-text>
         <v-radio-group
           v-model="byIP"
+          data-testid="warp-mode"
           :disabled="saving"
           hide-details
         >
           <v-radio
-            :label="$t('warp.single')"
+            :label="$t(supportsCount ? 'warp.fixed' : 'warp.single')"
             :value="false"
           />
           <v-radio
@@ -38,6 +40,27 @@
             :value="true"
           />
         </v-radio-group>
+        <v-text-field
+          v-if="supportsCount && !byIP"
+          v-model="fixedCount"
+          data-testid="warp-fixed-count"
+          class="mt-3"
+          type="number"
+          inputmode="numeric"
+          min="1"
+          :max="maxCount"
+          step="1"
+          :label="$t('warp.perProfile')"
+          :error-messages="valid ? [] : [$t('warp.countRange', { max: maxCount })]"
+          hide-details="auto"
+          :disabled="saving"
+        />
+        <p
+          v-if="supportsCount && !byIP"
+          class="mt-3 text-body-2 text-medium-emphasis"
+        >
+          {{ $t('warp.fixedHint') }}
+        </p>
       </v-card-text>
       <v-card-actions>
         <v-spacer />
@@ -50,7 +73,8 @@
         <v-btn
           color="primary"
           variant="tonal"
-          :disabled="byIP === original"
+          data-testid="warp-policy-save"
+          :disabled="!canSave"
           :loading="saving"
           @click="save"
         >
@@ -62,24 +86,37 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import HttpUtils from '@/plugins/httputil'
 import { post } from './api'
 
 defineProps<{ showLabel: boolean }>()
 const visible = ref(false)
 const byIP = ref(false)
-const original = ref(false)
+const maxCount = 100
+type Settings = { by_ip: boolean; fixed_count?: number }
+const original = ref<Settings>()
+const fixedCount = ref<number | string>(1)
+const supportsCount = computed(() => original.value?.fixed_count !== undefined)
 const loading = ref(false)
 const saving = ref(false)
+const valid = computed(() => Number.isInteger(Number(fixedCount.value)) &&
+  Number(fixedCount.value) >= 1 && Number(fixedCount.value) <= maxCount)
+const canSave = computed(() => {
+  const saved = original.value
+  if (!saved || saving.value || (!byIP.value && !valid.value)) return false
+  return byIP.value !== saved.by_ip || (!byIP.value && supportsCount.value && Number(fixedCount.value) !== saved.fixed_count)
+})
 
 async function open() {
+  if (loading.value) return
   loading.value = true
   try {
-    const msg = await HttpUtils.get<{ by_ip: boolean }>('api/warp/policy')
+    const msg = await HttpUtils.get<Settings>('api/warp/policy')
     if (msg.success && typeof msg.obj?.by_ip === 'boolean') {
-      original.value = msg.obj.by_ip
-      byIP.value = original.value
+      original.value = msg.obj
+      byIP.value = msg.obj.by_ip
+      fixedCount.value = msg.obj.fixed_count ?? 1
       visible.value = true
     }
   } finally {
@@ -88,9 +125,12 @@ async function open() {
 }
 
 async function save() {
+  if (!canSave.value) return
+  const next: Settings = { by_ip: byIP.value }
+  if (supportsCount.value && !byIP.value) next.fixed_count = Number(fixedCount.value)
   saving.value = true
   try {
-    if ((await post('policy', { by_ip: byIP.value })).success) visible.value = false
+    if ((await post('policy', next)).success) visible.value = false
   } finally {
     saving.value = false
   }

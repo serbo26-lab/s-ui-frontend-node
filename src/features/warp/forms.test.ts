@@ -8,6 +8,7 @@ import { useIPControl } from '@/features/antiabuse/state'
 import { createClient } from '@/types/clients'
 import { applyPreset, detectPreset } from './presets'
 import WarpEditor from './WarpEditor.vue'
+import WarpPolicy from './WarpPolicy.vue'
 import WarpRegistrations from './WarpRegistrations.vue'
 import type { Options, Profile, Status } from './types'
 
@@ -25,6 +26,7 @@ const dialog = { name: 'VDialog', props: ['modelValue', 'width', 'scrollable', '
 const container = { template: '<div><slot /></div>' }
 const globalOptions = { plugins: [i18n], directives: { tooltip: {} }, stubs: {
   VDialog: dialog,
+  VRadioGroup: { ...container, name: 'VRadioGroup', props: ['modelValue'] }, VRadio: true,
   VCard: container, VCardText: container, VCardActions: container,
   VCardTitle: { template: '<h2><slot /></h2>' }, VDivider: true, VSpacer: true,
   VRow: container, VCol: container, VList: container, VAlert: container,
@@ -268,6 +270,55 @@ it('refreshes an idle queue once at the deadline and cancels pending waits on cl
   expect(HttpUtils.post).not.toHaveBeenCalled()
 })
 
+async function openPolicy(obj: { by_ip: boolean; fixed_count?: number }) {
+  vi.mocked(HttpUtils.get).mockResolvedValue({ success: true, msg: '', obj })
+  vi.mocked(HttpUtils.post).mockResolvedValue({ success: true, msg: '', obj: null })
+  const wrapper = mount(WarpPolicy, { props: { showLabel: false }, global: globalOptions })
+  onTestFinished(() => wrapper.unmount())
+  await wrapper.get('[data-testid="warp-policy"]').trigger('click')
+  await flushPromises()
+  const mode = wrapper.getComponent({ name: 'VRadioGroup' })
+  const save = wrapper.get('[data-testid="warp-policy-save"]')
+  const field = () => wrapper.findComponent({ name: 'VTextField' })
+  return { mode, field, save }
+}
+
+it('accepts only a changed whole WARP count within the allowed range', async () => {
+  const { field, save } = await openPolicy({ by_ip: false, fixed_count: 1 })
+  expect(field().props('modelValue')).toBe(1)
+  for (const value of ['', '0', '-1', '1.2', '101', '1']) {
+    field().vm.$emit('update:modelValue', value)
+    await flushPromises()
+    expect(save.attributes('disabled')).toBeDefined()
+  }
+  field().vm.$emit('update:modelValue', '2')
+  await flushPromises()
+  await save.trigger('click')
+  expect(HttpUtils.post).toHaveBeenCalledWith('api/warp/policy', { by_ip: false, fixed_count: 2 }, expect.anything())
+})
+
+it('remembers the fixed target when switching modes and omits it in IP mode', async () => {
+  const { field, mode, save } = await openPolicy({ by_ip: false, fixed_count: 2 })
+  mode.vm.$emit('update:modelValue', true)
+  await flushPromises()
+  expect(field().exists()).toBe(false)
+  await save.trigger('click')
+  expect(HttpUtils.post).toHaveBeenCalledWith('api/warp/policy', { by_ip: true }, expect.anything())
+  const reopened = await openPolicy({ by_ip: true, fixed_count: 2 })
+  reopened.mode.vm.$emit('update:modelValue', false)
+  await flushPromises()
+  expect(reopened.field().props('modelValue')).toBe(2)
+})
+
+it('retains the original one-registration switch on older panels', async () => {
+  const { field, mode, save } = await openPolicy({ by_ip: true })
+  mode.vm.$emit('update:modelValue', false)
+  await flushPromises()
+  expect(field().exists()).toBe(false)
+  await save.trigger('click')
+  expect(HttpUtils.post).toHaveBeenCalledWith('api/warp/policy', { by_ip: false }, expect.anything())
+})
+
 function registrationFixture() {
   setActivePinia(createPinia())
   const status: Status = {
@@ -296,6 +347,22 @@ function registrationFixture() {
   }
   return { open, status, read, saved, post }
 }
+
+it('allows restoring a removed registration within the fixed count only', async () => {
+  const { open, status } = registrationFixture()
+  status.source = 'fixed'
+  status.limit = 2
+  status.entries = [{ profile_id: 1, number: 1, published: true }]
+  status.removed = [1]
+  const first = await open()
+  expect(first.wrapper.text()).toContain(i18n.global.t('warp.perProfile'))
+  expect(first.wrapper.text()).not.toContain(i18n.global.t('warp.pending'))
+  expect(first.add()).toBeDefined()
+  first.wrapper.unmount()
+  status.limit = 1
+  const second = await open()
+  expect(second.add()).toBeUndefined()
+})
 
 it('blocks add and retry after an accepted request until the status read succeeds', async () => {
   const { open, read, saved, post } = registrationFixture()

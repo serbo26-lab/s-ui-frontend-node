@@ -1,7 +1,12 @@
 <template>
   <div class="py-3">
-    <v-row v-if="status?.source === 'single'">
-      <v-col>{{ $t('warp.single') }}</v-col>
+    <v-row v-if="fixed">
+      <v-col cols="6">
+        {{ $t('warp.perProfile') }}
+      </v-col>
+      <v-col cols="6">
+        {{ status?.limit }}
+      </v-col>
     </v-row>
     <v-row v-else>
       <v-col cols="6">
@@ -68,7 +73,7 @@
             {{ $t('nodes.retry') }}
           </v-btn>
           <v-btn
-            v-if="status.source !== 'single' || (status.removed?.includes(id) && !entries(id).length)"
+            v-if="!fixed || (status.removed?.includes(id) && entries(id).length < status.limit)"
             :disabled="busy(id)"
             color="primary"
             @click="request(id, true)"
@@ -256,23 +261,27 @@ const fieldLabels = computed<Record<string, string>>(() => ({
 }))
 const selected = computed(() => props.client.warp_profiles ?? [])
 const ids = computed(() => [...new Set([...selected.value, ...(status.value?.entries.map(e => e.profile_id) ?? [])])])
+const fixed = computed(() => status.value?.source === 'single' || status.value?.source === 'fixed')
 const limit = computed(() => control.config
   ? effectiveLimit(props.client.ip_control, props.client.group, control.config) : status.value?.limit)
 const source = computed(() => {
-  if (status.value?.source === 'single') return t('warp.single')
+  if (status.value?.source === 'single' || status.value?.source === 'fixed') return t('warp.fixed')
   if (!control.config) return status.value ? t({ client: 'objects.client', group: 'client.group', default: 'ipControl.defaultLimit' }[status.value.source]) : '—'
   if (props.client.ip_control?.limit != null) return t('objects.client')
   return control.config.groups.some(g => g.group === props.client.group) ? t('client.group') : t('ipControl.defaultLimit')
 })
 const pending = computed(() => {
   const saved = status.value
-  return !props.client.id || (!!saved && ((saved.source !== 'single' && saved.limit !== limit.value) || saved.assigned.length !== selected.value.length ||
+  return !props.client.id || (!!saved && ((!fixed.value && saved.limit !== limit.value) || saved.assigned.length !== selected.value.length ||
     selected.value.some(id => !saved.assigned.includes(id))))
 })
 const entries = (id: number) => status.value?.entries.filter(row => row.profile_id === id) ?? []
 function canRetry(id: number) {
   const rows = entries(id)
-  if (status.value?.source === 'single' && rows.some(e => e.published)) return false
+  if (fixed.value && status.value) {
+    const removed = status.value.removed?.filter(profile => profile === id).length ?? 0
+    if (rows.filter(e => e.published).length + removed >= status.value.limit) return false
+  }
   return rows.some(e => e.error && e.error !== 'replacement')
 }
 const title = (id: number) => profiles.value.find(p => p.id === id)?.tag ?? 'WARP #' + id
