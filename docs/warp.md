@@ -82,20 +82,27 @@ refresh and reuse the saved keys.
 
 In **Clients**, select one or more **Warp** profiles below **Nodes** and save.
 Reopen the client and select **Warp** between Config and Links. The tab shows the
-effective IP limit, its source, registration numbers, errors and publication status.
+fixed count or the current IP limit and its source, along with the status of each registration.
 Device details are sensitive. Open them only in a private administrator session.
 In the details dialog, **Public Key** belongs to the client and **Peer Public Key**
 belongs to the remote peer. Keep this dialog out of issue reports.
 
-Each client and profile pair has its own registrations. A client override takes
-precedence over the exact group rule and then the default. This determines provisioning
-even when IP enforcement is off.
+Open **Clients → WARP** to choose how many registrations the panel creates
+for each client and each assigned profile.
 
+- **Fixed count** accepts a whole number from 1 to 100. The default is 1.
+  With a count of 2, a client with two profiles gets four registrations.
+  Increasing the count queues only missing registrations. Reducing it hides
+  surplus keys from the subscription and keeps them for later reuse.
+- **Use the client’s IP limit** follows the client override, then the exact
+  group rule, then the panel default. This works even with IP enforcement off.
+  Switching to this mode preserves the previous fixed count.
 - With a positive limit N, the panel creates missing registrations and publishes the
   first N successful ones by number. Reducing the limit keeps the surplus.
-- An explicit zero creates one if needed and publishes every successful registration.
+- In IP mode, a limit of zero creates one if needed and publishes every successful registration.
   Clearing an override restores inheritance.
-- **Add WARP** adds one registration even above the limit. **Retry** retries failed
+- In fixed mode, **Add WARP** restores a manually removed registration if there
+  is room. In IP mode it can add one above the limit. **Retry** retries failed
   slots. Registration runs in the background. After a Cloudflare rate limit, the
   entire registration queue pauses until `Retry-After` expires (one minute when
   absent). The pause survives a panel restart. A failed details request resumes the

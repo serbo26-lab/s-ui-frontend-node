@@ -30,7 +30,7 @@ export interface Status {
   removed?: number[]
   retry_after?: number
   limit: number
-  source: 'single' | 'client' | 'group' | 'default'
+  source: 'single' | 'fixed' | 'client' | 'group' | 'default'
   entries: Entry[]
   busy: number[]
   assigned: number[]
