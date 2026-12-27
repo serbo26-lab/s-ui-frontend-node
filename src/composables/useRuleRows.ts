@@ -1,5 +1,4 @@
 import { ref, type Ref } from 'vue'
-import { usePolicyCards } from './usePolicyCards'
 import Data from '@/store/modules/data'
 import type { RuleRow } from '@/types/rules'
 
@@ -39,16 +38,10 @@ export function useRuleRows<T extends RuleRow<object>>(
     if (success) current.visible = false
   }
 
-  const cards = usePolicyCards<T>(rows, {
-    identity: rowIdentity,
-    remove: ({ id, stamp }) => once(() => Data().save(resource, 'del', { id, stamp })),
-    sort: (list, source, target) => {
-      const from = list.map(row => row.id)
-      const ids = [...from]
-      ids.splice(target, 0, ...ids.splice(source, 1))
-      return once(() => Data().save(resource, 'sort', { ids, from }))
-    },
-  })
+  function edit(id: number) {
+    const row = rows.value.find(item => item.id === id)
+    if (row) show(row)
+  }
 
-  return { modal, show, close, save, cards }
+  return { modal, show, edit, close, save }
 }

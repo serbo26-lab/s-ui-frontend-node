@@ -1,6 +1,8 @@
 import { expect, it, vi } from 'vitest'
-import { flushPromises, shallowMount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { createVuetify } from 'vuetify'
+import Sortable from 'sortablejs'
+import * as directives from 'vuetify/directives'
 import * as components from 'vuetify/components'
 import { createPinia, setActivePinia } from 'pinia'
 import { i18n } from '@/locales'
@@ -8,13 +10,13 @@ import Data from '@/store/modules/data'
 import Rules from './Rules.vue'
 import Dns from './Dns.vue'
 
-it.each(['Rules', 'DNS'])('%s keeps the confirmation on the chosen card across neighbour moves', async page => {
+it.each(['Rules', 'DNS'])('%s keeps the confirmation on the chosen rule across neighbour moves', async page => {
   const pinia = createPinia()
   setActivePinia(pinia)
   const names = ['alpha', 'beta', 'gamma']
   const resource = page === 'Rules' ? 'rules' : 'dnsrules'
   const rows = names.map((name, index) => ({
-    id: index + 1, name, stamp: 'rev-' + name, rule: { [page === 'Rules' ? 'outbound' : 'server']: name },
+    id: index + 1, enable: true, name, stamp: 'rev-' + name, rule: { [page === 'Rules' ? 'outbound' : 'server']: name },
   }))
   Data().setNewData({
     config: {
@@ -36,34 +38,33 @@ it.each(['Rules', 'DNS'])('%s keeps the confirmation on the chosen card across n
     Data().setNewData({ [resource]: JSON.parse(JSON.stringify(result)) })
     return true
   })
-  const wrapper = shallowMount(page === 'Rules' ? Rules : Dns, {
-    global: {
-      plugins: [createVuetify({ components }), pinia, i18n],
-      renderStubDefaultSlot: true,
-      stubs: {
-        PolicyWorkspace: false,
-        ConfirmDelete: false,
-        VSelect: { template: '<div />' },
-        VTextField: { template: '<div />' },
-      },
-    },
+  const wrapper = mount(page === 'Rules' ? Rules : Dns, {
+    global: { plugins: [createVuetify({ components, directives }), pinia, i18n] },
+    attachTo: document.body,
   })
-  const cards = () => wrapper.findAll('[draggable="true"]')
-  const [first, chosen, last] = cards()
-  await chosen.get('[icon="mdi-file-remove"]').trigger('click')
-  await last.get('[icon="mdi-arrow-up"]').trigger('click')
+  const body = wrapper.get('.rule-table tbody').element as HTMLElement
+  const rowsInTable = () => wrapper.findAll('.rule-table tbody tr')
+  const [first, chosen, last] = rowsInTable()
+  await chosen.get(`button[aria-label="${i18n.global.t('actions.del')}"]`).trigger('click')
   await flushPromises()
-  expect(cards()[2].element).toBe(chosen.element)
-  expect(cards().map(card => card.getComponent({ name: 'VOverlay' }).props('modelValue'))).toEqual([false, false, true])
-  await chosen.trigger('dragstart')
-  await first.trigger('drop')
+  await last.get(`button[aria-label="${i18n.global.t('actions.moveUp')}"]`).trigger('click')
   await flushPromises()
-  expect(cards()[0].element).toBe(chosen.element)
-  await chosen.get('[color="error"]').trigger('click')
+  expect(rowsInTable()[2].element).toBe(chosen.element)
+  expect(rowsInTable().map(row => row.getComponent({ name: 'VMenu' }).props('modelValue'))).toEqual([false, false, true])
+  const options = (Sortable.get(body) as Sortable).options as unknown as Record<string, (event: unknown) => void>
+  const item = chosen.element
+  options.onChoose({ item })
+  options.onStart({ item })
+  body.insertBefore(item, first.element)
+  options.onEnd({ item, from: body, oldDraggableIndex: 2, newDraggableIndex: 0 })
   await flushPromises()
-  expect(cards()).toHaveLength(2)
-  expect(cards()[0].element).toBe(first.element)
-  expect(cards()[1].element).toBe(last.element)
+  expect(rowsInTable()[0].element).toBe(chosen.element)
+  const yes = [...document.querySelectorAll('button')].find(b => b.textContent?.trim() === i18n.global.t('yes'))
+  yes?.click()
+  await flushPromises()
+  expect(rowsInTable()).toHaveLength(2)
+  expect(rowsInTable()[0].element).toBe(first.element)
+  expect(rowsInTable()[1].element).toBe(last.element)
   expect(save).toHaveBeenNthCalledWith(1, resource, 'sort', { from: [1, 2, 3], ids: [1, 3, 2] })
   expect(save).toHaveBeenNthCalledWith(2, resource, 'sort', { from: [1, 3, 2], ids: [2, 1, 3] })
   expect(save).toHaveBeenNthCalledWith(3, resource, 'del', { id: 2, stamp: 'rev-beta' })

@@ -584,6 +584,7 @@ export default {
   },
   rule: {
     name: "Имя",
+    conditions: "Условия",
     add: "Добавить правило",
     simple: "Простое",
     logical: "Логическое",

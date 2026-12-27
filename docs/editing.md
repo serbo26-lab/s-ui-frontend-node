@@ -69,12 +69,16 @@ refresh is still in flight. If a log request fails, use **Refresh** to retry.
 Wait for key generation or link conversion to finish before editing those
 fields. Closing the form discards the pending result.
 
-In version 1.7.0, route rules, DNS rules and DNS servers are separate records.
+Since version 1.7.0, route rules, DNS rules and DNS servers are separate records.
 Saving a row, moving it with the arrows or dragging it writes immediately.
 A confirmation follows an unchanged row when the order changes. If its
 contents change, review the new row before deleting it. A rule name labels
 the entry in the panel only. A stale save or reorder is refused. Reopen
 the updated row before retrying.
+
+In 1.7.1 the switch in each row turns the rule on or off immediately.
+A disabled rule keeps its position in the table. The panel omits it from the
+sing-box configuration and retains its references to other objects.
 
 Changes to rule sets also take effect immediately. Importing rules sends
 the associated rule sets and the optional final outbound in the same update.
