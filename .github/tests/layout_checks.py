@@ -314,10 +314,13 @@ def panel_layout(browser, theme, base, intercept, assert_separate_cards):
     active.get_by_role("tab").first.click()
     expect(active.get_by_test_id("sr-filter-allow")).to_be_visible()
     screen("shadowrocket-filter-list", active, WIDTHS, cards=1)
+    active.get_by_test_id("sr-filter-apply").click()
+    expect(active).not_to_be_visible()
     enabled = page.get_by_test_id("sr-filter-enable").locator("input")
     if not enabled.is_checked():
         enabled.click()
     expect(enabled).to_be_checked()
+    expect(page.get_by_test_id("sr-template-warning")).not_to_be_visible()
     enabled.click()
     cancel = page.get_by_test_id("sr-filter-cancel-disable")
     expect(cancel).to_be_visible()
@@ -327,8 +330,6 @@ def panel_layout(browser, theme, base, intercept, assert_separate_cards):
     enabled.click()
     page.get_by_test_id("sr-filter-confirm-disable").click()
     expect(enabled).not_to_be_checked()
-    active.get_by_test_id("sr-filter-apply").click()
-    expect(active).not_to_be_visible()
     open_dialog("shadowrocket-constructor", page.get_by_test_id("sr-edit"), scan_tabs=True)
     chain_mode = "sparse"
     go("settings")

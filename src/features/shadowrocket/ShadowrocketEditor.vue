@@ -1,5 +1,5 @@
 <template>
-  <v-card-actions class="flex-wrap justify-end">
+  <v-card-actions class="flex-wrap justify-end ps-0">
     <slot />
     <v-btn
       variant="outlined"

@@ -2,8 +2,6 @@
   "en": {
     "title": "Publication limits",
     "enable": "Limit Shadowrocket subscriptions",
-    "on": "On",
-    "off": "Off",
     "explain": "Each client receives only their assigned connections on the shared list.",
     "confirm": "Turning this off may publish more connections to all clients. Keep the approved rows and turn off the limit?",
     "blockAll": "Saving an empty list with limits on will block Shadowrocket downloads for all clients.",
@@ -52,13 +50,12 @@
     "add": "Add to list",
     "remove": "Remove from list",
     "filters": "Filters",
-    "clientSearch": "Client name, ID, group or remark"
+    "clientSearch": "Client name, ID, group or remark",
+    "configure": "Configure limits"
   },
   "ru": {
     "title": "Ограничения выдачи",
     "enable": "Ограничить выдачу Shadowrocket",
-    "on": "Включено",
-    "off": "Выключено",
     "explain": "Клиент получит только те из назначенных ему подключений, которые есть в общем списке.",
     "confirm": "После отключения ограничения в подписках клиентов могут появиться дополнительные подключения. Отключить ограничение и оставить список?",
     "blockAll": "Если сохранить пустой список с включённым ограничением, никто не сможет скачать подписку и правила Shadowrocket.",
@@ -107,13 +104,12 @@
     "add": "В список",
     "remove": "Убрать из списка",
     "filters": "Фильтры",
-    "clientSearch": "Имя, ID, группа или примечание клиента"
+    "clientSearch": "Имя, ID, группа или примечание клиента",
+    "configure": "Настроить ограничения"
   },
   "fa": {
     "title": "محدودیت‌های انتشار",
     "enable": "محدود کردن اشتراک‌های Shadowrocket",
-    "on": "روشن",
-    "off": "خاموش",
     "explain": "هر کاربر فقط اتصال‌های اختصاص‌یافته به خود را که در فهرست مشترک هستند دریافت می‌کند.",
     "confirm": "خاموش کردن ممکن است اتصال‌های بیشتری را برای همه منتشر کند. ردیف‌ها حفظ و محدودیت خاموش شود؟",
     "blockAll": "ذخیره فهرست خالی با محدودیت فعال، دانلود اشتراک و قوانین Shadowrocket را برای همه کاربران مسدود می‌کند.",
@@ -162,13 +158,12 @@
     "add": "افزودن به فهرست",
     "remove": "حذف از فهرست",
     "filters": "فیلترها",
-    "clientSearch": "نام، شناسه، گروه یا یادداشت کاربر"
+    "clientSearch": "نام، شناسه، گروه یا یادداشت کاربر",
+    "configure": "تنظیم محدودیت‌ها"
   },
   "vi": {
     "title": "Giới hạn công bố",
     "enable": "Giới hạn đăng ký Shadowrocket",
-    "on": "Bật",
-    "off": "Tắt",
     "explain": "Mỗi khách hàng chỉ nhận các kết nối đã được gán cho mình và có trong danh sách chung.",
     "confirm": "Tắt có thể công bố thêm kết nối cho mọi máy khách. Giữ các hàng và tắt giới hạn?",
     "blockAll": "Nếu lưu danh sách trống khi bật giới hạn, mọi khách hàng sẽ không tải được đăng ký và quy tắc Shadowrocket.",
@@ -217,13 +212,12 @@
     "add": "Thêm vào danh sách",
     "remove": "Bỏ khỏi danh sách",
     "filters": "Bộ lọc",
-    "clientSearch": "Tên, ID, nhóm hoặc ghi chú của khách hàng"
+    "clientSearch": "Tên, ID, nhóm hoặc ghi chú của khách hàng",
+    "configure": "Cấu hình giới hạn"
   },
   "zhHans": {
     "title": "发布限制",
     "enable": "限制 Shadowrocket 订阅",
-    "on": "开启",
-    "off": "关闭",
     "explain": "每个客户只会收到已分配给自己且在共用列表中的连接。",
     "confirm": "关闭后可能向所有客户端发布更多连接。保留批准行并关闭限制？",
     "blockAll": "开启限制并保存空列表后，所有客户都将无法下载 Shadowrocket 订阅和规则。",
@@ -272,13 +266,12 @@
     "add": "加入列表",
     "remove": "移出列表",
     "filters": "筛选",
-    "clientSearch": "客户名称、ID、组或备注"
+    "clientSearch": "客户名称、ID、组或备注",
+    "configure": "设置限制"
   },
   "zhHant": {
     "title": "發佈限制",
     "enable": "限制 Shadowrocket 訂閱",
-    "on": "開啟",
-    "off": "關閉",
     "explain": "每位客戶只會收到已指派給自己且在共用清單中的連線。",
     "confirm": "關閉後可能向所有用戶端發佈更多連線。要保留核准列並關閉限制嗎？",
     "blockAll": "開啟限制並儲存空清單後，所有客戶都將無法下載 Shadowrocket 訂閱和規則。",
@@ -327,6 +320,7 @@
     "add": "加入清單",
     "remove": "移出清單",
     "filters": "篩選",
-    "clientSearch": "客戶名稱、ID、群組或備註"
+    "clientSearch": "客戶名稱、ID、群組或備註",
+    "configure": "設定限制"
   }
 }

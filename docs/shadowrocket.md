@@ -122,7 +122,7 @@ The current naming scheme still needs verification on the device.
 3. Check the endpoint, addresses, routes, DNS, MTU, PSK status and options on the card.
    Keys stay hidden. **Rename** keeps the saved configuration. **Replace file** replaces
    all values, including credentials. If another admin edited the profile, reopen the card.
-4. Open [Publication limits](#publication-limits) → **Client preview** and select the same client. Match the profile
+4. Click [Configure limits](#publication-limits) and select the same client in **Client preview**. Match the profile
    number, endpoint and direct role. With limits on, approve the new row after importing,
    renaming or changing parameters, including keys. After saving, refresh the server list
    in Shadowrocket. A rules update does not download the new profile.
@@ -162,8 +162,9 @@ Restore the previous binary together with its matching database and state key.
 
 ## Limit published connections
 
-In **Settings → Shadowrocket Subscription**, click **Publication limits** next to the
-constructor. The **Shared list** applies to all clients. It can only narrow the connections
+In **Settings → Shadowrocket Subscription**, the **Limit Shadowrocket subscriptions** switch
+turns the filter on or off. Click **Configure limits** to edit the list or preview a client.
+The **Shared list** applies to all clients. It can only narrow the connections
 already assigned to each client. The filter is off by default. You can prepare the list
 while it is off. Other subscription formats, credentials and quotas stay unchanged.
 
@@ -184,9 +185,10 @@ while it is off. Other subscription formats, credentials and quotas stay unchang
    returned connections and add the ones you need. The panel stores a source identifier in
    the list of approvals. A change of URL requires new approvals. Ordinary previews do not
    fetch external subscriptions, so the final count can differ.
-5. Turn on **Limit Shadowrocket subscriptions**. An empty list blocks all Shadowrocket
-   downloads. Check the counts and reasons for exclusions for more than one client before
-   clicking **Apply**. Then click **Save** on the settings page.
+5. Click **Apply**. On the settings page, turn on **Limit Shadowrocket subscriptions**.
+   Open **Configure limits** again to preview a few clients with the filter on.
+   Close the dialog and click **Save** on the settings page. An empty list with limits
+   on blocks all Shadowrocket downloads.
 
 With limits on, use static `select` groups. The panel checks the template even before you
 choose a client. If it flags a line, correct it in the editor and apply the change again.

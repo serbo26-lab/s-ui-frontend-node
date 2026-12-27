@@ -93,13 +93,14 @@ const rows = computed<{ rule: Permit; candidate?: Candidate }[]>(() =>
   props.candidates?.map(candidate => ({ rule: candidate.rule, candidate })) ?? props.allow.map(rule => ({ rule })))
 
 const sources = computed(() => {
-  const indexes = new Map(props.sources?.map(s => [s.source, s.index]))
+  const indexes = new Map<string, number>()
+  for (const item of props.sources ?? []) indexes.set(item.source, item.index)
   const labels = new Map<string, string>()
   const counts = new Map<string, number>()
   for (const { rule, candidate } of rows.value) {
     if (labels.has(rule.source)) continue
     const index = indexes.get(rule.source)
-    const name = source(rule.source, candidate?.personalId) + (index === undefined ? '' : ' #' + index)
+    const name = source(rule.source, candidate?.personalId) + (index === undefined ? '' : ' #' + index.toString())
     labels.set(rule.source, name)
     counts.set(name, (counts.get(name) ?? 0) + 1)
   }

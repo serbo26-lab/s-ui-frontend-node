@@ -1,15 +1,40 @@
 <template>
-  <v-btn
-    class="filter-button"
-    data-testid="sr-filter-toggle"
-    variant="outlined"
-    prepend-icon="mdi-filter-variant"
-    :disabled="disabled"
-    :color="statusColor"
-    @click="open"
-  >
-    {{ t('srFilter.title') }} · {{ status }}
-  </v-btn>
+  <div class="filter-controls d-flex flex-wrap align-center me-auto">
+    <v-switch
+      data-testid="sr-filter-enable"
+      color="primary"
+      hide-details
+      :model-value="saved?.enabled ?? false"
+      :label="t('srFilter.enable')"
+      :disabled="disabled || !saved"
+      @update:model-value="toggle($event === true)"
+    />
+    <v-btn
+      class="filter-button"
+      data-testid="sr-filter-toggle"
+      variant="outlined"
+      prepend-icon="mdi-cog-outline"
+      :disabled="disabled || !saved"
+      @click="open"
+    >
+      {{ t('srFilter.configure') }}
+    </v-btn>
+    <v-alert
+      v-if="!saved || (!visible && oversize)"
+      type="error"
+      density="compact"
+      variant="tonal"
+      :text="t(saved ? 'srFilter.full' : 'srFilter.invalid')"
+    />
+    <v-alert
+      v-else-if="saved.enabled && !saved.allow.length"
+      data-testid="sr-filter-empty"
+      type="warning"
+      density="compact"
+      variant="tonal"
+      :text="t('srFilter.blockAll')"
+    />
+  </div>
   <v-dialog
     v-model="visible"
     width="1200"
@@ -62,15 +87,6 @@
           :text="stale ? tr('settingsChanged') : t('srFilter.invalid')"
         />
         <template v-else>
-          <v-switch
-            data-testid="sr-filter-enable"
-            color="primary"
-            hide-details
-            :model-value="policy.enabled"
-            :label="t('srFilter.enable')"
-            :disabled="disabled"
-            @update:model-value="toggle($event === true)"
-          />
           <p
             v-if="tab === 'list'"
             class="text-body-2 mb-3"
@@ -79,7 +95,7 @@
           </p>
           <v-alert
             v-if="policy.enabled && !policy.allow.length"
-            data-testid="sr-filter-empty"
+            data-testid="sr-filter-draft-empty"
             type="warning"
             class="mb-3"
             variant="tonal"
@@ -203,16 +219,6 @@ const { t } = useI18n()
 const tr = useText()
 const nodes = Nodes()
 const saved = computed(() => readPolicy(model.value))
-const status = computed(() => {
-  if (!saved.value) return t('sr.invalid')
-  return saved.value.enabled ? t('srFilter.on') + ' · ' + saved.value.allow.length : t('srFilter.off')
-})
-const statusColor = computed(() => {
-  if (!saved.value) return 'error'
-  if (saved.value.enabled) return saved.value.allow.length ? 'primary' : 'warning'
-  return undefined
-})
-
 const visible = ref(false)
 const tab = ref('list')
 const visited = ref(false)
@@ -231,7 +237,7 @@ watch(tab, value => {
 })
 
 function open() {
-  if (props.disabled) return
+  if (props.disabled || !saved.value) return
   initial.value = model.value
   draft.value = model.value
   tab.value = 'list'
@@ -242,27 +248,39 @@ function open() {
 }
 function requestClose() {
   if (changed.value) confirm.value = 'discard'
-  else visible.value = false
+  else closeDialog()
 }
 function apply() {
   if (!canApply.value) return
   model.value = draft.value
+  closeDialog()
+}
+function closeDialog() {
   visible.value = false
+  oversize.value = false
+}
+function serialize(next: Policy) {
+  const raw = JSON.stringify(next)
+  oversize.value = new TextEncoder().encode(raw).length > maxBytes
+  return oversize.value ? undefined : raw
 }
 function update(next: Policy) {
   if (props.disabled || stale.value) return
-  const raw = JSON.stringify(next)
-  oversize.value = new TextEncoder().encode(raw).length > maxBytes
-  if (!oversize.value) draft.value = raw
+  draft.value = serialize(next) ?? draft.value
+}
+function setEnabled(enabled: boolean) {
+  if (!saved.value || props.disabled || visible.value) return
+  const raw = serialize({ ...saved.value, enabled })
+  if (raw) model.value = raw
 }
 function toggle(enabled: boolean) {
-  if (!policy.value || props.disabled || policy.value.enabled === enabled) return
-  if (enabled) update({ ...policy.value, enabled })
+  if (!saved.value || props.disabled || visible.value || saved.value.enabled === enabled) return
+  if (enabled) setEnabled(true)
   else confirm.value = 'disable'
 }
 function accept() {
-  if (confirm.value === 'discard') visible.value = false
-  if (confirm.value === 'disable' && policy.value) update({ ...policy.value, enabled: false })
+  if (confirm.value === 'discard') closeDialog()
+  if (confirm.value === 'disable') setEnabled(false)
   confirm.value = null
 }
 function add(rule: Permit) {
@@ -277,6 +295,9 @@ function remove(rule: Permit) {
 </script>
 
 <style scoped>
+.filter-controls { min-width: 0; gap: 8px; }
+.filter-controls .v-switch { flex: 0 1 auto; }
+.filter-controls .v-alert { flex-basis: 100%; }
 .filter-button { max-width: 100%; min-height: 36px; height: auto; white-space: normal; }
 .filter-button :deep(.v-btn__content) { white-space: normal; overflow-wrap: anywhere; }
 </style>
