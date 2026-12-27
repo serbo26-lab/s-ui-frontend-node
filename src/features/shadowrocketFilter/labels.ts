@@ -1,3 +1,4 @@
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Data from '@/store/modules/data'
 import Nodes from '@/features/nodes/state/nodes'
@@ -16,6 +17,10 @@ export function useLabels() {
   const { t, te } = useI18n()
   const data = Data()
   const nodes = Nodes()
+  const nodeNames = computed(() => new Map(nodes.nodes.map(n => [n.id, n.name])))
+  const localNames = computed(() => new Map(data.inbounds.map(i => [i.id, i.tag])))
+  const inboundNames = computed(() => new Map(nodes.inbounds.map(i => [i.node_id + '.' + i.id, i.display_name || i.tag])))
+
   function sourceLabel(kind: string) {
     if (kind === 'warp') return 'WARP'
     if (kind === 'sub') return t('srFilter.subscription')
@@ -26,12 +31,12 @@ export function useLabels() {
   function source(value: string, personalId?: number) {
     const [kind, id, inbound] = value.split('.')
     if (kind === 'personal' && personalId) return sourceLabel(kind) + ' #' + personalId
-    const node = kind === 'node' ? nodes.nodes.find(row => row.id === Number(id)) : undefined
-    const local = kind === 'local' ? data.inbounds.find(row => row.id === Number(id)) : undefined
-    const parts = [sourceLabel(kind), node?.name || local?.tag || (/^\d+$/.test(id ?? '') ? '#' + id : '')]
+    const node = kind === 'node' ? nodeNames.value.get(Number(id)) : undefined
+    const local = kind === 'local' ? localNames.value.get(Number(id)) : undefined
+    const parts = [sourceLabel(kind), node || local || (/^\d+$/.test(id ?? '') ? '#' + id : '')]
     if (kind === 'node' && inbound) {
-      const row = nodes.inbounds.find(item => item.node_id === Number(id) && item.id === Number(inbound))
-      parts.push(row?.display_name || row?.tag || (t('srFilter.inbound') + ' #' + inbound))
+      const name = inboundNames.value.get(id + '.' + inbound)
+      parts.push(name || (t('srFilter.inbound') + ' #' + inbound))
     }
     return parts.filter(Boolean).join(' · ')
   }

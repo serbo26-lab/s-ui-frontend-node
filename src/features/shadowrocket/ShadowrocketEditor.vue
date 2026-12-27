@@ -1,5 +1,6 @@
 <template>
   <v-card-actions class="flex-wrap justify-end">
+    <slot />
     <v-btn
       variant="outlined"
       prepend-icon="mdi-tune-variant"

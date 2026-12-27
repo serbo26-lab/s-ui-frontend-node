@@ -122,7 +122,7 @@ The current naming scheme still needs verification on the device.
 3. Check the endpoint, addresses, routes, DNS, MTU, PSK status and options on the card.
    Keys stay hidden. **Rename** keeps the saved configuration. **Replace file** replaces
    all values, including credentials. If another admin edited the profile, reopen the card.
-4. In [Publication limits](#publication-limits), preview the same client. Match the profile
+4. Open [Publication limits](#publication-limits) → **Client preview** and select the same client. Match the profile
    number, endpoint and direct role. With limits on, approve the new row after importing,
    renaming or changing parameters, including keys. After saving, refresh the server list
    in Shadowrocket. A rules update does not download the new profile.
@@ -162,18 +162,21 @@ Restore the previous binary together with its matching database and state key.
 
 ## Limit published connections
 
-Expand **Publication limits** in **Settings → Shadowrocket Subscription**. The filter is
-off by default. The same list applies to all clients, but each client can only receive
-connections already assigned to them. Changing the filter leaves other subscription formats,
-account credentials and quotas alone.
+In **Settings → Shadowrocket Subscription**, click **Publication limits** next to the
+constructor. The **Shared list** applies to all clients. It can only narrow the connections
+already assigned to each client. The filter is off by default. You can prepare the list
+while it is off. Other subscription formats, credentials and quotas stay unchanged.
 
-1. If you edited rules or chains, click **Apply** first. Choose a client in **Client preview**.
-   The preview uses saved client assignments with the current draft of rules, chains and
-   limits. Search by address, SNI or ID, or narrow the table by source, protocol, transport,
-   TLS and role. These controls only change the view.
-2. Click **Add** for each connection you want to allow. Hover over a row to see its signature.
-   If the endpoint, transport, TLS settings or panel signing key changes, check the connection
-   and approve it again.
+1. If you edited rules or chains, apply those changes first. Open **Client preview** and
+   search by name, ID, group or remark. The **Subscription** column shows what this client
+   would receive with the current draft. **Shared list** shows which connections you have
+   approved across the panel. A connection can be included without being listed when
+   limits are off.
+2. Click **Add to list** to approve a connection. Use **Shared list** to review approvals
+   or remove one. Both tabs have a search field and **Filters** for source, protocol,
+   transport, TLS and role. Searching and filtering only change the view.
+   Hover over a row to see its signature. If the endpoint, transport, TLS settings or
+   panel signing key changes, check the connection and approve it again.
 3. For a chain, approve both the VLESS exit and its WARP relay. Allowing WARP as a standalone
    connection does not authorize its use as a relay. Without an approved relay the exit is
    omitted. The relay remains selectable in the app.
@@ -183,7 +186,7 @@ account credentials and quotas alone.
    fetch external subscriptions, so the final count can differ.
 5. Turn on **Limit Shadowrocket subscriptions**. An empty list blocks all Shadowrocket
    downloads. Check the counts and reasons for exclusions for more than one client before
-   clicking **Save**.
+   clicking **Apply**. Then click **Save** on the settings page.
 
 With limits on, use static `select` groups. The panel checks the template even before you
 choose a client. If it flags a line, correct it in the editor and apply the change again.

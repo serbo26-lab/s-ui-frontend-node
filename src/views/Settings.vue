@@ -576,14 +576,15 @@
               @validity="srValid = $event"
               @update:chains="settings.subShadowrocketChains = $event"
               @update:warp-only="settings.subShadowrocketWarpOnlyChains = $event"
-            />
+            >
+              <ShadowrocketFilter
+                v-if="ready && typeof settings.subShadowrocketFilter === 'string' && stamps?.subShadowrocketFilter"
+                v-model="settings.subShadowrocketFilter"
+                :routes="srRoutes"
+                :disabled="loading || stale"
+              />
+            </ShadowrocketEditor>
           </v-card>
-          <ShadowrocketFilter
-            v-if="ready && typeof settings.subShadowrocketFilter === 'string' && stamps?.subShadowrocketFilter"
-            v-model="settings.subShadowrocketFilter"
-            :routes="srRoutes"
-            :disabled="loading || stale"
-          />
         </v-window-item>
       </v-window>
     </v-card-text>
