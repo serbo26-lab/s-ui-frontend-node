@@ -2,8 +2,6 @@
   <div class="permit-rows">
     <v-table
       density="compact"
-      fixed-header
-      height="auto"
       class="border rounded"
     >
       <thead>
@@ -19,13 +17,19 @@
       </thead>
       <tbody>
         <tr
-          v-for="({ rule, candidate, index }) in rows"
-          :key="index"
+          v-for="({ rule, candidate }, index) in rows"
+          :key="ruleId(rule)"
           :title="rule.source + ' · ' + rule.signature"
         >
           <td :data-field="headings[0]">
             <div>
               <bdi>{{ source(rule.source, candidate?.personalId) }}</bdi>
+              <div
+                v-if="rule.source.startsWith('personal.')"
+                class="text-caption"
+              >
+                <bdi>{{ rule.source.slice(9, 17) }}</bdi>
+              </div>
               <div dir="ltr">
                 {{ rule.endpoint }}
               </div>
@@ -55,18 +59,28 @@
               {{ candidate.allowed ? t('srFilter.allowed') : reason(candidate.reason || 'filter.denied') }}
             </span>
           </td>
-          <td :data-field="t('actions.action')">
+          <td :data-field="headings[headings.length - 1]">
+            <span
+              v-if="candidate && approved.has(ruleId(rule))"
+              :data-testid="'sr-filter-listed-' + index"
+            >
+              <v-icon
+                size="small"
+                icon="mdi-check"
+              />
+              {{ t('srFilter.added') }}
+            </span>
             <v-btn
-              v-if="candidate"
+              v-else-if="candidate"
               size="small"
               variant="tonal"
               color="primary"
               :data-testid="'sr-filter-add-' + index"
-              :disabled="disabled || approved.has(ruleId(rule))"
-              :aria-label="t('actions.add') + ' · ' + rule.endpoint + ' · ' + role(rule)"
+              :disabled="disabled"
+              :aria-label="t('srFilter.add') + ' · ' + rule.endpoint + ' · ' + role(rule)"
               @click="$emit('add', rule)"
             >
-              {{ approved.has(ruleId(rule)) ? t('srFilter.added') : t('actions.add') }}
+              {{ t('srFilter.add') }}
             </v-btn>
             <v-btn
               v-else
@@ -74,10 +88,10 @@
               variant="text"
               :data-testid="'sr-filter-remove-' + index"
               :disabled="disabled"
-              :aria-label="t('actions.del') + ' · ' + rule.endpoint + ' · ' + role(rule)"
+              :aria-label="t('srFilter.remove') + ' · ' + rule.endpoint + ' · ' + role(rule)"
               @click="$emit('remove', rule)"
             >
-              {{ t('actions.del') }}
+              {{ t('srFilter.remove') }}
             </v-btn>
           </td>
         </tr>
@@ -94,25 +108,22 @@ import { ruleId, type Candidate, type Permit } from './policy'
 
 const props = defineProps<{
   allow: Permit[]
-  candidates?: Candidate[]
+  rows: { rule: Permit; candidate?: Candidate }[]
+  preview: boolean
   disabled?: boolean
 }>()
 defineEmits<{ add: [Permit]; remove: [Permit] }>()
 const { source, tls, role, reason } = useLabels()
 const { t } = useI18n()
 const approved = computed(() => new Set(props.allow.map(ruleId)))
-const rows = computed<{ rule: Permit; candidate?: Candidate; index: number }[]>(() =>
-  props.candidates?.map((candidate, index) => ({ rule: candidate.rule, candidate, index })) ??
-  props.allow.map((rule, index) => ({ rule, index })))
 const headings = computed(() => [
   t('srFilter.source'), t('srFilter.protocol') + ' · ' + t('srFilter.transport'), 'TLS', t('srFilter.role'),
-  ...(props.candidates ? [t('srFilter.result')] : []), t('actions.action'),
+  ...(props.preview ? [t('srFilter.result'), t('srFilter.approvals')] : [t('actions.action')]),
 ])
 </script>
 
 <style scoped>
 .permit-rows { container-type: inline-size; }
-.permit-rows :deep(.v-table__wrapper) { max-height: 26rem; overflow: auto; }
 .permit-rows :deep(table) { table-layout: fixed; }
 th:first-child { width: 30%; }
 th:last-child { width: 20%; }
@@ -126,7 +137,7 @@ th:nth-child(6) { width: 17%; }
 .permit-rows :deep(th) { overflow-wrap: anywhere; padding-inline: 8px; }
 .permit-rows :deep(td) { padding-block: 4px; }
 td [dir="ltr"] { text-align: match-parent; }
-td :deep(.v-btn) { max-width: 100%; white-space: normal; }
+td :deep(.v-btn) { max-width: 100%; white-space: normal; height: auto; min-height: 32px; }
 td :deep(.v-btn__content) { white-space: normal; overflow-wrap: anywhere; }
 
 @container (width < 620px) {

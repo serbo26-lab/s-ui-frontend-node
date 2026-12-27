@@ -49,6 +49,8 @@ def intercept(route, layout=False, chain_mode=None):
             data = populated_layout(data, SETTINGS, CLIENT, now)
             if chain_mode:
                 data = with_chain_targets(data, chain_mode)
+            if path == "api/shadowrocketPreview" and "checkTemplate" in parse_qs(req.post_data or ""):
+                data["shadowrocketPreview"] = dict(line=0)
             if path == "api/load" and parse_qs(urlsplit(req.url).query).get("changeStamp") == ["fixture"]:
                 data["load"] = dict(maintenance=True, onlines={})
         return route.fulfill(json=dict(success=True, msg="", obj=data.get(path[4:], {})))
