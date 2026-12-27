@@ -126,9 +126,13 @@ html[data-sui-nodes] .nodes-policy-workspace>.nodes-config {
 }
 html[data-sui-nodes] .nodes-policy-workspace>:is(.nodes-library,.nodes-resolver) {
   grid-area: library;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)) !important;
+  gap: var(--nodes-space-3) !important;
+  align-items: stretch;
 }
 html[data-sui-nodes] .nodes-policy-workspace>.nodes-sequence {
   grid-area: sequence;
+  grid-template-columns: minmax(0, 1fr) !important;
 }
 html[data-sui-nodes] .nodes-policy-workspace .nodes-config>.nodes-section-heading {
   padding: 0 0 12px!important;
@@ -146,87 +150,6 @@ html[data-sui-nodes] .nodes-policy-workspace .nodes-config>.v-col:has(>.v-row)>.
   align-content: start;
   gap: var(--nodes-space-3) !important;
   margin: 0;
-}
-html[data-sui-nodes] .nodes-policy-workspace>.nodes-sequence>.v-col:has(>.v-card) {
-  position: relative;
-  padding: 0!important;
-  min-width: 0;
-}
-html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence>.v-col>.v-card {
-  display: flex!important;
-  flex-direction: column;
-  gap: 0;
-  align-items: stretch;
-  border: 1px solid var(--nodes-line)!important;
-  border-radius: var(--nodes-tile-radius)!important;
-  background: var(--nodes-surface)!important;
-}
-html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence>.v-col>.v-card>.v-card-item {
-  padding: 13px 16px 0!important;
-}
-html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence>.v-col>.v-card>.v-card-subtitle {
-  padding: 2px 16px 12px!important;
-  align-self: stretch;
-}
-html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence>.v-col>.v-card>.v-card-text {
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  grid-template-areas: "condition condition" "action target" "invert invert";
-  gap: 10px!important;
-  padding: 0 16px 14px!important;
-  border: 0!important;
-  flex: 1 1 auto;
-}
-html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text>.v-row.nodes-rule-action {
-  grid-area: action;
-  background: var(--nodes-bg)!important;
-  padding: 10px!important;
-}
-html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text>.v-row.nodes-rule-target {
-  grid-area: target;
-  background: var(--nodes-bg)!important;
-  padding: 10px!important;
-}
-html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text>.v-row.nodes-rule-condition {
-  grid-area: condition;
-  border: 1px solid var(--nodes-line);
-  border-radius: 7px;
-  padding: 11px!important;
-  min-height: 70px;
-  align-items: stretch;
-  justify-content: flex-start;
-}
-html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text>.v-row.nodes-rule-invert {
-  grid-area: invert;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  padding: 4px 0!important;
-}
-html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence>.v-col>.v-card>.v-card-actions {
-  min-height: 44px;
-  padding: 8px 12px!important;
-  margin-top: auto!important;
-}
-html[data-sui-nodes] .nodes-condition-values {
-  margin-top: 7px;
-  display: grid;
-  gap: 6px;
-  max-width: 100%;
-}
-html[data-sui-nodes] .nodes-condition-line {
-  font-size: 12px;
-  line-height: 18px;
-  color: var(--nodes-text);
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}
-html[data-sui-nodes] .nodes-condition-line code {
-  display: block;
-  color: var(--nodes-quiet);
-  font-size: 11px;
-  line-height: 16px;
 }
 html[data-sui-nodes] .v-main>.nodes-basic-tiles {
   display: grid!important;
@@ -374,14 +297,6 @@ html[data-sui-nodes] .nodes-http-tiles tbody td[data-field="actions"] {
   border-top: 1px solid var(--nodes-line)!important;
   padding-top: 8px!important;
 }
-html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text>.v-row.nodes-rule-condition>.v-col {
-  flex: none!important;
-  min-height: 0;
-}
-html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text>.v-row.nodes-rule-invert>.v-col {
-  flex: 0 1 auto;
-  width: auto;
-}
 html[data-sui-nodes] .nodes-policy-workspace>.nodes-library,html[data-sui-nodes] .nodes-policy-workspace>.nodes-resolver {
   align-items: stretch;
 }
@@ -453,11 +368,6 @@ html[data-sui-nodes] .nodes-policy-options .v-label {
   padding-inline-end: var(--nodes-space-1);
   white-space: normal;
 }
-html[data-sui-nodes] .nodes-policy-workspace > :is(.nodes-sequence,.nodes-library,.nodes-resolver) {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)) !important;
-  gap: var(--nodes-space-3) !important;
-  align-items: stretch;
-}
 html[data-sui-nodes] .nodes-policy-workspace > :is(.nodes-sequence,.nodes-library,.nodes-resolver) > .nodes-section-heading {
   grid-column: 1 / -1;
   padding: 0 0 var(--nodes-space-2) !important;
@@ -475,9 +385,6 @@ html[data-sui-nodes] .nodes-policy-workspace > :is(.nodes-sequence,.nodes-librar
   html[data-sui-nodes] .nodes-basic-tiles .v-expansion-panel-text__wrapper {
     padding: 12px!important;
   }
-  html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence>.v-col>.v-card>.v-card-text {
-    padding: 0 12px 12px!important;
-  }
   html[data-sui-nodes] .nodes-policy-workspace .nodes-config .v-field,html[data-sui-nodes] .nodes-settings .v-window-item>.v-row .v-field {
     min-height: 54px;
   }
@@ -488,22 +395,19 @@ html[data-sui-nodes] .nodes-policy-workspace > :is(.nodes-sequence,.nodes-librar
     grid-template-columns: minmax(0, 1fr);
   }
 }
-/* Preserve the rule-card grid, while rendering only fields belonging to the action. */
-html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text>.nodes-rule-facts {
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: 10px!important;
-  background: transparent!important;
-  padding: 0!important;
+html[data-sui-nodes] .nodes-sequence > .v-col {
+  min-width: 0;
 }
-html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text>.nodes-rule-facts:not(.nodes-rule-facts--many) {
-  grid-template-columns: minmax(0,1fr);
+html[data-sui-nodes] .nodes-rule-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
 }
 html[data-sui-nodes] .nodes-rule-fact {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 10px;
+  gap: 0;
+  padding: 2px 6px;
   min-width: 0;
   background: var(--nodes-bg);
   border-radius: 6px;
@@ -519,13 +423,4 @@ html[data-sui-nodes] .nodes-rule-fact>strong {
   font-weight: 600;
   line-height: 20px;
   white-space: normal;
-}
-html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text:has(>.nodes-rule-facts--many) {
-  grid-template-areas: "condition condition" "action action" "target target" "invert invert";
-}
-html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text:has(>.nodes-rule-facts--empty) {
-  grid-template-areas: "condition condition" "action action" "invert invert";
-}
-html[data-sui-nodes] .nodes-policy-workspace .nodes-sequence .v-card-text>.nodes-rule-facts--empty {
-  display: none!important;
 }

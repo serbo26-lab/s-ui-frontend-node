@@ -296,139 +296,15 @@
         >
           {{ $t('dns.rule.title') }}
         </v-col>
-        <v-col
-          v-for="(item, index) in dnsRules"
-          :key="ruleCards.key(item)"
-          cols="12"
-          sm="4"
-          md="3"
-          lg="2"
-          :draggable="true"
-          @dragstart="ruleCards.startDrag(item)"
-          @dragend="ruleCards.endDrag"
-          @dragover.prevent
-          @drop.prevent="ruleCards.drop(item)"
-        >
-          <v-card
-            rounded="xl"
-            elevation="5"
-            min-width="200"
-            :title="item.name ? `${index + 1}. ${item.name}` : `${index + 1}`"
-          >
-            <v-card-subtitle style="margin-top: -15px;">
-              <v-row>
-                <v-col>{{ item.rule.type === 'logical' ? $t('rule.logical') + ' (' + item.rule.mode + ')' : $t('rule.simple') }}</v-col>
-              </v-row>
-            </v-card-subtitle>
-            <v-card-text>
-              <v-row class="nodes-rule-action">
-                <v-col>{{ $t('admin.action') }}</v-col>
-                <v-col>
-                  {{ isNodes ? (item.rule.action || 'route') : item.rule.action }}
-                </v-col>
-              </v-row>
-              <RuleFacts
-                v-if="isNodes"
-                :rule="item.rule"
-                kind="dns"
-              />
-              <v-row
-                v-else
-                class="nodes-rule-target"
-              >
-                <v-col>{{ $t('dns.server') }}</v-col>
-                <v-col>
-                  {{ item.rule.server?? '-' }}
-                </v-col>
-              </v-row>
-              <v-row class="nodes-rule-condition">
-                <v-col>{{ $t('pages.rules') }}</v-col>
-                <v-col>
-                  {{ isNodes ? ruleConditionCount(item.rule, 'dns') : (item.rule.rules ? item.rule.rules.length : Object.keys(item.rule).filter(r => r !== 'type' && !actionDnsRuleKeys.includes(r)).length) }}
-                  <RuleConditions
-                    v-if="isNodes"
-                    :rule="item.rule"
-                    kind="dns"
-                  />
-                </v-col>
-              </v-row>
-              <v-row class="nodes-rule-invert">
-                <v-col>{{ $t('rule.invert') }}</v-col>
-                <v-col>
-                  {{ $t( (item.rule.invert?? false)? 'yes' : 'no') }}
-                </v-col>
-              </v-row>
-            </v-card-text>
-            <v-divider />
-            <v-card-actions
-              class="flex-wrap"
-              style="padding: 0;"
-            >
-              <v-btn
-                :aria-label="$t('actions.edit')"
-                icon="mdi-file-edit"
-                @click="showDnsRuleModal(item)"
-              >
-                <v-icon />
-                <v-tooltip
-                  activator="parent"
-                  location="top"
-                  :text="$t('actions.edit')"
-                />
-              </v-btn>
-              <v-btn
-                :aria-label="$t('actions.del')"
-                icon="mdi-file-remove"
-                style="margin-inline-start:0;"
-                color="warning"
-                @click="ruleCards.requestRemoval(item)"
-              >
-                <v-icon />
-                <v-tooltip
-                  activator="parent"
-                  location="top"
-                  :text="$t('actions.del')"
-                />
-              </v-btn>
-              <v-spacer />
-              <v-btn
-                :aria-label="$t('actions.moveUp')"
-                icon="mdi-arrow-up"
-                :disabled="index == 0"
-                @click="ruleCards.move(item, -1)"
-              >
-                <v-icon /><v-tooltip
-                  activator="parent"
-                  location="top"
-                  :text="$t('actions.moveUp')"
-                />
-              </v-btn>
-              <v-btn
-                :aria-label="$t('actions.moveDown')"
-                icon="mdi-arrow-down"
-                style="margin-inline-start:0;"
-                :disabled="index == dnsRules.length - 1"
-                @click="ruleCards.move(item, 1)"
-              >
-                <v-icon /><v-tooltip
-                  activator="parent"
-                  location="top"
-                  :text="$t('actions.moveDown')"
-                />
-              </v-btn>
-              <v-overlay
-                :model-value="ruleCards.confirming(item)"
-                contained
-                class="align-center justify-center"
-                @update:model-value="!$event && ruleCards.cancelRemoval(item)"
-              >
-                <ConfirmDelete
-                  @confirm="ruleCards.remove(item)"
-                  @cancel="ruleCards.cancelRemoval(item)"
-                />
-              </v-overlay>
-            </v-card-actions>
-          </v-card>
+        <v-col cols="12">
+          <RuleTable
+            object="dnsrules"
+            :rows="dnsRules"
+            :action-keys="actionDnsRuleKeys"
+            :saving="saving"
+            :once="once"
+            @edit="editDnsRule"
+          />
         </v-col>
       </v-row>
     </template>
@@ -437,9 +313,8 @@
 
 <script lang="ts" setup>
 import ConfirmDelete from '@/components/ConfirmDelete.vue'
-import RuleFacts from '@/themes/nodes/components/RuleFacts.vue'
-import { factValue, ruleConditionCount } from '@/themes/nodes/ruleFacts'
-import RuleConditions from '@/themes/nodes/components/RuleConditions.vue'
+import RuleTable from '@/components/RuleTable.vue'
+import { factValue } from '@/themes/nodes/ruleFacts'
 import { useThemeSwitcher } from '@/composables/useThemeSwitcher'
 import PresentationGroup from '@/themes/nodes/components/PresentationGroup'
 import PolicyWorkspace from '@/themes/nodes/components/PolicyWorkspace'
@@ -500,7 +375,7 @@ const ruleSets = computed((): string[] => {
 
 const {
   modal: dnsRuleModal, show: showDnsRuleModal, close: closeDnsRuleModal,
-  save: saveDnsRuleModal, cards: ruleCards,
+  save: saveDnsRuleModal, edit: editDnsRule,
 } = useRuleRows('dnsrules', dnsRules, once)
 
 const serverCards = usePolicyCards<DnsServerRow>(dnsServers, {

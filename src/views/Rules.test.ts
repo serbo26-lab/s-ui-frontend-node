@@ -16,7 +16,7 @@ vi.mock('notivue', () => ({ push: { error: vi.fn(), success: vi.fn() } }))
 
 type Cards = { requestRemoval: (row: unknown) => void, remove: (row: unknown) => Promise<void> }
 type Vm = {
-  rulesetCards: Cards, ruleCards: Cards, rulesets: object[],
+  rulesetCards: Cards, rulesets: object[],
   route: {final: string}, saveImportRule: (block: object, mode: string, applyFinal: boolean) => Promise<void>,
 }
 
@@ -47,15 +47,6 @@ describe('the rules page', () => {
     await deleted
     expect(Data().config.route.final).toEqual('a')
     expect(page.route).toEqual({ final: 'b', rule_set: [{ type: 'local', tag: 'y' }] })
-  })
-
-  it('names the content of the rule it deletes', async () => {
-    const page = await open()
-    vi.mocked(HttpUtils.post).mockResolvedValue({ success: true, msg: '', obj: {} } as never)
-    page.ruleCards.requestRemoval(Data().rules[0])
-    await page.ruleCards.remove(Data().rules[0])
-    const form = vi.mocked(HttpUtils.post).mock.calls[0][1] as { data: string }
-    expect(JSON.parse(form.data)).toEqual({ id: 3, stamp: 's' })
   })
 
   it('imports related rows in one write against the original stamp and keeps unsaved fields local', async () => {

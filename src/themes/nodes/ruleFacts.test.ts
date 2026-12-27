@@ -1,5 +1,6 @@
+import { ruleConditions } from '@/plugins/ruleSummary'
 import { describe, expect, it } from 'vitest'
-import { ruleFacts, ruleConditionKeys, ruleConditionCount } from './ruleFacts'
+import { ruleFacts } from './ruleFacts'
 import { actionKeys } from '@/types/rules'
 import { actionDnsRuleKeys } from '@/types/dns'
 
@@ -33,7 +34,7 @@ describe('Nodes rule summaries', () => {
       ['rcode', rcode ?? 'NOERROR'], ['answer', answer],
     ])
     expect(input.rcode).toBe(rcode)
-    expect(ruleConditionKeys(input, 'dns')).toEqual([])
+    expect(ruleConditions(input, actionDnsRuleKeys)).toEqual([])
   })
   it('handles implicit route and unrecognized actions', () => {
     expect(ruleFacts({ server: 'dns' }, 'dns').map(f => f.value)).toEqual(['dns'])
@@ -41,14 +42,13 @@ describe('Nodes rule summaries', () => {
   })
   it('does not treat inactive or unsupported action parameters as conditions', () => {
     const input = Object.freeze({ action: 'route-options', domain: ['example.test'], network_strategy: 'fallback', fallback_delay: '300ms', outbound: 'old', invert: false })
-    expect(ruleConditionKeys(input, 'route')).toEqual(['domain'])
-    expect(ruleConditionCount(input, 'route')).toBe(1)
+    expect(ruleConditions(input, actionKeys).map(c => c.key)).toEqual(['domain'])
     expect(ruleFacts(input, 'route').map(f => f.key)).toEqual(['network_strategy', 'fallback_delay'])
-    expect(ruleConditionCount({ type: 'logical', mode: 'and', rules: [{ domain: ['example.test'] }] }, 'route')).toBe(1)
+    expect(ruleConditions({ type: 'logical', mode: 'and', rules: [{ domain: ['example.test'] }] }, actionKeys)).toHaveLength(1)
   })
   it('keeps the presentation exclusions consistent with both existing action models', () => {
-    for (const [kind, keys] of [['route', actionKeys], ['dns', actionDnsRuleKeys]] as const) {
-      expect(ruleConditionKeys(Object.fromEntries(keys.map(key => [key, 'value'])), kind)).toEqual([])
+    for (const keys of [actionKeys, actionDnsRuleKeys]) {
+      expect(ruleConditions(Object.fromEntries(keys.map(key => [key, 'value'])), keys)).toEqual([])
     }
   })
   it('ignores inherited property names as unknown actions', () => {

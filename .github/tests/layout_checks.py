@@ -192,11 +192,20 @@ def panel_layout(browser, theme, base, intercept, assert_separate_cards):
     open_dialog("ip-control", page.get_by_role("button", name="Контроль IP", exact=True),
                 expansion=("Дополнительные настройки", "Журнал"))
     for route, count in (("inbounds",6),("outbounds",6),("services",6),("endpoints",4),
-                         ("tls",6),("rules",6),("dns",6),("admins",3)):
+                         ("tls",6),("rules",3),("dns",6),("admins",3)):
         go(route)
-        expect(main.locator(".nodes-object-grid .v-card:visible").first).to_be_visible()
+        if route in ("rules", "dns"):
+            section = main.locator(".rule-table")
+            rows = section.locator("tbody tr")
+            expect(rows).to_have_count(6 if route == "rules" else 3)
+            expect(rows.nth(0).locator("input")).to_be_checked()
+            expect(rows.nth(1).locator("input")).not_to_be_checked()
+            expect(main.locator(".nodes-library .v-card:visible, .nodes-resolver .v-card:visible")).to_have_count(count)
+        else:
+            section = main
+            expect(main.locator(".nodes-object-grid .v-card:visible").first).to_be_visible()
         screen(route, cards=count)
-        edit = main.get_by_role("button", name="Редактировать", exact=True).first
+        edit = section.get_by_role("button", name="Редактировать", exact=True).first
         open_dialog(route + "-edit", edit)
     go("basics")
     panels = main.locator(".v-expansion-panel-title")

@@ -18,7 +18,7 @@ def populated_layout(base, settings, client, now):
              for i, name in numbered]
     inbounds = [dict(id=i, tag=name, type="vless", enable=True, listen=ipv6,
                      listen_port=12345, tls_id=0, users=[]) for i, name in numbered]
-    rules = [dict(id=i, stamp="fixture", name=name,
+    rules = [dict(id=i, stamp="fixture", name=name, enable=i != 2,
                   rule=dict(action="route", outbound=names[0],
                             domain_suffix=[domain, "example.test"])) for i, name in numbered]
     config = dict(log=dict(level="info"), dns=dict(final=names[0]),
@@ -39,7 +39,7 @@ def populated_layout(base, settings, client, now):
                     rules=rules,
                     dnsservers=[dict(id=i, stamp="fixture", tag=name, type="https", server=domain)
                                 for i, name in numbered],
-                    dnsrules=[dict(id=i, stamp="fixture", name=name,
+                    dnsrules=[dict(id=i, stamp="fixture", name=name, enable=i != 2,
                                    rule=dict(action="route", server=names[0], domain_suffix=[domain]))
                               for i, name in numbered[:3]])
     apps = json.dumps({
@@ -75,7 +75,7 @@ def populated_layout(base, settings, client, now):
                        net=dict(recv=1234, sent=2345, precv=0, psent=0),
                        dio=dict(read=0, write=0),
                        sys=dict(hostName="host-" + "x" * 60, cpuType="Fixture", cpuCount=128,
-                                ipv4=["192.0.2.1"], ipv6=["2001:db8::1"], appVersion="1.7.0", bootTime=now),
+                                ipv4=["192.0.2.1"], ipv6=["2001:db8::1"], appVersion="1.7.1", bootTime=now),
                        sbd=dict(running=False, maintenance=True,
                                 stats=dict(Alloc=1024, NumGoroutine=10, Uptime=1000))),
         "node-workspace": dict(overrides=[], connections=[], tasks=[]),

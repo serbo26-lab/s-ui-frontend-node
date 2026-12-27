@@ -1,6 +1,3 @@
-import { actionKeys } from '@/types/rules'
-import { actionDnsRuleKeys } from '@/types/dns'
-
 // Read-only summaries. Do not normalize or mutate the actual sing-box rule.
 type Field = [key: string, label: string]
 type Fact = { key: string, label: string, value: unknown }
@@ -23,21 +20,6 @@ const dns: Record<string, Field[]> = {
 }
 type RuleKind = 'route' | 'dns'
 const actionFields = { route: routing, dns }
-const conditionExclusions = Object.fromEntries(
-  Object.entries(actionFields).map(([kind, actions]) => [
-    kind,
-    new Set(['type', 'mode', 'rules', ...(kind === 'route' ? actionKeys : actionDnsRuleKeys), ...Object.values(actions).flatMap(fields => fields.map(([key]) => key))]),
-  ])
-) as Record<RuleKind, Set<string>>
-
-export function ruleConditionKeys(rule: object, kind: RuleKind): string[] {
-  return Object.keys(rule).filter(key => !conditionExclusions[kind].has(key))
-}
-
-export function ruleConditionCount(rule: object, kind: RuleKind): number {
-  const data = rule as Record<string, unknown>
-  return Array.isArray(data.rules) ? data.rules.length : ruleConditionKeys(rule, kind).length
-}
 
 export function ruleFacts(rule: object, kind: RuleKind): Fact[] {
   const data = rule as Record<string, unknown>
