@@ -15,7 +15,8 @@ SETTINGS = dict(webPort="8080", subPort="8081", webPath="/app/", subPath="/feed/
                 subUpdates="12", sessionMaxAge="0", trafficAge="30", statsBucketSeconds="60",
                 timeLocation="UTC", webDomain="admin.test", subDomain="sub.test",
                 webKeyFile="/old/key.pem", webCertFile="/old/chain.pem", subKeyFile="", subCertFile="",
-                warpChains="[]", subClashExt="", subJsonExt="", subCustomHeaders="")
+                warpChains="[]", subClashExt="", subJsonExt="", subCustomHeaders="",
+                subClashNoDefGrp="true", subClashSharedChecks='{"enabled":true,"interval":60,"timeout":5000}')
 CLIENT = dict(id=1, name="Synthetic", enable=True, editRevision="1", inbounds=[], links=[],
               config={}, group="", nodes=[], warp_profiles=[1], volume=0, up=0, down=0, expiry=0)
 ZONE = dict(id="fixture", name="zone.test")
@@ -31,6 +32,7 @@ def intercept(route, layout=False, chain_mode=None):
         now = int(time.time())
         data = {
             "settings": SETTINGS,
+            "clash/checks": dict(status="shared", before=12, after=4),
             "node-resources": dict(dnsprofiles=[PROFILE], zones=[], domains=[], certificates=[]),
             "panel-certificates": [dict(Domain=ZONE["name"], Cert="/fixture/fullchain.pem",
                                         Key="/fixture/key.pem", Auto=True, Attempt=0,
@@ -73,6 +75,17 @@ def settings(page, locale, labels):
     expect(page.locator("main .v-expansion-panel-text input").first).to_have_value("/fixture/key.pem")
     if locale != "en":
         return
+    tabs.last.click()
+    page.get_by_label("Preview checks for a client", exact=True).first.click()
+    page.get_by_role("option", name="Synthetic", exact=True).click()
+    expect(page.get_by_text("12 → 4", exact=True)).to_be_visible()
+    timeout = page.get_by_label("Timeout (ms)", exact=True)
+    timeout.fill("60000")
+    expect(page.get_by_role("button", name="Save", exact=True)).to_be_disabled()
+    expect(page.get_by_text("12 → 4", exact=True)).not_to_be_visible()
+    timeout.fill("5000")
+    expect(page.get_by_text("12 → 4", exact=True)).to_be_visible()
+    tabs.first.click()
     apply = page.get_by_role("button", name="Apply", exact=True)
     replace = page.get_by_role("button", name=labels["change"], exact=True)
     expect(replace).to_be_enabled()

@@ -497,6 +497,7 @@
           <SubClashExtVue
             :settings="settings"
             :constructor-disabled="loading"
+            :unsaved="!ready || loading || stale || stateChange"
             @open-constructor="visualOpen=true"
           />
         </v-window-item>
@@ -610,6 +611,7 @@ import { invalidApps } from '@/components/subImport'
 import SubImportSettings from '@/components/SubImportSettings.vue'
 import SubJsonExtVue from '@/components/SubJsonExt.vue'
 import SubClashExtVue from '@/components/SubClashExt.vue'
+import { validSharedChecks } from '@/features/clashVisual/sharedChecks'
 import ClashVisualDialog from '@/features/clashVisual/ClashVisualDialog.vue'
 const visualOpen=ref(false)
 import { push } from 'notivue'
@@ -659,6 +661,7 @@ const settings = ref({
   subClashNoDefGrp: "false",
   subClashSprtAll: "false",
   subClashUdp: "false",
+  subClashSharedChecks: "",
   globalReset: "",
   changesLog: "true",
   changesAge: "30",
@@ -877,7 +880,7 @@ const srInvalidIP = computed(() => {
   const normalized = trimSubscriptionIP(ip ?? '')
   return ip !== oldSettings.value.subShadowrocketIP && !!normalized && !publicShadowrocketIP(normalized)
 })
-const validSettings = computed(() => validTrafficAge.value && srValid.value && (!filterEdited.value || !invalidTemplate.value) && !srInvalidIP.value && !importErrors.value.length)
+const validSettings = computed(() => validTrafficAge.value && validSharedChecks(settings.value.subClashSharedChecks) && srValid.value && (!filterEdited.value || !invalidTemplate.value) && !srInvalidIP.value && !importErrors.value.length)
 const stateChange = computed(() => {
   return !FindDiff.deepCompare(settings.value,oldSettings.value)
 })

@@ -32,6 +32,8 @@ remain accessible through the full YAML editor. Existing comments and untouched 
 retained where visual edits can be made safely; anchors and merged fields can require direct
 YAML editing.
 
+The editor always shows the saved template or your draft. [Shared proxy checks](subscriptions.md#shared-proxy-checks) are applied when the panel builds a subscription for a client.
+
 **Check** reports definite structural errors, broken references, dependency cycles
 and conservative rule-order warnings. It does not execute Mihomo, resolve geodata,
 or establish that a configuration works on every client. References to dynamically
@@ -49,7 +51,7 @@ Integration uses one dialog in Settings and one entry button in the Clash form.
 
 ## WARP-AWG
 
-In **Chains**, select local inbounds, nodes, or both for a [WARP-AWG profile](warp.md). The editor lists these assignments above the YAML. Apply the draft and save Settings. The panel adds `dialer-proxy` to eligible connections when it generates a client’s subscription. The backend filters WARP and chains from automatic groups when generating the subscription.
+In **Chains**, select local inbounds, nodes, or both for a [WARP-AWG profile](warp.md). The editor lists these assignments above the YAML. Apply the draft and save Settings. The panel adds `dialer-proxy` to eligible connections when it generates a client’s subscription. The default Auto group skips WARP and chains. Custom groups follow their own filters.
 
 <a id="topic-2"></a>
 

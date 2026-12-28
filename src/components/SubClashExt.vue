@@ -147,7 +147,7 @@
         </v-card>
       </v-col>
     </v-row>
-    <v-row>
+    <v-row class="px-3">
       <v-col
         cols="12"
         sm="6"
@@ -187,6 +187,12 @@
           hide-details
         />
       </v-col>
+      <SharedChecks
+        v-if="model.subClashSharedChecks !== undefined"
+        v-model="model.subClashSharedChecks"
+        :unsaved="unsaved"
+        :custom-groups="subClashNoDefGrp"
+      />
     </v-row>
     <v-card-actions class="flex-wrap justify-end">
       <v-btn
@@ -279,12 +285,13 @@
 import { computed, ref } from 'vue'
 import { push } from 'notivue'
 import Editor from './Editor.vue'
+import SharedChecks from '@/features/clashVisual/SharedChecks.vue'
 import WarpChains from '@/features/warp/WarpChains.vue'
 import yaml from 'yaml'
 import { i18n } from '@/locales'
 import { useVisualText } from '@/features/clashVisual/text'
 const visualText=useVisualText()
-defineProps<{constructorDisabled?:boolean}>()
+defineProps<{ constructorDisabled?: boolean; unsaved?: boolean }>()
 const emit=defineEmits<{openConstructor:[]}>()
 
 // Only the settings rows this form touches. The parent owns the whole
@@ -295,6 +302,7 @@ interface ClashSettings {
   subClashNoDefGrp: string
   subClashSprtAll: string
   subClashUdp: string
+  subClashSharedChecks?: string
 }
 
 // The clash config the editor round-trips, parsed out of the stored YAML.
