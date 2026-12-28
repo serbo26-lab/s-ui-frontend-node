@@ -347,44 +347,28 @@
             </v-col>
           </v-row>
         </template>
-        <template v-else-if="tab === geoTab">
+        <v-textarea
+          v-else-if="tab === 'JSON'"
+          v-model="text"
+          class="happ-json"
+          :label="$t('happ.raw')"
+          dir="ltr"
+          rows="16"
+          spellcheck="false"
+          hide-details
+          @update:model-value="failed=false"
+        />
+        <div v-show="tab === geoTab">
           <p class="text-body-2 mb-3">
             {{ $t('happ.geoHint') }}
           </p>
-          <v-row
+          <GeoDatabase
             v-for="source in sources"
             :key="source.kind"
-            align="center"
-          >
-            <v-col
-              cols="12"
-              md="7"
-            >
-              <v-text-field
-                v-model.trim="profile[source.key]"
-                density="compact"
-                :label="source.kind + '.dat · HTTPS'"
-                :placeholder="$t('happ.app')"
-                persistent-placeholder
-                dir="ltr"
-                hide-details
-                @update:model-value="tags[source.kind] = []"
-              />
-            </v-col>
-            <v-col
-              cols="12"
-              md="5"
-            >
-              <v-file-input
-                :key="profile[source.key]"
-                density="compact"
-                :label="$t('happ.categories') + ' · ' + tags[source.kind].length"
-                accept=".dat"
-                hide-details
-                @update:model-value="loadTags(source.kind, $event)"
-              />
-            </v-col>
-          </v-row>
+            v-model="profile[source.key]"
+            v-model:tags="tags[source.kind]"
+            :kind="source.kind"
+          />
           <v-row align="center">
             <v-col
               cols="12"
@@ -413,24 +397,7 @@
               />
             </v-col>
           </v-row>
-          <v-alert
-            v-if="geoError"
-            variant="tonal"
-            type="error"
-            :text="$t('happ.datError')"
-          />
-        </template>
-        <v-textarea
-          v-else
-          v-model="text"
-          class="happ-json"
-          :label="$t('happ.raw')"
-          dir="ltr"
-          rows="16"
-          spellcheck="false"
-          hide-details
-          @update:model-value="failed=false"
-        />
+        </div>
       </v-card-text>
       <v-divider />
       <v-card-actions class="flex-wrap">
@@ -465,7 +432,8 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { actions, lists, orders, strategies, resolvers, emptyProfile, problem, readProfile, serialize, stored, validEntry, type Profile } from './profile'
-import { geoTags, missingCategories } from './geo'
+import { geoSource, missingCategories, type GeoKind } from './geo'
+import GeoDatabase from './GeoDatabase.vue'
 
 const model = defineModel<string>({ required: true })
 defineProps<{ disabled: boolean; available: boolean }>()
@@ -490,16 +458,19 @@ const priorities = computed(() => orders.map(value => ({
 const dnsTypes = computed(() => [{ value: '', title: t('happ.app') }, ...['DoU','DoH'].map(value => ({ value, title: value }))])
 const sources = [{ kind: 'geosite', key: 'Geositeurl' }, { kind: 'geoip', key: 'Geoipurl' }] as const
 const tags = ref({ geosite: [] as string[], geoip: [] as string[] })
-const geoError = ref(false)
 let revision = 0
 const baseline = ref('')
 const changed = computed(() => snapshot() !== baseline.value)
 const missing = computed(() => missingCategories(profile.value, tags.value))
 
 function geoOrigin(p: Profile) {
-  const title = (url: string) => url ? new URL(url).hostname : t('happ.app')
-  const site = title(p.Geositeurl)
-  const ip = title(p.Geoipurl)
+  const title = (kind: GeoKind, url: string) => {
+    const source = geoSource(kind, url)
+    if (source === 'app') return t('happ.app')
+    return source === 'custom' ? new URL(url).hostname : source
+  }
+  const site = title('geosite', p.Geositeurl)
+  const ip = title('geoip', p.Geoipurl)
   return site === ip ? `GeoSite / GeoIP · ${site}` : `GeoSite · ${site} / GeoIP · ${ip}`
 }
 
@@ -521,8 +492,6 @@ function paste(e: ClipboardEvent, key: typeof lists[typeof actions[number]][numb
   profile.value[key] = cleanList([...profile.value[key], ...values])
 }
 function reset(p: Profile) {
-  if (profile.value.Geositeurl !== p.Geositeurl) tags.value.geosite = []
-  if (profile.value.Geoipurl !== p.Geoipurl) tags.value.geoip = []
   profile.value = p
   hosts.value = Object.entries(p.DnsHosts)
   text.value = JSON.stringify(p, null, 2)
@@ -540,7 +509,6 @@ const error = computed(() => {
 })
 function open(mode: string) {
   revision++
-  geoError.value = false
   tags.value = { geosite: [], geoip: [] }
   reset(saved.value ? structuredClone(saved.value.profile) : emptyProfile())
   tab.value = mode === 'json' ? 'JSON' : 'rules'
@@ -589,22 +557,6 @@ async function loadFile(e: Event) {
     }
   } catch {
     if (session === revision) failed.value = true
-  }
-}
-async function loadTags(kind: keyof typeof tags.value, file: File | File[] | null) {
-  const selected = Array.isArray(file) ? file[0] : file
-  tags.value[kind] = []
-  const entry = tags.value[kind]
-  geoError.value = false
-  if (!selected) return
-  try {
-    const other = kind === 'geosite' ? 'geoip' : 'geosite'
-    if (selected.name.toLowerCase().endsWith(other + '.dat')) throw new Error('kind')
-    if (selected.size > 64 * 1024 * 1024) throw new Error('size')
-    const list = geoTags(new Uint8Array(await selected.arrayBuffer()), kind)
-    entry.push(...list)
-  } catch {
-    if (tags.value[kind] === entry) geoError.value = true
   }
 }
 </script>
