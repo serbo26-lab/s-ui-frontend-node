@@ -229,6 +229,7 @@ def panel_layout(browser, theme, base, intercept, assert_separate_cards):
         screen("subscription-import/" + app)
     go("settings")
     main.get_by_role("tab", name="Clash подписка", exact=True).click()
+    open_dialog("clash-checks", main.get_by_test_id("clash-check-settings"))
     open_dialog("clash-constructor", main.get_by_role("button", name="Конструктор", exact=True), scan_tabs=True)
     # The same reusable mini editor must remain two-way in Clash.
     go("settings")

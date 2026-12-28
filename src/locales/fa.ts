@@ -252,8 +252,6 @@ export default {
     jsonSubOptions: "گزینه‌های دیگر",
     excludePkg: "نرم‌افزارهای استثنا",
     clashSub: "سابسکریپشن CLASH",
-    mixedPort: "ورودی Mixed",
-    tun: "ورودی TUN",
     clashNoDefGrp: "غیرفعال‌سازی گروه‌های پیش‌فرض",
     clashSprtAll: "پشتیبانی از 'all'",
     clashUdp: "فعال‌سازی پیش‌فرض UDP",

@@ -1,10 +1,5 @@
 <template>
-  <v-col
-    cols="12"
-    sm="6"
-    md="3"
-    lg="6"
-  >
+  <div class="check-controls d-flex align-center ga-3 me-auto">
     <v-switch
       :model-value="schedule.enabled"
       color="primary"
@@ -12,127 +7,232 @@
       hide-details
       @update:model-value="toggle(!!$event)"
     />
-  </v-col>
-  <template v-if="schedule.enabled">
-    <v-col
-      cols="12"
-      sm="6"
-      md="3"
+    <v-btn
+      data-testid="clash-check-settings"
+      variant="outlined"
+      :icon="$vuetify.display.xs"
+      :aria-label="text('configureChecks')"
+      :title="text('configureChecks')"
+      :prepend-icon="$vuetify.display.xs ? undefined : 'mdi-cog-outline'"
+      aria-haspopup="dialog"
+      @click="open"
     >
-      <v-text-field
-        :model-value="schedule.interval"
-        type="number"
-        min="1"
-        max="86400"
-        :label="text('checkPeriod')"
-        :error-messages="validInterval(schedule.interval) ? [] : [text('badPeriod')]"
-        hide-details="auto"
-        @update:model-value="change('interval', $event)"
+      <v-icon
+        v-if="$vuetify.display.xs"
+        icon="mdi-cog-outline"
       />
-    </v-col>
-    <v-col
-      cols="12"
-      sm="6"
-      md="3"
+      <template v-else>
+        {{ text('configureChecks') }}
+      </template>
+    </v-btn>
+  </div>
+  <div
+    v-if="schedule.enabled && !customGroups"
+    role="status"
+    class="check-notice d-flex align-center ga-2 text-body-2 text-medium-emphasis pb-2"
+  >
+    <v-icon
+      icon="mdi-information-outline"
+      size="small"
+    />
+    {{ text('defaultChecks') }}
+  </div>
+  <v-dialog
+    v-model="visible"
+    width="660"
+    :aria-label="text('sharedChecks')"
+    :persistent="changed"
+    scrollable
+  >
+    <v-card
+      v-if="visible"
+      class="rounded-lg"
+      data-testid="clash-check-dialog"
     >
-      <v-text-field
-        :model-value="schedule.timeout"
-        type="number"
-        min="1"
-        :max="Number(schedule.interval) * 1000 - 1"
-        :label="text('checkTimeout')"
-        :error-messages="!validInterval(schedule.interval) || validTimeout(schedule) ? [] : [text('badTimeout')]"
-        hide-details="auto"
-        @update:model-value="change('timeout', $event)"
-      />
-    </v-col>
-    <v-col
-      cols="12"
-      md="6"
-      class="align-self-center text-body-2 text-medium-emphasis"
-    >
-      {{ text('checkHint') }}
-      <div v-if="!customGroups">
-        {{ text('defaultChecks') }}
-      </div>
-      <div v-else-if="unsaved">
-        {{ text('saveForChecks') }}
-      </div>
-    </v-col>
-    <template v-if="customGroups && !unsaved">
-      <v-col
-        cols="12"
-        md="6"
-      >
-        <v-autocomplete
-          v-model="client"
-          :items="data.clients"
-          item-title="name"
-          item-value="id"
-          :label="text('checkClient')"
-          :loading="pending"
-          clearable
-          hide-details
+      <v-card-title class="d-flex align-center">
+        <span class="text-wrap">{{ text('sharedChecks') }}</span>
+        <v-spacer />
+        <v-btn
+          icon="mdi-close"
+          variant="text"
+          size="small"
+          :aria-label="text('close')"
+          @click="close"
         />
-      </v-col>
-      <v-col
-        cols="12"
-        md="6"
-        class="align-self-center text-body-2"
-        role="status"
-      >
-        <template v-if="report">
-          {{ text(labels[report.status] ?? 'checkUnavailable') }}
-          <bdi
-            v-if="report.status === 'shared'"
-            class="ms-2 font-weight-medium"
-            dir="ltr"
-          >{{ report.before }} → {{ report.after }}</bdi>
+      </v-card-title>
+      <v-divider />
+      <v-card-text>
+        <p class="text-body-2 mt-0 mb-4">
+          {{ text('checkHint') }}
+        </p>
+        <div class="check-fields">
+          <v-text-field
+            v-model.number="draft.interval"
+            type="number"
+            min="1"
+            max="86400"
+            :label="text('checkPeriod')"
+            :error-messages="validInterval(draft.interval) ? [] : [text('badPeriod')]"
+            hide-details="auto"
+          />
+          <v-text-field
+            v-model.number="draft.timeout"
+            type="number"
+            min="1"
+            :max="Number(draft.interval) * 1000 - 1"
+            :label="text('checkTimeout')"
+            :error-messages="!validInterval(draft.interval) || validTimeout(draft) ? [] : [text('badTimeout')]"
+            hide-details="auto"
+          />
+        </div>
+
+        <div class="py-3">
+          <v-divider>{{ text('checksPreview') }}</v-divider>
+        </div>
+        <p
+          v-if="hint"
+          role="status"
+          class="text-body-2 text-medium-emphasis"
+        >
+          {{ text(hint) }}
+        </p>
+        <template v-else>
+          <v-autocomplete
+            v-model="client"
+            :items="data.clients"
+            item-title="name"
+            item-value="id"
+            :label="$t('objects.client')"
+            :loading="pending"
+            variant="solo-filled"
+            prepend-inner-icon="mdi-magnify"
+            clearable
+            hide-details
+          />
+          <div
+            role="status"
+            aria-live="polite"
+            class="text-body-2"
+          >
+            <div
+              v-if="report?.status === 'shared'"
+              class="check-result d-flex flex-wrap align-center ga-2 pt-4"
+            >
+              <span class="me-auto">{{ text('checksReduced') }}</span>
+              <span class="check-numbers d-inline-flex align-center ga-2">
+                <bdi dir="ltr">{{ report.before }} → {{ report.after }}</bdi>
+                <v-chip
+                  v-if="reduction"
+                  size="small"
+                  color="success"
+                  variant="tonal"
+                >
+                  <bdi>{{ reduction }}</bdi>
+                </v-chip>
+              </span>
+            </div>
+            <p
+              v-else-if="report"
+              class="mt-3"
+            >
+              {{ text(labels[report.status] ?? 'checkUnavailable') }}
+            </p>
+          </div>
         </template>
-      </v-col>
-    </template>
-  </template>
+      </v-card-text>
+      <v-divider />
+      <v-card-actions class="flex-wrap">
+        <v-spacer />
+        <v-btn
+          variant="outlined"
+          @click="close"
+        >
+          {{ text(changed ? 'cancel' : 'close') }}
+        </v-btn>
+        <v-btn
+          variant="tonal"
+          color="primary"
+          :disabled="!canApply"
+          @click="apply"
+        >
+          {{ text('apply') }}
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import HttpUtils from '@/plugins/httputil'
 import Data from '@/store/modules/data'
 import { useVisualText, type Term } from './text'
-import { defaults, readSchedule, validInterval, validTimeout, validSharedChecks } from './sharedChecks'
+import { defaults, readSchedule, validInterval, validTimeout } from './sharedChecks'
 
 const props = defineProps<{ unsaved?: boolean; customGroups: boolean }>()
 const model = defineModel<string>({ required: true })
 const schedule = computed(() => readSchedule(model.value) ?? defaults)
 const text = useVisualText()
+const { locale } = useI18n()
 const data = Data()
+const visible = ref(false)
+const draft = ref({ ...defaults })
+const changed = computed(() => draft.value.interval !== schedule.value.interval ||
+  draft.value.timeout !== schedule.value.timeout)
+const canApply = computed(() => changed.value && validInterval(draft.value.interval) && validTimeout(draft.value))
 
 function toggle(enabled: boolean) {
-  const values = validSharedChecks(model.value) ? schedule.value : defaults
-  model.value = JSON.stringify({ ...values, enabled })
+  model.value = JSON.stringify({ ...schedule.value, enabled })
 }
 
-function change(field: 'interval' | 'timeout', raw: string) {
-  model.value = JSON.stringify({ ...schedule.value, [field]: raw === '' ? '' : Number(raw) })
+function open() {
+  draft.value = { ...schedule.value }
+  visible.value = true
+}
+
+function close() {
+  visible.value = false
+}
+
+function apply() {
+  if (!canApply.value) return
+  model.value = JSON.stringify(draft.value)
+  close()
 }
 
 const labels = {
-  shared: 'checksReduced',
   savings: 'noSavings',
   template: 'incompatibleChecks',
   external: 'externalChecks',
   unavailable: 'checkUnavailable',
   off: 'checkUnavailable',
 } satisfies Record<string, Term>
-interface Report { status: keyof typeof labels; before?: number; after?: number }
+type Report = { status: 'shared'; before: number; after: number } | { status: keyof typeof labels }
 const client = ref<number | null>(null)
 const report = ref<Report>()
 const pending = ref(false)
+const hint = computed(() => {
+  if (changed.value) return 'applyChecks'
+  if (!schedule.value.enabled) return 'enableChecks'
+  if (!props.customGroups) return 'defaultChecks'
+  if (props.unsaved) return 'saveForChecks'
+  return null
+})
+const reduction = computed(() => {
+  const result = report.value
+  if (result?.status !== 'shared' || result.before <= result.after) return ''
+  const language = locale.value.startsWith('zh') ? 'zh' : locale.value
+  return (result.after / result.before - 1).toLocaleString(language, {
+    style: 'percent', maximumFractionDigits: 1,
+  })
+})
 
-watch([client, () => props.unsaved, () => props.customGroups, model], async ([id, dirty, custom], _, onCleanup) => {
+const previewId = computed(() => visible.value && !hint.value ? client.value : null)
+watch(previewId, async (id, _, onCleanup) => {
   report.value = undefined
   pending.value = false
-  if (!id || dirty || !custom || !schedule.value.enabled) return
+  if (!id) return
   const controller = new AbortController()
   onCleanup(() => controller.abort())
   pending.value = true
@@ -142,3 +242,19 @@ watch([client, () => props.unsaved, () => props.customGroups, model], async ([id
   report.value = res.success && res.obj ? res.obj : { status: 'unavailable' }
 })
 </script>
+
+<style scoped>
+.check-controls { min-width: 0; }
+.check-controls .v-switch { flex: 0 1 auto; min-width: 0; }
+.check-notice { order: 1; flex-basis: 100%; }
+.check-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 12px;
+}
+.check-result { font-variant-numeric: tabular-nums; }
+.check-numbers > bdi { font-size: 1.15em; font-weight: 600; }
+@container (max-width: 640px) {
+  .check-controls { width: 100%; justify-content: space-between; }
+}
+</style>

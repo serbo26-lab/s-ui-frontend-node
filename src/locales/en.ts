@@ -252,8 +252,6 @@ export default {
     jsonSubOptions: "Other Options",
     excludePkg: "Exclude Packages",
     clashSub: "Clash Subscription",
-    mixedPort: "Mixed Inbound Port",
-    tun: "Tun Inbound",
     clashNoDefGrp: "Disable Default Groups",
     clashSprtAll: "Support 'all'",
     clashUdp: "Enable UDP by default",

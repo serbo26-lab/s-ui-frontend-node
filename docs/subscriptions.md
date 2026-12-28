@@ -62,7 +62,7 @@ server-side inbound, DNS or routing configuration.
 
 If several `url-test` or `fallback` groups check the same proxies, open **Settings → Clash Subscription** and turn on **Shared proxy checks**. Leave it off for clients without Mihomo inline provider support. Use custom groups with the default groups disabled. The initial interval is 60 seconds and the timeout is 5000 ms. Both values must be positive integers. The interval can be at most one day and the timeout must be shorter than the interval.
 
-Save the settings and select a client to compare the estimated number of checks per cycle. The preview uses saved data and skips clients with remote subscriptions. One check may open several connections. Manual tests, retries and idle groups can change the actual totals.
+Choose **Configure** beside the switch to edit the schedule. On a phone, tap the gear icon. Select **Apply** and then **Save** on the settings page. Open **Configure** again and select a client to compare the estimated number of checks per cycle. The preview uses saved data and skips clients with remote subscriptions. One check may open several connections. Manual tests, retries and idle groups can change the actual totals.
 
 The panel builds the profile from that client's allowed connections. It uses a single inline provider only if all proxies already get checked and both the check count and the scheduled rate decrease. Automatic groups must agree on the URL, expected status and `lazy` setting. Existing providers, static proxies, rules targeting individual proxies or a change in member order keep the standard profile. Each WARP used as a first hop gets a hidden selector matching that registration alone.
 
