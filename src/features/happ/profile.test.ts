@@ -1,7 +1,7 @@
 import { it, expect } from 'vitest'
 import { languages } from '@/locales'
 import { emptyProfile, problem, readProfile, serialize, stored } from './profile'
-import { geoTags } from './geo'
+import { geoTags, missingCategories } from './geo'
 import messages from './messages.json'
 
 it('starts unpublished without seeded routes or remote databases', () => {
@@ -52,6 +52,17 @@ it('reads tag names locally, skips the data and rejects truncated input', () => 
   expect(geoTags(bytes, 'geosite')).toEqual(['geosite:ab','geosite:cd'])
   expect(() => geoTags(bytes.slice(0,-1), 'geoip')).toThrow()
   expect(() => geoTags(Uint8Array.of(10,255), 'geosite')).toThrow()
+})
+
+it('compares only selected files and never drops unmatched rules', () => {
+  const p = emptyProfile()
+  p.DirectSites = ['geosite:Example', 'domain:example.test']
+  p.ProxySites = ['geosite:other']
+  p.BlockIp = ['geoip:local']
+  expect(missingCategories(p, { geosite: [], geoip: [] })).toEqual([])
+  expect(missingCategories(p, { geosite: ['geosite:example'], geoip: [] })).toEqual(['geosite:other'])
+  expect(missingCategories(p, { geosite: [], geoip: ['geoip:example'] })).toEqual(['geoip:local'])
+  expect(p.ProxySites).toEqual(['geosite:other'])
 })
 
 it.each(languages)('localizes Happ controls in $value', ({ value }) => {

@@ -1,3 +1,5 @@
+import { lists, type Profile } from './profile'
+
 // Xray's GeoSiteList and GeoIPList both use repeated field 1. Only read
 // the tag (field 1 of each entry), skipping domain lists and IP ranges.
 export function geoTags(bytes: Uint8Array, kind: 'geosite' | 'geoip') {
@@ -41,4 +43,20 @@ export function geoTags(bytes: Uint8Array, kind: 'geosite' | 'geoip') {
   }
   if (!tags.size) throw new Error('empty')
   return Array.from(tags).sort((a, b) => a.localeCompare(b))
+}
+
+export function missingCategories(profile: Profile, tags: Record<'geosite' | 'geoip', string[]>) {
+  const absent = new Set<string>()
+  const known = new Set([...tags.geosite, ...tags.geoip])
+  for (const [sites, ips] of Object.values(lists)) {
+    if (tags.geosite.length) check(profile[sites], 'geosite:')
+    if (tags.geoip.length) check(profile[ips], 'geoip:')
+  }
+  return Array.from(absent)
+
+  function check(values: string[], prefix: string) {
+    for (const value of values) {
+      if (value.startsWith(prefix) && !known.has(value.toLowerCase())) absent.add(value)
+    }
+  }
 }

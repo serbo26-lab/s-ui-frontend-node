@@ -22,14 +22,16 @@
     "type": "DNS type",
     "app": "App default",
     "domain": "Domain",
-    "geoHint": "Happ downloads these files from the URLs. To see suggestions, select matching .dat files on your device. The files stay in the browser.",
+    "geoHint": "Leave the URLs blank to use Happ’s default databases. For suggestions, open the matching .dat files on your device. They stay in this browser.",
     "categories": "Read categories",
     "date": "Geo file update time (Unix seconds)",
     "datError": "Cannot read the .dat file. Choose a GeoSite or GeoIP database up to 64 MiB.",
     "raw": "Profile JSON or happ://routing/ link",
     "check": "Check {field}",
     "save": "Apply, then save the settings.",
-    "discard": "Discard unsaved changes?"
+    "discard": "Discard unsaved changes?",
+    "missing": "Missing from the selected file",
+    "chunks": "Optimize files for lower memory use"
   },
   "ru": {
     "tab": "Happ подписка",
@@ -54,14 +56,16 @@
     "type": "Тип DNS",
     "app": "По умолчанию в Happ",
     "domain": "Домен",
-    "geoHint": "Happ скачает базы по указанным ссылкам. Для подсказок выберите соответствующие файлы .dat на устройстве. Браузер прочитает их локально.",
+    "geoHint": "Оставьте ссылки пустыми, чтобы использовать базы Happ. Для подсказок выберите соответствующие файлы .dat на устройстве. Они останутся в браузере.",
     "categories": "Прочитать категории",
     "date": "Обновление баз (время Unix в секундах)",
     "datError": "Не удалось прочитать файл. Выберите базу GeoSite или GeoIP размером до 64 МиБ.",
     "raw": "JSON профиля или ссылка happ://routing/",
     "check": "Проверьте поле «{field}»",
     "save": "Примените изменения, затем сохраните настройки.",
-    "discard": "Закрыть без сохранения изменений?"
+    "discard": "Закрыть без сохранения изменений?",
+    "missing": "В выбранном файле нет категорий",
+    "chunks": "Уменьшать расход памяти"
   },
   "zhHans": {
     "tab": "Happ 订阅",
@@ -86,14 +90,16 @@
     "type": "DNS 类型",
     "app": "应用默认值",
     "domain": "域名",
-    "geoHint": "Happ 将从指定链接下载数据。要查看分类建议，请选择设备上对应的 .dat 文件。文件仅在浏览器中读取。",
+    "geoHint": "留空即可使用 Happ 默认数据库。要查看分类建议，请在设备上选择对应的 .dat 文件。文件仅在浏览器中读取。",
     "categories": "读取分类",
     "date": "数据库更新时间（Unix 秒）",
     "datError": "无法读取文件。请选择不超过 64 MiB 的 GeoSite 或 GeoIP 数据库。",
     "raw": "配置 JSON 或 happ://routing/ 链接",
     "check": "请检查 {field}",
     "save": "应用更改后请保存设置。",
-    "discard": "放弃未保存的更改？"
+    "discard": "放弃未保存的更改？",
+    "missing": "所选文件缺少以下分类",
+    "chunks": "减少内存占用"
   },
   "zhHant": {
     "tab": "Happ 訂閱",
@@ -118,14 +124,16 @@
     "type": "DNS 類型",
     "app": "應用程式預設值",
     "domain": "網域",
-    "geoHint": "Happ 會從指定連結下載資料。若要查看分類建議，請從裝置選擇對應的 .dat 檔案。檔案僅在瀏覽器中讀取。",
+    "geoHint": "留空即可使用 Happ 預設資料庫。若要查看分類建議，請從裝置選擇對應的 .dat 檔案。檔案僅在瀏覽器中讀取。",
     "categories": "讀取分類",
     "date": "資料庫更新時間（Unix 秒）",
     "datError": "無法讀取檔案。請選擇不超過 64 MiB 的 GeoSite 或 GeoIP 資料庫。",
     "raw": "設定檔 JSON 或 happ://routing/ 連結",
     "check": "請檢查 {field}",
     "save": "套用變更後請儲存設定。",
-    "discard": "捨棄尚未儲存的變更？"
+    "discard": "捨棄尚未儲存的變更？",
+    "missing": "所選檔案缺少以下分類",
+    "chunks": "減少記憶體用量"
   },
   "vi": {
     "tab": "Đăng ký Happ",
@@ -150,14 +158,16 @@
     "type": "Loại DNS",
     "app": "Mặc định của Happ",
     "domain": "Tên miền",
-    "geoHint": "Happ tải dữ liệu từ các URL này. Để xem gợi ý, chọn tệp .dat tương ứng trên thiết bị. Tệp chỉ được đọc trong trình duyệt.",
+    "geoHint": "Để trống liên kết để dùng cơ sở dữ liệu mặc định của Happ. Để xem gợi ý, chọn tệp .dat tương ứng trên thiết bị. Tệp chỉ được đọc trong trình duyệt.",
     "categories": "Đọc danh mục",
     "date": "Thời gian cập nhật dữ liệu (giây Unix)",
     "datError": "Không đọc được tệp. Hãy chọn tệp GeoSite hoặc GeoIP tối đa 64 MiB.",
     "raw": "JSON của hồ sơ hoặc liên kết happ://routing/",
     "check": "Kiểm tra {field}",
     "save": "Áp dụng rồi lưu cài đặt.",
-    "discard": "Bỏ thay đổi chưa lưu?"
+    "discard": "Bỏ thay đổi chưa lưu?",
+    "missing": "Tệp đã chọn thiếu các danh mục",
+    "chunks": "Giảm mức sử dụng bộ nhớ"
   },
   "fa": {
     "tab": "اشتراک Happ",
@@ -182,13 +192,15 @@
     "type": "نوع DNS",
     "app": "پیش‌فرض برنامه",
     "domain": "دامنه",
-    "geoHint": "Happ پایگاه‌ها را از این نشانی‌ها دریافت می‌کند. برای دیدن پیشنهادها، فایل‌های متناظر .dat را از دستگاه انتخاب کنید. فایل‌ها فقط در مرورگر خوانده می‌شوند.",
+    "geoHint": "برای استفاده از پایگاه‌های پیش‌فرض Happ، نشانی‌ها را خالی بگذارید. برای دیدن پیشنهادها، فایل‌های ‎.dat متناظر را از دستگاه انتخاب کنید. فایل‌ها فقط در مرورگر خوانده می‌شوند.",
     "categories": "خواندن دسته‌ها",
     "date": "زمان به‌روزرسانی داده‌ها (ثانیه یونیکس)",
     "datError": "فایل خوانده نشد. فایل GeoSite یا GeoIP تا ۶۴ مگابایت انتخاب کنید.",
     "raw": "JSON نمایه یا پیوند happ://routing/",
     "check": "فیلد {field} را بررسی کنید",
     "save": "تغییرات را اعمال و سپس تنظیمات را ذخیره کنید.",
-    "discard": "تغییرات ذخیره‌نشده کنار گذاشته شود؟"
+    "discard": "تغییرات ذخیره‌نشده کنار گذاشته شود؟",
+    "missing": "دسته‌های زیر در فایل انتخابی وجود ندارند",
+    "chunks": "کاهش مصرف حافظه"
   }
 }

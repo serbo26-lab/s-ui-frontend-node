@@ -78,7 +78,9 @@ Use `happ://add/{url}` for Happ or `clashmi://install-config?url={encoded}` for 
 
 Open **Settings → Happ subscription → Builder**. Name the profile, choose how to handle unmatched traffic and set the rule priority. Enter domains and IPs one at a time or paste multiple lines. To reuse a profile, select **Import JSON** or paste a `happ://routing/add/…` or `happ://routing/onadd/…` link into the editor.
 
-Under **GeoSite / GeoIP**, enter direct HTTPS links to the databases. To browse their categories, select the matching local `.dat` files. The browser reads the tags locally without uploading the files. You can also type category names manually.
+Leave the **GeoSite / GeoIP** URLs blank to use Happ’s databases. For custom data, enter direct HTTPS links. Before publishing an imported profile, review both URLs. The settings page shows which hosts will supply the files.
+
+To check categories, open the matching `.dat` files from your device. The browser reads the tags locally and flags any missing categories. It never uploads the files. A local file only supplies suggestions and checks for this editing session. It does not change the download URL or the rules.
 
 Select **Apply**, turn on publication on the import page and save settings. Check that quick import is enabled for Happ. Add the subscription in Happ first, then return to the page and select **Add and activate rules**. A profile with the same name will be replaced. If the rules change, install the profile again and reconnect.
 

@@ -13,9 +13,17 @@
           hide-details
           @update:model-value="toggle"
         />
-        <p class="text-body-2 text-medium-emphasis">
-          {{ saved ? saved.profile.Name : $t('happ.empty') }}
-        </p>
+        <div class="text-body-2 text-medium-emphasis text-break">
+          <template v-if="saved">
+            <bdi>{{ saved.profile.Name }}</bdi>
+            <div class="text-caption">
+              <bdi>{{ geoOrigin(saved.profile) }}</bdi>
+            </div>
+          </template>
+          <template v-else>
+            {{ $t('happ.empty') }}
+          </template>
+        </div>
       </v-col>
       <v-col
         cols="12"
@@ -55,7 +63,7 @@
   </v-card>
   <v-dialog
     v-model="visible"
-    width="1080"
+    width="1200"
     scrollable
     persistent
     :fullscreen="$vuetify.display.xs"
@@ -76,10 +84,11 @@
         />
       </v-card-title>
       <v-divider />
-      <v-card-text>
-        <div class="d-flex align-center flex-wrap mb-4">
+      <v-card-text class="happ-body">
+        <div class="d-flex align-center flex-wrap ga-2 mb-3">
           <v-tabs
             class="happ-tabs"
+            density="compact"
             :model-value="tab"
             color="primary"
             :show-arrows="!$vuetify.display.xs"
@@ -124,6 +133,16 @@
           variant="tonal"
           :text="$t('happ.invalid')"
         />
+        <v-alert
+          v-if="missing.length && (tab === 'rules' || tab === geoTab)"
+          class="mb-3 text-break"
+          type="warning"
+          density="compact"
+          variant="tonal"
+        >
+          {{ $t('happ.missing') }}
+          <bdi>{{ missing.join(', ') }}</bdi>
+        </v-alert>
         <template v-if="tab === 'rules'">
           <v-row>
             <v-col
@@ -132,6 +151,7 @@
             >
               <v-text-field
                 v-model="profile.Name"
+                density="compact"
                 :label="$t('happ.name')"
                 hide-details
               />
@@ -142,6 +162,7 @@
             >
               <v-select
                 v-model="profile.GlobalProxy"
+                density="compact"
                 :items="defaults"
                 :label="$t('happ.default')"
                 hide-details
@@ -153,6 +174,7 @@
             >
               <v-select
                 v-model="profile.RouteOrder"
+                density="compact"
                 class="happ-order"
                 :items="priorities"
                 :label="$t('happ.order')"
@@ -179,6 +201,7 @@
                 md="6"
               >
                 <v-combobox
+                  density="compact"
                   :model-value="profile[key]"
                   :label="$t(index ? 'happ.ips' : 'happ.sites')"
                   :placeholder="index ? 'IP / CIDR / geoip:…' : 'domain:… / geosite:…'"
@@ -207,6 +230,7 @@
             >
               <v-select
                 v-model="profile.DomainStrategy"
+                density="compact"
                 label="DomainStrategy"
                 :items="strategies"
                 hide-details
@@ -218,6 +242,7 @@
             >
               <v-switch
                 v-model="profile.FakeDNS"
+                density="compact"
                 label="FakeDNS"
                 color="primary"
                 true-value="true"
@@ -240,6 +265,7 @@
                 md="3"
               >
                 <v-select
+                  density="compact"
                   :model-value="profile[`${family}DNSType`]"
                   :items="dnsTypes"
                   :label="$t('happ.type')"
@@ -254,6 +280,7 @@
               >
                 <v-text-field
                   v-model.trim="profile[`${family}DNSIP`]"
+                  density="compact"
                   label="IP"
                   dir="ltr"
                   hide-details
@@ -266,6 +293,7 @@
               >
                 <v-text-field
                   v-model.trim="profile[`${family}DNSDomain`]"
+                  density="compact"
                   label="DoH URL"
                   dir="ltr"
                   hide-details
@@ -294,6 +322,7 @@
             <v-col>
               <v-text-field
                 v-model.trim="pair[0]"
+                density="compact"
                 :label="$t('happ.domain')"
                 dir="ltr"
                 hide-details
@@ -302,6 +331,7 @@
             <v-col>
               <v-text-field
                 v-model.trim="pair[1]"
+                density="compact"
                 label="IP"
                 dir="ltr"
                 hide-details
@@ -332,7 +362,10 @@
             >
               <v-text-field
                 v-model.trim="profile[source.key]"
+                density="compact"
                 :label="source.kind + '.dat · HTTPS'"
+                :placeholder="$t('happ.app')"
+                persistent-placeholder
                 dir="ltr"
                 hide-details
                 @update:model-value="tags[source.kind] = []"
@@ -344,6 +377,7 @@
             >
               <v-file-input
                 :key="profile[source.key]"
+                density="compact"
                 :label="$t('happ.categories') + ' · ' + tags[source.kind].length"
                 accept=".dat"
                 hide-details
@@ -358,6 +392,7 @@
             >
               <v-text-field
                 v-model.trim="profile.LastUpdated"
+                density="compact"
                 :label="$t('happ.date')"
                 inputmode="numeric"
                 hide-details
@@ -369,7 +404,8 @@
             >
               <v-switch
                 v-model="profile.UseChunkFiles"
-                label="UseChunkFiles"
+                density="compact"
+                :label="$t('happ.chunks')"
                 color="primary"
                 true-value="true"
                 false-value="false"
@@ -387,6 +423,7 @@
         <v-textarea
           v-else
           v-model="text"
+          class="happ-json"
           :label="$t('happ.raw')"
           dir="ltr"
           rows="16"
@@ -398,7 +435,8 @@
       <v-divider />
       <v-card-actions class="flex-wrap">
         <span
-          class="text-body-2 ms-2 text-break"
+          v-if="changed"
+          class="text-caption text-medium-emphasis ms-2 text-break"
           :class="{ 'text-error': error }"
         >
           {{ error ? $t('happ.check', { field: error }) : $t('happ.save') }}
@@ -413,7 +451,7 @@
         <v-btn
           color="primary"
           variant="tonal"
-          :disabled="disabled || !!error"
+          :disabled="disabled || !!error || !changed"
           @click="apply"
         >
           {{ $t('actions.apply') }}
@@ -427,7 +465,7 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { actions, lists, orders, strategies, resolvers, emptyProfile, problem, readProfile, serialize, stored, validEntry, type Profile } from './profile'
-import { geoTags } from './geo'
+import { geoTags, missingCategories } from './geo'
 
 const model = defineModel<string>({ required: true })
 defineProps<{ disabled: boolean; available: boolean }>()
@@ -454,7 +492,16 @@ const sources = [{ kind: 'geosite', key: 'Geositeurl' }, { kind: 'geoip', key: '
 const tags = ref({ geosite: [] as string[], geoip: [] as string[] })
 const geoError = ref(false)
 let revision = 0
-let baseline = ''
+const baseline = ref('')
+const changed = computed(() => snapshot() !== baseline.value)
+const missing = computed(() => missingCategories(profile.value, tags.value))
+
+function geoOrigin(p: Profile) {
+  const title = (url: string) => url ? new URL(url).hostname : t('happ.app')
+  const site = title(p.Geositeurl)
+  const ip = title(p.Geoipurl)
+  return site === ip ? `GeoSite / GeoIP · ${site}` : `GeoSite · ${site} / GeoIP · ${ip}`
+}
 
 function toggle(enabled: boolean | null) {
   if (saved.value) model.value = serialize(saved.value.profile, !!enabled)
@@ -501,14 +548,14 @@ function open(mode: string) {
     tab.value = 'JSON'
     text.value = model.value
   }
-  baseline = snapshot()
+  baseline.value = snapshot()
   visible.value = true
 }
 function snapshot() {
   return JSON.stringify(draft.value ?? text.value)
 }
 function close() {
-  if (snapshot() !== baseline && !window.confirm(t('happ.discard'))) return
+  if (changed.value && !window.confirm(t('happ.discard'))) return
   visible.value = false
   revision++
 }
@@ -522,7 +569,7 @@ function select(name: unknown) {
   tab.value = name
 }
 function apply() {
-  if (!draft.value || error.value) return
+  if (!draft.value || error.value || !changed.value) return
   model.value = serialize(draft.value, saved.value?.enabled ?? false)
   visible.value = false
   revision++
@@ -563,7 +610,13 @@ async function loadTags(kind: keyof typeof tags.value, file: File | File[] | nul
 </script>
 
 <style scoped>
+.happ-json :deep(textarea) {
+  font: 14px/21px monospace;
+}
 @media (max-width: 600px) {
+  .happ-body {
+    padding: 12px !important;
+  }
   .happ-tabs :deep(.v-tab) {
     min-width: 0;
     padding-inline: 8px;
