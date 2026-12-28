@@ -1,3 +1,4 @@
+import happ from '@/features/happ/messages.json'
 import certificates from '@/features/certificates/messages.json'
 import { shadowrocketMessages } from '@/features/shadowrocketLinks/locales'
 import personalWG from '@/features/personalWireGuard/messages.json'
@@ -55,6 +56,7 @@ function panelMessages<T extends typeof en>(base: T, lang: PanelLocale) {
     ...backupMessages[lang],
     ...warpMessages[lang],
     certs: certificates[lang],
+    happ: happ[lang],
   }
 }
 

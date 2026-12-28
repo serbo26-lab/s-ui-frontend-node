@@ -74,6 +74,14 @@ Turning off import preserves the links and manual subscription copying. If the s
 
 Use `happ://add/{url}` for Happ or `clashmi://install-config?url={encoded}` for Clash Mi. To name the Clash Mi profile, append a URL-encoded name, for example `&name=Office%20VPN`. The optional `&overwrite=true` or `&overwrite=false` controls replacement of an existing profile.
 
+### Happ routing
+
+Open **Settings → Happ subscription → Builder**. Name the profile, choose how to handle unmatched traffic and set the rule priority. Enter domains and IPs one at a time or paste multiple lines. To reuse a profile, select **Import JSON** or paste a `happ://routing/add/…` or `happ://routing/onadd/…` link into the editor.
+
+Under **GeoSite / GeoIP**, enter direct HTTPS links to the databases. To browse their categories, select the matching local `.dat` files. The browser reads the tags locally without uploading the files. You can also type category names manually.
+
+Select **Apply**, turn on publication on the import page and save settings. Check that quick import is enabled for Happ. Add the subscription in Happ first, then return to the page and select **Add and activate rules**. A profile with the same name will be replaced. If the rules change, install the profile again and reconnect.
+
 ### Shadowrocket
 
 Choose **Shadowrocket** alongside Clash Mi and Happ in **Quick subscription import**. Its
