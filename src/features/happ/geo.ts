@@ -63,8 +63,10 @@ export async function geoTags(file: Blob, kind: GeoKind) {
     }
     throw new Error('entry')
   }
-  for (let count = 0; offset < file.size; count++) {
-    if (count >= 30000 || await uint(file.size) !== 10) throw new Error('list')
+  let count = 0
+  while (offset < file.size) {
+    count++
+    if (count > 30000 || await uint(file.size) !== 10) throw new Error('list')
     const end = await limit(file.size)
     tags.add(await name(end))
     offset = end
