@@ -36,7 +36,7 @@ function decode(source: string): unknown {
   let text = source.trim()
   if (!text.startsWith('{')) {
     text = text.replace(/^happ:\/\/routing\/(?:on)?add\//, '').replaceAll('-', '+').replaceAll('_', '/')
-    text = new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(text), ch => ch.charCodeAt(0)))
+    text = new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(text), ch => ch.codePointAt(0) ?? 0))
   }
   return JSON.parse(text)
 }
@@ -49,6 +49,11 @@ export function readProfile(source: string): Profile {
     if (typeof input[key] === 'boolean') p[key] = String(input[key])
   }
   if (typeof input.LastUpdated === 'number') p.LastUpdated = String(input.LastUpdated)
+  validateShape(p)
+  return p
+}
+
+function validateShape(p: Profile) {
   for (const [k, v] of Object.entries(p)) {
     if (Array.isArray(blank[k as keyof Profile])) {
       if (!Array.isArray(v) || !v.every(x => typeof x === 'string')) throw new Error(k)
@@ -56,7 +61,6 @@ export function readProfile(source: string): Profile {
       if (!object(v) || Object.values(v).some(x => typeof x !== 'string')) throw new Error(k)
     } else if (typeof v !== 'string') throw new Error(k)
   }
-  return p
 }
 
 function ip(value: string) {
@@ -86,6 +90,14 @@ function dnsIssue(p: Profile) {
   return ''
 }
 
+function ruleIssue(p: Profile) {
+  for (const key of Object.values(lists).flat()) {
+    const bad = p[key].find(v => !validEntry(v, key.endsWith('Sites')))
+    if (bad !== undefined) return `${key} · ${bad.slice(0, 60)}`
+  }
+  return ''
+}
+
 export function problem(p: Profile): string {
   if (!p.Name.trim() || /\p{Cc}/u.test(p.Name)) return 'Name'
   if (!orders.includes(p.RouteOrder)) return 'RouteOrder'
@@ -93,11 +105,7 @@ export function problem(p: Profile): string {
   for (const flag of flags) if (!['true','false'].includes(p[flag])) return flag
   for (const field of ['Geositeurl','Geoipurl'] as const) if (p[field] && !validDownload(p[field])) return field
   if (p.LastUpdated && !/^\d{1,18}$/.test(p.LastUpdated)) return 'LastUpdated'
-  for (const key of Object.values(lists).flat()) {
-    const bad = p[key].find(v => !validEntry(v, key.endsWith('Sites')))
-    if (bad !== undefined) return `${key} · ${bad.slice(0, 60)}`
-  }
-  return new TextEncoder().encode(serialize(p, false)).length > 65536 ? '64 KiB' : dnsIssue(p)
+  return new TextEncoder().encode(serialize(p, false)).length > 65536 ? '64 KiB' : ruleIssue(p) || dnsIssue(p)
 }
 
 export function serialize(profile: Profile, enabled: boolean) {

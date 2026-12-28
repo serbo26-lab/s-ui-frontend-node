@@ -40,5 +40,5 @@ export function geoTags(bytes: Uint8Array, kind: 'geosite' | 'geoip') {
     offset = end
   }
   if (!tags.size) throw new Error('empty')
-  return Array.from(tags).sort()
+  return Array.from(tags).sort((a, b) => a.localeCompare(b))
 }

@@ -95,7 +95,12 @@
             </v-tab>
           </v-tabs>
           <v-spacer />
+          <label
+            for="happ-profile-file"
+            class="d-sr-only"
+          >{{ $t('happ.import') }}</label>
           <input
+            id="happ-profile-file"
             ref="fileInput"
             type="file"
             accept=".json,.txt"
