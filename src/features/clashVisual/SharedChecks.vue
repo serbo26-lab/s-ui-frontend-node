@@ -26,9 +26,8 @@
       </template>
     </v-btn>
   </div>
-  <div
+  <output
     v-if="schedule.enabled && !customGroups"
-    role="status"
     class="check-notice d-flex align-center ga-2 text-body-2 text-medium-emphasis pb-2"
   >
     <v-icon
@@ -36,7 +35,7 @@
       size="small"
     />
     {{ text('defaultChecks') }}
-  </div>
+  </output>
   <v-dialog
     v-model="visible"
     width="660"
@@ -89,13 +88,12 @@
         <div class="py-3">
           <v-divider>{{ text('checksPreview') }}</v-divider>
         </div>
-        <p
+        <output
           v-if="hint"
-          role="status"
-          class="text-body-2 text-medium-emphasis"
+          class="d-block text-body-2 text-medium-emphasis"
         >
           {{ text(hint) }}
-        </p>
+        </output>
         <template v-else>
           <v-autocomplete
             v-model="client"
@@ -109,12 +107,8 @@
             clearable
             hide-details
           />
-          <div
-            role="status"
-            aria-live="polite"
-            class="text-body-2"
-          >
-            <div
+          <output class="d-block text-body-2">
+            <span
               v-if="report?.status === 'shared'"
               class="check-result d-flex flex-wrap align-center ga-2 pt-4"
             >
@@ -130,14 +124,14 @@
                   <bdi>{{ reduction }}</bdi>
                 </v-chip>
               </span>
-            </div>
-            <p
+            </span>
+            <span
               v-else-if="report"
-              class="mt-3"
+              class="d-block mt-3"
             >
               {{ text(labels[report.status] ?? 'checkUnavailable') }}
-            </p>
-          </div>
+            </span>
+          </output>
         </template>
       </v-card-text>
       <v-divider />
