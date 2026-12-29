@@ -136,14 +136,15 @@ export function useRegexValidation() {
     const request = new AbortController()
     pending = request
     validating.value = true
-    compile(items, request.signal)
-      .catch((): Finding[] => [{ level: 'error', term: 'regexUnavailable', path: [], detail: '' }])
-      .then((errors) => {
-        if (pending !== request) return
-        pending = undefined
-        validating.value = false
-        done(errors)
-      })
+    const finish = (errors: Finding[]) => {
+      if (pending !== request) return
+      pending = undefined
+      validating.value = false
+      done(errors)
+    }
+    compile(items, request.signal).then(finish, () =>
+      finish([{ level: 'error', term: 'regexUnavailable', path: [], detail: '' }]),
+    )
   }
   return { validate, validating, cancel }
 }

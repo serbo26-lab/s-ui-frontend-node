@@ -106,11 +106,16 @@ class RegexScanner {
 export function regexLexicallyValid(value: string): boolean {
   if (/^(?:[?*+]|\{\d)/.test(value)) return false
   const scanner = new RegexScanner()
-  for (let i = 0; i < value.length; i++) {
+  let i = 0
+  while (i < value.length) {
     if (!scanner.inClass && !scanner.escaped && value.startsWith('(?#', i)) {
-      i = value.indexOf(')', i + 3)
-      if (i === -1) return false
-    } else if (!scanner.accept(value, i)) return false
+      const end = value.indexOf(')', i + 3)
+      if (end === -1) return false
+      i = end + 1
+    } else {
+      if (!scanner.accept(value, i)) return false
+      i++
+    }
   }
   return scanner.complete
 }
