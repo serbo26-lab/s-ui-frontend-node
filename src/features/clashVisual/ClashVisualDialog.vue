@@ -6,7 +6,10 @@
     persistent
     @update:model-value="requestClose"
   >
-    <v-card class="rounded-lg clash-visual">
+    <v-card
+      class="rounded-lg clash-visual"
+      :inert="validating"
+    >
       <v-card-title class="visual-title">
         {{ tr('title') }}<v-spacer /><v-btn
           icon="mdi-close"
@@ -83,7 +86,8 @@
             variant="outlined"
             prepend-icon="mdi-shield-check-outline"
             :disabled="!!parseError"
-            @click="checking = true"
+            :loading="validating && !editing && checkingDraft"
+            @click="checkDraft"
           >
             {{ tr('check') }}
           </v-btn>
@@ -446,6 +450,7 @@
           color="primary"
           variant="tonal"
           :disabled="!changed || !!parseError || stale"
+          :loading="validating && !editing && !checkingDraft"
           @click="apply"
         >
           {{ tr('apply') }}
@@ -494,7 +499,10 @@
               : tr('edit') + ' #' + (editIndex + 1)
         }}
       </v-card-title><v-divider />
-      <v-card-text class="visual-edit">
+      <v-card-text
+        class="visual-edit"
+        :inert="validating"
+      >
         <v-alert
           v-if="editError"
           type="error"
@@ -687,6 +695,7 @@
           color="primary"
           variant="tonal"
           :disabled="!!editError || !!miniError"
+          :loading="validating"
           @click="saveEdit"
         >
           {{ tr(adding ? 'add' : 'apply') }}
@@ -846,6 +855,7 @@ import {
   ruleInsertIndex,
   saveGroup,
 } from './operations'
+import { useRegexValidation } from './regexValidation'
 import { checkConfig, newConfigErrors, type Finding } from './checks'
 import { orderAdvice } from './ruleOrder'
 import {
@@ -902,6 +912,7 @@ const section = ref<Section>('rules'),
   highlight = ref(-1),
   drag = ref(-1)
 const editorOpen = ref(false)
+const { validate, validating, cancel } = useRegexValidation()
 const checking = ref(false),
   editing = ref(false),
   discard = ref(false),
@@ -956,6 +967,7 @@ function sourceSaved(next: string, name: string) {
 watch(
   visible,
   (open) => {
+    cancel()
     editorOpen.value = false
     sourceAction.value = null
     checking.value = false
@@ -1019,9 +1031,16 @@ watch(
 watch(pages, (n) => {
   if (page.value > n) page.value = n
 })
-const findings = computed(() =>
-  checking.value ? checkConfig(config.value, props.noDefault, props.supportAll) : [],
-)
+const findings = ref<Finding[]>([])
+const checkingDraft = ref(false)
+watch(editing, cancel, { flush: 'sync' })
+function checkDraft() {
+  checkingDraft.value = true
+  validate(config.value, undefined, (issues) => {
+    findings.value = [...checkConfig(config.value, props.noDefault, props.supportAll), ...issues]
+    checking.value = true
+  })
+}
 function message(e: unknown) {
   return e instanceof Error ? e.message : String(e)
 }
@@ -1113,10 +1132,19 @@ function apply() {
     error.value = tr('newConfigError') + tr(errors[0]!.term) + errors[0]!.detail
     return
   }
-  chains.value = chainDraft.value
-  source.value = draft.value
-  baseline.value = draft.value
-  visible.value = false
+  checkingDraft.value = false
+  validate(config.value, before, (issues) => {
+    if (stale.value) return
+    const issue = issues[0]
+    if (issue) {
+      error.value = tr(issue.term) + issue.detail
+      return
+    }
+    chains.value = chainDraft.value
+    source.value = draft.value
+    baseline.value = draft.value
+    visible.value = false
+  })
 }
 const adding = ref(false)
 const rulePosition = ref('1')
@@ -1586,8 +1614,7 @@ function validateChangedRule(value: string) {
     throw new Error(tr('subCycle') + candidate.target)
   if (isCompound(candidate.type)) validateCompound(candidate)
 }
-function saveRuleEdit(position: number) {
-  const value = editedRuleValue()
+function saveRuleEdit(position: number, value: string) {
   validateChangedRule(value)
   if (adding.value) {
     const result = insertRule(draft.value, editPath.value.slice(0, -1), value, position)
@@ -1645,11 +1672,36 @@ function saveGroupEdit(position: number) {
   if (adding.value || position !== editIndex.value + 1) focusRow(position - 1)
 }
 function saveEdit() {
-  if (miniError.value) return
+  if (miniError.value || validating.value) return
   try {
-    if (editSection.value === 'rules') saveRuleEdit(editPosition())
-    else if (editSection.value === 'dns') saveDnsEdit()
-    else if (groupDraft.value) saveGroupEdit(editPosition())
+    if (editSection.value === 'rules') {
+      const value = editedRuleValue()
+      validate(
+        { rules: [value] },
+        { rules: [originalRule.value?.raw ?? ''] },
+        issues => commitEdit(issues, () => saveRuleEdit(editPosition(), value)),
+      )
+    } else if (editSection.value === 'groups') {
+      validate(
+        { 'proxy-groups': [groupDraft.value] },
+        { 'proxy-groups': [originalGroup.value] },
+        issues => commitEdit(issues, () => saveGroupEdit(editPosition())),
+      )
+    } else commitEdit([], saveDnsEdit)
+  } catch (e) {
+    editError.value = message(e)
+  }
+}
+function commitEdit(issues: Finding[], save: () => void) {
+  if (stale.value) return
+  const issue = issues[0]
+  if (issue) {
+    if (issue.term === 'regexUnavailable') push.error({ message: tr(issue.term), duration: 5000 })
+    else editError.value = tr(issue.term) + issue.detail
+    return
+  }
+  try {
+    save()
     editing.value = false
     adding.value = false
     error.value = ''

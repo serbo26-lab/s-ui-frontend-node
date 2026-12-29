@@ -11,7 +11,7 @@
     >
       <v-card-title>{{ title }}</v-card-title>
       <v-divider />
-      <v-card-text>
+      <v-card-text :inert="validating">
         <v-alert
           v-if="failure"
           density="compact"
@@ -172,6 +172,7 @@
           :color="action.remove ? 'error' : 'primary'"
           variant="tonal"
           :disabled="stale"
+          :loading="validating"
           data-testid="clash-source-save"
           @click="submit"
         >
@@ -185,6 +186,7 @@
 import { computed, ref } from 'vue'
 import { stringify } from 'yaml'
 import { asMap, cloneValue, mapping, readConfig, scalarText, strings, type Mapping } from './model'
+import { useRegexValidation } from './regexValidation'
 import { changeSource, type SourceAction } from './ruleSources'
 import {
   behaviors,
@@ -207,6 +209,7 @@ const emit = defineEmits<{ close: []; saved: [source: string, name: string] }>()
 const tr = useVisualText()
 const provider = props.action.kind === 'rule-providers'
 const name = ref(props.action.original)
+const { validate, validating } = useRegexValidation()
 const failure = ref('')
 const saved = asMap(props.config[props.action.kind])[props.action.original]
 const original = asMap(saved)
@@ -267,7 +270,12 @@ function submit() {
     const next = editing ? providerDraft() : undefined
     if (editing && !next) return
     const source = changeSource(props.source, props.action, name.value.trim(), next)
-    emit('saved', source, props.action.remove ? '' : name.value.trim())
+    const candidate = (value: Mapping) => ({ 'rule-providers': { entry: value } })
+    validate(candidate(next ?? {}), candidate(original), (issues) => {
+      const issue = issues[0]
+      if (issue) failure.value = tr(issue.term) + issue.detail
+      else if (!props.stale) emit('saved', source, props.action.remove ? '' : name.value.trim())
+    })
   } catch (e) {
     const code = e instanceof Error ? e.message : ''
     if (code === 'inUse' || code === 'sourceName' || code === 'duplicateName')

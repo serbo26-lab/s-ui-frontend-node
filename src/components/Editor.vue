@@ -20,6 +20,7 @@
           <v-textarea
             ref="textareaRef"
             v-model="content"
+            :readonly="saving"
             hide-details
             variant="outlined"
             bg-color="background"
@@ -42,6 +43,7 @@
         <v-btn
           color="primary"
           variant="tonal"
+          :loading="saving"
           @click="saveChanges"
         >
           {{ $t('actions.save') }}
@@ -56,6 +58,7 @@ import { useTheme } from 'vuetify'
 
 export default {
   props: {
+    saving: Boolean,
     visible: { type: Boolean, required: true },
     data: { type: String, required: true },
     title: { type: String, required: true }

@@ -160,6 +160,27 @@ def settings(page, locale, labels):
     expect(dialog.get_by_text("Fixture 1", exact=True).first).to_be_visible()
 
 
+def quick_rules(page):
+    page.goto(BASE + "settings")
+    page.locator("main").get_by_role("tab").last.click()
+    panel = page.locator("main .clash-settings")
+    editor = panel.get_by_role("button", name="Editor", exact=True)
+    text = page.locator(".code-editor textarea:not([readonly])").first
+    dialog = page.get_by_role("dialog").last
+    editor.click()
+    text.fill("rules:\n  - GEOIP,Private,REJECT # first\n  - GEOIP,Private,REJECT # second\n  - MATCH,Proxy\n")
+    dialog.get_by_role("button", name="Save", exact=True).click()
+    expect(text).not_to_be_visible()
+    panel.locator(".clash-rules-toggle").click()
+    chips = panel.locator(".clash-rules-list .v-chip")
+    expect(chips).to_have_count(2)
+    chips.first.locator(".v-chip__close").click()
+    expect(chips).to_have_count(1)
+    editor.click()
+    expect(text).to_have_value("rules:\n  - GEOIP,Private,REJECT # second\n  - MATCH,Proxy\n")
+    dialog.get_by_role("button", name="Close", exact=True).click()
+
+
 def dialogs(page):
     dialog = page.locator(".v-dialog.v-overlay--active").last
     page.goto(BASE + "nodes")
@@ -252,6 +273,7 @@ def exercise(browser, theme, locale, labels):
     if locale == "en":
         dialogs(page)
         endpoints(page)
+        quick_rules(page)
     page.close()
     assert not errors, errors
     print(theme, locale, "OK")

@@ -17,7 +17,7 @@ export const blankCondition = (): Condition => ({ type: 'DOMAIN-SUFFIX', value: 
 export function conditionTypes(config: Mapping, current: string): string[] {
   return typeChoices(config, current).filter((t) => t !== 'MATCH' && t !== 'SUB-RULE')
 }
-const regexTypes = new Set(['DOMAIN-REGEX', 'PROCESS-NAME-REGEX', 'PROCESS-PATH-REGEX'])
+export const regexTypes = new Set(['DOMAIN-REGEX', 'PROCESS-NAME-REGEX', 'PROCESS-PATH-REGEX'])
 export function leafParts(c: Condition): { value: string; options: string[] } {
   if (regexTypes.has(c.type)) return { value: c.value, options: [] }
   const [value = '', ...options] = c.value.split(',').map((x) => x.trim())

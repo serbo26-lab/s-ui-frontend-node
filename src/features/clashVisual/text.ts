@@ -592,6 +592,22 @@ const terms = {
     'SUB-RULE 循环引用：',
     'SUB-RULE 循環引用：',
   ],
+  invalidRegex: [
+    'Invalid regular expression',
+    'Ошибка в регулярном выражении',
+    'عبارت منظم نامعتبر است',
+    'Biểu thức chính quy không hợp lệ',
+    '正则表达式无效',
+    '正規表示式無效',
+  ],
+  regexUnavailable: [
+    'Could not check regular expressions. Try again.',
+    'Не удалось проверить регулярные выражения. Повторите попытку.',
+    'بررسی عبارت‌های منظم انجام نشد. دوباره تلاش کنید.',
+    'Không thể kiểm tra biểu thức chính quy. Vui lòng thử lại.',
+    '无法检查正则表达式，请重试。',
+    '無法檢查正規表示式，請重試。',
+  ],
   invalidValue: [
     'Invalid condition or parameters',
     'Некорректное условие или параметры',
@@ -816,7 +832,7 @@ const terms = {
   ],
   unsafe: [
     'This element requires the original YAML editor.',
-    'Этот элемент требует исходного YAML Editor.',
+    'Откройте редактор YAML, чтобы изменить этот элемент.',
     'ویرایش YAML لازم است',
     'Cần trình sửa YAML',
     '需要 YAML 编辑器',

@@ -106,7 +106,12 @@ class RegexScanner {
 export function regexLexicallyValid(value: string): boolean {
   if (/^(?:[?*+]|\{\d)/.test(value)) return false
   const scanner = new RegexScanner()
-  for (let i = 0; i < value.length; i++) if (!scanner.accept(value, i)) return false
+  for (let i = 0; i < value.length; i++) {
+    if (!scanner.inClass && !scanner.escaped && value.startsWith('(?#', i)) {
+      i = value.indexOf(')', i + 3)
+      if (i === -1) return false
+    } else if (!scanner.accept(value, i)) return false
+  }
   return scanner.complete
 }
 // The Mihomo logic parser counts every parenthesis, including regex escapes

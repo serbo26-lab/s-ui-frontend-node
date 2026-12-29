@@ -3,6 +3,7 @@
     v-model="enableEditor"
     :data="model.subClashExt"
     :visible="enableEditor"
+    :saving="validating"
     :title="$t('editor') + ' - ' + $t('setting.clashSub')"
     @close="enableEditor = false"
     @save="saveEditor"
@@ -87,13 +88,25 @@
       >
         <v-select
           v-model="rules"
-          :items="rulesIP"
+          :items="ruleChoices"
+          return-object
           chips
           closable-chips
           multiple
           hide-details
           :label="$t('pages.rules')"
-        />
+        >
+          <template #chip="{ index, internalItem }">
+            <v-chip
+              :text="internalItem.title"
+              :model-value="true"
+              closable
+              size="small"
+              @mousedown.stop.prevent
+              @update:model-value="removeQuickRule(index)"
+            />
+          </template>
+        </v-select>
       </div>
     </v-card>
     <div class="clash-options">
@@ -241,7 +254,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { useRegexValidation } from '@/features/clashVisual/regexValidation'
 import { push } from 'notivue'
 import Editor from './Editor.vue'
 import SharedChecks from '@/features/clashVisual/SharedChecks.vue'
@@ -250,7 +264,7 @@ import yaml from 'yaml'
 import { i18n } from '@/locales'
 import { useVisualText } from '@/features/clashVisual/text'
 import { changeQuickRules, quickRules } from '@/features/clashVisual/quickRules'
-import { deleteValue, mapping, setValue, strings } from '@/features/clashVisual/model'
+import { deleteValue, mapping, setValue, strings, type Mapping } from '@/features/clashVisual/model'
 const visualText=useVisualText()
 defineProps<{ constructorDisabled?: boolean; unsaved?: boolean }>()
 const emit=defineEmits<{openConstructor:[]}>()
@@ -276,6 +290,8 @@ type MetaJson = Record<string, unknown>
 const model = defineModel<ClashSettings>('settings', { required: true })
 
 const enableEditor = ref(false)
+const { validate, validating, cancel } = useRegexValidation()
+watch(enableEditor, cancel, {flush: "sync"})
 const menu = ref(false)
 const rulesExpanded = ref(false)
 
@@ -328,9 +344,9 @@ const rulesIP = [
   { title: '🇯🇵 Japan-Block', value: 'GEOIP,JP,REJECT' },
 ]
 
-const metaJson = computed((): MetaJson => {
+const metaJson = computed((): Mapping => {
   try {
-    const parsed = yaml.parse(model.value.subClashExt)
+    const parsed = yaml.parse(model.value.subClashExt, {merge: true})
     return mapping(parsed) ? parsed : {}
   } catch {
     return {}
@@ -340,8 +356,11 @@ const metaJson = computed((): MetaJson => {
 const optionMixed = computed({
   get: (): boolean => (metaJson.value['mixed-port'] as number)>0,
   set: (v:boolean) => {
-    updateMetaJson(v ? defaultConfig['mixed-port'] : null, 'mixed-port')
-    updateMetaJson(v ? defaultConfig['allow-lan'] : null, 'allow-lan')
+    updateTemplate(source => {
+      const change = (text: string, key: 'mixed-port' | 'allow-lan') =>
+        v ? setValue(text, [key], defaultConfig[key]) : deleteValue(text, [key])
+      return change(change(source, 'mixed-port'), 'allow-lan')
+    })
   },
 })
 
@@ -439,12 +458,23 @@ function toggleBlock(key: 'tun' | 'dns', enable: boolean) {
   })
 }
 
-const rules = computed({
-  get: (): string[] => quickRules(strings(metaJson.value.rules as string[])),
-  set: (v:string[]) => {
-    updateTemplate(source => changeQuickRules(source, v))
-  },
+const visibleRules = computed(() => quickRules(strings(metaJson.value.rules as string[])))
+const ruleChoices = computed(() => rulesIP.map(({title, value}) => {
+  const index = visibleRules.value.indexOf(value)
+  return {title, value: index < 0 ? value : index}
+}))
+type RuleChip = { title: string; value: number | string }
+const rules = computed<RuleChip[]>({
+  get: () => visibleRules.value.map((rule, index) => ({
+    title: rulesIP.find(item => item.value === rule)?.title ?? rule,
+    value: index,
+  })),
+  set: selected => updateTemplate(source => changeQuickRules(source, selected.map(item => item.value))),
 })
+
+function removeQuickRule(index: number) {
+  rules.value = rules.value.filter((_, i) => i !== index)
+}
 
 const subClashNoDefGrp = computed({
   get: (): boolean => model.value.subClashNoDefGrp == "true",
@@ -467,8 +497,19 @@ function openEditor() {
 
 function saveEditor(data:string) {
   try {
-    const result = yaml.parse(data)
-    if (data.trim() && !mapping(result)) throw new Error('Expected a YAML mapping')
+    const result = data.trim() ? yaml.parse(data, {merge: true}) : {}
+    if (!mapping(result)) throw new Error('Expected a YAML mapping')
+    const before = model.value.subClashExt
+    validate(result, metaJson.value, issues => {
+      const issue = issues[0]
+      if (issue) {
+        push.error({ message: visualText(issue.term) + issue.detail, duration: 5000 })
+        return
+      }
+      if (before !== model.value.subClashExt) return
+      model.value.subClashExt = data
+      enableEditor.value = false
+    })
   } catch {
     push.error({
       message: i18n.global.t('failed') + ": " + i18n.global.t('error.invalidData'),
@@ -476,8 +517,6 @@ function saveEditor(data:string) {
     })
     return
   }
-  model.value.subClashExt = data
-  enableEditor.value = false
 }
 
 function updateMetaJson(data: string | number | boolean | null, key:string) {

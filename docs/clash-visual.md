@@ -100,6 +100,15 @@ WARP-only output can suppress default groups. Automatic groups must not probe WA
 
 ## Rule and DNS checks
 
+**Check** validates regular expressions in the template, including nested rules,
+group filters and embedded `classical` lists. The panel compiles patterns without
+running them. It cannot check entries that the client downloads later. When
+you edit a template, only new or changed expressions need to pass this check.
+
+If a YAML anchor supplies several settings, edit it in the YAML editor.
+For instance, changing a shared `enable` value can switch both DNS and TUN.
+The form leaves the original text intact when it cannot isolate your change.
+
 **Route a list of destinations.** In **Rule sets**, add `Local` with `type: inline`
 and `behavior: domain`. Enter one domain per line in `payload`. In **Rules**, add
 `RULE-SET,Local,DIRECT` before the final `MATCH`. Use `ipcidr` for networks and
