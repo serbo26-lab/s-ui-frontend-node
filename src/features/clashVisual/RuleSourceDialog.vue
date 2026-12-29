@@ -99,7 +99,7 @@
                 class="full"
               />
               <div class="full text-caption text-medium-emphasis">
-                {{ tr('clientFiles') }}
+                {{ tr(form.type === 'http' ? 'providerDownload' : 'clientFiles') }}
               </div>
             </template>
             <template v-if="form.type === 'http'">

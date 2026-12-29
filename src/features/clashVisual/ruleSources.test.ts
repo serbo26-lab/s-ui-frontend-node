@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { asMap, readConfig } from './model'
 import { providerIssue, normalizeProvider } from './providers'
 import { changeSource, type SourceAction } from './ruleSources'
-import { checkConfig } from './checks'
+import { checkConfig, newConfigErrors } from './checks'
 import { insertRule } from './operations'
 
 const table: SourceAction = { kind: 'sub-rules', original: 'LAN' }
@@ -119,5 +119,21 @@ describe('rule source editing', () => {
     expect(normalizeProvider({ ...file, ...local }, file)).toEqual(local)
     expect(normalizeProvider({ ...remote, interval: '300' }, {}).interval).toBe(300)
     expect(normalizeProvider({ ...remote, ...local }, remote)).toEqual(local)
+  })
+  it('checks the route used to download an HTTP rule set', () => {
+    const remote = { type: 'http', url: 'https://rules.example.test/list', behavior: 'domain' }
+    const rules = ['RULE-SET,Local,DIRECT', 'MATCH,REJECT']
+    const config = { rules, 'rule-providers': { Local: remote } }
+    expect(checkConfig(config, false, false)).toContainEqual(
+      expect.objectContaining({ term: 'providerDownload', path: ['rule-providers', 'Local'] }),
+    )
+    expect(remote).not.toHaveProperty('proxy')
+    const explicit = { rules, 'rule-providers': { Local: { ...remote, proxy: 'DIRECT' } } }
+    expect(checkConfig(explicit, false, false)).toEqual([])
+    const after = { rules, 'rule-providers': { Local: { ...remote, proxy: 'Office' } } }
+    const before = { ...after, 'proxy-groups': [{ name: 'Office', type: 'select', proxies: ['DIRECT'] }] }
+    expect(newConfigErrors(before, after, false, false)).toContainEqual(
+      expect.objectContaining({ term: 'removedReference', detail: 'Office' }),
+    )
   })
 })

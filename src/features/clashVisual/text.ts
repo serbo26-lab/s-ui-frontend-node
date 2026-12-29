@@ -454,6 +454,14 @@ const terms = {
     '每行一条。classical 规则无需填写目标。',
     '每行一筆。classical 規則無需填寫目標。',
   ],
+  providerDownload: [
+    'Mihomo downloads this list using the client’s rules unless you set proxy. Check that the download works before the list is loaded. Subscribers can see the URL and headers.',
+    'Если proxy не задан, Mihomo скачивает список по правилам клиента. Проверьте, что адрес доступен до загрузки списка. Получатели подписки видят URL и заголовки.',
+    'اگر proxy تعیین نشده باشد، Mihomo فهرست را طبق قوانین دستگاه کاربر دریافت می‌کند. پیش از بارگیری فهرست، دسترسی به نشانی را بررسی کنید. نشانی و سرآیندها برای مشترکان قابل مشاهده‌اند.',
+    'Nếu bỏ trống proxy, Mihomo tải danh sách theo quy tắc của ứng dụng. Kiểm tra xem có truy cập được URL trước khi tải danh sách không. Người đăng ký thấy URL và tiêu đề HTTP.',
+    '留空 proxy 时，Mihomo 按客户端规则下载列表。请确认加载列表前即可访问下载地址。订阅者可以看到网址和请求头。',
+    '留空 proxy 時，Mihomo 會依用戶端規則下載清單。請確認載入清單前即可存取下載位址。訂閱者可看到網址和請求標頭。',
+  ],
   clientFiles: [
     'Mihomo reads or downloads the file on the client device.',
     'Mihomo читает или скачивает файл на устройстве клиента.',

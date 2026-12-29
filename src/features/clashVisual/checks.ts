@@ -164,6 +164,25 @@ function checkGroups(context: RuleContext, noDefault: boolean, supportAll: boole
       add(issue.level, path, issue.term, issue.detail)
   }
 }
+function checkRuleProviders({ config, add, known }: RuleContext) {
+  const reject = asList(config.rules).some(isRejectMatch)
+  for (const [name, provider] of Object.entries(asMap(config['rule-providers']))) {
+    const path = ['rule-providers', name]
+    const field = providerIssue(provider)
+    if (field) add('warning', path, 'invalidValue', ' · ' + field)
+    const { type, proxy } = asMap(provider)
+    if (type !== 'http') continue
+    if (typeof proxy === 'string' && proxy && !known.has(proxy))
+      add('warning', path, 'dynamicReference', proxy)
+    if (!proxy && reject)
+      add('warning', path, 'providerDownload')
+  }
+}
+function isRejectMatch(value: unknown) {
+  if (typeof value !== 'string') return false
+  const { type, target } = parseRule(value)
+  return type === 'MATCH' && (target === 'REJECT' || target === 'REJECT-DROP')
+}
 export function checkConfig(config: Mapping, noDefault: boolean, supportAll: boolean): Finding[] {
   const out: Finding[] = []
   const add: AddFinding = (level, path, term, detail = '') =>
@@ -176,10 +195,7 @@ export function checkConfig(config: Mapping, noDefault: boolean, supportAll: boo
   for (const key of ['rules', 'proxy-groups'])
     if (Object.hasOwn(config, key) && !Array.isArray(config[key]))
       add('error', [key], 'missingList')
-  for (const [name, provider] of Object.entries(asMap(config['rule-providers']))) {
-    const field = providerIssue(provider)
-    if (field) add('warning', ['rule-providers', name], 'invalidValue', ' · ' + field)
-  }
+  checkRuleProviders(context)
   for (const list of ruleLists(config)) checkRuleList(list, context)
   return out
 }

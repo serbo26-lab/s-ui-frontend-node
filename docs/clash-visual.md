@@ -105,6 +105,12 @@ and `behavior: domain`. Enter one domain per line in `payload`. In **Rules**, ad
 downloaded list, choose `http`. Mihomo fetches it on the client. A `file` path
 also refers to the client. Subscribers can read the URL and headers.
 
+If the final rule is `MATCH,REJECT`, check how Mihomo will reach the list on first
+use. The list cannot supply the rule needed to download itself. Allow its host
+earlier in the rules or set the provider’s `proxy` to an available route. For
+external YAML, put `payload:` on its own line and each entry on a separate line
+starting with `  - `. Check the client log after refreshing the subscription.
+
 **Route only some traffic through a list.** Use the plus icon next to **Rule list**
 to create `Office`. Add rules to it, switch back to **Main rules** and enter
 `SUB-RULE,(NETWORK,TCP),Office`. When renaming a list or set, the editor updates
