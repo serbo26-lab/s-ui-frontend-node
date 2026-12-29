@@ -1,7 +1,7 @@
 import { categoryIndex, type GeoKind, type GeoProvider } from './geo'
 
 const base = 'https://raw.githubusercontent.com/serbo26-lab/s-ui-frontend-node/happ-geo/'
-const hour = 3600_000
+const hour = 3_600_000
 
 function readTags(value: unknown, source: GeoProvider, kind: GeoKind) {
   if (!value || typeof value !== 'object' ||

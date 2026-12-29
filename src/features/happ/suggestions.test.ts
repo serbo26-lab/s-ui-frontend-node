@@ -48,7 +48,7 @@ it.each([
 ])('ignores a mismatched or invalid catalog %j', async value => {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(value)))
   await expect(suggestions()).resolves.toEqual({ tags: [], stale: false })
-  expect(localStorage.length).toBe(0)
+  expect(localStorage).toHaveLength(0)
 })
 
 it('keeps suggestions usable when the browser blocks storage', async () => {
@@ -63,5 +63,5 @@ it('does not cache a response after a source change', async () => {
   const result = categorySuggestions('RunetFreedom', 'geosite', controller.signal)
   controller.abort()
   await result
-  expect(localStorage.length).toBe(0)
+  expect(localStorage).toHaveLength(0)
 })

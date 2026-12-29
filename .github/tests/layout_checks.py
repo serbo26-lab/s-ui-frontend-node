@@ -229,7 +229,7 @@ def panel_layout(browser, theme, base, intercept, assert_separate_cards):
     expect(sources).to_have_count(2)
     sources.first.locator(".v-field").click()
     page.get_by_role("option", name="RunetFreedom", exact=True).click()
-    expect(active.locator('[role="status"]').filter(has_text="Категорий: 2")).to_be_visible()
+    expect(active.get_by_role("status").filter(has_text="Категорий: 2")).to_be_visible()
     expect(active.locator("input[type=file][accept='.dat']")).to_have_count(0)
     screen("happ-geo", active, DIALOG_WIDTHS, cards=1)
     active.get_by_role("tab", name="JSON", exact=True).click()

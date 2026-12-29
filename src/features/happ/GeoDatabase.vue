@@ -36,10 +36,9 @@
         @update:model-value="load"
       />
     </template>
-    <div
+    <output
       v-else
       class="d-flex align-center ga-2 mt-1 text-caption text-medium-emphasis"
-      role="status"
     >
       <span v-if="loading">{{ $t('loading') }}</span>
       <span v-else-if="failed">{{ $t('happ.offline') }}</span>
@@ -56,7 +55,7 @@
         :aria-label="$t('actions.update')"
         @click="retry++"
       />
-    </div>
+    </output>
   </v-col>
 </template>
 

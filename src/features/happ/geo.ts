@@ -79,5 +79,5 @@ export async function geoTags(file: Blob, kind: GeoKind) {
     tags.add(await name(end))
     offset = end
   }
-  return Array.from(tags).sort((a, b) => a.localeCompare(b))
+  return Array.from(tags).sort((a, b) => a.localeCompare(b, 'en'))
 }

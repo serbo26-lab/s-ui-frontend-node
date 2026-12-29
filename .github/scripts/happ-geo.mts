@@ -32,7 +32,7 @@ async function generate(source: GeoProvider, kind: GeoKind) {
     for await (const chunk of blob.stream()) hash.update(chunk)
     if (hash.digest('hex') !== expected) throw new Error('Checksum mismatch for ' + url)
     const tags = await geoTags(blob, kind)
-    const names = tags.map(tag => tag.slice(kind.length + 1)).sort()
+    const names = tags.map(tag => tag.slice(kind.length + 1))
     const index = categoryIndex(source, kind, names)
     console.log(source, kind, names.length)
     return index
