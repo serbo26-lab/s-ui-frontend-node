@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkConfig } from './checks'
+import { checkConfig, newConfigErrors } from './checks'
 import { conditionTypes } from './logical'
 import { formatRule, parseRule, ruleTypes } from './model'
 import { typeChoices } from './ruleChoices'
@@ -120,6 +120,18 @@ describe('Mihomo routing', () => {
       const template = { 'proxy-groups': groups, rules: [line, 'MATCH,DIRECT'] }
       expect(checkConfig(template, true, false).filter((i) => i.path[0] === 'rules')).toEqual([])
     }
+  })
+  it.each([
+    'AND,((NETWORK,TCP),(TYPO,foo)),REJECT',
+    'SUB-RULE,(TYPO,x),LAN',
+    'NOT,((OR,((TYPO,x),(DOMAIN,example.test)))),REJECT',
+  ])('reports an unknown condition in %s without rewriting it', (line) => {
+    const config = { rules: [line, 'MATCH,DIRECT'], 'sub-rules': { LAN: ['MATCH,DIRECT'] } }
+    expect(newConfigErrors({}, config, false, false)).toContainEqual(
+      expect.objectContaining({ term: 'invalidCondition', path: ['rules', 0], detail: ': TYPO' }),
+    )
+    expect(newConfigErrors(config, { ...config, mode: 'rule' }, false, false)).toEqual([])
+    expect(config.rules[0]).toBe(line)
   })
   it('distinguishes generated default selections from explicit members', () => {
     const group = { name: 'Test', type: 'select', proxies: ['Direct', 'DIRECT'] }

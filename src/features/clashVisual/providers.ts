@@ -17,6 +17,14 @@ export const behaviors = ['domain', 'ipcidr', 'classical']
 export const formats = ['yaml', 'text', 'mrs']
 export const httpExtras = ['interval', 'size-limit', 'proxy']
 
+// Mihomo keeps a single DNS policy key intact. Lists in DNS and sniffer
+// use comma-separated names up to the next colon.
+export function ruleSetNames(entry: string, policyKey = false): string[] {
+  if (!/^rule-set:/i.test(entry)) return []
+  if (policyKey && !entry.includes(',')) return [entry.slice(9)]
+  return entry.split(':', 2)[1]!.split(',')
+}
+
 export function payloadExample(behavior: string) {
   if (behavior === 'ipcidr') return '192.0.2.0/24\n2001:db8::/32'
   if (behavior === 'classical') return 'DOMAIN-SUFFIX,example.test\nDST-PORT,443'

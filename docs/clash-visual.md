@@ -107,6 +107,10 @@ and `behavior: domain`. Enter one domain per line in `payload`. In **Rules**, ad
 downloaded list, choose `http`. Mihomo fetches it on the client. A `file` path
 also refers to the client. Subscribers can read the URL and headers.
 
+When you switch from `inline` to `http` or `file`, the entries in `payload` stay
+visible. Mihomo uses them until the file loads. Clear the field if you want
+the set to remain empty while the file is unavailable.
+
 If the final rule is `MATCH,REJECT`, check how Mihomo will reach the list on first
 use. The list cannot supply the rule needed to download itself. Allow its host
 earlier in the rules or set the provider’s `proxy` to an available route. For
@@ -116,8 +120,13 @@ starting with `  - `. Check the client log after refreshing the subscription.
 **Route only some traffic through a list.** Use the plus icon next to **Rule list**
 to create `Office`. Add rules to it, switch back to **Main rules** and enter
 `SUB-RULE,(NETWORK,TCP),Office`. When renaming a list or set, the editor updates
-references in the routing rules. If DNS, TUN or a listener also uses that name,
+references in the routing rules. If DNS, TUN, `sniffer` or a listener also uses that name,
 update those references together in the YAML editor.
+
+**Check** reports unknown conditions inside `AND`, `OR`, `NOT` and `SUB-RULE`.
+It also checks which lists `sniffer` can use. Choose `domain` for `force-domain`
+and `skip-domain`, or `ipcidr` for `skip-src-address` and `skip-dst-address`.
+With `classical`, each field uses only the entries that match its type.
 
 The compact rules selector inserts new conditions before the first `MATCH`.
 It preserves an existing final destination and leaves a list without `MATCH`

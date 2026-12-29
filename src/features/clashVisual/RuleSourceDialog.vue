@@ -123,11 +123,11 @@
               />
             </template>
             <v-textarea
-              v-if="form.type === 'inline' || original.payload !== undefined || showPayload"
+              v-if="form.type === 'inline' || showPayload"
               v-model="payload"
               label="payload"
               :placeholder="payloadExample(String(form.behavior))"
-              :hint="tr('payloadHint')"
+              :hint="payloadHint"
               persistent-hint
               class="full"
               rows="4"
@@ -135,6 +135,7 @@
               max-rows="12"
               density="compact"
               data-testid="clash-payload"
+              @update:model-value="showPayload = true"
             />
             <div
               v-else
@@ -215,7 +216,11 @@ const form = ref<Mapping>(
 const initialPayload = strings(original.payload).join('\n')
 const initialHeaders = original.header ? stringify(original.header) : ''
 const payload = ref(initialPayload)
-const showPayload = ref(false)
+const showPayload = ref(original.payload !== undefined)
+const payloadHint = computed(() => {
+  const hint = tr('payloadHint')
+  return form.value.type === 'inline' ? hint : tr('fallbackPayload') + ' ' + hint
+})
 const headers = ref(initialHeaders)
 const formatChoices = computed(() =>
   form.value.behavior === 'classical' ? ['yaml', 'text'] : formats,

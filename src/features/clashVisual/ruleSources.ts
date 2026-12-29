@@ -21,6 +21,7 @@ import {
 } from './model'
 import { updateNode } from './operations'
 import { leafParts } from './logical'
+import { ruleSetNames } from './providers'
 
 export type SourceKind = 'rule-providers' | 'sub-rules'
 export interface SourceAction {
@@ -75,10 +76,9 @@ function outsideRules(value: Value, key: string, action: SourceAction): boolean 
   if (typeof value !== 'string') return false
   if (action.kind === 'sub-rules')
     return ['rule', 'target-sub-rule'].includes(key) && value === action.original
-  return (
-    (key.endsWith('address-set') && value === action.original) ||
-    (/rule-set[:,]/i.test(value) && value.includes(action.original))
-  )
+  if (key.endsWith('address-set')) return value === action.original
+  if (/^\s*rule-set\s*,/i.test(value)) return value.split(',', 2)[1]?.trim() === action.original
+  return ruleSetNames(value, key === '').includes(action.original)
 }
 
 function updateReferences(doc: Document, config: Mapping, action: SourceAction, name: string) {

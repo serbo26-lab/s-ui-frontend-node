@@ -7,7 +7,9 @@ import {
   parseCondition,
   parseChildren,
   logicalTypes,
+  ruleTypes,
   ruleLists,
+  strings,
   type Mapping,
   type Path,
   type Condition,
@@ -15,7 +17,7 @@ import {
 } from './model'
 import { dnsIssues } from './dnsModel'
 import { groupIssues } from './groupModel'
-import { providerIssue } from './providers'
+import { providerIssue, ruleSetNames } from './providers'
 import { safeSubTarget, canonicalOptions } from './ruleChoices'
 import { leafParts, impossibleConditions } from './logical'
 import { validLeaf, coreBalanced } from './ruleValidation'
@@ -59,7 +61,7 @@ function inspectConditions(type: string, children: Condition[], path: Path, c: R
     c.add('error', path, 'invalidCondition', ': ' + type)
   for (const child of children) {
     if (logicalTypes.includes(child.type)) inspectConditions(child.type, child.children, path, c)
-    else if (['MATCH', 'SUB-RULE'].includes(child.type))
+    else if (!ruleTypes.includes(child.type) || ['MATCH', 'SUB-RULE'].includes(child.type))
       c.add('error', path, 'invalidCondition', ': ' + child.type)
     else {
       const value = leafParts(child)
@@ -162,6 +164,27 @@ function checkGroups(context: RuleContext, noDefault: boolean, supportAll: boole
       add(issue.level, path, issue.term, issue.detail)
   }
 }
+const snifferFields = {
+  'force-domain': 'domain',
+  'skip-domain': 'domain',
+  'skip-src-address': 'ipcidr',
+  'skip-dst-address': 'ipcidr',
+}
+function checkSniffer({ config, add }: RuleContext) {
+  const sniffer = asMap(config.sniffer)
+  const providers = asMap(config['rule-providers'])
+  for (const [field, expected] of Object.entries(snifferFields)) {
+    const references = strings(sniffer[field]).flatMap((entry) => ruleSetNames(entry))
+    for (const name of new Set(references)) {
+      const { behavior } = asMap(providers[name])
+      if (behavior === expected || behavior === 'classical') continue
+      const path = ['rule-providers', name, 'behavior']
+      const detail = name + ' · sniffer.' + field
+      if (!Object.hasOwn(providers, name)) add('error', path, 'missingProvider', detail)
+      else add('error', path, 'providerBehavior', ' · ' + detail + ' (' + expected + ' / classical)')
+    }
+  }
+}
 function checkRuleProviders({ config, add, known }: RuleContext) {
   const reject = asList(config.rules).some(isRejectMatch)
   for (const [name, provider] of Object.entries(asMap(config['rule-providers']))) {
@@ -194,6 +217,7 @@ export function checkConfig(config: Mapping, noDefault: boolean, supportAll: boo
     if (Object.hasOwn(config, key) && !Array.isArray(config[key]))
       add('error', [key], 'missingList')
   checkRuleProviders(context)
+  checkSniffer(context)
   for (const list of ruleLists(config)) checkRuleList(list, context)
   return out
 }

@@ -120,6 +120,49 @@ describe('rule source editing', () => {
     expect(normalizeProvider({ ...remote, interval: '300' }, {}).interval).toBe(300)
     expect(normalizeProvider({ ...remote, ...local }, remote)).toEqual(local)
   })
+  it.each(['force-domain', 'skip-domain', 'skip-src-address', 'skip-dst-address'])(
+    'checks provider behavior in sniffer.%s before applying changes',
+    (field) => {
+      const addresses = { ...local, behavior: 'ipcidr', payload: ['192.0.2.0/24'] }
+      const [good, wrong] = field.endsWith('domain') ? [local, addresses] : [addresses, local]
+      const config = (provider: typeof local) => ({
+        sniffer: { [field]: ['RULE-SET:Other,Local'] },
+        'rule-providers': { Local: provider, Other: good },
+      })
+      const before = config(good)
+      const after = config(wrong)
+      expect(checkConfig(before, false, false)).toEqual([])
+      expect(newConfigErrors(before, after, false, false)).toContainEqual(
+        expect.objectContaining({
+          path: ['rule-providers', 'Local', 'behavior'],
+          detail: expect.stringContaining('sniffer.' + field),
+        }),
+      )
+      expect(newConfigErrors(after, { ...after, mode: 'rule' }, false, false)).toEqual([])
+      const classic = { ...local, behavior: 'classical', payload: ['DOMAIN,example.test'] }
+      expect(checkConfig(config(classic), false, false)).toEqual([])
+    },
+  )
+  it('distinguishes complete provider names in DNS keys, filters and sniffer lists', () => {
+    const source = `rule-providers:
+  Local: {type: inline, behavior: domain, payload: [example.test]}
+  Local2: {type: inline, behavior: domain, payload: [other.test]}
+dns:
+  nameserver-policy: {"rule-set:Other,Local2": [system]}
+  fake-ip-filter: ["RULE-SET , Local2,real-ip"]
+sniffer:
+  skip-domain: ["rule-set:Local2"]
+rules: ["MATCH,DIRECT"]
+`
+    const renamed = changeSource(source, set, 'New', local)
+    expect(Object.keys(asMap(readConfig(renamed)['rule-providers']))).toEqual(['New', 'Local2'])
+    expect(() => changeSource(source, { ...set, remove: true }, '')).not.toThrow()
+    for (const ref of ['rule-set:Other,Local2', 'RULE-SET , Local2,real-ip', 'rule-set:Local2']) {
+      const used = source.replace(ref, ref.replace('Local2', 'Local'))
+      expect(() => changeSource(used, set, 'New', local)).toThrow('inUse')
+      expect(() => changeSource(used, { ...set, remove: true }, '')).toThrow('inUse')
+    }
+  })
   it('checks the route used to download an HTTP rule set', () => {
     const remote = { type: 'http', url: 'https://rules.example.test/list', behavior: 'domain' }
     const rules = ['RULE-SET,Local,DIRECT', 'MATCH,REJECT']

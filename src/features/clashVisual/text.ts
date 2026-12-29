@@ -446,6 +446,22 @@ const terms = {
     '填入规则后，在主列表中将此列表选为 SUB-RULE 的目标。',
     '填入規則後，在主清單中將此清單選為 SUB-RULE 的目標。',
   ],
+  fallbackPayload: [
+    'Mihomo uses these entries until the file loads.',
+    'Пока файл не загрузился, Mihomo использует эти записи.',
+    'تا زمان بارگذاری فایل، Mihomo از این موارد استفاده می‌کند.',
+    'Mihomo sử dụng các mục này cho đến khi tải được tệp.',
+    '文件加载前，Mihomo 会使用这些条目。',
+    '檔案載入前，Mihomo 會使用這些項目。',
+  ],
+  providerBehavior: [
+    'Check the rule set type required by this field',
+    'Проверьте тип набора правил для этого поля',
+    'نوع مجموعه قوانین مورد نیاز این فیلد را بررسی کنید',
+    'Kiểm tra loại bộ quy tắc mà trường này yêu cầu',
+    '请检查此字段所需的规则集类型',
+    '請檢查此欄位所需的規則集類型',
+  ],
   payloadHint: [
     'One entry per line. For classical, omit the destination.',
     'По одной записи на строку. Для classical укажите правила без назначения.',
