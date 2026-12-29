@@ -159,6 +159,10 @@ export function validLeaf(
     return v.split('/').every((part) => inboundTypes.includes(part.trim().toUpperCase()))
   if (['IN-NAME', 'IN-USER', 'REMATCH-NAME'].includes(type))
     return !v.includes(',') && v.split('/').every((part) => !!part.trim())
+  return validPattern(type, v)
+}
+
+function validPattern(type: string, v: string): boolean {
   // Do not validate Mihomo's regexp dialect using JavaScript RegExp.
   // Regex may contain commas, ordinary payloads cannot.
   if (type.endsWith('-REGEX')) return regexLexicallyValid(v)

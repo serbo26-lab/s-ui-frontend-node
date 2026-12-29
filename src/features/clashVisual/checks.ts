@@ -72,13 +72,22 @@ function ruleConditions(rule: Rule): Condition[] {
   const value = parseCondition(rule.value)
   return value ? [value] : []
 }
-function inspectRule(rule: Rule, path: Path, c: RuleContext) {
-  if (rule.type !== 'SUB-RULE') {
-    if (rule.target === 'PASS-RULE')
-      c.add('warning', path, rule.type === 'MATCH' ? 'passMatch' : 'passFiltered')
-    if (rule.type !== 'MATCH' && ['src', 'no-resolve'].includes(rule.target.toLowerCase()))
-      c.add('warning', path, 'ambiguousTarget', rule.target)
+function inspectTarget(rule: Rule, path: Path, c: RuleContext) {
+  if (rule.type === 'SUB-RULE') {
+    if (!Object.hasOwn(asMap(c.config['sub-rules']), rule.target))
+      c.add('error', path, 'missingSub', rule.target)
+    else if (!safeSubTarget(c.config, path, rule.target))
+      c.add('error', path, 'subCycle', rule.target)
+    return
   }
+  if (rule.target === 'PASS-RULE')
+    c.add('warning', path, rule.type === 'MATCH' ? 'passMatch' : 'passFiltered')
+  if (rule.type !== 'MATCH' && ['src', 'no-resolve'].includes(rule.target.toLowerCase()))
+    c.add('warning', path, 'ambiguousTarget', rule.target)
+  if (!c.known.has(rule.target)) c.add('warning', path, 'dynamicReference', rule.target)
+}
+
+function inspectRule(rule: Rule, path: Path, c: RuleContext) {
   if (logicalTypes.includes(rule.type) || rule.type === 'SUB-RULE') {
     const children = ruleConditions(rule)
     inspectConditions(rule.type, children, path, c)
@@ -86,12 +95,7 @@ function inspectRule(rule: Rule, path: Path, c: RuleContext) {
   } else if (rule.type !== 'MATCH') inspectLeaf(rule.type, rule.value, rule.options, false, path, c)
   else if (rule.options.length)
     c.add('warning', path, 'redundantParams', ': ' + rule.options.join(', '))
-  if (rule.type === 'SUB-RULE') {
-    if (!Object.hasOwn(asMap(c.config['sub-rules']), rule.target))
-      c.add('error', path, 'missingSub', rule.target)
-    else if (!safeSubTarget(c.config, path, rule.target))
-      c.add('error', path, 'subCycle', rule.target)
-  } else if (!c.known.has(rule.target)) c.add('warning', path, 'dynamicReference', rule.target)
+  inspectTarget(rule, path, c)
 }
 function checkedRule(raw: unknown, path: Path, c: RuleContext): Rule | undefined {
   if (typeof raw !== 'string') {
@@ -144,14 +148,8 @@ function checkConfigDns(config: Mapping, add: AddFinding) {
         add(issue.level, ['dns'], issue.term, issue.detail)
   }
 }
-export function checkConfig(config: Mapping, noDefault: boolean, supportAll: boolean): Finding[] {
-  const out: Finding[] = []
-  const add: AddFinding = (level, path, term, detail = '') =>
-    out.push({ level, path, term, detail })
-  if (config.mode === 'global' || config.mode === 'direct')
-    add('warning', ['rules'], 'inactiveRules', config.mode)
-  checkConfigDns(config, add)
-  const context: RuleContext = { config, known: new Set(names(config, noDefault)), add }
+function checkGroups(context: RuleContext, noDefault: boolean, supportAll: boolean) {
+  const { config, add } = context
   for (const [index, value] of asList(config['proxy-groups']).entries()) {
     const path: Path = ['proxy-groups', index]
     if (!mapping(value)) {
@@ -165,6 +163,16 @@ export function checkConfig(config: Mapping, noDefault: boolean, supportAll: boo
     for (const issue of groupIssues(config, index, value, noDefault, supportAll))
       add(issue.level, path, issue.term, issue.detail)
   }
+}
+export function checkConfig(config: Mapping, noDefault: boolean, supportAll: boolean): Finding[] {
+  const out: Finding[] = []
+  const add: AddFinding = (level, path, term, detail = '') =>
+    out.push({ level, path, term, detail })
+  if (config.mode === 'global' || config.mode === 'direct')
+    add('warning', ['rules'], 'inactiveRules', config.mode)
+  checkConfigDns(config, add)
+  const context: RuleContext = { config, known: new Set(names(config, noDefault)), add }
+  checkGroups(context, noDefault, supportAll)
   for (const key of ['rules', 'proxy-groups'])
     if (Object.hasOwn(config, key) && !Array.isArray(config[key]))
       add('error', [key], 'missingList')

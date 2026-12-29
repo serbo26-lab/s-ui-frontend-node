@@ -62,7 +62,7 @@ export function headerMap(value: Value | undefined): boolean {
 function badHttp(provider: Mapping) {
   try {
     const raw = scalarText(provider.url)
-    if (!/^https?:[/][/][^/\s]/i.test(raw) || /[\r\n]/.test(raw)) return 'url'
+    if (!/^https?:\/\/[^/\s]/i.test(raw) || /[\r\n]/.test(raw)) return 'url'
     const url = new URL(raw)
     if (url.protocol !== 'https:' && url.protocol !== 'http:') return 'url'
   } catch {
@@ -97,18 +97,21 @@ export function providerIssue(value: Value): string {
   return type === 'http' ? badHttp(p) : ''
 }
 
-export function normalizeProvider(p: Mapping, original: Mapping) {
-  const out = { ...p }
-  if (p.type === 'inline') {
+function removeInactiveFields(out: Mapping, original: Mapping) {
+  if (out.type === 'inline') {
     for (const key of ['path', 'format', 'path-in-bundle']) {
       if (original.type !== 'inline' || !(key in original)) delete out[key]
     }
   }
-  if (p.type !== 'http') {
+  if (out.type !== 'http') {
     for (const key of ['url', ...httpExtras, 'header']) {
       if (original.type === 'http' || !(key in original)) delete out[key]
     }
   }
+}
+export function normalizeProvider(p: Mapping, original: Mapping) {
+  const out = { ...p }
+  removeInactiveFields(out, original)
   for (const key of ['path', 'format', 'path-in-bundle', ...httpExtras]) {
     if (out[key] === '' && original[key] !== '') delete out[key]
   }

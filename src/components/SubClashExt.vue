@@ -468,7 +468,7 @@ function openEditor() {
 function saveEditor(data:string) {
   try {
     const result = yaml.parse(data)
-    if (data.trim() && !mapping(result)) throw new Error()
+    if (data.trim() && !mapping(result)) throw new Error('Expected a YAML mapping')
   } catch {
     push.error({
       message: i18n.global.t('failed') + ": " + i18n.global.t('error.invalidData'),
