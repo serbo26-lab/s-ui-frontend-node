@@ -85,7 +85,7 @@ describe('Mihomo routing', () => {
     expect(validLeaf('DSCP', '0/46/63', [])).toBe(true)
     expect(validLeaf('UID', '1000-1100/4000', [])).toBe(true)
   })
-  it('identifies client dependencies and ambiguous targets without rewriting rules', () => {
+  it('identifies client dependencies and unavailable targets without rewriting rules', () => {
     const lines = [
       'UID,1000,REJECT',
       'PROCESS-NAME,example.exe,DIRECT',
@@ -95,12 +95,31 @@ describe('Mihomo routing', () => {
     ]
     const template = { 'find-process-mode': 'off', rules: [...lines] }
     const issues = checkConfig(template, false, false)
-    const expected = ['uidPlatform', 'localProcess', 'passFiltered', 'ambiguousTarget', 'passMatch']
+    const expected = ['uidPlatform', 'localProcess', 'passFiltered', 'dynamicReference', 'passMatch']
     for (const [i, term] of expected.entries())
       expect(issues).toContainEqual(
         expect.objectContaining({ level: 'warning', term, path: ['rules', i] }),
       )
     expect(template.rules).toEqual(lines)
+  })
+  it('keeps option names as targets when they refer to groups', () => {
+    const groups = ['src', 'no-resolve'].map((name) => ({
+      name,
+      type: 'select',
+      proxies: ['REJECT'],
+    }))
+    for (const [line, target, options] of [
+      ['AND,((NETWORK,TCP),(IN-TYPE,HTTP)),no-resolve', 'no-resolve', []],
+      ['DOMAIN-REGEX,^test[0-9]{1,2}$,src', 'src', []],
+      ['IP-CIDR,192.0.2.0/24,src,no-resolve', 'src', ['no-resolve']],
+    ] as const) {
+      const rule = parseRule(line)
+      expect(rule.target).toBe(target)
+      expect(rule.options).toEqual(options)
+      expect(formatRule(rule)).toBe(line)
+      const template = { 'proxy-groups': groups, rules: [line, 'MATCH,DIRECT'] }
+      expect(checkConfig(template, true, false).filter((i) => i.path[0] === 'rules')).toEqual([])
+    }
   })
   it('distinguishes generated default selections from explicit members', () => {
     const group = { name: 'Test', type: 'select', proxies: ['Direct', 'DIRECT'] }

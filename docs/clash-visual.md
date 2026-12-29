@@ -92,6 +92,8 @@ rules:
 | Default groups | Unless disabled, the backend normally adds `Proxy` and `Auto`. A custom `Auto` suppresses the generated duplicate. Groups of the same name can merge members. Avoid naming collisions |
 | `all` and `filter` | Enable **Support 'all'** for case-insensitive expansion of that member. Backend `filter` uses regular expressions against generated proxy names. Check the final membership even if YAML parses |
 
+When the panel numbers connections, `default-selected` follows the first numbered connection if it belongs to the group. Groups that use proxy providers keep their original selection. To start with a different one, enter its exact name, such as `Poland #2`. A choice saved in the app can override this default.
+
 WARP-only output can suppress default groups. Automatic groups must not probe WARP devices through nested selectors. Check for an empty selection or `REJECT` after filtering. See [chain behavior](warp.md).
 
 <a id="topic-4"></a>

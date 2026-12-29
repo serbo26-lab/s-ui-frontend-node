@@ -518,14 +518,6 @@ const terms = {
     '请输入不带 AS 的编号。客户端需要 ASN 数据库。',
     '請輸入不含 AS 的編號。用戶端需要 ASN 資料庫。',
   ],
-  ambiguousTarget: [
-    'The panel may interpret this name as an option and omit the rule · ',
-    'Панель может принять имя за параметр и пропустить правило · ',
-    'ممکن است پنل این نام را گزینه تلقی کرده و قانون را حذف کند · ',
-    'Bảng điều khiển có thể coi tên này là tùy chọn và bỏ qua quy tắc · ',
-    '面板可能将此名称视为选项并跳过该规则 · ',
-    '面板可能將此名稱視為選項並略過規則 · ',
-  ],
   passFiltered: [
     'The panel can omit PASS-RULE from a subscription. Check the generated YAML.',
     'Панель может исключить PASS-RULE при выдаче. Проверьте итоговый YAML.',

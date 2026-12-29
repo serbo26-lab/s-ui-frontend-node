@@ -82,8 +82,6 @@ function inspectTarget(rule: Rule, path: Path, c: RuleContext) {
   }
   if (rule.target === 'PASS-RULE')
     c.add('warning', path, rule.type === 'MATCH' ? 'passMatch' : 'passFiltered')
-  if (rule.type !== 'MATCH' && ['src', 'no-resolve'].includes(rule.target.toLowerCase()))
-    c.add('warning', path, 'ambiguousTarget', rule.target)
   if (!c.known.has(rule.target)) c.add('warning', path, 'dynamicReference', rule.target)
 }
 
