@@ -18,7 +18,7 @@ it('starts unpublished without seeded routes or remote databases', () => {
 
 it('round trips a profile through both import links and the saved setting', () => {
   const input = {
-    Name: 'Тест 📶', GlobalProxy: true, DirectSites: ['geosite:sample','domain:example.test'],
+    Name: 'Тест 📶', GlobalProxy: true, DirectSites: ['geosite:sample','domain:example.test','full:cdn.example.test'],
     ProxyIp: ['2001:db8::/32'], BlockIp: ['geoip:sample'], FakeDNS: false, LastUpdated: 123,
     RemoteDNSType: 'DoH', RemoteDNSDomain: 'https://dns.example.test/query', RemoteDNSIP: '192.0.2.1',
     DomesticDNSType: 'DoU', DomesticDNSIP: '192.0.2.2', DnsHosts: { 'dns.example.test': '192.0.2.1' },
@@ -29,6 +29,7 @@ it('round trips a profile through both import links and the saved setting', () =
   for (const value of [json, 'happ://routing/onadd/' + raw, 'happ://routing/add/' + encoded]) {
     const profile = readProfile(value)
     expect(problem(profile)).toBe('')
+    expect(profile.DirectSites).toEqual(input.DirectSites)
     expect(profile.GlobalProxy).toBe('true')
     expect(profile.LastUpdated).toBe('123')
     expect(stored(serialize(profile, true))?.profile).toEqual(profile)
@@ -40,6 +41,7 @@ it('rejects unsupported fields, malformed profiles and rules in the wrong lists'
     expect(() => readProfile(source)).toThrow()
   }
   for (const patch of [
+    { DirectSites: ['full:'] }, { ProxySites: ['full:example.test/path'] }, { DirectIp: ['full:example.test'] },
     { DirectSites: ['geoip:sample'] }, { BlockIp: ['geosite:sample'] }, { ProxyIp: ['192.0.2.1/34'] },
     { RemoteDNSType: 'DoH', RemoteDNSIP: '192.0.2.1' }, { Geoipurl: 'file:///local' },
     { DnsHosts: { 'example.test': 'abc' } }, { RouteOrder: 'direct-direct-block' },
