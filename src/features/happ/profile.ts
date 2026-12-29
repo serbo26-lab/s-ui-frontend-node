@@ -70,7 +70,7 @@ function ip(value: string) {
 export function validEntry(value: string, sites: boolean) {
   if (!value || /\s/.test(value)) return false
   if (!sites) return /^geoip:[^/:]+$/.test(value) || ip(value) || !!ipPrefix(value)
-  return /^(geosite|domain):[^/:]+$/.test(value) || validDownload(value) ||
+  return /^(geosite|domain|full):[^/:]+$/.test(value) || validDownload(value) ||
     (!/[/:]/.test(value) && value.includes('.') && !ip(value))
 }
 

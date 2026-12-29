@@ -86,6 +86,8 @@ Use `happ://add/{url}` for Happ or `clashmi://install-config?url={encoded}` for 
 
 ### Happ routing
 
+Use `full:cdn.example.test` for one exact host and `domain:example.test` for the domain and its subdomains. Both entries belong in the domain list.
+
 Open **Settings → Happ subscription → Builder**. Name the profile, choose how to handle unmatched traffic and set the rule priority. Enter domains and IPs one at a time or paste multiple lines. To reuse a profile, select **Import JSON** or paste a `happ://routing/add/…` or `happ://routing/onadd/…` link into the editor.
 
 On **GeoSite / GeoIP**, choose a source for each file. **App default** leaves the URL out of the profile and uses Loyalsoldier for suggestions. Choose **RunetFreedom** for categories such as `geosite:ru-blocked`. Changing a source preserves your rules.
