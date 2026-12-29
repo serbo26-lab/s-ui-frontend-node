@@ -252,8 +252,6 @@ export default {
     jsonSubOptions: "Tùy chọn Khác",
     excludePkg: "Loại trừ Gói",
     clashSub: "Clash đăng ký",
-    mixedPort: "Cổng khóa",
-    tun: "Tun đăng ký",
     clashNoDefGrp: "Tắt nhóm mặc định",
     clashSprtAll: "Hỗ trợ 'all'",
     clashUdp: "Bật UDP theo mặc định",

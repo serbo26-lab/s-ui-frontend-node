@@ -15,7 +15,8 @@ SETTINGS = dict(webPort="8080", subPort="8081", webPath="/app/", subPath="/feed/
                 subUpdates="12", sessionMaxAge="0", trafficAge="30", statsBucketSeconds="60",
                 timeLocation="UTC", webDomain="admin.test", subDomain="sub.test",
                 webKeyFile="/old/key.pem", webCertFile="/old/chain.pem", subKeyFile="", subCertFile="",
-                warpChains="[]", subClashExt="", subJsonExt="", subCustomHeaders="")
+                warpChains="[]", subClashExt="", subJsonExt="", subCustomHeaders="",
+                subClashNoDefGrp="true", subClashSharedChecks='{"enabled":true,"interval":60,"timeout":5000}')
 CLIENT = dict(id=1, name="Synthetic", enable=True, editRevision="1", inbounds=[], links=[],
               config={}, group="", nodes=[], warp_profiles=[1], volume=0, up=0, down=0, expiry=0)
 ZONE = dict(id="fixture", name="zone.test")
@@ -37,6 +38,7 @@ def intercept(route, layout=False, chain_mode=None):
         now = int(time.time())
         data = {
             "settings": SETTINGS,
+            "clash/checks": dict(status="shared", before=12, after=4),
             "node-resources": dict(dnsprofiles=[PROFILE], zones=[], domains=[], certificates=[]),
             "panel-certificates": [dict(Domain=ZONE["name"], Cert="/fixture/fullchain.pem",
                                         Key="/fixture/key.pem", Auto=True, Attempt=0,
@@ -66,6 +68,39 @@ def intercept(route, layout=False, chain_mode=None):
     route.fulfill(path=asset)
 
 
+def shared_checks(page):
+    configure = page.get_by_test_id("clash-check-settings")
+    dialog = page.get_by_test_id("clash-check-dialog")
+    apply = dialog.get_by_role("button", name="Apply", exact=True)
+    save = page.get_by_role("button", name="Save", exact=True)
+    configure.click()
+    dialog.get_by_role("combobox").click()
+    page.get_by_role("option", name="Synthetic", exact=True).click()
+    result = dialog.get_by_text("12 → 4", exact=True)
+    expect(result).to_be_visible()
+    timeout = dialog.get_by_label("Timeout (ms)", exact=True)
+    timeout.fill("60000")
+    expect(apply).to_be_disabled()
+    expect(result).not_to_be_visible()
+    timeout.fill("4000")
+    expect(apply).to_be_enabled()
+    dialog.get_by_role("button", name="Cancel", exact=True).click()
+    expect(dialog).not_to_be_visible()
+    expect(save).to_be_disabled()
+    configure.click()
+    expect(timeout).to_have_value("5000")
+    timeout.fill("4000")
+    apply.click()
+    expect(save).to_be_enabled()
+    configure.click()
+    expect(timeout).to_have_value("4000")
+    expect(dialog.get_by_role("combobox")).not_to_be_visible()
+    timeout.fill("5000")
+    apply.click()
+    expect(dialog).not_to_be_visible()
+    expect(save).to_be_disabled()
+
+
 def settings(page, locale, labels):
     page.goto(BASE + "settings")
     tabs = page.locator("main").get_by_role("tab")
@@ -77,8 +112,23 @@ def settings(page, locale, labels):
     expect(page.get_by_text(labels["empty"], exact=True)).to_be_visible()
     page.get_by_text(labels["paths"], exact=True).click()
     expect(page.locator("main .v-expansion-panel-text input").first).to_have_value("/fixture/key.pem")
+    tabs.last.click()
+    main = page.locator("main")
+    main.get_by_test_id("clash-options").click()
+    options = page.get_by_test_id("clash-options-list")
+    for label in ("mixed-port", "external-controller", "log-level", "DNS", "TUN", "rules"):
+        expect(options.get_by_text(label, exact=True)).to_be_visible()
+    tun = options.get_by_text("TUN", exact=True)
+    tun.click()
+    expect(main.get_by_text("TUN", exact=True)).to_be_visible()
+    tun.click()
+    expect(main.get_by_text("TUN", exact=True)).not_to_be_visible()
+    page.keyboard.press("Escape")
+    expect(options).not_to_be_visible()
     if locale != "en":
         return
+    shared_checks(page)
+    tabs.first.click()
     apply = page.get_by_role("button", name="Apply", exact=True)
     replace = page.get_by_role("button", name=labels["change"], exact=True)
     expect(replace).to_be_enabled()

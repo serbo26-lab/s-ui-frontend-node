@@ -13,264 +13,201 @@
       summary
     />
   </Editor>
-  <v-card>
-    <v-row>
-      <v-col
+  <v-card class="clash-settings">
+    <div
+      v-if="optionMixed || optionExt || optionLog || optionTun || optionDns"
+      class="clash-options"
+    >
+      <v-text-field
         v-if="optionMixed"
-        cols="12"
-        sm="6"
-        md="3"
-        lg="2"
-      >
-        <v-text-field
-          v-model.number="mixedPort"
-          type="number"
-          min="1"
-          max="65535"
-          :label="$t('setting.mixedPort')"
-          hide-details
-        />
-      </v-col>
-      <v-col
-        v-if="optionMixed"
-        cols="12"
-        sm="6"
-        md="3"
-        lg="2"
-      >
-        <v-switch
-          v-model="allowLan"
-          color="primary"
-          :label="$t('types.ts.allowLanAccess')"
-          hide-details
-        />
-      </v-col>
-    </v-row>
-    <v-row>
-      <v-col
+        v-model.number="mixedPort"
+        type="number"
+        min="1"
+        max="65535"
+        label="mixed-port"
+        hide-details
+      />
+      <v-text-field
         v-if="optionExt"
-        cols="12"
-        sm="6"
-        md="3"
-        lg="2"
-      >
-        <v-text-field
-          v-model="externalController"
-          :label="$t('basic.exp.extController')"
-          hide-details
-        />
-      </v-col>
-      <v-col
+        v-model="externalController"
+        label="external-controller"
+        hide-details
+      />
+      <v-select
         v-if="optionLog"
-        cols="12"
-        sm="6"
-        md="3"
-        lg="2"
+        v-model="logLevel"
+        :items="['debug', 'info', 'warning', 'error']"
+        label="log-level"
+        hide-details
+      />
+      <v-switch
+        v-if="optionMixed"
+        v-model="allowLan"
+        color="primary"
+        label="allow-lan"
+        hide-details
+      />
+      <v-switch
+        v-if="optionTun"
+        v-model="tun"
+        color="primary"
+        label="TUN"
+        hide-details
+      />
+      <v-switch
+        v-if="optionDns"
+        v-model="dns"
+        color="primary"
+        label="DNS"
+        hide-details
+      />
+    </div>
+    <v-card
+      v-if="optionRules"
+      variant="outlined"
+      class="clash-rules-summary"
+    >
+      <v-btn
+        block
+        variant="text"
+        class="clash-rules-toggle"
+        :aria-expanded="rulesExpanded"
+        @click="rulesExpanded=!rulesExpanded"
+      >
+        <span>{{ $t('pages.rules') }} <span class="text-medium-emphasis">({{ ruleCount }})</span></span>
+        <v-spacer />
+        <v-icon
+          :icon="rulesExpanded?'mdi-chevron-up':'mdi-chevron-down'"
+          size="small"
+        />
+      </v-btn>
+      <div
+        v-if="rulesExpanded"
+        class="clash-rules-list"
       >
         <v-select
-          v-model="logLevel"
-          :items="['debug', 'info', 'warning', 'error']"
-          :label="$t('basic.log.title') + ' - ' + $t('basic.log.level')"
+          v-model="rules"
+          :items="rulesIP"
+          chips
+          closable-chips
+          multiple
           hide-details
+          :label="$t('pages.rules')"
         />
-      </v-col>
-    </v-row>
-    <v-row>
-      <v-col
-        v-if="optionTun"
-        cols="12"
-        sm="6"
-        md="3"
-        lg="2"
-      >
-        <v-switch
-          v-model="tun"
-          color="primary"
-          :label="$t('setting.tun')"
-          hide-details
-        />
-      </v-col>
-      <v-col
-        v-if="optionDns"
-        cols="12"
-        sm="6"
-        md="3"
-        lg="2"
-      >
-        <v-switch
-          v-model="dns"
-          color="primary"
-          :label="$t('pages.dns')"
-          hide-details
-        />
-      </v-col>
-    </v-row>
-    <v-row v-if="optionRules">
-      <v-col
-        cols="12"
-        sm="12"
-        md="6"
-        lg="4"
-      >
-        <v-card
-          variant="outlined"
-          class="clash-rules-summary"
-        >
-          <v-btn
-            block
-            variant="text"
-            class="clash-rules-toggle"
-            :aria-expanded="rulesExpanded"
-            @click="rulesExpanded=!rulesExpanded"
-          >
-            <span>{{ $t('pages.rules') }} <span class="text-medium-emphasis">({{ ruleCount }})</span></span>
-            <v-spacer />
-            <v-icon
-              :icon="rulesExpanded?'mdi-chevron-up':'mdi-chevron-down'"
-              size="small"
-            />
-          </v-btn>
-          <div
-            v-if="rulesExpanded"
-            class="clash-rules-list"
-          >
-            <v-select
-              v-model="rules"
-              :items="rulesIP"
-              chips
-              closable-chips
-              multiple
-              hide-details
-              :label="$t('pages.rules')"
-            />
-          </div>
-        </v-card>
-      </v-col>
-    </v-row>
-    <v-row>
-      <v-col
-        cols="12"
-        sm="6"
-        md="3"
-        lg="2"
-      >
-        <v-switch
-          v-model="subClashNoDefGrp"
-          color="primary"
-          :label="$t('setting.clashNoDefGrp')"
-          hide-details
-        />
-      </v-col>
-      <v-col
-        cols="12"
-        sm="6"
-        md="3"
-        lg="2"
-      >
-        <v-switch
-          v-model="subClashSprtAll"
-          color="primary"
-          :label="$t('setting.clashSprtAll')"
-          hide-details
-        />
-      </v-col>
-      <v-col
-        cols="12"
-        sm="6"
-        md="3"
-        lg="2"
-      >
-        <v-switch
-          v-model="subClashUdp"
-          color="primary"
-          :label="$t('setting.clashUdp')"
-          hide-details
-        />
-      </v-col>
-    </v-row>
-    <v-card-actions class="flex-wrap justify-end">
-      <v-btn
-        variant="outlined"
-        prepend-icon="mdi-tune-variant"
-        :disabled="constructorDisabled"
-        @click="emit('openConstructor')"
-      >
-        {{ visualText('constructor') }}
-      </v-btn>
-      <v-btn
-        variant="outlined"
+      </div>
+    </v-card>
+    <div class="clash-options">
+      <v-switch
+        v-model="subClashNoDefGrp"
+        color="primary"
+        :label="$t('setting.clashNoDefGrp')"
         hide-details
-        @click="openEditor"
-      >
-        {{ $t('editor') }}
-      </v-btn>
-      <v-menu
-        v-model="menu"
-        :close-on-content-click="false"
-        location="start"
-      >
-        <template #activator="{ props }">
-          <v-btn
-            v-bind="props"
-            hide-details
-            variant="tonal"
-          >
-            {{ $t('setting.jsonSubOptions') }}
-          </v-btn>
-        </template>
-        <v-card>
-          <v-list>
-            <v-list-item>
-              <v-switch
-                v-model="optionMixed"
-                color="primary"
-                :label="$t('setting.mixedPort')"
-                hide-details
-              />
-            </v-list-item>
-            <v-list-item>
-              <v-switch
-                v-model="optionTun"
-                color="primary"
-                :label="$t('setting.tun')"
-                hide-details
-              />
-            </v-list-item>
-            <v-list-item>
-              <v-switch
-                v-model="optionExt"
-                color="primary"
-                :label="$t('basic.exp.extController')"
-                hide-details
-              />
-            </v-list-item>
-            <v-list-item>
-              <v-switch
-                v-model="optionLog"
-                color="primary"
-                :label="$t('basic.log.title')"
-                hide-details
-              />
-            </v-list-item>
-            <v-list-item>
-              <v-switch
-                v-model="optionDns"
-                color="primary"
-                :label="$t('pages.dns')"
-                hide-details
-              />
-            </v-list-item>
-            <v-list-item>
-              <v-switch
-                v-model="optionRules"
-                color="primary"
-                :label="$t('pages.rules')"
-                hide-details
-              />
-            </v-list-item>
-          </v-list>
-        </v-card>
-      </v-menu>
+      />
+      <v-switch
+        v-model="subClashSprtAll"
+        color="primary"
+        :label="$t('setting.clashSprtAll')"
+        hide-details
+      />
+      <v-switch
+        v-model="subClashUdp"
+        color="primary"
+        :label="$t('setting.clashUdp')"
+        hide-details
+      />
+    </div>
+    <v-divider />
+    <v-card-actions class="flex-wrap justify-end ga-3 px-4 py-2">
+      <SharedChecks
+        v-if="model.subClashSharedChecks !== undefined"
+        v-model="model.subClashSharedChecks"
+        :unsaved="unsaved"
+        :custom-groups="subClashNoDefGrp"
+      />
+      <div class="clash-tools">
+        <v-btn
+          variant="outlined"
+          prepend-icon="mdi-tune-variant"
+          :disabled="constructorDisabled"
+          @click="emit('openConstructor')"
+        >
+          {{ visualText('constructor') }}
+        </v-btn>
+        <v-btn
+          variant="outlined"
+          @click="openEditor"
+        >
+          {{ $t('editor') }}
+        </v-btn>
+        <v-menu
+          v-model="menu"
+          :close-on-content-click="false"
+          location="bottom end"
+        >
+          <template #activator="{ props }">
+            <v-btn
+              v-bind="props"
+              data-testid="clash-options"
+              append-icon="mdi-chevron-down"
+              variant="tonal"
+            >
+              {{ $t('setting.jsonSubOptions') }}
+            </v-btn>
+          </template>
+          <v-card>
+            <v-list data-testid="clash-options-list">
+              <v-list-item>
+                <v-switch
+                  v-model="optionMixed"
+                  color="primary"
+                  label="mixed-port"
+                  hide-details
+                />
+              </v-list-item>
+              <v-list-item>
+                <v-switch
+                  v-model="optionTun"
+                  color="primary"
+                  label="TUN"
+                  hide-details
+                />
+              </v-list-item>
+              <v-list-item>
+                <v-switch
+                  v-model="optionExt"
+                  color="primary"
+                  label="external-controller"
+                  hide-details
+                />
+              </v-list-item>
+              <v-list-item>
+                <v-switch
+                  v-model="optionLog"
+                  color="primary"
+                  label="log-level"
+                  hide-details
+                />
+              </v-list-item>
+              <v-list-item>
+                <v-switch
+                  v-model="optionDns"
+                  color="primary"
+                  label="DNS"
+                  hide-details
+                />
+              </v-list-item>
+              <v-list-item>
+                <v-switch
+                  v-model="optionRules"
+                  color="primary"
+                  label="rules"
+                  hide-details
+                />
+              </v-list-item>
+            </v-list>
+          </v-card>
+        </v-menu>
+      </div>
     </v-card-actions>
   </v-card>
 </template>
@@ -279,12 +216,13 @@
 import { computed, ref } from 'vue'
 import { push } from 'notivue'
 import Editor from './Editor.vue'
+import SharedChecks from '@/features/clashVisual/SharedChecks.vue'
 import WarpChains from '@/features/warp/WarpChains.vue'
 import yaml from 'yaml'
 import { i18n } from '@/locales'
 import { useVisualText } from '@/features/clashVisual/text'
 const visualText=useVisualText()
-defineProps<{constructorDisabled?:boolean}>()
+defineProps<{ constructorDisabled?: boolean; unsaved?: boolean }>()
 const emit=defineEmits<{openConstructor:[]}>()
 
 // Only the settings rows this form touches. The parent owns the whole
@@ -295,6 +233,7 @@ interface ClashSettings {
   subClashNoDefGrp: string
   subClashSprtAll: string
   subClashUdp: string
+  subClashSharedChecks?: string
 }
 
 // The clash config the editor round-trips, parsed out of the stored YAML.
@@ -497,7 +436,33 @@ function updateMetaJson(data:unknown, key:string) {
 }
 </script>
 <style scoped>
-.clash-rules-summary{min-width:0}
+.clash-settings { container-type: inline-size; }
+.clash-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 8px 16px;
+  padding: 8px 16px;
+}
+.clash-options > * { min-width: 0; }
+.clash-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 100%;
+}
+.clash-tools .v-btn { margin: 0; }
+.clash-rules-summary { min-width: 0; margin: 8px 16px; }
+@container (max-width: 640px) {
+  .clash-options { grid-template-columns: 1fr; gap: 4px; }
+  .clash-tools { width: 100%; }
+  .clash-tools .v-btn { flex: 1 1 auto; }
+}
+@container (max-width: 360px) {
+  .clash-tools .v-btn { min-width: 0; white-space: normal; height: auto; min-height: 36px; }
+  .clash-tools .v-btn :deep(.v-btn__content) { white-space: normal; overflow-wrap: anywhere; }
+}
+
 .clash-rules-toggle{justify-content:flex-start;letter-spacing:normal;text-transform:none;min-height:44px}
 .clash-rules-toggle :deep(.v-btn__content){width:100%;display:flex;gap:8px;align-items:center}
 .clash-rules-list{max-height:240px;overflow:auto;padding:8px 10px 10px;border-top:1px solid rgba(var(--v-border-color),var(--v-border-opacity))}
