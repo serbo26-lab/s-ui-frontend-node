@@ -1,7 +1,7 @@
 import { it, expect } from 'vitest'
 import { languages } from '@/locales'
-import { emptyProfile, problem, readProfile, serialize, stored } from './profile'
-import { geoSource, geoSources, geoTags, missingCategories } from './geo'
+import { emptyProfile, missingCategories, problem, readProfile, serialize, stored } from './profile'
+import { geoSource, geoSources, geoTags } from './geo'
 import messages from './messages.json'
 
 it('starts unpublished without seeded routes or remote databases', () => {

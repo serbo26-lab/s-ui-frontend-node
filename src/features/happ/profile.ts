@@ -123,3 +123,19 @@ export function stored(value: string) {
     return
   }
 }
+
+export function missingCategories(profile: Profile, tags: Record<'geosite' | 'geoip', string[]>) {
+  const absent = new Set<string>()
+  const known = new Set([...tags.geosite, ...tags.geoip])
+  for (const [sites, ips] of Object.values(lists)) {
+    if (tags.geosite.length) check(profile[sites], 'geosite:')
+    if (tags.geoip.length) check(profile[ips], 'geoip:')
+  }
+  return Array.from(absent)
+
+  function check(values: string[], prefix: string) {
+    for (const value of values) {
+      if (value.startsWith(prefix) && !known.has(value.toLowerCase())) absent.add(value)
+    }
+  }
+}

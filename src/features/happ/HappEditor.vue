@@ -358,21 +358,26 @@
           hide-details
           @update:model-value="failed=false"
         />
-        <div v-show="tab === geoTab">
+        <div
+          v-if="visible"
+          v-show="tab === geoTab"
+        >
           <p class="text-body-2 mb-3">
             {{ $t('happ.geoHint') }}
           </p>
-          <GeoDatabase
-            v-for="source in sources"
-            :key="source.kind"
-            v-model="profile[source.key]"
-            v-model:tags="tags[source.kind]"
-            :kind="source.kind"
-          />
+          <v-row>
+            <GeoDatabase
+              v-for="source in sources"
+              :key="source.kind"
+              v-model="profile[source.key]"
+              v-model:tags="tags[source.kind]"
+              :kind="source.kind"
+            />
+          </v-row>
           <v-row align="center">
             <v-col
               cols="12"
-              md="7"
+              md="6"
             >
               <v-text-field
                 v-model.trim="profile.LastUpdated"
@@ -384,7 +389,7 @@
             </v-col>
             <v-col
               cols="12"
-              md="5"
+              md="6"
             >
               <v-switch
                 v-model="profile.UseChunkFiles"
@@ -431,8 +436,8 @@
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { actions, lists, orders, strategies, resolvers, emptyProfile, problem, readProfile, serialize, stored, validEntry, type Profile } from './profile'
-import { geoSource, missingCategories, type GeoKind } from './geo'
+import { actions, lists, orders, strategies, resolvers, emptyProfile, missingCategories, problem, readProfile, serialize, stored, validEntry, type Profile } from './profile'
+import { geoSource, type GeoKind } from './geo'
 import GeoDatabase from './GeoDatabase.vue'
 
 const model = defineModel<string>({ required: true })

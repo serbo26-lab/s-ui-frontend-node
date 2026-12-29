@@ -1,5 +1,3 @@
-import { lists, type Profile } from './profile'
-
 export type GeoKind = 'geosite' | 'geoip'
 
 export const geoSources = {
@@ -7,12 +5,22 @@ export const geoSources = {
   RunetFreedom: (kind: GeoKind) => `https://raw.githubusercontent.com/runetfreedom/russia-blocked-${kind}/release/${kind}.dat`,
 }
 
+export type GeoProvider = keyof typeof geoSources
+export const geoProviders = Object.keys(geoSources) as GeoProvider[]
+
 export function geoSource(kind: GeoKind, url: string) {
   if (!url) return 'app'
-  for (const [label, address] of Object.entries(geoSources)) {
-    if (address(kind) === url) return label
+  for (const label of geoProviders) {
+    if (geoSources[label](kind) === url) return label
   }
   return 'custom'
+}
+
+export function categoryIndex(source: GeoProvider, kind: GeoKind, names: unknown) {
+  if (!Array.isArray(names) || !names.length || names.length > 30000 ||
+    !names.every(name => typeof name === 'string' && /^[a-z0-9!_.-]{1,128}$/.test(name)) ||
+    new Set(names).size !== names.length) throw new Error('Invalid category list')
+  return { source, kind, names: names as string[] }
 }
 
 // GeoSiteList and GeoIPList use the same envelope. Read a window around
@@ -72,20 +80,4 @@ export async function geoTags(file: Blob, kind: GeoKind) {
     offset = end
   }
   return Array.from(tags).sort((a, b) => a.localeCompare(b))
-}
-
-export function missingCategories(profile: Profile, tags: Record<'geosite' | 'geoip', string[]>) {
-  const absent = new Set<string>()
-  const known = new Set([...tags.geosite, ...tags.geoip])
-  for (const [sites, ips] of Object.values(lists)) {
-    if (tags.geosite.length) check(profile[sites], 'geosite:')
-    if (tags.geoip.length) check(profile[ips], 'geoip:')
-  }
-  return Array.from(absent)
-
-  function check(values: string[], prefix: string) {
-    for (const value of values) {
-      if (value.startsWith(prefix) && !known.has(value.toLowerCase())) absent.add(value)
-    }
-  }
 }

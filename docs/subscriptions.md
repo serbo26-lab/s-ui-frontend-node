@@ -78,9 +78,11 @@ Use `happ://add/{url}` for Happ or `clashmi://install-config?url={encoded}` for 
 
 Open **Settings → Happ subscription → Builder**. Name the profile, choose how to handle unmatched traffic and set the rule priority. Enter domains and IPs one at a time or paste multiple lines. To reuse a profile, select **Import JSON** or paste a `happ://routing/add/…` or `happ://routing/onadd/…` link into the editor.
 
-On **GeoSite / GeoIP**, choose a source for each file. **App default** leaves the choice to Happ. Select **Loyalsoldier** or **RunetFreedom** to use the project's current GitHub build, or enter your own HTTPS URL. You can use different sources for the two files. Changing a source leaves the rules intact.
+On **GeoSite / GeoIP**, choose a source for each file. **App default** leaves the URL out of the profile and uses Loyalsoldier for suggestions. Choose **RunetFreedom** for categories such as `geosite:ru-blocked`. Changing a source preserves your rules.
 
-To check the rules, use the download button beside a GitHub source and open the downloaded `.dat` file under **Read categories**. For a custom URL, open the matching file from your device. The browser reads files up to 128 MiB locally. It suggests categories and flags missing ones until you change the source or close the builder. A match confirms the category name only. The entries can differ between sources.
+Start typing in a domain or IP field to search the selected lists. The browser reads category names from the [happ-geo branch](https://github.com/serbo26-lab/s-ui-frontend-node/tree/happ-geo) and caches them for 12 hours. If GitHub is unavailable, the builder can use a saved list up to seven days old. You can always type and save rules manually. A warning about a missing category does not prevent saving.
+
+For **Custom URL**, enter a direct HTTPS link. To get suggestions, open the matching `.dat` file from your device (up to 128 MiB). The browser reads it locally. Only Happ downloads the database from the URL in the profile.
 
 Select **Apply**, turn on publication on the import page and save settings. Check that quick import is enabled for Happ. Add the subscription in Happ first, then return to the page and select **Add and activate rules**. A profile with the same name will be replaced. If the rules change, install the profile again and reconnect.
 
