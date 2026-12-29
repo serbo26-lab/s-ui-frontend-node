@@ -29,6 +29,7 @@
 ## Администратор сервиса
 
 - [Настройка выдачи для клиентов](subscriptions.ru.md)
+- [Создание и публикация правил Happ](subscriptions.ru.md#правила-happ)
 - [Подключения и отдельные правила Shadowrocket](shadowrocket.ru.md)
 - [Редактирование правил, групп, DNS и цепочек](clash-visual.ru.md)
 - [Подготовка и назначение профилей WARP-AWG клиентам](warp.ru.md)

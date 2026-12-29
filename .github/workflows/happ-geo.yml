@@ -1,0 +1,47 @@
+name: Happ categories
+
+on:
+  schedule:
+    - cron: '37 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: happ-geo
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'serbo26-lab/s-ui-frontend-node' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - name: Read categories from verified GeoSite and GeoIP files
+        run: |
+          mkdir "$RUNNER_TEMP/indexes"
+          node .github/scripts/happ-geo.mts "$RUNNER_TEMP/indexes"
+      - uses: actions/checkout@v7
+        with:
+          ref: happ-geo
+          path: catalogs
+      - name: Publish changed lists
+        working-directory: catalogs
+        run: |
+          cp "$RUNNER_TEMP/indexes/"*.json .
+          git add -- *.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update Happ categories"
+          git push origin HEAD:happ-geo

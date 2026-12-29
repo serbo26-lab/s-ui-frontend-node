@@ -74,6 +74,18 @@ Turning off import preserves the links and manual subscription copying. If the s
 
 Use `happ://add/{url}` for Happ or `clashmi://install-config?url={encoded}` for Clash Mi. To name the Clash Mi profile, append a URL-encoded name, for example `&name=Office%20VPN`. The optional `&overwrite=true` or `&overwrite=false` controls replacement of an existing profile.
 
+### Happ routing
+
+Open **Settings → Happ subscription → Builder**. Name the profile, choose how to handle unmatched traffic and set the rule priority. Enter domains and IPs one at a time or paste multiple lines. To reuse a profile, select **Import JSON** or paste a `happ://routing/add/…` or `happ://routing/onadd/…` link into the editor.
+
+On **GeoSite / GeoIP**, choose a source for each file. **App default** leaves the URL out of the profile and uses Loyalsoldier for suggestions. Choose **RunetFreedom** for categories such as `geosite:ru-blocked`. Changing a source preserves your rules.
+
+Start typing in a domain or IP field to search the selected lists. The browser reads category names from the [happ-geo branch](https://github.com/serbo26-lab/s-ui-frontend-node/tree/happ-geo) and caches them for 12 hours. If GitHub is unavailable, the builder can use a saved list up to seven days old. You can always type and save rules manually. A warning about a missing category does not prevent saving.
+
+For **Custom URL**, enter a direct HTTPS link. To get suggestions, open the matching `.dat` file from your device (up to 128 MiB). The browser reads it locally. Only Happ downloads the database from the URL in the profile.
+
+Select **Apply**, turn on publication on the import page and save settings. Check that quick import is enabled for Happ. Add the subscription in Happ first, then return to the page and select **Add and activate rules**. A profile with the same name will be replaced. If the rules change, install the profile again and reconnect.
+
 ### Shadowrocket
 
 Choose **Shadowrocket** alongside Clash Mi and Happ in **Quick subscription import**. Its

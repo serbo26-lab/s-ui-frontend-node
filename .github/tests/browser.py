@@ -25,6 +25,12 @@ PROFILE = dict(id=1, name="Test zone", zones=[ZONE])
 def intercept(route, layout=False, chain_mode=None):
     req = route.request
     if not req.url.startswith(BASE):
+        catalog = re.fullmatch(r".*/happ-geo/(Loyalsoldier|RunetFreedom)-(geosite|geoip)\.json", urlsplit(req.url).path)
+        if layout and catalog and req.method == "GET":
+            provider, kind = catalog.groups()
+            names = ["sample", "extra"] if provider == "RunetFreedom" else ["sample"]
+            return route.fulfill(json=dict(source=provider, kind=kind, names=names),
+                                 headers={"Access-Control-Allow-Origin": "*"})
         return route.abort()
     path = urlsplit(req.url).path.removeprefix("/app/")
     if path.startswith("api/"):

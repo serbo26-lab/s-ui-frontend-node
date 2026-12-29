@@ -94,6 +94,11 @@ links. Link subscriptions, sing-box JSON and Clash/Mihomo YAML have separate set
 visual constructor edits the Clash/Mihomo YAML template. See
 [subscriptions](docs/subscriptions.md).
 
+In the [Happ routing builder](docs/subscriptions.md#happ-routing), route traffic directly,
+send it through a proxy or block it by domain or IP address. Search GeoSite and GeoIP
+categories or import an existing JSON profile. Clients install the rules separately from
+the subscription.
+
 Experimental [Shadowrocket publishing](docs/shadowrocket.md) is off by default. The YAML
 server list and signed remote `.conf` rules are delivered separately; verify import and refresh
 on the intended device.

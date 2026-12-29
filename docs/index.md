@@ -29,6 +29,7 @@ Use the embedded interface served by your panel. Changing the source checkout ca
 ## Service administrator
 
 - [Set up client output](subscriptions.md)
+- [Build and publish Happ routing rules](subscriptions.md#happ-routing)
 - [Shadowrocket server list and separate routing rules](shadowrocket.md)
 - [Edit rules, groups, DNS and chains](clash-visual.md)
 - [Prepare and assign client WARP-AWG profiles](warp.md)
