@@ -54,7 +54,7 @@ describe('visual logical conditions', () => {
     const types = conditionTypes({ 'sub-rules': { X: ['MATCH,DIRECT'] } }, 'DOMAIN')
     expect(types).not.toContain('MATCH')
     expect(types).not.toContain('SUB-RULE')
-    expect(types).not.toContain('PROCESS-NAME')
+    expect(types).toContain('PROCESS-NAME')
     expect(types).toContain('NOT')
   })
   it('keeps regex commas intact and leaf options separate', () => {

@@ -1,0 +1,123 @@
+import { describe, expect, it } from 'vitest'
+import { asMap, readConfig } from './model'
+import { providerIssue, normalizeProvider } from './providers'
+import { changeSource, type SourceAction } from './ruleSources'
+import { checkConfig } from './checks'
+import { insertRule } from './operations'
+
+const table: SourceAction = { kind: 'sub-rules', original: 'LAN' }
+const set: SourceAction = { kind: 'rule-providers', original: 'Local' }
+const local = { type: 'inline', behavior: 'domain', payload: ['+.example.test'] }
+const template = `# preserve
+rule-providers:
+  Local: # first
+    behavior: domain
+    type: inline
+    payload: ['+.example.test']
+sub-rules:
+  LAN:
+    - RULE-SET,Local,DIRECT # keep
+    - MATCH,REJECT
+rules:
+  - SUB-RULE,(AND,((NETWORK,TCP),(RULE-SET,Local))),LAN
+  - DOMAIN-REGEX,^Local{1,2}$,Local
+  - MATCH,Proxy
+`
+describe('rule source editing', () => {
+  it('creates both sections from scratch and resolves the new names', () => {
+    let source = changeSource('', { ...set, original: '' }, 'Local', local)
+    source = changeSource(source, { ...table, original: '' }, 'LAN')
+    source = insertRule(source, ['sub-rules', 'LAN'], 'RULE-SET,Local,DIRECT').source
+    source = insertRule(source, ['rules'], 'SUB-RULE,(NETWORK,TCP),LAN').source
+    source = insertRule(source, ['rules'], 'MATCH,Proxy').source
+    expect(checkConfig(readConfig(source), false, false)).toEqual([])
+  })
+  it('renames references at any depth while preserving unrelated values and comments', () => {
+    const next = changeSource(changeSource(template, set, 'Sites', local), table, 'Office')
+    const doc = readConfig(next)
+    expect(asMap(doc['sub-rules']).Office).toEqual(['RULE-SET,Sites,DIRECT', 'MATCH,REJECT'])
+    expect(doc.rules).toEqual([
+      'SUB-RULE,(AND,((NETWORK,TCP),(RULE-SET,Sites))),Office',
+      'DOMAIN-REGEX,^Local{1,2}$,Local',
+      'MATCH,Proxy',
+    ])
+    expect(next).toContain('# first')
+    expect(next).toContain('# keep')
+    expect(next).toContain('# preserve')
+    expect(asMap(doc['rule-providers']).Sites).toEqual(local)
+  })
+  it('protects links, aliases and unrecognized fields', () => {
+    for (const action of [set, table])
+      expect(() => changeSource(template, { ...action, remove: true }, '')).toThrow('inUse')
+    for (const prefix of [
+      'dns: {nameserver-policy: {"rule-set:Local": [system]}}',
+      'tun: {route-address-set: [Local]}',
+    ])
+      expect(() => changeSource(prefix + '\n' + template, set, 'New', local)).toThrow('inUse')
+    expect(() => changeSource('listeners: [{rule: LAN}]\n' + template, table, 'New')).toThrow(
+      'inUse',
+    )
+    expect(() =>
+      changeSource('proxies: [{target-sub-rule: LAN}]\n' + template, table, 'New'),
+    ).toThrow('inUse')
+    expect(() => changeSource(template.replace('LAN:', 'LAN: &source'), table, 'New')).toThrow()
+    expect(() => changeSource(template, { ...set, original: '' }, 'Local', local)).toThrow(
+      'duplicateName',
+    )
+    for (const key of ['', '__proto__', 'bad,name', 'A(B)'])
+      expect(() => changeSource(template, table, key)).toThrow()
+    const source = changeSource('rule-providers: {Local: {extra: keep}}', set, 'Local', {
+      ...local,
+      extra: 'keep',
+    })
+    expect(asMap(readConfig(source)['rule-providers']).Local).toMatchObject({ extra: 'keep' })
+    expect(
+      asMap(readConfig(changeSource(source, { ...set, remove: true }, 'Local'))['rule-providers']),
+    ).toEqual({})
+  })
+  it('validates provider behavior, transport and inline entries', () => {
+    expect(providerIssue(local)).toBe('')
+    expect(providerIssue({ ...local, payload: ['bad/path'] })).toBe('payload #1')
+    expect(
+      providerIssue({ ...local, behavior: 'ipcidr', payload: ['2001:db8::/32', '192.0.2.1/44'] }),
+    ).toBe('payload #2')
+    const classic = { ...local, behavior: 'classical' }
+    expect(
+      providerIssue({
+        ...classic,
+        payload: ['DOMAIN,example.test', 'AND,((NETWORK,UDP),(DST-PORT,443))'],
+      }),
+    ).toBe('')
+    for (const entry of [
+      'RULE-SET,Local',
+      'MATCH,DIRECT',
+      'SUB-RULE,(NETWORK,TCP),LAN',
+      'DOMAIN,example.test,DIRECT',
+    ])
+      expect(providerIssue({ ...classic, payload: [entry] })).toBe('payload #1')
+    const remote = {
+      type: 'http',
+      url: 'https://rules.example.test/list',
+      behavior: 'domain',
+      format: 'mrs',
+    }
+    expect(providerIssue(remote)).toBe('')
+    expect(providerIssue({ ...remote, behavior: 'classical' })).toBe('format')
+    expect(providerIssue({ ...remote, interval: -1 })).toBe('interval')
+    expect(providerIssue({ ...remote, header: { Test: 'value' } })).toBe('header')
+    expect(providerIssue({ ...remote, url: 'file:///tmp/test' })).toBe('url')
+    expect(providerIssue({ type: 'file', behavior: 'domain' })).toBe('path')
+    expect(providerIssue({ ...remote, url: 'http:bad' })).toBe('url')
+    expect(providerIssue({ ...remote, header: { 'Bad Name': ['value'] } })).toBe('header')
+    const file = {
+      type: 'file',
+      behavior: 'domain',
+      path: './local.zip',
+      'path-in-bundle': 'local.yaml',
+    }
+    expect(normalizeProvider(file, {})).toEqual(file)
+    expect(normalizeProvider({ ...file, ...local }, file)).toEqual(local)
+    expect(normalizeProvider({ ...remote, interval: '300' }, {}).interval).toBe(300)
+    expect(normalizeProvider({ ...remote, ...local }, remote)).toEqual(local)
+  })
+})

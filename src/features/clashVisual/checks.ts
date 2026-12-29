@@ -15,6 +15,7 @@ import {
 } from './model'
 import { dnsIssues } from './dnsModel'
 import { groupIssues } from './groupModel'
+import { providerIssue } from './providers'
 import { safeSubTarget, canonicalOptions } from './ruleChoices'
 import { leafParts, impossibleConditions } from './logical'
 import { validLeaf, coreBalanced } from './ruleValidation'
@@ -40,6 +41,9 @@ function inspectLeaf(
   path: Path,
   c: RuleContext,
 ) {
+  if (type === 'UID') c.add('warning', path, 'uidPlatform')
+  if (type.startsWith('PROCESS-') && c.config['find-process-mode'] === 'off')
+    c.add('warning', path, 'localProcess')
   if (type === 'RULE-SET' && !Object.hasOwn(asMap(c.config['rule-providers']), value))
     c.add('error', path, 'missingProvider', value)
   else if (
@@ -69,6 +73,12 @@ function ruleConditions(rule: Rule): Condition[] {
   return value ? [value] : []
 }
 function inspectRule(rule: Rule, path: Path, c: RuleContext) {
+  if (rule.type !== 'SUB-RULE') {
+    if (rule.target === 'PASS-RULE')
+      c.add('warning', path, rule.type === 'MATCH' ? 'passMatch' : 'passFiltered')
+    if (rule.type !== 'MATCH' && ['src', 'no-resolve'].includes(rule.target.toLowerCase()))
+      c.add('warning', path, 'ambiguousTarget', rule.target)
+  }
   if (logicalTypes.includes(rule.type) || rule.type === 'SUB-RULE') {
     const children = ruleConditions(rule)
     inspectConditions(rule.type, children, path, c)
@@ -141,19 +151,27 @@ export function checkConfig(config: Mapping, noDefault: boolean, supportAll: boo
   if (config.mode === 'global' || config.mode === 'direct')
     add('warning', ['rules'], 'inactiveRules', config.mode)
   checkConfigDns(config, add)
+  const context: RuleContext = { config, known: new Set(names(config, noDefault)), add }
   for (const [index, value] of asList(config['proxy-groups']).entries()) {
     const path: Path = ['proxy-groups', index]
     if (!mapping(value)) {
       add('error', path, 'missingName')
       continue
     }
+    if (asList(value.proxies).includes('PASS-RULE')) add('warning', path, 'passFiltered')
+    const selected = value['default-selected']
+    if (typeof selected === 'string' && selected && !context.known.has(selected))
+      add('warning', path, 'dynamicReference', 'default-selected · ' + selected)
     for (const issue of groupIssues(config, index, value, noDefault, supportAll))
       add(issue.level, path, issue.term, issue.detail)
   }
   for (const key of ['rules', 'proxy-groups'])
     if (Object.hasOwn(config, key) && !Array.isArray(config[key]))
       add('error', [key], 'missingList')
-  const context: RuleContext = { config, known: new Set(names(config, noDefault)), add }
+  for (const [name, provider] of Object.entries(asMap(config['rule-providers']))) {
+    const field = providerIssue(provider)
+    if (field) add('warning', ['rule-providers', name], 'invalidValue', ' · ' + field)
+  }
   for (const list of ruleLists(config)) checkRuleList(list, context)
   return out
 }

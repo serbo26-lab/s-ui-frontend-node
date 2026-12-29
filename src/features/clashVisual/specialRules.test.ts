@@ -55,9 +55,9 @@ describe('special rule fields', () => {
       '2001:::1/64',
     ])
       expect(validLeaf('IP-CIDR', value, [])).toBe(false)
-    for (const value of ['443', '80/443', '6881-6889/443'])
+    for (const value of ['443', '80/443', '6881-6889/443', '80-1'])
       expect(validLeaf('DST-PORT', value, [])).toBe(true)
-    for (const value of ['65536', '80-1', 'abc', '80/', '80,443'])
+    for (const value of ['65536', 'abc', '80/', '80,443'])
       expect(validLeaf('DST-PORT', value, [])).toBe(false)
   })
   it('preserves regex payload commas and does not apply the JS regex dialect', () => {

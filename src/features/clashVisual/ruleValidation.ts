@@ -2,6 +2,42 @@ import { ipPrefix } from '@/plugins/ipPrefix'
 import { asMap, type Mapping } from './model'
 import { parameterChoices } from './ruleChoices'
 
+// Mihomo constant.ParseType plus the SOCKS shorthand accepted by IN-TYPE.
+export const inboundTypes = [
+  'HTTP',
+  'HTTPS',
+  'SOCKS',
+  'SOCKS4',
+  'SOCKS5',
+  'SHADOWSOCKS',
+  'SNELL',
+  'VMESS',
+  'VLESS',
+  'REDIR',
+  'TPROXY',
+  'TROJAN',
+  'TUNNEL',
+  'TUN',
+  'TUIC',
+  'HYSTERIA2',
+  'ANYTLS',
+  'MIERU',
+  'SUDOKU',
+  'TRUSTTUNNEL',
+  'NAIVE',
+  'SHADOWQUIC',
+  'INNER',
+]
+function validRanges(value: string, maximum: number) {
+  const ranges = value.split('/')
+  return (
+    ranges.length <= 28 &&
+    ranges.every((range) => {
+      const parts = range.split('-').map((part) => part.trim())
+      return parts.length <= 2 && parts.every((n) => /^\d+$/.test(n) && Number(n) <= maximum)
+    })
+  )
+}
 const ipTypes = new Set(['IP-CIDR', 'IP-CIDR6', 'SRC-IP-CIDR', 'IP-SUFFIX', 'SRC-IP-SUFFIX'])
 const portTypes = new Set(['DST-PORT', 'SRC-PORT', 'IN-PORT'])
 // regexp2 has .NET syntax, not ECMAScript. Only reject definite lexical
@@ -115,16 +151,14 @@ export function validLeaf(
   if (type === 'NETWORK') return ['tcp', 'udp'].includes(v.toLowerCase())
   if (type === 'RULE-SET') return !config || Object.hasOwn(asMap(config['rule-providers']), v)
   if (ipTypes.has(type)) return !!ipPrefix(v)
-  if (portTypes.has(type))
-    return v.split('/').every((part) => {
-      const m = /^(\d{1,5})(?:\s*-\s*(\d{1,5}))?$/.exec(part.trim())
-      return (
-        !!m &&
-        Number(m[1]) <= 65535 &&
-        Number(m[2] ?? m[1]) <= 65535 &&
-        Number(m[1]) <= Number(m[2] ?? m[1])
-      )
-    })
+  if (portTypes.has(type)) return validRanges(v, 65535)
+  if (type === 'DSCP') return v === '*' || validRanges(v, 63)
+  if (type === 'UID') return validRanges(v, 4294967295)
+  if (type === 'IP-ASN' || type === 'SRC-IP-ASN') return /^\d+$/.test(v) && Number(v) <= 4294967295
+  if (type === 'IN-TYPE')
+    return v.split('/').every((part) => inboundTypes.includes(part.trim().toUpperCase()))
+  if (['IN-NAME', 'IN-USER', 'REMATCH-NAME'].includes(type))
+    return !v.includes(',') && v.split('/').every((part) => !!part.trim())
   // Do not validate Mihomo's regexp dialect using JavaScript RegExp.
   // Regex may contain commas, ordinary payloads cannot.
   if (type.endsWith('-REGEX')) return regexLexicallyValid(v)

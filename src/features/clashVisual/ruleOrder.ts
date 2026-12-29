@@ -30,8 +30,8 @@ function portRanges(value: string): Range[] | undefined {
     if (!m) return
     const a = Number(m[1]),
       b = Number(m[2] ?? m[1])
-    if (a > b || b > 65535) return
-    ranges.push([a, b])
+    if (a > 65535 || b > 65535) return
+    ranges.push([Math.min(a, b), Math.max(a, b)])
   }
   ranges.sort((a, b) => a[0] - b[0])
   const merged: Range[] = []

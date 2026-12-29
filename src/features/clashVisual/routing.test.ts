@@ -1,0 +1,120 @@
+import { describe, expect, it } from 'vitest'
+import { checkConfig } from './checks'
+import { conditionTypes } from './logical'
+import { formatRule, parseRule, ruleTypes } from './model'
+import { typeChoices } from './ruleChoices'
+import { validLeaf } from './ruleValidation'
+
+const rules = [
+  'DOMAIN,example.test,DIRECT',
+  'DOMAIN-SUFFIX,example.test,DIRECT',
+  'DOMAIN-KEYWORD,example,DIRECT',
+  'DOMAIN-REGEX,^a{1,2}\\.test$,DIRECT',
+  'DOMAIN-WILDCARD,*.test,DIRECT',
+  'GEOSITE,private,DIRECT',
+  'GEOIP,private,DIRECT',
+  'SRC-GEOIP,private,DIRECT',
+  'IP-ASN,64500,DIRECT',
+  'SRC-IP-ASN,64500,DIRECT',
+  'IP-CIDR,192.0.2.0/24,DIRECT',
+  'IP-CIDR6,2001:db8::/32,DIRECT',
+  'SRC-IP-CIDR,192.0.2.0/24,DIRECT',
+  'IP-SUFFIX,0.0.0.1/8,DIRECT',
+  'SRC-IP-SUFFIX,0.0.0.1/8,DIRECT',
+  'SRC-PORT,1024-5000,DIRECT',
+  'DST-PORT,443/80,DIRECT',
+  'IN-PORT,7890,DIRECT',
+  'DSCP,0/8-12/46,DIRECT',
+  'PROCESS-NAME,example.exe,DIRECT',
+  'PROCESS-PATH,C:\\app\\example.exe,DIRECT',
+  'PROCESS-NAME-REGEX,^a{1,2}\\.exe$,DIRECT',
+  'PROCESS-PATH-REGEX,.*\\.exe$,DIRECT',
+  'PROCESS-NAME-WILDCARD,app*,DIRECT',
+  'PROCESS-PATH-WILDCARD,*example*,DIRECT',
+  'NETWORK,tcp,DIRECT',
+  'UID,1001-1004,DIRECT',
+  'IN-TYPE,TUN/SOCKS,DIRECT',
+  'IN-USER,alice/bob,DIRECT',
+  'IN-NAME,local,DIRECT',
+  'REMATCH-NAME,test,DIRECT',
+  'SUB-RULE,(NETWORK,TCP),Sub',
+  'AND,((NETWORK,TCP),(DST-PORT,443)),DIRECT',
+  'OR,((NETWORK,UDP),(DST-PORT,443)),DIRECT',
+  'NOT,((NETWORK,UDP)),DIRECT',
+  'RULE-SET,Local,DIRECT',
+  'MATCH,DIRECT',
+]
+const config = {
+  'rule-providers': { Local: { type: 'inline', behavior: 'domain', payload: ['+.example.test'] } },
+  'sub-rules': { Sub: ['MATCH,DIRECT'] },
+}
+
+describe('Mihomo routing', () => {
+  it('offers every round-trippable rule at the correct level', () => {
+    expect(rules.map((line) => parseRule(line).type).sort()).toEqual([...ruleTypes].sort())
+    expect(typeChoices(config, '')).toEqual(ruleTypes)
+    expect(conditionTypes(config, '')).toEqual(
+      ruleTypes.filter((t) => t !== 'MATCH' && t !== 'SUB-RULE'),
+    )
+    for (const line of rules) {
+      const rule = parseRule(line)
+      expect(rule.structured, line).toBe(true)
+      expect(formatRule(rule)).toBe(line)
+      const issues = checkConfig({ ...config, rules: [line] }, true, false)
+      expect(
+        issues.filter((x) => x.level === 'error'),
+        line,
+      ).toEqual([])
+    }
+  })
+  it('validates ranges and inbound types', () => {
+    for (const [type, value] of [
+      ['DSCP', '64'],
+      ['DSCP', '0-66'],
+      ['UID', '4294967296'],
+      ['UID', '1-2-3'],
+      ['IN-TYPE', 'FOO/TUN'],
+      ['IN-NAME', 'lan/'],
+      ['IN-PORT', Array(29).fill('1').join('/')],
+      ['IN-USER', '/user'],
+      ['SRC-IP-ASN', '4294967296'],
+      ['IP-ASN', 'AS64500'],
+    ] as const)
+      expect(validLeaf(type, value, []), value).toBe(false)
+    expect(validLeaf('IN-TYPE', 'tun/http/socks5', [])).toBe(true)
+    expect(validLeaf('DSCP', '0/46/63', [])).toBe(true)
+    expect(validLeaf('UID', '1000-1100/4000', [])).toBe(true)
+  })
+  it('identifies client dependencies and ambiguous targets without rewriting rules', () => {
+    const lines = [
+      'UID,1000,REJECT',
+      'PROCESS-NAME,example.exe,DIRECT',
+      'NETWORK,TCP,PASS-RULE',
+      'DOMAIN,test,src',
+      'MATCH,PASS-RULE',
+    ]
+    const template = { 'find-process-mode': 'off', rules: [...lines] }
+    const issues = checkConfig(template, false, false)
+    const expected = ['uidPlatform', 'localProcess', 'passFiltered', 'ambiguousTarget', 'passMatch']
+    for (const [i, term] of expected.entries())
+      expect(issues).toContainEqual(
+        expect.objectContaining({ level: 'warning', term, path: ['rules', i] }),
+      )
+    expect(template.rules).toEqual(lines)
+  })
+  it('distinguishes generated default selections from explicit members', () => {
+    const group = { name: 'Test', type: 'select', proxies: ['Direct', 'DIRECT'] }
+    const issues = (selected: string) =>
+      checkConfig(
+        {
+          'proxy-groups': [{ ...group, 'default-selected': selected }],
+        },
+        true,
+        false,
+      ).filter((i) => i.detail.includes('default-selected'))
+    expect(issues('Direct')).toContainEqual(
+      expect.objectContaining({ level: 'warning', term: 'dynamicReference' }),
+    )
+    expect(issues('DIRECT')).toEqual([])
+  })
+})

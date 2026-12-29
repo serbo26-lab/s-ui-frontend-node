@@ -46,6 +46,12 @@
             <v-tab value="rules">
               {{ tr('rules') }} <span class="visual-count">{{ totalRules }}</span>
             </v-tab>
+            <v-tab
+              value="providers"
+              data-testid="clash-rule-sets"
+            >
+              {{ tr('providers') }} <span class="visual-count">{{ providerNames.length }}</span>
+            </v-tab>
             <v-tab value="groups">
               {{ tr('groups') }} <span class="visual-count">{{ groups.length }}</span>
             </v-tab>
@@ -61,6 +67,7 @@
             v-if="section !== 'chains' && (section !== 'dns' || !hasDns)"
             variant="outlined"
             prepend-icon="mdi-plus"
+            data-testid="clash-item-add"
             :disabled="!!parseError || stale"
             @click="openAdd"
           >
@@ -95,13 +102,38 @@
             hide-details
           />
           <v-select
-            v-if="section === 'rules' && lists.length > 1"
+            v-if="section === 'rules'"
             v-model="listName"
             :items="lists"
+            :label="tr('ruleList')"
             density="compact"
             hide-details
           />
-          <span class="text-caption">{{ filtered.length }} / {{ items.length }}</span>
+          <div
+            v-if="section === 'rules'"
+            class="visual-actions"
+          >
+            <v-btn
+              v-for="button in tableActions"
+              :key="button.term"
+              v-tooltip="tr(button.term)"
+              :aria-label="tr(button.term)"
+              :data-testid="'clash-' + button.term"
+              :icon="button.icon"
+              size="small"
+              variant="text"
+              :disabled="stale || !!parseError"
+              @click="sourceAction = {kind: 'sub-rules', original: button.term === 'addTable' ? '' : listName, remove: button.term === 'remove'}"
+            />
+          </div>
+          <span
+            v-if="section === 'providers'"
+            class="text-caption"
+          >{{ filteredProviders.length }} / {{ providerNames.length }}</span>
+          <span
+            v-else
+            class="text-caption"
+          >{{ filtered.length }} / {{ items.length }}</span>
         </div>
         <WarpChains
           v-if="visible && !parseError && section === 'chains'"
@@ -115,6 +147,74 @@
         >
           {{ parseError }} — {{ tr('unsafe') }}
         </v-alert>
+        <v-table
+          v-else-if="section === 'providers'"
+          class="visual-table"
+          density="compact"
+        >
+          <thead>
+            <tr>
+              <th scope="col">
+                {{ tr('name') }}
+              </th>
+              <th scope="col">
+                type
+              </th>
+              <th scope="col">
+                behavior
+              </th>
+              <th scope="col">
+                format
+              </th>
+              <th scope="col">
+                {{ tr('actions') }}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="name in providerPage"
+              :key="name"
+            >
+              <td class="visual-value">
+                {{ name }}
+              </td>
+              <td>{{ providers[name]?.type }}</td>
+              <td>{{ providers[name]?.behavior }}</td>
+              <td>{{ providers[name]?.type === 'inline' ? '—' : providers[name]?.format || 'yaml' }}</td>
+              <td>
+                <div class="visual-actions">
+                  <v-btn
+                    v-tooltip="tr('edit')"
+                    icon="mdi-pencil-outline"
+                    size="x-small"
+                    variant="text"
+                    :aria-label="tr('edit') + ' ' + name"
+                    :disabled="stale"
+                    @click="sourceAction = {kind:'rule-providers', original:name}"
+                  />
+                  <v-btn
+                    v-tooltip="tr('remove')"
+                    icon="mdi-delete-outline"
+                    size="x-small"
+                    variant="text"
+                    :aria-label="tr('remove') + ' ' + name"
+                    :disabled="stale"
+                    @click="sourceAction = {kind:'rule-providers', original:name, remove:true}"
+                  />
+                </div>
+              </td>
+            </tr>
+          </tbody>
+          <template #bottom>
+            <output
+              v-if="!filteredProviders.length"
+              class="d-block text-center py-8 text-medium-emphasis"
+            >
+              {{ providerNames.length ? tr('noResults') : tr('providerHint') }}
+            </output>
+          </template>
+        </v-table>
         <template v-else-if="section === 'dns'">
           <div
             v-if="!hasDns"
@@ -320,7 +420,7 @@
           </template>
         </v-table>
         <v-pagination
-          v-if="section !== 'dns' && section !== 'chains' && pages > 1"
+          v-if="(section === 'rules' || section === 'groups' || section === 'providers') && pages > 1"
           v-model="page"
           :length="pages"
           :total-visible="5"
@@ -354,6 +454,15 @@
     </v-card>
   </v-dialog>
 
+  <RuleSourceDialog
+    v-if="visible && sourceAction"
+    :action="sourceAction"
+    :source="draft"
+    :config="config"
+    :stale="stale"
+    @saved="sourceSaved"
+    @close="sourceAction = null"
+  />
   <Editor
     v-model="editorOpen"
     :visible="editorOpen"
@@ -412,13 +521,13 @@
             :class="{ 'mini-form-paused': !!miniError }"
           >
             <template v-if="ruleDraft?.structured">
-              <v-select
+              <v-autocomplete
                 :model-value="ruleDraft.type"
                 :items="ruleTypesAvailable"
                 :label="tr('type')"
                 density="compact"
                 hide-details
-                @update:model-value="selectRuleType"
+                @update:model-value="$event && selectRuleType($event)"
               />
               <LogicalConditions
                 v-if="isCompound(ruleDraft.type)"
@@ -456,6 +565,14 @@
               />
             </template>
           </div>
+          <v-alert
+            v-if="ruleDraft?.target === 'PASS-RULE' && ruleDraft.type !== 'SUB-RULE'"
+            type="warning"
+            variant="tonal"
+            density="compact"
+          >
+            {{ tr(ruleDraft.type === 'MATCH' ? 'passMatch' : 'passFiltered') }}
+          </v-alert>
           <v-alert
             v-if="advice && advice.cover > 0"
             type="warning"
@@ -752,6 +869,8 @@ import {
   allowedNestedTypes,
 } from './logical'
 import RuleValue from './RuleValue.vue'
+import RuleSourceDialog from './RuleSourceDialog.vue'
+import type { SourceAction } from './ruleSources'
 import { validLeaf } from './ruleValidation'
 import LogicalConditions from './LogicalConditions.vue'
 import GroupFields from './GroupFields.vue'
@@ -764,7 +883,7 @@ import Editor from '@/components/Editor.vue'
 import { push } from 'notivue'
 import { i18n } from '@/locales'
 import WarpChains from '@/features/warp/WarpChains.vue'
-type Section = 'rules' | 'groups' | 'dns' | 'chains'
+type Section = 'rules' | 'groups' | 'dns' | 'chains' | 'providers'
 const chains = defineModel<string>('chains', { default: '[]' })
 const chainBaseline = ref('[]')
 const chainDraft = ref('[]')
@@ -808,10 +927,37 @@ const groups = computed(() => asList(config.value['proxy-groups']))
 const hasDns = computed(() => Object.hasOwn(config.value, 'dns'))
 const dnsConfig = computed(() => asMap(config.value.dns))
 const dnsDelete = ref(false)
+const sourceAction = ref<SourceAction | null>(null)
+const providers = computed(() => Object.fromEntries(
+  Object.entries(asMap(config.value['rule-providers'])).map(([key, value]) => [key, asMap(value)]),
+))
+const providerNames = computed(() => Object.keys(providers.value))
+const filteredProviders = computed(() => providerNames.value.filter(name =>
+  name.toLowerCase().includes((query.value ?? '').trim().toLowerCase())))
+const tableActions = computed(() => [
+  {term: 'addTable' as const, icon: 'mdi-playlist-plus'},
+  ...(listName.value ? [
+    {term:'renameTable' as const, icon:'mdi-pencil-outline'},
+    {term:'remove' as const, icon:'mdi-delete-outline'},
+  ] : []),
+])
+function sourceSaved(next: string, name: string) {
+  if (stale.value) return
+  draft.value = next
+  if (sourceAction.value?.kind === 'sub-rules') {
+    listName.value = name
+  }
+  error.value = ''
+  query.value = ''
+  if (sourceAction.value?.kind === 'rule-providers' && name)
+    page.value = Math.floor(providerNames.value.indexOf(name) / 40) + 1
+  sourceAction.value = null
+}
 watch(
   visible,
   (open) => {
     editorOpen.value = false
+    sourceAction.value = null
     checking.value = false
     editing.value = false
     discard.value = false
@@ -856,7 +1002,11 @@ const filtered = computed(() => {
   const q = (query.value ?? '').trim().toLowerCase()
   return q ? rows.value.filter((r) => r.text.toLowerCase().includes(q)) : rows.value
 })
-const pages = computed(() => Math.max(1, Math.ceil(filtered.value.length / 40)))
+const pages = computed(() => {
+  const count = section.value === 'providers' ? filteredProviders.value.length : filtered.value.length
+  return Math.max(1, Math.ceil(count / 40))
+})
+const providerPage = computed(() => filteredProviders.value.slice((page.value - 1) * 40, page.value * 40))
 const pageRows = computed(() => filtered.value.slice((page.value - 1) * 40, page.value * 40))
 watch(
   [section, listName, query],
@@ -1267,6 +1417,10 @@ function restoreMiniText() {
 }
 
 function openAdd() {
+  if (section.value === 'providers') {
+    sourceAction.value = {kind: 'rule-providers',original:''}
+    return
+  }
   if (section.value === 'dns') {
     openDns(true)
     return
@@ -1504,6 +1658,7 @@ function saveEdit() {
   }
 }
 function sectionForPath(path: Path): Section {
+  if (path[0] === 'rule-providers') return 'providers'
   if (path[0] === 'dns') return 'dns'
   if (path[0] === 'proxy-groups') return 'groups'
   return 'rules'
@@ -1513,6 +1668,7 @@ function findingLabel(f: Finding) {
     index = typeof last === 'number' ? last + 1 : undefined
   let title: string = tr('rules')
   if (f.path[0] === 'dns') title = 'DNS'
+  else if (f.path[0] === 'rule-providers') title = tr('providers') + ' · ' + f.path[1]
   else if (f.path[0] === 'proxy-groups') title = tr('groups')
   else if (f.path[0] === 'sub-rules') title = String(f.path[1])
   return title + (index === undefined ? '' : ' #' + index)
@@ -1521,7 +1677,7 @@ async function jump(f: Finding) {
   checking.value = false
   section.value = sectionForPath(f.path)
   listName.value = f.path[0] === 'sub-rules' ? String(f.path[1]) : ''
-  query.value = ''
+  query.value = f.path[0] === 'rule-providers' ? String(f.path[1]) : ''
   const index = f.path.at(-1)
   if (typeof index !== 'number') return
   page.value = Math.floor(index / 40) + 1
@@ -1547,6 +1703,9 @@ async function jump(f: Finding) {
 }
 .visual-body {
   min-width: 0;
+}
+.visual-toolbar :deep(.v-tabs) {
+  max-width: 100%;
 }
 .visual-count {
   margin-inline-start: 8px;

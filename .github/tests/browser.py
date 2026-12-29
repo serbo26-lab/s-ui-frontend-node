@@ -122,6 +122,8 @@ def settings(page, locale, labels):
     tun.click()
     expect(main.get_by_text("TUN", exact=True)).to_be_visible()
     tun.click()
+    expect(main.get_by_text("TUN", exact=True)).to_be_visible()
+    page.get_by_test_id("clash-remove-section").click()
     expect(main.get_by_text("TUN", exact=True)).not_to_be_visible()
     page.keyboard.press("Escape")
     expect(options).not_to_be_visible()

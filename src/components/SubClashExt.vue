@@ -209,6 +209,34 @@
         </v-menu>
       </div>
     </v-card-actions>
+    <v-dialog
+      :model-value="!!pendingRemoval"
+      max-width="460"
+      @update:model-value="pendingRemoval = undefined"
+    >
+      <v-card>
+        <v-card-title>{{ visualText('remove') }} · {{ pendingRemoval }}</v-card-title>
+        <v-divider />
+        <v-card-text>{{ visualText('removeSection') }}</v-card-text>
+        <v-card-actions>
+          <v-spacer />
+          <v-btn
+            variant="outlined"
+            @click="pendingRemoval = undefined"
+          >
+            {{ visualText('cancel') }}
+          </v-btn>
+          <v-btn
+            variant="tonal"
+            color="error"
+            data-testid="clash-remove-section"
+            @click="removeSection"
+          >
+            {{ visualText('remove') }}
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </v-card>
 </template>
 
@@ -221,6 +249,8 @@ import WarpChains from '@/features/warp/WarpChains.vue'
 import yaml from 'yaml'
 import { i18n } from '@/locales'
 import { useVisualText } from '@/features/clashVisual/text'
+import { changeQuickRules, quickRules } from '@/features/clashVisual/quickRules'
+import { deleteValue, mapping, setValue, strings } from '@/features/clashVisual/model'
 const visualText=useVisualText()
 defineProps<{ constructorDisabled?: boolean; unsaved?: boolean }>()
 const emit=defineEmits<{openConstructor:[]}>()
@@ -298,17 +328,13 @@ const rulesIP = [
   { title: '🇯🇵 Japan-Block', value: 'GEOIP,JP,REJECT' },
 ]
 
-const metaJson = computed({
-  get: (): MetaJson => {
-    try {
-      return yaml.parse(model.value.subClashExt)??{}
-    } catch {
-      return {}
-    }
-  },
-  set: (v:MetaJson) => {
-    model.value.subClashExt = Object.keys(v).length==0 ? "" : yaml.stringify(v)
-  },
+const metaJson = computed((): MetaJson => {
+  try {
+    const parsed = yaml.parse(model.value.subClashExt)
+    return mapping(parsed) ? parsed : {}
+  } catch {
+    return {}
+  }
 })
 
 const optionMixed = computed({
@@ -319,10 +345,40 @@ const optionMixed = computed({
   },
 })
 
-const optionTun = computed({
-  get: (): boolean => (metaJson.value['tun'] as MetaJson | undefined)?.['enable'] as boolean?? false,
-  set: (v:boolean) => { updateMetaJson(v ? defaultConfig['tun'] : null, 'tun') },
-})
+type Section = 'tun' | 'dns' | 'rules'
+const pendingRemoval = ref<Section>()
+function sectionOption(key: Section) {
+  return computed({
+    get: () => Object.hasOwn(metaJson.value, key),
+    set: (enabled: boolean) => {
+      if (!enabled) {
+        pendingRemoval.value = key
+        return
+      }
+      updateTemplate(source => {
+        if (Object.hasOwn(metaJson.value, key)) return source
+        const next = setValue(source, [key], defaultConfig[key])
+        return key === 'rules' && !Object.hasOwn(metaJson.value, 'mode')
+          ? setValue(next, ['mode'], defaultConfig.mode)
+          : next
+      })
+    },
+  })
+}
+function removeSection() {
+  const key = pendingRemoval.value
+  pendingRemoval.value = undefined
+  if (!key) return
+  updateTemplate(source => {
+    const next = deleteValue(source, [key])
+    return key === 'rules' && metaJson.value.mode === defaultConfig.mode
+      ? deleteValue(next, ['mode'])
+      : next
+  })
+}
+const optionTun = sectionOption('tun')
+const optionDns = sectionOption('dns')
+const optionRules = sectionOption('rules')
 
 const optionExt = computed({
   get: (): boolean => ((metaJson.value['external-controller'] as string | undefined)?.length?? 0)>0,
@@ -332,19 +388,6 @@ const optionExt = computed({
 const optionLog = computed({
   get: (): boolean => ((metaJson.value['log-level'] as string | undefined)?.length?? 0)>0,
   set: (v:boolean) => { updateMetaJson(v ? defaultConfig['log-level'] : null, 'log-level') },
-})
-
-const optionDns = computed({
-  get: (): boolean => (metaJson.value['dns'] as MetaJson | undefined)?.['enable'] as boolean?? false,
-  set: (v:boolean) => { updateMetaJson(v ? defaultConfig['dns'] : null, 'dns') },
-})
-
-const optionRules = computed({
-  get: (): boolean => ((metaJson.value['rules'] as string[] | undefined)?.length?? 0)>0,
-  set: (v:boolean) => {
-    updateMetaJson(v ? defaultConfig['rules'] : null, 'rules')
-    updateMetaJson(v ? defaultConfig['mode'] : null, 'mode')
-  },
 })
 
 const mixedPort = computed({
@@ -368,26 +411,38 @@ const logLevel = computed({
 })
 
 const dns = computed({
-  get: (): boolean => (metaJson.value['dns'] as MetaJson | undefined)?.['enable'] as boolean ?? false,
-  set: (v:boolean) => { updateMetaJson({ ...(metaJson.value['dns'] as MetaJson | undefined), 'enable': v }, 'dns') },
+  get: (): boolean => !!(metaJson.value.dns as MetaJson | undefined)?.enable,
+  set: (v:boolean) => toggleBlock('dns', v),
 })
 
 const tun = computed({
   get: (): boolean => (metaJson.value['tun'] as MetaJson | undefined)?.['enable'] as boolean ?? false,
-  set: (v:boolean) => { updateMetaJson({ ...(metaJson.value['tun'] as MetaJson | undefined), 'enable': v }, 'tun') },
+  set: (v:boolean) => toggleBlock('tun', v),
 })
 
 const ruleCount = computed(()=>Array.isArray(metaJson.value.rules)?metaJson.value.rules.length:0)
 
+function updateTemplate(operation: (source: string) => string) {
+  try {
+    const result = operation(model.value.subClashExt)
+    model.value.subClashExt = result.trim() === '{}' ? '' : result
+  } catch {
+    push.error({ message: visualText('unsafe'), duration: 5000 })
+  }
+}
+
+function toggleBlock(key: 'tun' | 'dns', enable: boolean) {
+  const existing = metaJson.value[key]
+  updateTemplate(source => {
+    if (!mapping(existing)) throw new Error(key)
+    return setValue(source, [key, 'enable'], enable)
+  })
+}
+
 const rules = computed({
-  get: (): string[] => {
-    const current = metaJson.value.rules as string[]
-    return current.length > 0 ? current.filter((r:string) => r != "MATCH,Proxy") : []
-  },
+  get: (): string[] => quickRules(strings(metaJson.value.rules as string[])),
   set: (v:string[]) => {
-    let newRules = <string[]>[]
-    v.forEach((r:string) => { newRules.push(r) })
-    updateMetaJson([ ...newRules, "MATCH,Proxy" ], 'rules')
+    updateTemplate(source => changeQuickRules(source, v))
   },
 })
 
@@ -413,7 +468,7 @@ function openEditor() {
 function saveEditor(data:string) {
   try {
     const result = yaml.parse(data)
-    if (typeof result != 'object' || Array.isArray(result)) throw new Error()
+    if (data.trim() && !mapping(result)) throw new Error()
   } catch {
     push.error({
       message: i18n.global.t('failed') + ": " + i18n.global.t('error.invalidData'),
@@ -425,14 +480,8 @@ function saveEditor(data:string) {
   enableEditor.value = false
 }
 
-function updateMetaJson(data:unknown, key:string) {
-  let newMetaJson = metaJson.value
-  if (data==null) {
-    delete newMetaJson[key]
-  } else {
-    newMetaJson[key] = data
-  }
-  metaJson.value = newMetaJson
+function updateMetaJson(data: string | number | boolean | null, key:string) {
+  updateTemplate(source => data === null ? deleteValue(source, [key]) : setValue(source, [key], data))
 }
 </script>
 <style scoped>

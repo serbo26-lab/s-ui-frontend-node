@@ -21,8 +21,8 @@ subscriptions and sing-box JSON use their own settings; see [client
 subscriptions](subscriptions.md). It edits client configuration, not server or node
 settings.
 
-Open **Settings → Clash Subscription → Constructor** to edit the subscription template. Rules, proxy
-groups and DNS share one YAML document. The original YAML editor remains available. Applying
+Open **Settings → Clash Subscription → Constructor** to edit the subscription template. Rules, rule sets,
+proxy groups and DNS share one YAML document. The original YAML editor remains available. Applying
 a draft updates the settings form; **Save** persists it. Closing a changed draft asks before
 discarding it.
 
@@ -97,6 +97,30 @@ WARP-only output can suppress default groups. Automatic groups must not probe WA
 <a id="topic-4"></a>
 
 ## Rule and DNS checks
+
+**Route a list of destinations.** In **Rule sets**, add `Local` with `type: inline`
+and `behavior: domain`. Enter one domain per line in `payload`. In **Rules**, add
+`RULE-SET,Local,DIRECT` before the final `MATCH`. Use `ipcidr` for networks and
+`classical` for conditions such as `DST-PORT,443` without a destination. For a
+downloaded list, choose `http`. Mihomo fetches it on the client. A `file` path
+also refers to the client. Subscribers can read the URL and headers.
+
+**Route only some traffic through a list.** Use the plus icon next to **Rule list**
+to create `Office`. Add rules to it, switch back to **Main rules** and enter
+`SUB-RULE,(NETWORK,TCP),Office`. When renaming a list or set, the editor updates
+references in the routing rules. If DNS, TUN or a listener also uses that name,
+update those references together in the YAML editor.
+
+The compact rules selector inserts new conditions before the first `MATCH`.
+It preserves an existing final destination and leaves a list without `MATCH`
+as it is. Enabling rules for the first time adds the usual `MATCH,Proxy`.
+The DNS and TUN switches keep the other fields. Removing a section from the
+options menu asks for confirmation.
+
+On OpenWrt, check which source address and inbound Mihomo sees after redirection.
+Process rules apply to the device running the core. `UID` requires Linux or
+Android. Check the core bundled with Clash Mi before sharing a profile across
+platforms. `IP-ASN` and `SRC-IP-ASN` require an ASN database on the client.
 
 - Match domains, keywords, networks, CIDR ranges, ports or named sets. `RULE-SET` needs a matching provider. `SUB-RULE` needs the corresponding rule list. Build compound conditions with `AND`, `OR` or `NOT`. Use `no-resolve` only on applicable rules when the IP decision should avoid a DNS lookup. Review the rendered YAML after duplicating or moving a condition.
 - Use IPs for bootstrap in `default-nameserver`. `nameserver` supplies ordinary answers, `fallback` alternatives and `proxy-server-nameserver` the resolver for proxy hosts. Avoid a dependency on the very proxy being resolved. Review `nameserver-policy` overlap, `enhanced-mode` and fake-IP exclusions for the intended application. A listening resolver must not be exposed unintentionally.
