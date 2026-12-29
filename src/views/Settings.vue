@@ -33,6 +33,12 @@
       >
         {{ $t('sr.tab') }}
       </v-tab>
+      <v-tab
+        v-if="settings.subHappRouting !== undefined"
+        value="happ"
+      >
+        {{ $t('happ.tab') }}
+      </v-tab>
     </v-tabs>
     <v-card-text>
       <ConfigConflict
@@ -587,6 +593,16 @@
             </ShadowrocketEditor>
           </v-card>
         </v-window-item>
+        <v-window-item
+          v-if="settings.subHappRouting !== undefined"
+          value="happ"
+        >
+          <HappEditor
+            v-model="settings.subHappRouting"
+            :disabled="loading || stale"
+            :available="happAvailable"
+          />
+        </v-window-item>
       </v-window>
     </v-card-text>
   </v-card>
@@ -607,7 +623,8 @@ import ConfigConflict from '@/components/ConfigConflict.vue'
 import { settingsRestartURL } from '@/plugins/panelRestart'
 import { savedData, settingsConflict, type SaveResult } from '@/plugins/saveResponse'
 import { FindDiff } from '@/plugins/utils'
-import { invalidApps } from '@/components/subImport'
+import HappEditor from '@/features/happ/HappEditor.vue'
+import { invalidApps, readImports } from '@/components/subImport'
 import SubImportSettings from '@/components/SubImportSettings.vue'
 import SubJsonExtVue from '@/components/SubJsonExt.vue'
 import SubClashExtVue from '@/components/SubClashExt.vue'
@@ -647,6 +664,7 @@ const settings = ref({
 	subRemarkPrefix: "true",
 	subURI: "",
 	subCustomHeaders: "",
+  subHappRouting: "",
   subImportEnabled: "",
   subImportApps: "",
   subJsonExt: "",
@@ -871,6 +889,10 @@ const subUpdates = computed({
   set: (v:number) => { settings.value.subUpdates = v>0 ? v.toString() : "12" }
 })
 
+const happAvailable = computed(() => {
+  const app = readImports(settings.value.subImportApps)?.happ
+  return settings.value.subImportEnabled === 'true' && !!app && !app.disabled
+})
 const importErrors = computed(() => settings.value.subImportApps === oldSettings.value.subImportApps
   ? [] : invalidApps(settings.value.subImportApps, importDefaults.value))
 // The backend validates every submitted IP, even when a proxy URI takes
