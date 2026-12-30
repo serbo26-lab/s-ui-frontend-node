@@ -49,15 +49,14 @@ device nor starts a server tunnel. It cannot be selected as a server route.
   usable address is required when remote resolution is enabled. These settings apply
   to each WireGuard proxy. Global Clash DNS policy remains independent.
 
-Choose a **Preset** below the tag. Each preset uses the standard I1 and enables
-`disable-cookies`. The table shows Jc, Jmin and Jmax in that order.
+All three presets use the standard 1250-byte I1 packet. In AWG 3.1,
+`disable-cookies` is on and `random-trailers` is off.
 
-| Preset | AWG 1.0 | AWG 3.0 | `random-trailers` |
+| Preset | Jc / Jmin / Jmax | I2–I5 for Clash | AWG 3.0 |
 | --- | --- | --- | --- |
-| Default (new profiles) | 6/10/50 | Default ranges | On |
-| Alternative | 6/10/50 | Default ranges | Off |
-| Minimal | 6/10/50 | Off | Off |
-| Variant B | 12/24/1250 | Default ranges | Off |
+| Default (new profiles) | 12 / 24 / 1250 | Four distinct 8-byte packets | Default ranges |
+| Alternative | 6 / 10 / 50 | Empty | Default ranges |
+| Minimal | 6 / 10 / 50 | Empty | Off |
 
 Choose **Custom** to edit the current values. Changing the preset leaves the
 server, port, MTU, DNS, IPv6, UDP, keepalive and client registrations intact.
@@ -67,7 +66,7 @@ regardless of the selected preset.
 
 | Set | Fields |
 | --- | --- |
-| AWG 1.0 | Choose 6/10/50 or 16/40/70 and edit Jc, Jmin and Jmax. Jmin must be at most Jmax. Large counts or sizes can exhaust client resources. |
+| AWG 1.0 | Set Jc, Jmin and Jmax manually or choose 6/10/50 or 16/40/70. Jmin must be at most Jmax. Large counts or sizes can exhaust client resources. |
 | AWG 2.0 | Use the standard I1 or enter a DNS name such as `www.example.com` without a scheme, port or path. The panel generates a QUIC Initial in memory and stores it. The name sets the ClientHello SNI. It does not change the WARP server. |
 | AWG 3.0 | Edit padding, rekey time, rekey timeout, rejection time, keepalive timeout and handshake attempts. Defaults in that order are 27-97, 116-131, 6-9, 171-196, 9-16 and 18-26. Enter nonnegative integer ranges in ascending order without spaces. |
 | AWG 3.1 | Toggle `random-trailers` and `disable-cookies` independently. Turning both off disables this set. |
@@ -79,11 +78,12 @@ refresh and reuse the saved keys.
 
 ### Additional Clash packets
 
-In **AWG 2.0**, I2–I5 are optional. New profiles leave them empty. **Variant B**
-sets Jc/Jmin/Jmax to 12/24/1250 and replaces I2–I5 with four distinct 8-byte
-packets. It uses the standard I1, the default AWG 3.0 ranges and only
-`disable-cookies` in AWG 3.1. Other presets keep the extra packets. Clear
-these fields to return to a profile with I1 alone.
+You can edit or clear each I2–I5 field under **AWG 2.0**. Selecting
+**Default** fills all four fields again. **Alternative** and **Minimal**
+clear them. To change only the number and size of noise packets, edit AWG 1.0.
+
+Updating the panel leaves existing profiles intact. The editor shows **Custom**
+for saved settings that no longer match a preset.
 
 Enter one expression per field, from 1 to 1350 bytes. For example, `<b 0x00ff>`
 sends two fixed bytes and `<r 8>` asks Mihomo to generate eight random bytes.

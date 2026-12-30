@@ -126,11 +126,19 @@ it('uses the panel dialog and stages disabled AWG values without exposing their 
   wrapper.unmount()
 })
 
-function packetEditor(supportsInitialPackets: boolean) {
+const defaultPackets = {
+  i2: '<b 0x0102030405060708>', i3: '<b 0x3e3f404142434445>',
+  i4: '<b 0x7b7c7d7e7f808182>', i5: '<b 0xb8b9babbbcbdbebf>',
+}
+
+function packetEditor(supportsInitialPackets: boolean, existing?: Options) {
   vi.mocked(HttpUtils.post).mockResolvedValue({ success: true, msg: '', obj: null })
-  const defaults = { ...options, ranges: { 'rekey-timeout': '6-9' } }
-  const draft = reactive(structuredClone(profiles[0]))
-  applyPreset(draft.options, defaults, 'default')
+  const defaults = {
+    ...options, noise: true, initial: true, custom_initial: false, timings: true,
+    extensions: true, ranges: { 'rekey-timeout': '6-9' },
+    ...(supportsInitialPackets ? { ...defaultPackets, jc: 12, jmin: 24, jmax: 1250, random_trailers: false } : {}),
+  }
+  const draft = reactive({ ...profiles[0], options: structuredClone(existing ?? defaults) })
   const global = { ...globalOptions, stubs: { ...globalOptions.stubs,
     VSelect: { name: 'VSelect', props: ['modelValue', 'label', 'items'], template: '<div />' },
   } }
@@ -148,35 +156,61 @@ function packetEditor(supportsInitialPackets: boolean) {
   return { wrapper, o: draft.options, preset, select, save, defaults }
 }
 
-it('keeps new fields optional and applies Variant B only on request', async () => {
+it('uses the server default and restores its packets after switching presets', async () => {
   const { wrapper, o, select, preset, defaults, save } = packetEditor(true)
-  expect(o.i2).toBeUndefined()
   expect(wrapper.findAll('input[aria-label^="I"]')).toHaveLength(4)
-  await select('variantB')
-  const packets = {
-    i2: '<b 0x0102030405060708>', i3: '<b 0x3e3f404142434445>',
-    i4: '<b 0x7b7c7d7e7f808182>', i5: '<b 0xb8b9babbbcbdbebf>',
-  }
-  expect(o).toMatchObject({ ...packets, initial: true, custom_initial: false, jc: 12, jmin: 24, jmax: 1250,
-    timings: true, ranges: defaults.ranges, extensions: true, random_trailers: false, disable_cookies: true })
-  expect(detectPreset({ ...o }, defaults)).toBe('variantB')
-  expect(preset.props('modelValue')).toBe('variantB')
-  await select('alternative')
+  expect(preset.props('items')).toHaveLength(4)
+  expect(preset.props('modelValue')).toBe('default')
+  o.i3 = '<r 8>'
+  await flushPromises()
   expect(preset.props('modelValue')).toBe('custom')
+  for (const other of ['minimal', 'alternative']) {
+    await select(other)
+    expect(preset.props('modelValue')).toBe(other)
+    expect(o).toMatchObject({ jc: 6, jmin: 10, jmax: 50, timings: other !== 'minimal', random_trailers: false })
+    expect([o.i2, o.i3, o.i4, o.i5]).toEqual([undefined, undefined, undefined, undefined])
+    await select('default')
+    expect(o).toEqual(defaults)
+    expect(preset.props('modelValue')).toBe('default')
+  }
   o.custom_initial = true
   o.domain = 'other.example.test'
   await flushPromises()
-  expect(o).toMatchObject(packets)
+  expect(o).toMatchObject(defaultPackets)
   expect(wrapper.find('input[aria-label="I2"]').exists()).toBe(true)
   o.initial = false
   await flushPromises()
   expect(wrapper.find('input[aria-label="I2"]').exists()).toBe(false)
   await save()
-  expect(vi.mocked(HttpUtils.post).mock.calls[0][1]).toMatchObject({ options: { initial: false, ...packets } })
+  expect(vi.mocked(HttpUtils.post).mock.calls[0][1]).toMatchObject({ options: { initial: false, ...defaultPackets } })
+})
+
+it('clears all four saved packets explicitly on selecting Alternative', async () => {
+  const { select, save } = packetEditor(true)
+  await select('alternative')
+  await save()
+  expect(vi.mocked(HttpUtils.post).mock.calls[0][1]).toMatchObject({ options: {
+    jc: 6, jmin: 10, jmax: 50, i2: '', i3: '', i4: '', i5: '', timings: true, random_trailers: false, disable_cookies: true,
+  } })
+})
+
+it('preserves the former default on edit until a preset is selected', async () => {
+  const previous = {
+    ...options, noise: true, initial: true, custom_initial: false, timings: true,
+    extensions: true, ranges: { 'rekey-timeout': '6-9' },
+  }
+  const { o, preset, save } = packetEditor(true, previous)
+  expect(preset.props('modelValue')).toBe('custom')
+  expect(o).toEqual(previous)
+  await save()
+  expect(vi.mocked(HttpUtils.post).mock.calls[0][1]).toMatchObject({ options: {
+    ...previous, i2: '', i3: '', i4: '', i5: '',
+  } })
 })
 
 it('rechecks gaps after a version switch, rejects multiline paste and sends explicit clears', async () => {
-  const { wrapper, o, save } = packetEditor(true)
+  const { wrapper, o, select, save } = packetEditor(true)
+  await select('alternative')
   o.i5 = ' <r 8> '
   o.timings = o.extensions = false
   await save()
@@ -196,7 +230,8 @@ it('rechecks gaps after a version switch, rejects multiline paste and sends expl
 it('hides unsupported fields and omits new keys on older servers', async () => {
   const { wrapper, o, preset, save } = packetEditor(false)
   expect(wrapper.find('input[aria-label="I2"]').exists()).toBe(false)
-  expect(preset.props('items')).not.toContainEqual(expect.objectContaining({ value: 'variantB' }))
+  expect(preset.props('modelValue')).toBe('default')
+  expect(o).toMatchObject({ jc: 6, jmin: 10, jmax: 50, random_trailers: true })
   o.i2 = '<r 8>'
   await save()
   const sent = vi.mocked(HttpUtils.post).mock.calls[0][1] as Profile

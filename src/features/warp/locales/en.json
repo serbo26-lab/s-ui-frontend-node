@@ -26,7 +26,6 @@
       "label": "Preset",
       "default": "Default",
       "alternative": "Alternative",
-      "variantB": "Variant B",
       "minimal": "Minimal",
       "custom": "Custom"
     },

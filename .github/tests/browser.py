@@ -47,7 +47,11 @@ def intercept(route, layout=False, chain_mode=None):
                 server="long-gateway-name.test", port=2408, mtu=1280)) for i in range(1, 5)],
                                   supports_initial_packets=True, servers=["gateway.test"],
                                   defaults=dict(server="gateway.test", port=2408, mtu=1280, initial=True,
-                                                jc=6, jmin=10, jmax=50, ranges={"rekey-timeout": "6-9"})),
+                                                noise=True, jc=12, jmin=24, jmax=1250,
+                                                i2="<b 0x0102030405060708>", i3="<b 0x3e3f404142434445>",
+                                                i4="<b 0x7b7c7d7e7f808182>", i5="<b 0xb8b9babbbcbdbebf>",
+                                                timings=True, ranges={"rekey-timeout": "6-9"},
+                                                extensions=True, disable_cookies=True, random_trailers=False)),
             "antiabuse/settings": dict(groups=[], default_limit=0),
             "antiabuse/groups": [],
             "load": dict(config={}, clients=[CLIENT]),
@@ -263,10 +267,15 @@ def endpoints(page):
     expect(dialog).to_contain_text("Persistent Keepalive")
     expect(dialog).to_contain_text("Preset")
     packets = [dialog.get_by_label(f"I{i}", exact=True) for i in range(2, 6)]
+    preset = dialog.locator(".v-select").filter(has_text="Preset").first
+    expect(preset).to_contain_text("Default")
+    expect(packets[0]).to_have_value("<b 0x0102030405060708>")
+    preset.click()
+    page.get_by_role("option", name="Alternative", exact=True).click()
     for field in packets:
         expect(field).to_have_value("")
-    dialog.locator(".v-select").filter(has_text="Preset").first.click()
-    page.get_by_role("option", name="Variant B", exact=True).click()
+    preset.click()
+    page.get_by_role("option", name="Default", exact=True).click()
     expect(packets[0]).to_have_value("<b 0x0102030405060708>")
     expect(packets[3]).to_have_value("<b 0xb8b9babbbcbdbebf>")
     for width in (390, 1280):

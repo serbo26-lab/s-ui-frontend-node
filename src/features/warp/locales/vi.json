@@ -26,7 +26,6 @@
       "label": "Cấu hình sẵn",
       "default": "Mặc định",
       "alternative": "Thay thế",
-      "variantB": "Phương án B",
       "minimal": "Tối giản",
       "custom": "Tùy chỉnh"
     },

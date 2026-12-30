@@ -389,7 +389,6 @@ const form = ref<{ validate(): Promise<{ valid: boolean }> }>()
 const profile = props.draft
 const o = profile.options
 const awgPresets = computed(() => presetNames
-  .filter(value => value !== 'variantB' || props.supportsInitialPackets)
   .map(value => ({ title: t('warp.preset.' + value), value })))
 const detected = computed(() => detectPreset(o, props.defaults))
 const preset = ref<Preset>(detected.value)
@@ -397,7 +396,7 @@ watch(detected, value => { preset.value = value })
 function choosePreset(value: Preset) {
   if (value !== 'custom') {
     applyPreset(o, props.defaults, value)
-    if (value === 'variantB') pasteErrors.value.clear()
+    pasteErrors.value.clear()
   }
   preset.value = value === 'custom' ? value : detected.value
 }

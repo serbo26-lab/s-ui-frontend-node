@@ -1,40 +1,41 @@
 import { packetKeys, packetValue } from './packets'
 import type { Options } from './types'
 
-export const presetNames = ['default', 'alternative', 'minimal', 'variantB', 'custom'] as const
+export const presetNames = ['default', 'alternative', 'minimal', 'custom'] as const
 export type Preset = typeof presetNames[number]
 
-const variantB = {
-  jc: 12, jmin: 24, jmax: 1250,
-  i2: '<b 0x0102030405060708>',
-  i3: '<b 0x3e3f404142434445>',
-  i4: '<b 0x7b7c7d7e7f808182>',
-  i5: '<b 0xb8b9babbbcbdbebf>',
-}
+const alternative = { jc: 6, jmin: 10, jmax: 50, random_trailers: false }
 
 export function applyPreset(o: Options, defaults: Options, preset: Exclude<Preset, 'custom'>) {
+  const values = preset === 'default' ? defaults : alternative
   o.noise = true
-  if (preset === 'variantB') Object.assign(o, variantB)
-  else Object.assign(o, { jc: defaults.jc, jmin: defaults.jmin, jmax: defaults.jmax })
+  o.jc = values.jc
+  o.jmin = values.jmin
+  o.jmax = values.jmax
   o.initial = true
   o.custom_initial = false
+  for (const key of packetKeys) {
+    if (preset === 'default' && defaults[key]) o[key] = defaults[key]
+    else delete o[key]
+  }
   o.timings = preset !== 'minimal'
   if (o.timings) o.ranges = { ...defaults.ranges }
   o.extensions = true
-  o.random_trailers = preset === 'default'
+  o.random_trailers = values.random_trailers
   o.disable_cookies = true
+}
+
+function matchesNoise(o: Options, values: typeof alternative) {
+  return o.jc === values.jc && o.jmin === values.jmin && o.jmax === values.jmax && o.random_trailers === values.random_trailers
 }
 
 export function detectPreset(o: Options, defaults: Options): Preset {
   if (!o.noise || !o.initial || o.custom_initial || !o.extensions || !o.disable_cookies) return 'custom'
-  if (o.timings && Object.entries(defaults.ranges).some(([key, value]) => o.ranges[key] !== value)) return 'custom'
-  if (packetKeys.some(key => packetValue(o[key]))) {
-    const matches = o.timings && !o.random_trailers && o.jc === variantB.jc && o.jmin === variantB.jmin &&
-      o.jmax === variantB.jmax && packetKeys.every(key => packetValue(o[key]) === variantB[key])
-    return matches ? 'variantB' : 'custom'
-  }
-  if (o.jc !== defaults.jc || o.jmin !== defaults.jmin || o.jmax !== defaults.jmax) return 'custom'
   // Disabled ranges are retained for manual editing and do not reach the subscription.
-  if (!o.timings) return o.random_trailers ? 'custom' : 'minimal'
-  return o.random_trailers ? 'default' : 'alternative'
+  if (o.timings && Object.entries(defaults.ranges).some(([key, value]) => o.ranges[key] !== value)) return 'custom'
+  if (o.timings && matchesNoise(o, defaults) && packetKeys.every(key => packetValue(o[key]) === packetValue(defaults[key]))) {
+    return 'default'
+  }
+  if (!matchesNoise(o, alternative) || packetKeys.some(key => packetValue(o[key]))) return 'custom'
+  return o.timings ? 'alternative' : 'minimal'
 }

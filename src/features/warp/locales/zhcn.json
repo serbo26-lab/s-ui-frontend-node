@@ -26,7 +26,6 @@
       "label": "预设",
       "default": "默认",
       "alternative": "备选",
-      "variantB": "方案 B",
       "minimal": "精简",
       "custom": "自定义"
     },

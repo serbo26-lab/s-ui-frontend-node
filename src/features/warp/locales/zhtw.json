@@ -26,7 +26,6 @@
       "label": "預設組合",
       "default": "預設",
       "alternative": "替代",
-      "variantB": "方案 B",
       "minimal": "精簡",
       "custom": "自訂"
     },
