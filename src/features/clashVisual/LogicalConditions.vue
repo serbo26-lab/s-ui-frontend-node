@@ -17,13 +17,13 @@
           @click="remove(i)"
         />
       </div>
-      <v-select
+      <v-autocomplete
         :model-value="condition.type"
         :items="conditionTypes(config, condition.type)"
         :label="tr('type')"
         density="compact"
         hide-details
-        @update:model-value="changeType(i, $event)"
+        @update:model-value="$event && changeType(i, $event)"
       />
       <LogicalConditions
         v-if="isLogical(condition.type)"

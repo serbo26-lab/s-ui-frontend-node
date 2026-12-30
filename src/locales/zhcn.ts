@@ -253,6 +253,7 @@ export default {
     excludePkg: "排除包",
     clashSub: "Clash 订阅",
     clashNoDefGrp: "禁用默认分组",
+    clashGroupCycle: "请先解除代理组之间的循环引用，再保存。",
     clashSprtAll: "支持 'all'",
     clashUdp: "默认启用 UDP",
   },

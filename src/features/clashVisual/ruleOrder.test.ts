@@ -128,3 +128,8 @@ describe('rule order and position', () => {
     expect(index.find(compileOrder('DOMAIN,sub.example.org,Proxy', c))).toBe(0)
   })
 })
+
+it('ignores empty port entries in overlap checks', () => {
+  expect(cover('DST-PORT,/80//440-450/,DIRECT', 'DST-PORT,443,Proxy')).toBe(true)
+  expect(cover('DST-PORT,/80//440-450/,DIRECT', 'DST-PORT,0,Proxy')).toBe(false)
+})

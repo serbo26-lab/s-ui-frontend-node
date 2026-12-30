@@ -10,7 +10,7 @@ import {
 } from './model'
 import { leafParts } from './logical'
 import { passTarget } from './ruleTargets'
-import { validLeaf } from './ruleValidation'
+import { portParts, validLeaf } from './ruleValidation'
 
 type Range = [number, number]
 type Prefix = { bits: number; length: number; value: bigint }
@@ -25,13 +25,13 @@ type Expr = {
 }
 function portRanges(value: string): Range[] | undefined {
   const ranges: Range[] = []
-  for (const part of value.split('/')) {
+  for (const part of portParts(value)) {
     const m = /^(\d{1,5})(?:\s*-\s*(\d{1,5}))?$/.exec(part.trim())
     if (!m) return
     const a = Number(m[1]),
       b = Number(m[2] ?? m[1])
-    if (a > b || b > 65535) return
-    ranges.push([a, b])
+    if (a > 65535 || b > 65535) return
+    ranges.push([Math.min(a, b), Math.max(a, b)])
   }
   ranges.sort((a, b) => a[0] - b[0])
   const merged: Range[] = []

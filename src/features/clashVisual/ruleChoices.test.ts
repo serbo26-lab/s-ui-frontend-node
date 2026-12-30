@@ -1,15 +1,17 @@
 import { describe, it, expect } from 'vitest'
 import { typeChoices, targetChoices, parameterChoices, changeRuleType } from './ruleChoices'
-import { readConfig, parseRule, formatRule } from './model'
+import { readConfig, parseRule, formatRule, ruleTypes } from './model'
 const c = readConfig(
   'proxy-groups: [{name: Rules,type: select},{name: AI,type: select}]\nproxies: [{name: Custom,type: socks5}]\nsub-rules: {Nested: ["MATCH,DIRECT"]}',
 )
 describe('rule dropdowns', () => {
-  it('offers common types only, retaining the existing type', () => {
+  it('offers all rule types with the required sources, retaining existing references', () => {
     expect(typeChoices(c, 'DOMAIN')).toContain('GEOSITE')
     expect(typeChoices(c, 'DOMAIN')).toContain('SUB-RULE')
-    expect(typeChoices(c, 'DOMAIN')).not.toContain('PROCESS-NAME')
-    expect(typeChoices(c, 'DOMAIN')).not.toContain('IP-ASN')
+    const config = { ...c, 'rule-providers': { Local: { type: 'inline' } } }
+    expect(typeChoices(config, 'DOMAIN')).toEqual(ruleTypes)
+    expect(typeChoices(c, 'DOMAIN')).not.toContain('RULE-SET')
+    expect(typeChoices(c, 'RULE-SET')).toContain('RULE-SET')
     expect(typeChoices(c, 'PROCESS-NAME')).toContain('PROCESS-NAME')
     expect(typeChoices({}, 'DOMAIN')).not.toContain('SUB-RULE')
   })

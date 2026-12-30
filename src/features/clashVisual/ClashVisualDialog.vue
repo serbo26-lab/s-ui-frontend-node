@@ -6,7 +6,10 @@
     persistent
     @update:model-value="requestClose"
   >
-    <v-card class="rounded-lg clash-visual">
+    <v-card
+      class="rounded-lg clash-visual"
+      :inert="validating"
+    >
       <v-card-title class="visual-title">
         {{ tr('title') }}<v-spacer /><v-btn
           icon="mdi-close"
@@ -46,6 +49,12 @@
             <v-tab value="rules">
               {{ tr('rules') }} <span class="visual-count">{{ totalRules }}</span>
             </v-tab>
+            <v-tab
+              value="providers"
+              data-testid="clash-rule-sets"
+            >
+              {{ tr('providers') }} <span class="visual-count">{{ providerNames.length }}</span>
+            </v-tab>
             <v-tab value="groups">
               {{ tr('groups') }} <span class="visual-count">{{ groups.length }}</span>
             </v-tab>
@@ -61,6 +70,7 @@
             v-if="section !== 'chains' && (section !== 'dns' || !hasDns)"
             variant="outlined"
             prepend-icon="mdi-plus"
+            data-testid="clash-item-add"
             :disabled="!!parseError || stale"
             @click="openAdd"
           >
@@ -76,7 +86,8 @@
             variant="outlined"
             prepend-icon="mdi-shield-check-outline"
             :disabled="!!parseError"
-            @click="checking = true"
+            :loading="validating && !editing && checkingDraft"
+            @click="checkDraft"
           >
             {{ tr('check') }}
           </v-btn>
@@ -95,13 +106,38 @@
             hide-details
           />
           <v-select
-            v-if="section === 'rules' && lists.length > 1"
+            v-if="section === 'rules'"
             v-model="listName"
             :items="lists"
+            :label="tr('ruleList')"
             density="compact"
             hide-details
           />
-          <span class="text-caption">{{ filtered.length }} / {{ items.length }}</span>
+          <div
+            v-if="section === 'rules'"
+            class="visual-actions"
+          >
+            <v-btn
+              v-for="button in tableActions"
+              :key="button.term"
+              v-tooltip="tr(button.term)"
+              :aria-label="tr(button.term)"
+              :data-testid="'clash-' + button.term"
+              :icon="button.icon"
+              size="small"
+              variant="text"
+              :disabled="stale || !!parseError"
+              @click="sourceAction = {kind: 'sub-rules', original: button.term === 'addTable' ? '' : listName, remove: button.term === 'remove'}"
+            />
+          </div>
+          <span
+            v-if="section === 'providers'"
+            class="text-caption"
+          >{{ filteredProviders.length }} / {{ providerNames.length }}</span>
+          <span
+            v-else
+            class="text-caption"
+          >{{ filtered.length }} / {{ items.length }}</span>
         </div>
         <WarpChains
           v-if="visible && !parseError && section === 'chains'"
@@ -115,6 +151,74 @@
         >
           {{ parseError }} — {{ tr('unsafe') }}
         </v-alert>
+        <v-table
+          v-else-if="section === 'providers'"
+          class="visual-table"
+          density="compact"
+        >
+          <thead>
+            <tr>
+              <th scope="col">
+                {{ tr('name') }}
+              </th>
+              <th scope="col">
+                type
+              </th>
+              <th scope="col">
+                behavior
+              </th>
+              <th scope="col">
+                format
+              </th>
+              <th scope="col">
+                {{ tr('actions') }}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="name in providerPage"
+              :key="name"
+            >
+              <td class="visual-value">
+                {{ name }}
+              </td>
+              <td>{{ providers[name]?.type }}</td>
+              <td>{{ providers[name]?.behavior }}</td>
+              <td>{{ providers[name]?.type === 'inline' ? '—' : providers[name]?.format || 'yaml' }}</td>
+              <td>
+                <div class="visual-actions">
+                  <v-btn
+                    v-tooltip="tr('edit')"
+                    icon="mdi-pencil-outline"
+                    size="x-small"
+                    variant="text"
+                    :aria-label="tr('edit') + ' ' + name"
+                    :disabled="stale"
+                    @click="sourceAction = {kind:'rule-providers', original:name}"
+                  />
+                  <v-btn
+                    v-tooltip="tr('remove')"
+                    icon="mdi-delete-outline"
+                    size="x-small"
+                    variant="text"
+                    :aria-label="tr('remove') + ' ' + name"
+                    :disabled="stale"
+                    @click="sourceAction = {kind:'rule-providers', original:name, remove:true}"
+                  />
+                </div>
+              </td>
+            </tr>
+          </tbody>
+          <template #bottom>
+            <output
+              v-if="!filteredProviders.length"
+              class="d-block text-center py-8 text-medium-emphasis"
+            >
+              {{ providerNames.length ? tr('noResults') : tr('providerHint') }}
+            </output>
+          </template>
+        </v-table>
         <template v-else-if="section === 'dns'">
           <div
             v-if="!hasDns"
@@ -320,7 +424,7 @@
           </template>
         </v-table>
         <v-pagination
-          v-if="section !== 'dns' && section !== 'chains' && pages > 1"
+          v-if="(section === 'rules' || section === 'groups' || section === 'providers') && pages > 1"
           v-model="page"
           :length="pages"
           :total-visible="5"
@@ -346,6 +450,7 @@
           color="primary"
           variant="tonal"
           :disabled="!changed || !!parseError || stale"
+          :loading="validating && !editing && !checkingDraft"
           @click="apply"
         >
           {{ tr('apply') }}
@@ -354,6 +459,15 @@
     </v-card>
   </v-dialog>
 
+  <RuleSourceDialog
+    v-if="visible && sourceAction"
+    :action="sourceAction"
+    :source="draft"
+    :config="config"
+    :stale="stale"
+    @saved="sourceSaved"
+    @close="sourceAction = null"
+  />
   <Editor
     v-model="editorOpen"
     :visible="editorOpen"
@@ -385,7 +499,10 @@
               : tr('edit') + ' #' + (editIndex + 1)
         }}
       </v-card-title><v-divider />
-      <v-card-text class="visual-edit">
+      <v-card-text
+        class="visual-edit"
+        :inert="validating"
+      >
         <v-alert
           v-if="editError"
           type="error"
@@ -412,13 +529,13 @@
             :class="{ 'mini-form-paused': !!miniError }"
           >
             <template v-if="ruleDraft?.structured">
-              <v-select
+              <v-autocomplete
                 :model-value="ruleDraft.type"
                 :items="ruleTypesAvailable"
                 :label="tr('type')"
                 density="compact"
                 hide-details
-                @update:model-value="selectRuleType"
+                @update:model-value="$event && selectRuleType($event)"
               />
               <LogicalConditions
                 v-if="isCompound(ruleDraft.type)"
@@ -456,6 +573,14 @@
               />
             </template>
           </div>
+          <v-alert
+            v-if="ruleDraft?.target === 'PASS-RULE' && ruleDraft.type !== 'SUB-RULE'"
+            type="warning"
+            variant="tonal"
+            density="compact"
+          >
+            {{ tr(ruleDraft.type === 'MATCH' ? 'passMatch' : 'passFiltered') }}
+          </v-alert>
           <v-alert
             v-if="advice && advice.cover > 0"
             type="warning"
@@ -570,6 +695,7 @@
           color="primary"
           variant="tonal"
           :disabled="!!editError || !!miniError"
+          :loading="validating"
           @click="saveEdit"
         >
           {{ tr(adding ? 'add' : 'apply') }}
@@ -729,6 +855,8 @@ import {
   ruleInsertIndex,
   saveGroup,
 } from './operations'
+import { useRegexValidation } from './regexValidation'
+import { newGroupCycle } from './groupCycles'
 import { checkConfig, newConfigErrors, type Finding } from './checks'
 import { orderAdvice } from './ruleOrder'
 import {
@@ -752,6 +880,8 @@ import {
   allowedNestedTypes,
 } from './logical'
 import RuleValue from './RuleValue.vue'
+import RuleSourceDialog from './RuleSourceDialog.vue'
+import type { SourceAction } from './ruleSources'
 import { validLeaf } from './ruleValidation'
 import LogicalConditions from './LogicalConditions.vue'
 import GroupFields from './GroupFields.vue'
@@ -764,7 +894,7 @@ import Editor from '@/components/Editor.vue'
 import { push } from 'notivue'
 import { i18n } from '@/locales'
 import WarpChains from '@/features/warp/WarpChains.vue'
-type Section = 'rules' | 'groups' | 'dns' | 'chains'
+type Section = 'rules' | 'groups' | 'dns' | 'chains' | 'providers'
 const chains = defineModel<string>('chains', { default: '[]' })
 const chainBaseline = ref('[]')
 const chainDraft = ref('[]')
@@ -783,6 +913,7 @@ const section = ref<Section>('rules'),
   highlight = ref(-1),
   drag = ref(-1)
 const editorOpen = ref(false)
+const { validate, validating, cancel } = useRegexValidation()
 const checking = ref(false),
   editing = ref(false),
   discard = ref(false),
@@ -808,10 +939,38 @@ const groups = computed(() => asList(config.value['proxy-groups']))
 const hasDns = computed(() => Object.hasOwn(config.value, 'dns'))
 const dnsConfig = computed(() => asMap(config.value.dns))
 const dnsDelete = ref(false)
+const sourceAction = ref<SourceAction | null>(null)
+const providers = computed(() => Object.fromEntries(
+  Object.entries(asMap(config.value['rule-providers'])).map(([key, value]) => [key, asMap(value)]),
+))
+const providerNames = computed(() => Object.keys(providers.value))
+const filteredProviders = computed(() => providerNames.value.filter(name =>
+  name.toLowerCase().includes((query.value ?? '').trim().toLowerCase())))
+const tableActions = computed(() => [
+  {term: 'addTable' as const, icon: 'mdi-playlist-plus'},
+  ...(listName.value ? [
+    {term:'renameTable' as const, icon:'mdi-pencil-outline'},
+    {term:'remove' as const, icon:'mdi-delete-outline'},
+  ] : []),
+])
+function sourceSaved(next: string, name: string) {
+  if (stale.value) return
+  draft.value = next
+  if (sourceAction.value?.kind === 'sub-rules') {
+    listName.value = name
+  }
+  error.value = ''
+  query.value = ''
+  if (sourceAction.value?.kind === 'rule-providers' && name)
+    page.value = Math.floor(providerNames.value.indexOf(name) / 40) + 1
+  sourceAction.value = null
+}
 watch(
   visible,
   (open) => {
+    cancel()
     editorOpen.value = false
+    sourceAction.value = null
     checking.value = false
     editing.value = false
     discard.value = false
@@ -856,7 +1015,11 @@ const filtered = computed(() => {
   const q = (query.value ?? '').trim().toLowerCase()
   return q ? rows.value.filter((r) => r.text.toLowerCase().includes(q)) : rows.value
 })
-const pages = computed(() => Math.max(1, Math.ceil(filtered.value.length / 40)))
+const pages = computed(() => {
+  const count = section.value === 'providers' ? filteredProviders.value.length : filtered.value.length
+  return Math.max(1, Math.ceil(count / 40))
+})
+const providerPage = computed(() => filteredProviders.value.slice((page.value - 1) * 40, page.value * 40))
 const pageRows = computed(() => filtered.value.slice((page.value - 1) * 40, page.value * 40))
 watch(
   [section, listName, query],
@@ -869,9 +1032,16 @@ watch(
 watch(pages, (n) => {
   if (page.value > n) page.value = n
 })
-const findings = computed(() =>
-  checking.value ? checkConfig(config.value, props.noDefault, props.supportAll) : [],
-)
+const findings = ref<Finding[]>([])
+const checkingDraft = ref(false)
+watch(editing, cancel, { flush: 'sync' })
+function checkDraft() {
+  checkingDraft.value = true
+  validate(config.value, undefined, (issues) => {
+    findings.value = [...checkConfig(config.value, props.noDefault, props.supportAll), ...issues]
+    checking.value = true
+  })
+}
 function message(e: unknown) {
   return e instanceof Error ? e.message : String(e)
 }
@@ -928,6 +1098,11 @@ function saveYamlEditor(data: string) {
   }
   try {
     const next = readConfig(data)
+    const cycle = newGroupCycle(config.value, next, props.supportAll)
+    if (cycle) {
+      push.error({ message: tr('cycle') + cycle.join(' → '), duration: 5000 })
+      return
+    }
     draft.value = data
     if (listName.value && !Object.hasOwn(asMap(next['sub-rules']), listName.value))
       listName.value = ''
@@ -963,10 +1138,19 @@ function apply() {
     error.value = tr('newConfigError') + tr(errors[0]!.term) + errors[0]!.detail
     return
   }
-  chains.value = chainDraft.value
-  source.value = draft.value
-  baseline.value = draft.value
-  visible.value = false
+  checkingDraft.value = false
+  validate(config.value, before, (issues) => {
+    if (stale.value) return
+    const issue = issues[0]
+    if (issue) {
+      error.value = tr(issue.term) + issue.detail
+      return
+    }
+    chains.value = chainDraft.value
+    source.value = draft.value
+    baseline.value = draft.value
+    visible.value = false
+  })
 }
 const adding = ref(false)
 const rulePosition = ref('1')
@@ -1267,6 +1451,10 @@ function restoreMiniText() {
 }
 
 function openAdd() {
+  if (section.value === 'providers') {
+    sourceAction.value = {kind: 'rule-providers',original:''}
+    return
+  }
   if (section.value === 'dns') {
     openDns(true)
     return
@@ -1432,8 +1620,7 @@ function validateChangedRule(value: string) {
     throw new Error(tr('subCycle') + candidate.target)
   if (isCompound(candidate.type)) validateCompound(candidate)
 }
-function saveRuleEdit(position: number) {
-  const value = editedRuleValue()
+function saveRuleEdit(position: number, value: string) {
   validateChangedRule(value)
   if (adding.value) {
     const result = insertRule(draft.value, editPath.value.slice(0, -1), value, position)
@@ -1491,11 +1678,36 @@ function saveGroupEdit(position: number) {
   if (adding.value || position !== editIndex.value + 1) focusRow(position - 1)
 }
 function saveEdit() {
-  if (miniError.value) return
+  if (miniError.value || validating.value) return
   try {
-    if (editSection.value === 'rules') saveRuleEdit(editPosition())
-    else if (editSection.value === 'dns') saveDnsEdit()
-    else if (groupDraft.value) saveGroupEdit(editPosition())
+    if (editSection.value === 'rules') {
+      const value = editedRuleValue()
+      validate(
+        { rules: [value] },
+        { rules: [originalRule.value?.raw ?? ''] },
+        issues => commitEdit(issues, () => saveRuleEdit(editPosition(), value)),
+      )
+    } else if (editSection.value === 'groups') {
+      validate(
+        { 'proxy-groups': [groupDraft.value] },
+        { 'proxy-groups': [originalGroup.value] },
+        issues => commitEdit(issues, () => saveGroupEdit(editPosition())),
+      )
+    } else commitEdit([], saveDnsEdit)
+  } catch (e) {
+    editError.value = message(e)
+  }
+}
+function commitEdit(issues: Finding[], save: () => void) {
+  if (stale.value) return
+  const issue = issues[0]
+  if (issue) {
+    if (issue.term === 'regexUnavailable') push.error({ message: tr(issue.term), duration: 5000 })
+    else editError.value = tr(issue.term) + issue.detail
+    return
+  }
+  try {
+    save()
     editing.value = false
     adding.value = false
     error.value = ''
@@ -1504,6 +1716,7 @@ function saveEdit() {
   }
 }
 function sectionForPath(path: Path): Section {
+  if (path[0] === 'rule-providers') return 'providers'
   if (path[0] === 'dns') return 'dns'
   if (path[0] === 'proxy-groups') return 'groups'
   return 'rules'
@@ -1513,6 +1726,7 @@ function findingLabel(f: Finding) {
     index = typeof last === 'number' ? last + 1 : undefined
   let title: string = tr('rules')
   if (f.path[0] === 'dns') title = 'DNS'
+  else if (f.path[0] === 'rule-providers') title = tr('providers') + ' · ' + f.path[1]
   else if (f.path[0] === 'proxy-groups') title = tr('groups')
   else if (f.path[0] === 'sub-rules') title = String(f.path[1])
   return title + (index === undefined ? '' : ' #' + index)
@@ -1521,7 +1735,7 @@ async function jump(f: Finding) {
   checking.value = false
   section.value = sectionForPath(f.path)
   listName.value = f.path[0] === 'sub-rules' ? String(f.path[1]) : ''
-  query.value = ''
+  query.value = f.path[0] === 'rule-providers' ? String(f.path[1]) : ''
   const index = f.path.at(-1)
   if (typeof index !== 'number') return
   page.value = Math.floor(index / 40) + 1
@@ -1547,6 +1761,9 @@ async function jump(f: Finding) {
 }
 .visual-body {
   min-width: 0;
+}
+.visual-toolbar :deep(.v-tabs) {
+  max-width: 100%;
 }
 .visual-count {
   margin-inline-start: 8px;

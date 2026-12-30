@@ -21,8 +21,8 @@ subscriptions and sing-box JSON use their own settings; see [client
 subscriptions](subscriptions.md). It edits client configuration, not server or node
 settings.
 
-Open **Settings → Clash Subscription → Constructor** to edit the subscription template. Rules, proxy
-groups and DNS share one YAML document. The original YAML editor remains available. Applying
+Open **Settings → Clash Subscription → Constructor** to edit the subscription template. Rules, rule sets,
+proxy groups and DNS share one YAML document. The original YAML editor remains available. Applying
 a draft updates the settings form; **Save** persists it. Closing a changed draft asks before
 discarding it.
 
@@ -33,6 +33,19 @@ retained where visual edits can be made safely; anchors and merged fields can re
 YAML editing.
 
 The editor always shows the saved template or your draft. [Shared proxy checks](subscriptions.md#shared-proxy-checks) are applied when the panel builds a subscription for a client.
+
+The quick list in **Clash Subscription** shows up to 40 rules per page. Removing
+a repeated rule removes only that occurrence. The final `MATCH,Proxy` stays in
+the YAML when hidden from this list.
+
+Both YAML editors show the path if a new group reference creates a loop.
+Remove one of the links in the path before saving. For example, if A selects B,
+B can select an actual proxy instead of pointing back to A.
+
+For `DST-PORT`, `SRC-PORT` and `IN-PORT`, Mihomo ignores empty entries in a
+slash-separated list. **Check** warns about `/80`, `80/` and `80//443` without
+rewriting them. Write `80` or `80/443` in new rules. The list must contain a
+port or range and can have at most 28 entries, including empty ones.
 
 **Check** reports definite structural errors, broken references, dependency cycles
 and conservative rule-order warnings. It does not execute Mihomo, resolve geodata,
@@ -92,11 +105,61 @@ rules:
 | Default groups | Unless disabled, the backend normally adds `Proxy` and `Auto`. A custom `Auto` suppresses the generated duplicate. Groups of the same name can merge members. Avoid naming collisions |
 | `all` and `filter` | Enable **Support 'all'** for case-insensitive expansion of that member. Backend `filter` uses regular expressions against generated proxy names. Check the final membership even if YAML parses |
 
+When the panel numbers connections, `default-selected` follows the first numbered connection if it belongs to the group. Groups that use proxy providers keep their original selection. To start with a different one, enter its exact name, such as `Poland #2`. A choice saved in the app can override this default.
+
 WARP-only output can suppress default groups. Automatic groups must not probe WARP devices through nested selectors. Check for an empty selection or `REJECT` after filtering. See [chain behavior](warp.md).
 
 <a id="topic-4"></a>
 
 ## Rule and DNS checks
+
+**Check** validates regular expressions in the template, including nested rules,
+group filters and embedded `classical` lists. The panel compiles patterns without
+running them. It cannot check entries that the client downloads later. When
+you edit a template, only new or changed expressions need to pass this check.
+
+If a YAML anchor supplies several settings, edit it in the YAML editor.
+For instance, changing a shared `enable` value can switch both DNS and TUN.
+The form leaves the original text intact when it cannot isolate your change.
+
+**Route a list of destinations.** In **Rule sets**, add `Local` with `type: inline`
+and `behavior: domain`. Enter one domain per line in `payload`. In **Rules**, add
+`RULE-SET,Local,DIRECT` before the final `MATCH`. Use `ipcidr` for networks and
+`classical` for conditions such as `DST-PORT,443` without a destination. For a
+downloaded list, choose `http`. Mihomo fetches it on the client. A `file` path
+also refers to the client. Subscribers can read the URL and headers.
+
+When you switch from `inline` to `http` or `file`, the entries in `payload` stay
+visible. Mihomo uses them until the file loads. Clear the field if you want
+the set to remain empty while the file is unavailable.
+
+If the final rule is `MATCH,REJECT`, check how Mihomo will reach the list on first
+use. The list cannot supply the rule needed to download itself. Allow its host
+earlier in the rules or set the provider’s `proxy` to an available route. For
+external YAML, put `payload:` on its own line and each entry on a separate line
+starting with `  - `. Check the client log after refreshing the subscription.
+
+**Route only some traffic through a list.** Use the plus icon next to **Rule list**
+to create `Office`. Add rules to it, switch back to **Main rules** and enter
+`SUB-RULE,(NETWORK,TCP),Office`. When renaming a list or set, the editor updates
+references in the routing rules. If DNS, TUN, `sniffer` or a listener also uses that name,
+update those references together in the YAML editor.
+
+**Check** reports unknown conditions inside `AND`, `OR`, `NOT` and `SUB-RULE`.
+It also checks which lists `sniffer` can use. Choose `domain` for `force-domain`
+and `skip-domain`, or `ipcidr` for `skip-src-address` and `skip-dst-address`.
+With `classical`, each field uses only the entries that match its type.
+
+The compact rules selector inserts new conditions before the first `MATCH`.
+It preserves an existing final destination and leaves a list without `MATCH`
+as it is. Enabling rules for the first time adds the usual `MATCH,Proxy`.
+The DNS and TUN switches keep the other fields. Removing a section from the
+options menu asks for confirmation.
+
+On OpenWrt, check which source address and inbound Mihomo sees after redirection.
+Process rules apply to the device running the core. `UID` requires Linux or
+Android. Check the core bundled with Clash Mi before sharing a profile across
+platforms. `IP-ASN` and `SRC-IP-ASN` require an ASN database on the client.
 
 - Match domains, keywords, networks, CIDR ranges, ports or named sets. `RULE-SET` needs a matching provider. `SUB-RULE` needs the corresponding rule list. Build compound conditions with `AND`, `OR` or `NOT`. Use `no-resolve` only on applicable rules when the IP decision should avoid a DNS lookup. Review the rendered YAML after duplicating or moving a condition.
 - Use IPs for bootstrap in `default-nameserver`. `nameserver` supplies ordinary answers, `fallback` alternatives and `proxy-server-nameserver` the resolver for proxy hosts. Avoid a dependency on the very proxy being resolved. Review `nameserver-policy` overlap, `enhanced-mode` and fake-IP exclusions for the intended application. A listening resolver must not be exposed unintentionally.

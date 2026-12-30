@@ -1,4 +1,4 @@
-import { isAlias, isMap, isSeq, parseDocument, type Document } from 'yaml'
+import { isAlias, isMap, isSeq, isScalar, visit, parseDocument, type Document } from 'yaml'
 
 export type Key = string | number
 export type Path = Key[]
@@ -137,8 +137,16 @@ export function checkEditablePath(doc: Document, path: Path) {
   checkPath(path)
   for (let i = 1; i <= path.length; i++) {
     const prefix = path.slice(0, i)
-    if (isAlias(doc.getIn(prefix, true)))
-      throw new Error('Alias-backed field: edit its anchor or use raw YAML')
+    const node = doc.getIn(prefix, true)
+    if (isAlias(node)) throw new Error('Alias-backed field: use raw YAML')
+    // Editing an anchor also changes every alias, including YAML merges outside this form.
+    if ((isMap(node) || isSeq(node) || isScalar(node)) && node.anchor) {
+      visit(doc, {
+        Alias(_, alias) {
+          if (alias.source === node.anchor && alias.resolve(doc) === node) throw new Error('Shared YAML value: use raw YAML')
+        },
+      })
+    }
     if (
       !doc.hasIn(prefix) &&
       getValue(asMap(doc.toJS({ maxAliasCount: 100 })), prefix) !== undefined

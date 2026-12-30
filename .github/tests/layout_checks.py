@@ -78,6 +78,39 @@ def check_geometry(page, label, root, widths, min_cards=0, min_controls=1):
     print(label, "OK", flush=True)
 
 
+def routing_draft(page, screen):
+    active = page.locator(DIALOG).last
+    def save_source(name):
+        page.get_by_test_id("clash-source-name").locator("input").fill(name)
+        page.get_by_test_id("clash-source-save").click()
+        expect(page.get_by_test_id("clash-source-dialog")).not_to_be_visible()
+    def add_rule(line):
+        page.get_by_test_id("clash-item-add").click()
+        field = active.get_by_label("YAML", exact=True)
+        field.fill(line)
+        active.get_by_role("button", name="Добавить", exact=True).click()
+        expect(field).not_to_be_visible()
+
+    page.get_by_test_id("clash-rule-sets").click()
+    page.get_by_test_id("clash-item-add").click()
+    screen("inline-rule-set", active, DIALOG_WIDTHS, cards=1)
+    page.get_by_test_id("clash-payload").locator("textarea:not([readonly])").first.fill("+.example.test")
+    save_source("Local")
+    expect(active.get_by_text("Local", exact=True)).to_be_visible()
+    active.get_by_role("tab").first.click()
+    page.get_by_test_id("clash-addTable").click()
+    save_source("LAN")
+    screen("sub-rules", active, DIALOG_WIDTHS, cards=1)
+    add_rule("RULE-SET,Local,DIRECT")
+    page.get_by_test_id("clash-renameTable").click()
+    save_source("Office")
+    active.get_by_text("Office", exact=True).first.click()
+    page.get_by_role("option", name="Основные правила", exact=True).click()
+    add_rule("SUB-RULE,(NETWORK,TCP),Office")
+    active.get_by_role("button", name="Применить", exact=True).last.click()
+    expect(active).not_to_be_visible()
+
+
 def panel_layout(browser, theme, base, intercept, assert_separate_cards):
     page = browser.new_page(service_workers="block", reduced_motion="reduce")
     page.set_default_timeout(10000)
@@ -278,8 +311,7 @@ def panel_layout(browser, theme, base, intercept, assert_separate_cards):
     expect(clash_entry.get_by_label("Условие", exact=True)).to_have_value("changed.example.test")
     clash_entry.get_by_role("button", name="Отмена", exact=True).click()
     expect(page.get_by_label("YAML", exact=True)).not_to_be_visible()
-    active.get_by_role("button", name="Закрыть", exact=True).last.click()
-    expect(active).not_to_be_visible()
+    routing_draft(page, screen)
     chain_mode = "populated"
     go("settings")
     page.get_by_test_id("sr-tab").click()

@@ -3,6 +3,7 @@
     v-model="enableEditor"
     :data="model.subClashExt"
     :visible="enableEditor"
+    :saving="validating"
     :title="$t('editor') + ' - ' + $t('setting.clashSub')"
     @close="enableEditor = false"
     @save="saveEditor"
@@ -87,14 +88,35 @@
       >
         <v-select
           v-model="rules"
-          :items="rulesIP"
+          :items="ruleChoices"
+          return-object
           chips
           closable-chips
           multiple
           hide-details
           :label="$t('pages.rules')"
-        />
+        >
+          <template #chip="{ internalItem }">
+            <v-chip
+              v-if="inRulePage(internalItem.value)"
+              :text="internalItem.title"
+              :model-value="true"
+              closable
+              size="small"
+              @mousedown.stop.prevent
+              @update:model-value="removeQuickRule(internalItem.value)"
+            />
+          </template>
+        </v-select>
       </div>
+      <v-pagination
+        v-if="rulesExpanded && rulePages > 1"
+        v-model="rulePage"
+        :length="rulePages"
+        :total-visible="5"
+        density="compact"
+        class="my-2"
+      />
     </v-card>
     <div class="clash-options">
       <v-switch
@@ -209,11 +231,40 @@
         </v-menu>
       </div>
     </v-card-actions>
+    <v-dialog
+      :model-value="!!pendingRemoval"
+      max-width="460"
+      @update:model-value="pendingRemoval = undefined"
+    >
+      <v-card>
+        <v-card-title>{{ visualText('remove') }} · {{ pendingRemoval }}</v-card-title>
+        <v-divider />
+        <v-card-text>{{ visualText('removeSection') }}</v-card-text>
+        <v-card-actions>
+          <v-spacer />
+          <v-btn
+            variant="outlined"
+            @click="pendingRemoval = undefined"
+          >
+            {{ visualText('cancel') }}
+          </v-btn>
+          <v-btn
+            variant="tonal"
+            color="error"
+            data-testid="clash-remove-section"
+            @click="removeSection"
+          >
+            {{ visualText('remove') }}
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </v-card>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { useRegexValidation } from '@/features/clashVisual/regexValidation'
 import { push } from 'notivue'
 import Editor from './Editor.vue'
 import SharedChecks from '@/features/clashVisual/SharedChecks.vue'
@@ -221,6 +272,9 @@ import WarpChains from '@/features/warp/WarpChains.vue'
 import yaml from 'yaml'
 import { i18n } from '@/locales'
 import { useVisualText } from '@/features/clashVisual/text'
+import { newGroupCycle } from '@/features/clashVisual/groupCycles'
+import { changeQuickRules, quickRules, mergeQuickSelection } from '@/features/clashVisual/quickRules'
+import { deleteValue, mapping, setValue, strings, type Mapping } from '@/features/clashVisual/model'
 const visualText=useVisualText()
 defineProps<{ constructorDisabled?: boolean; unsaved?: boolean }>()
 const emit=defineEmits<{openConstructor:[]}>()
@@ -246,6 +300,8 @@ type MetaJson = Record<string, unknown>
 const model = defineModel<ClashSettings>('settings', { required: true })
 
 const enableEditor = ref(false)
+const { validate, validating, cancel } = useRegexValidation()
+watch(enableEditor, cancel, {flush: "sync"})
 const menu = ref(false)
 const rulesExpanded = ref(false)
 
@@ -298,31 +354,60 @@ const rulesIP = [
   { title: '🇯🇵 Japan-Block', value: 'GEOIP,JP,REJECT' },
 ]
 
-const metaJson = computed({
-  get: (): MetaJson => {
-    try {
-      return yaml.parse(model.value.subClashExt)??{}
-    } catch {
-      return {}
-    }
-  },
-  set: (v:MetaJson) => {
-    model.value.subClashExt = Object.keys(v).length==0 ? "" : yaml.stringify(v)
-  },
+const metaJson = computed((): Mapping => {
+  try {
+    const parsed = yaml.parse(model.value.subClashExt, {merge: true})
+    return mapping(parsed) ? parsed : {}
+  } catch {
+    return {}
+  }
 })
 
 const optionMixed = computed({
   get: (): boolean => (metaJson.value['mixed-port'] as number)>0,
   set: (v:boolean) => {
-    updateMetaJson(v ? defaultConfig['mixed-port'] : null, 'mixed-port')
-    updateMetaJson(v ? defaultConfig['allow-lan'] : null, 'allow-lan')
+    updateTemplate(source => {
+      const change = (text: string, key: 'mixed-port' | 'allow-lan') =>
+        v ? setValue(text, [key], defaultConfig[key]) : deleteValue(text, [key])
+      return change(change(source, 'mixed-port'), 'allow-lan')
+    })
   },
 })
 
-const optionTun = computed({
-  get: (): boolean => (metaJson.value['tun'] as MetaJson | undefined)?.['enable'] as boolean?? false,
-  set: (v:boolean) => { updateMetaJson(v ? defaultConfig['tun'] : null, 'tun') },
-})
+type Section = 'tun' | 'dns' | 'rules'
+const pendingRemoval = ref<Section>()
+function sectionOption(key: Section) {
+  return computed({
+    get: () => Object.hasOwn(metaJson.value, key),
+    set: (enabled: boolean) => {
+      if (!enabled) {
+        pendingRemoval.value = key
+        return
+      }
+      updateTemplate(source => {
+        if (Object.hasOwn(metaJson.value, key)) return source
+        const next = setValue(source, [key], defaultConfig[key])
+        return key === 'rules' && !Object.hasOwn(metaJson.value, 'mode')
+          ? setValue(next, ['mode'], defaultConfig.mode)
+          : next
+      })
+    },
+  })
+}
+function removeSection() {
+  const key = pendingRemoval.value
+  pendingRemoval.value = undefined
+  if (!key) return
+  updateTemplate(source => {
+    const next = deleteValue(source, [key])
+    return key === 'rules' && metaJson.value.mode === defaultConfig.mode
+      ? deleteValue(next, ['mode'])
+      : next
+  })
+}
+const optionTun = sectionOption('tun')
+const optionDns = sectionOption('dns')
+const optionRules = sectionOption('rules')
 
 const optionExt = computed({
   get: (): boolean => ((metaJson.value['external-controller'] as string | undefined)?.length?? 0)>0,
@@ -332,19 +417,6 @@ const optionExt = computed({
 const optionLog = computed({
   get: (): boolean => ((metaJson.value['log-level'] as string | undefined)?.length?? 0)>0,
   set: (v:boolean) => { updateMetaJson(v ? defaultConfig['log-level'] : null, 'log-level') },
-})
-
-const optionDns = computed({
-  get: (): boolean => (metaJson.value['dns'] as MetaJson | undefined)?.['enable'] as boolean?? false,
-  set: (v:boolean) => { updateMetaJson(v ? defaultConfig['dns'] : null, 'dns') },
-})
-
-const optionRules = computed({
-  get: (): boolean => ((metaJson.value['rules'] as string[] | undefined)?.length?? 0)>0,
-  set: (v:boolean) => {
-    updateMetaJson(v ? defaultConfig['rules'] : null, 'rules')
-    updateMetaJson(v ? defaultConfig['mode'] : null, 'mode')
-  },
 })
 
 const mixedPort = computed({
@@ -368,28 +440,69 @@ const logLevel = computed({
 })
 
 const dns = computed({
-  get: (): boolean => (metaJson.value['dns'] as MetaJson | undefined)?.['enable'] as boolean ?? false,
-  set: (v:boolean) => { updateMetaJson({ ...(metaJson.value['dns'] as MetaJson | undefined), 'enable': v }, 'dns') },
+  get: (): boolean => !!(metaJson.value.dns as MetaJson | undefined)?.enable,
+  set: (v:boolean) => toggleBlock('dns', v),
 })
 
 const tun = computed({
   get: (): boolean => (metaJson.value['tun'] as MetaJson | undefined)?.['enable'] as boolean ?? false,
-  set: (v:boolean) => { updateMetaJson({ ...(metaJson.value['tun'] as MetaJson | undefined), 'enable': v }, 'tun') },
+  set: (v:boolean) => toggleBlock('tun', v),
 })
 
 const ruleCount = computed(()=>Array.isArray(metaJson.value.rules)?metaJson.value.rules.length:0)
 
-const rules = computed({
-  get: (): string[] => {
-    const current = metaJson.value.rules as string[]
-    return current.length > 0 ? current.filter((r:string) => r != "MATCH,Proxy") : []
+function updateTemplate(operation: (source: string) => string) {
+  try {
+    const result = operation(model.value.subClashExt)
+    model.value.subClashExt = result.trim() === '{}' ? '' : result
+  } catch {
+    push.error({ message: visualText('unsafe'), duration: 5000 })
+  }
+}
+
+function toggleBlock(key: 'tun' | 'dns', enable: boolean) {
+  const existing = metaJson.value[key]
+  updateTemplate(source => {
+    if (!mapping(existing)) throw new Error(key)
+    return setValue(source, [key, 'enable'], enable)
+  })
+}
+
+const visibleRules = computed(() => quickRules(strings(metaJson.value.rules as string[])))
+const ruleChoices = computed(() => rulesIP.map(({title, value}) => {
+  const index = visibleRules.value.indexOf(value)
+  return {title, value: index < 0 ? value : index}
+}))
+const rulesPerPage = 40
+const rulePage = ref(1)
+const rulePages = computed(() => Math.max(1, Math.ceil(visibleRules.value.length / rulesPerPage)))
+watch(rulePages, count => { rulePage.value = Math.min(rulePage.value, count) }, { flush: 'sync' })
+const ruleOffset = computed(() => (rulePage.value - 1) * rulesPerPage)
+function inRulePage(index: number) {
+  return index >= ruleOffset.value && index < ruleOffset.value + rulesPerPage
+}
+
+type RuleChip = { title: string; value: number | string }
+const rules = computed<RuleChip[]>({
+  get: () => {
+    const start = ruleOffset.value
+    const page = visibleRules.value.slice(start, start + rulesPerPage).map((rule, index) => ({
+      title: rulesIP.find(item => item.value === rule)?.title ?? rule,
+      value: start + index,
+    }))
+    // Keep checkmarks for presets on other pages without mounting their chips.
+    const presets = ruleChoices.value.filter(item => typeof item.value === 'number' && !inRulePage(item.value))
+    return [...page, ...presets]
   },
-  set: (v:string[]) => {
-    let newRules = <string[]>[]
-    v.forEach((r:string) => { newRules.push(r) })
-    updateMetaJson([ ...newRules, "MATCH,Proxy" ], 'rules')
+  set: selected => {
+    const next = mergeQuickSelection(visibleRules.value.length, rules.value, selected)
+    updateTemplate(source => changeQuickRules(source, next))
   },
 })
+
+function removeQuickRule(index: number) {
+  rules.value = rules.value.filter(item => item.value !== index)
+}
 
 const subClashNoDefGrp = computed({
   get: (): boolean => model.value.subClashNoDefGrp == "true",
@@ -412,8 +525,24 @@ function openEditor() {
 
 function saveEditor(data:string) {
   try {
-    const result = yaml.parse(data)
-    if (typeof result != 'object' || Array.isArray(result)) throw new Error()
+    const result = data.trim() ? yaml.parse(data, {merge: true}) : {}
+    if (!mapping(result)) throw new Error('Expected a YAML mapping')
+    const cycle = newGroupCycle(metaJson.value, result, subClashSprtAll.value)
+    if (cycle) {
+      push.error({ message: visualText('cycle') + cycle.join(' → '), duration: 5000 })
+      return
+    }
+    const before = model.value.subClashExt
+    validate(result, metaJson.value, issues => {
+      const issue = issues[0]
+      if (issue) {
+        push.error({ message: visualText(issue.term) + issue.detail, duration: 5000 })
+        return
+      }
+      if (before !== model.value.subClashExt) return
+      model.value.subClashExt = data
+      enableEditor.value = false
+    })
   } catch {
     push.error({
       message: i18n.global.t('failed') + ": " + i18n.global.t('error.invalidData'),
@@ -421,18 +550,10 @@ function saveEditor(data:string) {
     })
     return
   }
-  model.value.subClashExt = data
-  enableEditor.value = false
 }
 
-function updateMetaJson(data:unknown, key:string) {
-  let newMetaJson = metaJson.value
-  if (data==null) {
-    delete newMetaJson[key]
-  } else {
-    newMetaJson[key] = data
-  }
-  metaJson.value = newMetaJson
+function updateMetaJson(data: string | number | boolean | null, key:string) {
+  updateTemplate(source => data === null ? deleteValue(source, [key]) : setValue(source, [key], data))
 }
 </script>
 <style scoped>

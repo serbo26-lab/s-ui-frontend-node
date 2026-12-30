@@ -1,39 +1,20 @@
-import { asList, asMap, parseRule, type Mapping, type Rule, type Path, type Value } from './model'
+import {
+  asList,
+  asMap,
+  ruleTypes,
+  parseRule,
+  type Mapping,
+  type Rule,
+  type Path,
+  type Value,
+} from './model'
 
-// Common rule types supported by the subscription editor. Platform-dependent
-// process/UID/ASN and specialized listener metadata are not offered for new choices.
-// Existing supported-by-parser rules remain editable without silently converting them.
-const commonTypes = [
-  'DOMAIN',
-  'DOMAIN-SUFFIX',
-  'DOMAIN-KEYWORD',
-  'DOMAIN-REGEX',
-  'DOMAIN-WILDCARD',
-  'GEOSITE',
-  'GEOIP',
-  'SRC-GEOIP',
-  'IP-CIDR',
-  'IP-CIDR6',
-  'SRC-IP-CIDR',
-  'IP-SUFFIX',
-  'SRC-IP-SUFFIX',
-  'DST-PORT',
-  'SRC-PORT',
-  'IN-PORT',
-  'NETWORK',
-  'RULE-SET',
-  'AND',
-  'OR',
-  'NOT',
-  'SUB-RULE',
-  'MATCH',
-]
 const paramTypes = new Set(['GEOIP', 'IP-CIDR', 'IP-CIDR6', 'IP-SUFFIX', 'IP-ASN', 'RULE-SET'])
 const distinct = (values: string[]) => [...new Set(values)]
 export function typeChoices(config: Mapping, current: string): string[] {
   return distinct(
     [
-      ...commonTypes.filter(
+      ...ruleTypes.filter(
         (t) =>
           (t !== 'SUB-RULE' || Object.keys(asMap(config['sub-rules'])).length > 0) &&
           (t !== 'RULE-SET' || providerChoices(config).length > 0),
@@ -150,7 +131,7 @@ export function changeRuleType(
   return {
     ...rule,
     type,
-    value: type === 'MATCH' || rule.type === 'MATCH' ? '' : rule.value,
+    value: type === 'MATCH' || type === 'IN-TYPE' || rule.type === 'MATCH' ? '' : rule.value,
     target,
     options: normalizeOptions(type, rule.options, config, rule.value),
   }

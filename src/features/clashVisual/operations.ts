@@ -63,7 +63,7 @@ export function insertRule(
   })
   return { source: result, index }
 }
-function updateGroupNode(
+export function updateNode(
   doc: Document,
   path: Path,
   previous: Value | undefined,
@@ -72,12 +72,12 @@ function updateGroupNode(
   if (JSON.stringify(previous) === JSON.stringify(next)) return
   checkEditablePath(doc, path)
   if (Array.isArray(previous) && Array.isArray(next) && previous.length === next.length) {
-    next.forEach((value, index) => updateGroupNode(doc, [...path, index], previous[index], value))
+    next.forEach((value, index) => updateNode(doc, [...path, index], previous[index], value))
     return
   }
   if (mapping(previous) && mapping(next)) {
     for (const key of new Set([...Object.keys(previous), ...Object.keys(next)]))
-      updateGroupNode(doc, [...path, key], previous[key], next[key])
+      updateNode(doc, [...path, key], previous[key], next[key])
     return
   }
   if (next === undefined) doc.deleteIn(path)
@@ -106,7 +106,7 @@ function updateGroupField(
       const index = unused.findIndex((item) => isScalar(item) && item.value === value)
       return index < 0 ? doc.createNode(value) : unused.splice(index, 1)[0]!
     })
-  } else updateGroupNode(doc, path, previous, next)
+  } else updateNode(doc, path, previous, next)
 }
 
 // Group edits preserve all untouched YAML nodes, including comments and anchors.

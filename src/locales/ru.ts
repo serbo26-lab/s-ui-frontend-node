@@ -253,6 +253,7 @@ export default {
     excludePkg: "Исключить пакеты",
     clashSub: "Clash подписка",
     clashNoDefGrp: "Отключить группы по умолчанию",
+    clashGroupCycle: "Устраните циклическую ссылку между группами прокси перед сохранением.",
     clashSprtAll: "Поддержка 'all'",
     clashUdp: "Включить UDP по умолчанию",
   },

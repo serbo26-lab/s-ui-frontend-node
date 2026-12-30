@@ -122,6 +122,8 @@ def settings(page, locale, labels):
     tun.click()
     expect(main.get_by_text("TUN", exact=True)).to_be_visible()
     tun.click()
+    expect(main.get_by_text("TUN", exact=True)).to_be_visible()
+    page.get_by_test_id("clash-remove-section").click()
     expect(main.get_by_text("TUN", exact=True)).not_to_be_visible()
     page.keyboard.press("Escape")
     expect(options).not_to_be_visible()
@@ -156,6 +158,52 @@ def settings(page, locale, labels):
     dialog = page.locator(".v-dialog.v-overlay--active").last
     dialog.get_by_text("Chains", exact=True).click()
     expect(dialog.get_by_text("Fixture 1", exact=True).first).to_be_visible()
+
+
+def quick_rules(page):
+    page.goto(BASE + "settings")
+    page.locator("main").get_by_role("tab").last.click()
+    panel = page.locator("main .clash-settings")
+    editor = panel.get_by_role("button", name="Editor", exact=True)
+    text = page.locator(".code-editor textarea:not([readonly])").first
+    dialog = page.get_by_role("dialog").last
+    editor.click()
+    text.fill("rules:\n  - GEOIP,Private,REJECT # first\n  - GEOIP,Private,REJECT # second\n  - MATCH,Proxy\n")
+    dialog.get_by_role("button", name="Save", exact=True).click()
+    expect(text).not_to_be_visible()
+    panel.locator(".clash-rules-toggle").click()
+    chips = panel.locator(".clash-rules-list .v-chip")
+    expect(chips).to_have_count(2)
+    chips.first.locator(".v-chip__close").click()
+    expect(chips).to_have_count(1)
+    editor.click()
+    expect(text).to_have_value("rules:\n  - GEOIP,Private,REJECT # second\n  - MATCH,Proxy\n")
+    cycle = "proxy-groups: [{name: A, proxies: [B]}, {name: B, proxies: [A]}]\nrules: ['MATCH,A']"
+    text.fill(cycle)
+    dialog.get_by_role("button", name="Save", exact=True).click()
+    expect(page.get_by_text("Group dependency cycle: A → B → A", exact=False).first).to_be_visible()
+    expect(text).to_have_value(cycle)
+    dialog.get_by_role("button", name="Close", exact=True).click()
+    editor.click()
+    expect(text).to_have_value("rules:\n  - GEOIP,Private,REJECT # second\n  - MATCH,Proxy\n")
+
+    # A preset on the first page must survive deleting the same rule on the last.
+    rows = [f"  - DOMAIN,r{i}.example.test,REJECT" for i in range(81)]
+    rows[0], rows[-1] = "  - GEOIP,Private,REJECT # keep", "  - GEOIP,Private,REJECT # remove"
+    rows[40] = "  - DST-PORT,/80,DIRECT"
+    text.fill("rules:\n" + "\n".join(rows) + "\n  - MATCH,Proxy\n")
+    dialog.get_by_role("button", name="Save", exact=True).click()
+    expect(text).not_to_be_visible()
+    expect(chips).to_have_count(40)
+    pager = panel.locator(".v-pagination")
+    pager.get_by_text("3", exact=True).click()
+    expect(chips).to_have_count(1)
+    chips.first.locator(".v-chip__close").click()
+    expect(chips).to_have_count(40)
+    expect(chips.first).to_contain_text("DST-PORT,/80,DIRECT")
+    editor.click()
+    expect(text).to_have_value("rules:\n" + "\n".join(rows[:-1]) + "\n  - MATCH,Proxy\n")
+    dialog.get_by_role("button", name="Close", exact=True).click()
 
 
 def dialogs(page):
@@ -250,6 +298,7 @@ def exercise(browser, theme, locale, labels):
     if locale == "en":
         dialogs(page)
         endpoints(page)
+        quick_rules(page)
     page.close()
     assert not errors, errors
     print(theme, locale, "OK")

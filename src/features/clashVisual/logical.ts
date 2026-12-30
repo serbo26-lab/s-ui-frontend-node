@@ -10,14 +10,14 @@ import {
   type Mapping,
 } from './model'
 import { canonicalOptions, normalizeOptions, typeChoices } from './ruleChoices'
-import { validLeaf, coreBalanced } from './ruleValidation'
+import { portParts, validLeaf, coreBalanced } from './ruleValidation'
 
 export const isLogical = (type: string) => logicalTypes.includes(type)
 export const blankCondition = (): Condition => ({ type: 'DOMAIN-SUFFIX', value: '', children: [] })
 export function conditionTypes(config: Mapping, current: string): string[] {
   return typeChoices(config, current).filter((t) => t !== 'MATCH' && t !== 'SUB-RULE')
 }
-const regexTypes = new Set(['DOMAIN-REGEX', 'PROCESS-NAME-REGEX', 'PROCESS-PATH-REGEX'])
+export const regexTypes = new Set(['DOMAIN-REGEX', 'PROCESS-NAME-REGEX', 'PROCESS-PATH-REGEX'])
 export function leafParts(c: Condition): { value: string; options: string[] } {
   if (regexTypes.has(c.type)) return { value: c.value, options: [] }
   const [value = '', ...options] = c.value.split(',').map((x) => x.trim())
@@ -41,7 +41,9 @@ export function switchCondition(c: Condition, type: string): Condition {
   return {
     type,
     value: [
-      type === 'NETWORK' && !['tcp', 'udp'].includes(p.value) ? '' : p.value,
+      type === 'IN-TYPE' || (type === 'NETWORK' && !['tcp', 'udp'].includes(p.value))
+        ? ''
+        : p.value,
       ...normalizeOptions(type, p.options, undefined, p.value),
     ].join(','),
     children: [],
@@ -149,9 +151,9 @@ function portContradiction(flat: Condition[], type: string): boolean {
     const value = leafParts(condition).value
     if (!validLeaf(type, value, [])) continue
     const allowed = new Uint8Array(65536)
-    for (const part of value.split('/')) {
+    for (const part of portParts(value)) {
       const [low, high] = part.trim().split('-').map(Number)
-      allowed.fill(1, low!, (high ?? low!) + 1)
+      allowed.fill(1, Math.min(low!, high ?? low!), Math.max(low!, high ?? low!) + 1)
     }
     ranges = ranges.flatMap((range) => intersectRange(range, allowed))
     if (!ranges.length) return true
@@ -191,8 +193,7 @@ export function impossibleConditions(type: string, children: Condition[]): boole
   )
 }
 
-// Existing platform-specific nested types are preserved; never introduce a
-// new unsupported choice via the mini-editor.
+// Keep references imported from YAML while requiring providers for new RULE-SET conditions.
 export function allowedNestedTypes(
   children: Condition[],
   config: Mapping,

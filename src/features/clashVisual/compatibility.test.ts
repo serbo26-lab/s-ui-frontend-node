@@ -27,7 +27,7 @@ describe('S-UI compatibility', () => {
     expect(impossibleConditions('AND', parseChildren('((DST-PORT,80/443),(DST-PORT,443))')!)).toBe(
       false,
     )
-    const legacy = parseChildren('((PROCESS-NAME,example),(NETWORK,tcp))')!
+    const legacy = parseChildren('((RULE-SET,example),(NETWORK,tcp))')!
     expect(allowedNestedTypes(legacy, {})).toBe(false)
     expect(allowedNestedTypes(legacy, {}, legacy)).toBe(true)
   })
