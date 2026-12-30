@@ -253,6 +253,7 @@ export default {
     excludePkg: "Loại trừ Gói",
     clashSub: "Clash đăng ký",
     clashNoDefGrp: "Tắt nhóm mặc định",
+    clashGroupCycle: "Hãy bỏ tham chiếu vòng giữa các nhóm proxy trước khi lưu.",
     clashSprtAll: "Hỗ trợ 'all'",
     clashUdp: "Bật UDP theo mặc định",
   },

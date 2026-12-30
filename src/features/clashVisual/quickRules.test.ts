@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { readConfig } from './model'
-import { quickRules, changeQuickRules } from './quickRules'
+import { quickRules, changeQuickRules, mergeQuickSelection } from './quickRules'
 
 const extra = 'GEOIP,Private,DIRECT'
 it.each(['MATCH,Proxy', 'MATCH,REJECT', 'MATCH,Custom', 'MATCH,DIRECT'])(
@@ -41,4 +41,13 @@ it('removes the selected occurrence without moving comments or changing the fina
 it('refuses to edit a shared rule list in either direction', () => {
   const s = 'rules: &shared ["GEOIP,Private,DIRECT","MATCH,Proxy"]\nsub-rules: {Other: *shared}'
   expect(() => changeQuickRules(s, [])).toThrow()
+})
+
+it('keeps off-page rules on page edits, including repeated text and menu selections', () => {
+  const indexes = Array.from({ length: 10000 }, (_, i) => i)
+  const page = [4999, 5000, 5001, 25].map((value) => ({ value }))
+  const selected = page.filter(({ value }) => value !== 5000)
+  expect(mergeQuickSelection(10000, page, selected)).toEqual(indexes.filter((n) => n !== 5000))
+  expect(mergeQuickSelection(10000, page, [...page, { value: extra }])).toEqual([...indexes, extra])
+  expect(mergeQuickSelection(10000, page, page.slice(0, 3))).toEqual(indexes.filter((n) => n !== 25))
 })

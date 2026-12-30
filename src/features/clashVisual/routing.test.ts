@@ -149,3 +149,25 @@ describe('Mihomo routing', () => {
     expect(issues('DIRECT')).toEqual([])
   })
 })
+
+it.each(['DST-PORT', 'SRC-PORT', 'IN-PORT'])('accepts empty separators in %s without rewriting', (type) => {
+  for (const value of ['/80', '80/', '80//443', '/80-90/443/']) {
+    const raw = type + ',' + value + ',DIRECT'
+    const rules = [raw, 'MATCH,REJECT']
+    expect(formatRule(parseRule(raw))).toBe(raw)
+    expect(checkConfig({ rules }, true, false)).toEqual([
+      expect.objectContaining({ level: 'warning', term: 'emptyPortPart' }),
+    ])
+  }
+  for (const bad of ['/', '//', '65536/', '/-1', '/1-a', '/'.repeat(28) + '80'])
+    expect(validLeaf(type, bad, []), bad).toBe(false)
+  expect(validLeaf(type, '/'.repeat(27) + '80', [])).toBe(true)
+})
+
+it('does not count empty port segments as zero or relax other range types', () => {
+  const rules = ['AND,((DST-PORT,/80),(DST-PORT,0)),DIRECT', 'MATCH,REJECT']
+  expect(checkConfig({ rules }, true, false)).toContainEqual(
+    expect.objectContaining({ level: 'error', term: 'contradiction' }),
+  )
+  for (const type of ['DSCP', 'UID']) expect(validLeaf(type, '/1', [])).toBe(false)
+})

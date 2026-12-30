@@ -253,6 +253,7 @@ export default {
     excludePkg: "排除套件",
     clashSub: "Clash 訂閱",
     clashNoDefGrp: "停用預設群組",
+    clashGroupCycle: "請先解除代理群組之間的循環參照，再儲存。",
     clashSprtAll: "支援 'all'",
     clashUdp: "預設啟用 UDP",
   },

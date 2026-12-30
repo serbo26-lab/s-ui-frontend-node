@@ -28,15 +28,21 @@ export const inboundTypes = [
   'SHADOWQUIC',
   'INNER',
 ]
-function validRanges(value: string, maximum: number) {
+export function portParts(value: string) {
+  return value.split('/').filter((part) => part !== '')
+}
+export function hasEmptyPortPart(type: string, value: string) {
+  return portTypes.has(type) && (value.startsWith('/') || value.endsWith('/') || value.includes('//'))
+}
+function validRanges(value: string, maximum: number, allowEmptyParts = false) {
   const ranges = value.split('/')
-  return (
-    ranges.length <= 28 &&
-    ranges.every((range) => {
-      const parts = range.split('-').map((part) => part.trim())
-      return parts.length <= 2 && parts.every((n) => /^\d+$/.test(n) && Number(n) <= maximum)
-    })
-  )
+  // Mihomo counts separators before skipping empty port ranges.
+  if (ranges.length > 28 || !ranges.some(Boolean)) return false
+  return ranges.every((range) => {
+    if (allowEmptyParts && range === '') return true
+    const parts = range.split('-').map((part) => part.trim())
+    return parts.length <= 2 && parts.every((n) => /^\d+$/.test(n) && Number(n) <= maximum)
+  })
 }
 const ipTypes = new Set(['IP-CIDR', 'IP-CIDR6', 'SRC-IP-CIDR', 'IP-SUFFIX', 'SRC-IP-SUFFIX'])
 const portTypes = new Set(['DST-PORT', 'SRC-PORT', 'IN-PORT'])
@@ -161,7 +167,7 @@ export function validLeaf(
   if (type === 'NETWORK') return ['tcp', 'udp'].includes(v.toLowerCase())
   if (type === 'RULE-SET') return !config || Object.hasOwn(asMap(config['rule-providers']), v)
   if (ipTypes.has(type)) return !!ipPrefix(v)
-  if (portTypes.has(type)) return validRanges(v, 65535)
+  if (portTypes.has(type)) return validRanges(v, 65535, true)
   if (type === 'DSCP') return v === '*' || validRanges(v, 63)
   if (type === 'UID') return validRanges(v, 4294967295)
   if (type === 'IP-ASN' || type === 'SRC-IP-ASN') return /^\d+$/.test(v) && Number(v) <= 4294967295

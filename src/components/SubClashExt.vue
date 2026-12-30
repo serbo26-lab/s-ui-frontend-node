@@ -96,18 +96,27 @@
           hide-details
           :label="$t('pages.rules')"
         >
-          <template #chip="{ index, internalItem }">
+          <template #chip="{ internalItem }">
             <v-chip
+              v-if="inRulePage(internalItem.value)"
               :text="internalItem.title"
               :model-value="true"
               closable
               size="small"
               @mousedown.stop.prevent
-              @update:model-value="removeQuickRule(index)"
+              @update:model-value="removeQuickRule(internalItem.value)"
             />
           </template>
         </v-select>
       </div>
+      <v-pagination
+        v-if="rulesExpanded && rulePages > 1"
+        v-model="rulePage"
+        :length="rulePages"
+        :total-visible="5"
+        density="compact"
+        class="my-2"
+      />
     </v-card>
     <div class="clash-options">
       <v-switch
@@ -263,7 +272,8 @@ import WarpChains from '@/features/warp/WarpChains.vue'
 import yaml from 'yaml'
 import { i18n } from '@/locales'
 import { useVisualText } from '@/features/clashVisual/text'
-import { changeQuickRules, quickRules } from '@/features/clashVisual/quickRules'
+import { newGroupCycle } from '@/features/clashVisual/groupCycles'
+import { changeQuickRules, quickRules, mergeQuickSelection } from '@/features/clashVisual/quickRules'
 import { deleteValue, mapping, setValue, strings, type Mapping } from '@/features/clashVisual/model'
 const visualText=useVisualText()
 defineProps<{ constructorDisabled?: boolean; unsaved?: boolean }>()
@@ -463,17 +473,35 @@ const ruleChoices = computed(() => rulesIP.map(({title, value}) => {
   const index = visibleRules.value.indexOf(value)
   return {title, value: index < 0 ? value : index}
 }))
+const rulesPerPage = 40
+const rulePage = ref(1)
+const rulePages = computed(() => Math.max(1, Math.ceil(visibleRules.value.length / rulesPerPage)))
+watch(rulePages, count => { rulePage.value = Math.min(rulePage.value, count) }, { flush: 'sync' })
+const ruleOffset = computed(() => (rulePage.value - 1) * rulesPerPage)
+function inRulePage(index: number) {
+  return index >= ruleOffset.value && index < ruleOffset.value + rulesPerPage
+}
+
 type RuleChip = { title: string; value: number | string }
 const rules = computed<RuleChip[]>({
-  get: () => visibleRules.value.map((rule, index) => ({
-    title: rulesIP.find(item => item.value === rule)?.title ?? rule,
-    value: index,
-  })),
-  set: selected => updateTemplate(source => changeQuickRules(source, selected.map(item => item.value))),
+  get: () => {
+    const start = ruleOffset.value
+    const page = visibleRules.value.slice(start, start + rulesPerPage).map((rule, index) => ({
+      title: rulesIP.find(item => item.value === rule)?.title ?? rule,
+      value: start + index,
+    }))
+    // Keep checkmarks for presets on other pages without mounting their chips.
+    const presets = ruleChoices.value.filter(item => typeof item.value === 'number' && !inRulePage(item.value))
+    return [...page, ...presets]
+  },
+  set: selected => {
+    const next = mergeQuickSelection(visibleRules.value.length, rules.value, selected)
+    updateTemplate(source => changeQuickRules(source, next))
+  },
 })
 
 function removeQuickRule(index: number) {
-  rules.value = rules.value.filter((_, i) => i !== index)
+  rules.value = rules.value.filter(item => item.value !== index)
 }
 
 const subClashNoDefGrp = computed({
@@ -499,6 +527,11 @@ function saveEditor(data:string) {
   try {
     const result = data.trim() ? yaml.parse(data, {merge: true}) : {}
     if (!mapping(result)) throw new Error('Expected a YAML mapping')
+    const cycle = newGroupCycle(metaJson.value, result, subClashSprtAll.value)
+    if (cycle) {
+      push.error({ message: visualText('cycle') + cycle.join(' → '), duration: 5000 })
+      return
+    }
     const before = model.value.subClashExt
     validate(result, metaJson.value, issues => {
       const issue = issues[0]

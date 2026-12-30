@@ -34,6 +34,19 @@ YAML editing.
 
 The editor always shows the saved template or your draft. [Shared proxy checks](subscriptions.md#shared-proxy-checks) are applied when the panel builds a subscription for a client.
 
+The quick list in **Clash Subscription** shows up to 40 rules per page. Removing
+a repeated rule removes only that occurrence. The final `MATCH,Proxy` stays in
+the YAML when hidden from this list.
+
+Both YAML editors show the path if a new group reference creates a loop.
+Remove one of the links in the path before saving. For example, if A selects B,
+B can select an actual proxy instead of pointing back to A.
+
+For `DST-PORT`, `SRC-PORT` and `IN-PORT`, Mihomo ignores empty entries in a
+slash-separated list. **Check** warns about `/80`, `80/` and `80//443` without
+rewriting them. Write `80` or `80/443` in new rules. The list must contain a
+port or range and can have at most 28 entries, including empty ones.
+
 **Check** reports definite structural errors, broken references, dependency cycles
 and conservative rule-order warnings. It does not execute Mihomo, resolve geodata,
 or establish that a configuration works on every client. References to dynamically

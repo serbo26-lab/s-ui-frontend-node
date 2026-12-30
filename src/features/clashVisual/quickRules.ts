@@ -32,3 +32,18 @@ export function changeQuickRules(source: string, selected: (number | string)[]):
     seq.items.splice(position, 0, ...added.map((v) => doc.createNode(v)))
   })
 }
+
+// v-select only returns the current page and the selected menu presets.
+// Every other index must survive unchanged, including duplicate rule text.
+export function mergeQuickSelection(
+  count: number,
+  visible: { value: number | string }[],
+  selected: { value: number | string }[],
+): (number | string)[] {
+  const removed = new Set(visible.map((item) => item.value))
+  for (const item of selected) removed.delete(item.value)
+  const next: (number | string)[] = []
+  for (let i = 0; i < count; i++) if (!removed.has(i)) next.push(i)
+  for (const item of selected) if (typeof item.value === 'string') next.push(item.value)
+  return next
+}

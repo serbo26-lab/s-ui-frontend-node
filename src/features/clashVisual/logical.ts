@@ -10,7 +10,7 @@ import {
   type Mapping,
 } from './model'
 import { canonicalOptions, normalizeOptions, typeChoices } from './ruleChoices'
-import { validLeaf, coreBalanced } from './ruleValidation'
+import { portParts, validLeaf, coreBalanced } from './ruleValidation'
 
 export const isLogical = (type: string) => logicalTypes.includes(type)
 export const blankCondition = (): Condition => ({ type: 'DOMAIN-SUFFIX', value: '', children: [] })
@@ -151,7 +151,7 @@ function portContradiction(flat: Condition[], type: string): boolean {
     const value = leafParts(condition).value
     if (!validLeaf(type, value, [])) continue
     const allowed = new Uint8Array(65536)
-    for (const part of value.split('/')) {
+    for (const part of portParts(value)) {
       const [low, high] = part.trim().split('-').map(Number)
       allowed.fill(1, Math.min(low!, high ?? low!), Math.max(low!, high ?? low!) + 1)
     }

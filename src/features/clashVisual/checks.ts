@@ -20,7 +20,7 @@ import { groupIssues } from './groupModel'
 import { providerIssue, ruleSetNames } from './providers'
 import { safeSubTarget, canonicalOptions } from './ruleChoices'
 import { leafParts, impossibleConditions } from './logical'
-import { validLeaf, coreBalanced } from './ruleValidation'
+import { validLeaf, coreBalanced, hasEmptyPortPart } from './ruleValidation'
 import { OrderIndex, compileOrder } from './ruleOrder'
 import type { Term } from './text'
 export interface Finding {
@@ -53,6 +53,8 @@ function inspectLeaf(
     (nested && !coreBalanced([value, ...options].join(',')))
   )
     c.add('error', path, 'invalidValue', ': ' + type + ', ' + value)
+  else if (hasEmptyPortPart(type, value))
+    c.add('warning', path, 'emptyPortPart', ': ' + type + ', ' + value)
   if (JSON.stringify(options) !== JSON.stringify(canonicalOptions(options)))
     c.add('warning', path, 'redundantParams', ': ' + options.join(', '))
 }

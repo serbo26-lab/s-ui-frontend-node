@@ -253,6 +253,7 @@ export default {
     excludePkg: "نرم‌افزارهای استثنا",
     clashSub: "سابسکریپشن CLASH",
     clashNoDefGrp: "غیرفعال‌سازی گروه‌های پیش‌فرض",
+    clashGroupCycle: "پیش از ذخیره، ارجاع حلقوی بین گروه‌های پروکسی را برطرف کنید.",
     clashSprtAll: "پشتیبانی از 'all'",
     clashUdp: "فعال‌سازی پیش‌فرض UDP",
   },

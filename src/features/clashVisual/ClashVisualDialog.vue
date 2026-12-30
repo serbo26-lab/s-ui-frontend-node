@@ -856,6 +856,7 @@ import {
   saveGroup,
 } from './operations'
 import { useRegexValidation } from './regexValidation'
+import { newGroupCycle } from './groupCycles'
 import { checkConfig, newConfigErrors, type Finding } from './checks'
 import { orderAdvice } from './ruleOrder'
 import {
@@ -1097,6 +1098,11 @@ function saveYamlEditor(data: string) {
   }
   try {
     const next = readConfig(data)
+    const cycle = newGroupCycle(config.value, next, props.supportAll)
+    if (cycle) {
+      push.error({ message: tr('cycle') + cycle.join(' → '), duration: 5000 })
+      return
+    }
     draft.value = data
     if (listName.value && !Object.hasOwn(asMap(next['sub-rules']), listName.value))
       listName.value = ''

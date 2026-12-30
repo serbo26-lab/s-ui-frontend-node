@@ -253,6 +253,7 @@ export default {
     excludePkg: "Exclude Packages",
     clashSub: "Clash Subscription",
     clashNoDefGrp: "Disable Default Groups",
+    clashGroupCycle: "Remove the circular reference between proxy groups before saving.",
     clashSprtAll: "Support 'all'",
     clashUdp: "Enable UDP by default",
   },

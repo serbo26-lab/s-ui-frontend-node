@@ -782,6 +782,14 @@ const terms = {
     '缺少组类型',
     '缺少群組類型',
   ],
+  emptyPortPart: [
+    'Mihomo ignores empty port entries',
+    'Mihomo пропускает пустые значения в списке портов',
+    'Mihomo مقادیر خالی در فهرست پورت‌ها را نادیده می‌گیرد',
+    'Mihomo bỏ qua các mục trống trong danh sách cổng',
+    'Mihomo 会忽略端口列表中的空项',
+    'Mihomo 會忽略連接埠清單中的空白項目',
+  ],
   cycle: [
     'Group dependency cycle: ',
     'Циклическая зависимость групп: ',
