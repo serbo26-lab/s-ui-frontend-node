@@ -20,6 +20,14 @@ fields you need before choosing **Discard draft and reload**. Leaving a screen
 discards its unsaved draft. Reload browser tabs after updating the panel so
 the client forms and backend use the same revision checks.
 
+In Rules and DNS, use **Save** below the configuration fields. The options menu
+in DNS lets you add a query timeout or enable optimistic caching. To use
+optimistic caching, leave both the cache and record expiry enabled.
+
+In forms with a **JSON** button, saving the JSON updates the open form. Check
+the result and save the form to apply it. The editor keeps the record ID and
+revision. Change the protocol in the form where the type is locked.
+
 On the TLS page, a configuration conflict cancels a pending provider deletion.
 You can still copy unsaved values from the provider editor. Discarding the
 draft closes the editor. Select the provider again before editing, duplicating

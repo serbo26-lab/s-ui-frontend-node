@@ -89,7 +89,7 @@
       >
         <v-text-field
           v-model.number="udp_timeout"
-          label="UDP Timeout"
+          :label="$t('types.ts.udpTimeout')"
           hide-details
           type="number"
           min="0"
@@ -127,6 +127,7 @@
     </v-row>
     <v-row>
       <v-col
+        v-if="shown(data, 'system', 'name')"
         cols="12"
         sm="6"
         md="4"
@@ -173,7 +174,7 @@
               <v-switch
                 v-model="optionUdp"
                 color="primary"
-                label="UDP Timeout"
+                :label="$t('types.ts.udpTimeout')"
                 hide-details
               />
             </v-list-item>
@@ -193,6 +194,7 @@
                 hide-details
               />
             </v-list-item>
+            <OptionItems :options="menuOptions" />
           </v-list>
         </v-card>
       </v-menu>
@@ -203,6 +205,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { Endpoint } from '@/types/endpoints'
+import OptionItems from '@/components/OptionItems.vue'
+import { FormOption, fieldOption, shown } from '@/plugins/formOptions'
+import { i18n } from '@/locales'
 
 // The Warp-specific bookkeeping the panel keeps alongside the endpoint.
 interface WarpExt {
@@ -269,4 +274,8 @@ const udp_timeout = computed({
   get: (): number => data.value.udp_timeout ? parseInt(data.value.udp_timeout.replace('m','')) : 5,
   set: (v:number) => { data.value.udp_timeout = v > 0 ? v + 'm' : '5m' },
 })
+
+const menuOptions = computed((): FormOption[] => [
+  fieldOption(data.value, i18n.global.t('types.wg.sysIf'), 'system', true, ['name']),
+])
 </script>

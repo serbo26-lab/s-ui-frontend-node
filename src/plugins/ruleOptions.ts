@@ -19,7 +19,11 @@ export function readRule(data: string, actions: string[]) {
   const saved: Fields = JSON.parse(data)
   const rule = structuredClone(saved)
   rule.action ??= 'route'
-  if (rule.type === 'logical') return { saved, draft: rule }
+  if (rule.type === 'logical') {
+    rule.mode ??= 'and'
+    if (!Array.isArray(rule.rules) || rule.rules.length === 0) rule.rules = [{}]
+    return { saved, draft: rule }
+  }
   const conditions: Fields = {}
   const draft: Fields = { type: 'simple', mode: 'and', rules: [conditions] }
   for (const [key, value] of Object.entries(rule)) {

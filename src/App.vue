@@ -43,4 +43,9 @@ document.title = projectName + ' ' + document.location.hostname
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+/* All fields of the row are switched off in the options menu. */
+.v-row:empty {
+  display: none;
+}
 </style>
