@@ -72,7 +72,13 @@
       "retry_changed": "注册列表已更改，重试请求未加入队列。请检查最新状态后再试。",
       "uncertain": "注册结果未知。请先在 Cloudflare 中查看设备列表，再决定是否重试。重试可能会创建第二台设备。",
       "registration": "Cloudflare 注册失败。请检查连接并重试。",
-      "rate_limited": "已达到 Cloudflare 请求频率限制。等待结束后将自动继续注册。"
+      "rate_limited": "已达到 Cloudflare 请求频率限制。等待结束后将自动继续注册。",
+      "initial_mode": "请选择 I1 类型。",
+      "initial_query": "请选择 A 或 AAAA。",
+      "initial_software": "最多 127 个字符，不可包含换行符或控制字符。",
+      "initial_size": "请输入有效范围内的整数字节数。",
+      "initial_manual": "请检查标签和字节数。请在一行内输入，不加 YAML 引号。",
+      "packetLegacy": "此模式下 {field} 最多支持 1000 个随机字节。如需更大的随机块，请启用 AWG 3.0。"
     },
     "settings": "WARP 设置",
     "single": "每位客户的每个 WARP 配置注册一次",
@@ -90,6 +96,31 @@
     "confirmReplace": "撤销注册并生成新密钥？设备需要更新订阅。",
     "revoking": "等待撤销",
     "replacing": "正在获取新密钥",
-    "revokeFailed": "撤销失败，面板将自动重试。"
+    "revokeFailed": "撤销失败，面板将自动重试。",
+    "i1": {
+      "modes": {
+        "standard": "标准 QUIC",
+        "quic": "自定义域名 QUIC",
+        "hybrid": "混合 QUIC",
+        "dns": "DNS",
+        "stun": "STUN",
+        "random": "随机字节",
+        "manual": "手动输入"
+      },
+      "renew": "重新生成",
+      "undo": "撤销",
+      "size": "大小（字节）",
+      "expression": "I1 表达式",
+      "hints": {
+        "standard": "每次发送时都使用同一个 1250 字节的 QUIC Initial 数据包。",
+        "quic": "面板在保存时生成 QUIC Initial 数据包。只有更换域名或重新生成时，数据包才会改变。",
+        "pending": "保存时将为此域名重新生成 QUIC Initial 数据包。",
+        "hybrid": "模拟 QUIC 包头，使用随机 ID 和随机数据，不含 TLS ClientHello。仅用于 Clash。",
+        "dns": "Mihomo 每次发送时都会生成新的 DNS 查询 ID。域名在数据包中可见。仅用于 Clash。",
+        "stun": "Mihomo 每次发送时都会生成新的 STUN 事务 ID。SOFTWARE 可选，其值在数据包中可见。仅用于 Clash。",
+        "random": "Mihomo 每次发送时都会生成新的随机字节。请输入 1 到 {limit} 字节。仅用于 Clash。",
+        "manual": "在一行内组合标签，例如 {example}。总计最多 1350 字节，每个随机块最多 {limit} 字节。仅用于 Clash。"
+      }
+    }
   }
 }

@@ -45,7 +45,7 @@ def intercept(route, layout=False, chain_mode=None):
                                         Issued=now-60, Expires=now+864000, Next=now+500000)],
             "warp/profiles": dict(profiles=[dict(id=i, tag=f"Fixture {i}", options=dict(
                 server="long-gateway-name.test", port=2408, mtu=1280)) for i in range(1, 5)],
-                                  supports_initial_packets=True, servers=["gateway.test"],
+                                  supports_initial_packets=True, supports_i1_modes=True, servers=["gateway.test"],
                                   defaults=dict(server="gateway.test", port=2408, mtu=1280, initial=True,
                                                 noise=True, jc=12, jmin=24, jmax=1250,
                                                 i2="<b 0x0102030405060708>", i3="<b 0x3e3f404142434445>",
@@ -281,6 +281,21 @@ def endpoints(page):
     for width in (390, 1280):
         page.set_viewport_size(dict(width=width, height=850))
         page.wait_for_function("document.querySelector('.v-dialog .v-card-text').scrollWidth <= document.querySelector('.v-dialog .v-card-text').clientWidth + 1")
+    i1 = dialog.locator(".v-select").filter(has_text="I1").first
+    expect(i1).to_contain_text("Standard QUIC")
+    i1.click()
+    page.get_by_role("option", name="DNS", exact=True).click()
+    dialog.get_by_label("I1 domain", exact=True).fill("lab.example")
+    expect(dialog).to_contain_text("QTYPE")
+    expect(preset).to_contain_text("Default")
+    expect(packets[0]).to_have_value("<b 0x0102030405060708>")
+    i1.click()
+    page.get_by_role("option", name="Manual", exact=True).click()
+    manual = dialog.get_by_label("I1 expression", exact=True).first
+    manual.fill("<b 0x><r 2>")
+    expect(dialog).to_contain_text("Check the tags")
+    manual.fill("<b 0x0102><r 8>")
+    expect(dialog).not_to_contain_text("Check the tags")
     packets[0].fill("<r 0>")
     expect(dialog).to_contain_text("I2 requires one packet")
     packets[0].fill("<r 8>")

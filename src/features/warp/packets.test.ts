@@ -9,7 +9,7 @@ const active = {
 it('accepts one fixed or random packet of 1–1350 bytes and preserves its contents', () => {
   for (const value of ['<r 1>', '<r 1350>', '<b 0x00aA>', '<b 0x' + 'Ab'.repeat(1350) + '>']) {
     expect(packetValue('  ' + value + ' ')).toBe(value)
-    expect(packetProblem({ ...active, i2: value, i3: value }, 'i3')).toBeUndefined()
+    expect(packetProblem({ ...active, timings: true, i2: value, i3: value }, 'i3')).toBeUndefined()
   }
   expect(packetValue(null)).toBe('')
   expect(packetValue('    ')).toBe('')

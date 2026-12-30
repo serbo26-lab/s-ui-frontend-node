@@ -243,7 +243,12 @@
                 hide-details
               />
             </v-col>
-            <v-col v-if="o.initial">
+            <InitialPacket
+              v-if="o.initial && supportsI1Modes"
+              :state="initial"
+              :options="o"
+            />
+            <v-col v-else-if="o.initial">
               <v-switch
                 v-bind="switchAppearance"
                 v-model="o.custom_initial"
@@ -373,14 +378,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { post } from './api'
+import { initialDraft, initialProblem, setInitial } from './initial'
+import InitialPacket from './InitialPacket.vue'
 import { packetKeys, packetProblem, packetValue, singleLine, type PacketKey } from './packets'
 import { applyPreset, detectPreset, presetNames, type Preset } from './presets'
 import { numeric, rangeValid, splitDNS, type Options, type Profile } from './types'
 
-const props = defineProps<{ draft: Profile; servers: string[]; defaults: Options; supportsInitialPackets?: boolean }>()
+const props = defineProps<{ draft: Profile; servers: string[]; defaults: Options; supportsInitialPackets?: boolean; supportsI1Modes?: boolean }>()
 const emit = defineEmits<{ close: []; saved: [] }>()
 const { t } = useI18n()
 // The NODES surface and Vuetify's default switch thumb otherwise blend together.
@@ -388,14 +395,15 @@ const switchAppearance = { color: 'primary', baseColor: 'rgb(var(--v-theme-on-su
 const form = ref<{ validate(): Promise<{ valid: boolean }> }>()
 const profile = props.draft
 const o = profile.options
+const initial = reactive(initialDraft(o))
 const awgPresets = computed(() => presetNames
   .map(value => ({ title: t('warp.preset.' + value), value })))
-const detected = computed(() => detectPreset(o, props.defaults))
+const detected = computed(() => detectPreset(o, props.defaults, props.supportsI1Modes))
 const preset = ref<Preset>(detected.value)
 watch(detected, value => { preset.value = value })
 function choosePreset(value: Preset) {
   if (value !== 'custom') {
-    applyPreset(o, props.defaults, value)
+    applyPreset(o, props.defaults, value, props.supportsI1Modes)
     pasteErrors.value.clear()
   }
   preset.value = value === 'custom' ? value : detected.value
@@ -446,6 +454,7 @@ function applyPacketFields(options: Options) {
 function profileOptions() {
   const options = { ...o, port: Number(o.port), keepalive: Number(o.keepalive), custom_dns: splitDNS(dns.value) }
   applyPacketFields(options)
+  if (props.supportsI1Modes) setInitial(options, initial)
   if (supportsRefresh) {
     options.refresh_server_ip_interval = hasServerName() && refreshEnabled.value ? Number(refreshSeconds.value) : 0
   }
@@ -467,8 +476,10 @@ async function save() {
   try {
     if (!(await form.value?.validate())?.valid) return
     if (props.supportsInitialPackets && o.initial && packetKeys.some(packetError)) return
+    if (props.supportsI1Modes && o.initial && initialProblem(initial, o)) return
     const options = profileOptions()
-    if ((await post('save', { ...profile, options })).success) {
+    const renew = props.supportsI1Modes && o.initial && initial.mode === 'quic' && initial.regenerate
+    if ((await post('save', { ...profile, options, ...(renew && { regenerate_i1: true }) })).success) {
       emit('saved')
       emit('close')
     }

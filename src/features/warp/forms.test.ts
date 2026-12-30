@@ -131,7 +131,7 @@ const defaultPackets = {
   i4: '<b 0x7b7c7d7e7f808182>', i5: '<b 0xb8b9babbbcbdbebf>',
 }
 
-function packetEditor(supportsInitialPackets: boolean, existing?: Options) {
+function packetEditor(supportsInitialPackets: boolean, existing?: Options, supportsI1Modes = false) {
   vi.mocked(HttpUtils.post).mockResolvedValue({ success: true, msg: '', obj: null })
   const defaults = {
     ...options, noise: true, initial: true, custom_initial: false, timings: true,
@@ -142,7 +142,7 @@ function packetEditor(supportsInitialPackets: boolean, existing?: Options) {
   const global = { ...globalOptions, stubs: { ...globalOptions.stubs,
     VSelect: { name: 'VSelect', props: ['modelValue', 'label', 'items'], template: '<div />' },
   } }
-  const wrapper = mount(WarpEditor, { props: { draft, servers: [options.server], defaults, supportsInitialPackets }, global })
+  const wrapper = mount(WarpEditor, { props: { draft, servers: [options.server], defaults, supportsInitialPackets, supportsI1Modes }, global })
   onTestFinished(() => wrapper.unmount())
   const preset = wrapper.findAllComponents({ name: 'VSelect' }).find(el => el.props('label') === 'Preset')!
   const select = async (value: string) => {
@@ -155,6 +155,37 @@ function packetEditor(supportsInitialPackets: boolean, existing?: Options) {
   }
   return { wrapper, o: draft.options, preset, select, save, defaults }
 }
+
+it('keeps I1 independent of the preset and rechecks its size when switching AWG versions', async () => {
+  const { wrapper, o, select, save } = packetEditor(true, undefined, true)
+  const mode = wrapper.findAllComponents({ name: 'VSelect' }).find(field => field.props('label') === 'I1')!
+  expect(mode.props('items')).toHaveLength(7)
+  mode.vm.$emit('update:modelValue', 'random')
+  await flushPromises()
+  const size = wrapper.findAllComponents({ name: 'VTextField' }).find(field => field.props('label') === 'Size in bytes')!
+  size.vm.$emit('update:modelValue', 1100)
+  await select('alternative')
+  expect(mode.props('modelValue')).toBe('random')
+  o.timings = o.extensions = false
+  await save()
+  expect(HttpUtils.post).not.toHaveBeenCalled()
+  o.timings = true
+  await save()
+  expect(vi.mocked(HttpUtils.post).mock.calls[0][1]).toMatchObject({ options: {
+    i1_mode: 'random', i1_size: 1100, i2: '', jc: 6,
+  } })
+})
+
+it('regenerates an existing QUIC packet only on explicit request', async () => {
+  const { wrapper, save } = packetEditor(true, { ...options, initial: true, domain: 'lab.example', i1: '<b 0x01>' }, true)
+  const renew = wrapper.findAll('button').find(btn => btn.text() === i18n.global.t('warp.i1.renew'))!
+  await renew.trigger('click')
+  expect(HttpUtils.post).not.toHaveBeenCalled()
+  await save()
+  expect(vi.mocked(HttpUtils.post).mock.calls[0][1]).toMatchObject({
+    regenerate_i1: true, options: { domain: 'lab.example', i1_mode: 'quic' },
+  })
+})
 
 it('uses the server default and restores its packets after switching presets', async () => {
   const { wrapper, o, select, preset, defaults, save } = packetEditor(true)

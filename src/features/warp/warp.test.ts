@@ -32,15 +32,18 @@ it('reuses one WARP profile for ten nodes and local inbounds without duplicate p
   expect(setTargets(next, 1, [], [1])).toEqual(initial)
   expect(initial).toEqual([{ profile_id: 1, inbound_id: 1 }])
 })
+function messageKeys(item: object, prefix: string): string[] {
+  return Object.entries(item).flatMap(([key, value]) =>
+    typeof value === 'string' ? [prefix + key] : messageKeys(value, prefix + key + '.'))
+}
+
 it('provides labels and errors in all six languages', () => {
   expect(Object.keys(warpMessages).sort()).toEqual(languages.map(item => item.value).sort())
+  const keys = messageKeys(warpMessages.en.warp, 'warp.')
   for (const value of Object.keys(warpMessages) as (keyof typeof warpMessages)[]) {
-    for (const [k, item] of Object.entries(warpMessages.en.warp)) {
-      const keys = typeof item === 'string' ? [k] : Object.keys(item).map(name => k + '.' + name)
-      for (const key of keys) {
-        expect(i18n.global.te('warp.' + key, value)).toBe(true)
-        expect(i18n.global.t('warp.' + key, {}, { locale: value }).trim()).not.toBe('')
-      }
+    for (const key of keys) {
+      expect(i18n.global.te(key, value), key).toBe(true)
+      expect(i18n.global.t(key, {}, { locale: value }).trim(), key).not.toBe('')
     }
   }
 })
