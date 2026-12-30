@@ -11,6 +11,11 @@
       @update:model-value="draft.regenerate = false"
     />
   </v-col>
+  <GeneratorFields
+    :state="draft"
+    :options="options"
+    :generators="generators"
+  />
   <template v-if="draft.mode === 'dns' || draft.mode === 'quic'">
     <v-col
       cols="12"
@@ -58,8 +63,9 @@
     </v-col>
   </template>
   <v-col
-    v-else-if="draft.mode === 'stun'"
+    v-else-if="draft.mode === 'stun' && (!advancedStun || draft.attribute === 'software')"
     cols="12"
+    :sm="advancedStun ? 6 : 12"
   >
     <v-text-field
       v-model="draft.software"
@@ -107,7 +113,8 @@
     cols="12"
     class="text-caption text-medium-emphasis"
   >
-    {{ $t('warp.i1.hints.' + (draft.regenerate && canRenew ? 'pending' : draft.mode), { limit, example }) }}
+    {{ hint }}
+    <strong v-if="size"> · {{ size }} B</strong>
   </v-col>
 </template>
 
@@ -116,13 +123,21 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { initialProblem, modes, savedQuicDomain, type InitialDraft } from './initial'
 import { randomLimit } from './packets'
+import { generatorFor, renewGenerator } from './generators'
+import { packetLength } from './packetLength'
+import GeneratorFields from './GeneratorFields.vue'
 import type { Options } from './types'
 
-const props = defineProps<{ state: InitialDraft; options: Options }>()
+const props = withDefaults(defineProps<{ state: InitialDraft; options: Options; generators?: string[] }>(), { generators: () => [] })
 const draft = props.state
 const { t } = useI18n()
 const example = '<b 0x00ff><r 8>'
-const items = computed(() => modes.map(value => ({ value, title: t('warp.i1.modes.' + value) })))
+const items = computed(() => {
+  const result: { value: string; title: string }[] = modes.map(value => ({ value, title: t('warp.i1.modes.' + value) }))
+  if (props.generators.includes('sip_options')) result.splice(5, 0, { value: 'sip', title: 'SIP OPTIONS' })
+  return result
+})
+const advancedStun = computed(() => props.generators.some(key => key.startsWith('stun_')))
 const canRenew = computed(() => {
   const domain = savedQuicDomain(props.options)
   const packet = props.options.custom_initial ? props.options.i1 : props.options.saved_quic
@@ -134,4 +149,11 @@ const error = computed(() => {
   return code ? t('warp.errors.' + code, { limit: limit.value }) : ''
 })
 const validate = () => error.value || true
+const size = computed(() => error.value ? 0 : packetLength(draft, props.options))
+const hint = computed(() => {
+  if (draft.regenerate && renewGenerator(draft, props.options)) return t('warp.builder.pending')
+  const g = generatorFor(draft)
+  if (g) return t('warp.builder.' + g.kind)
+  return t('warp.i1.hints.' + (draft.regenerate && canRenew.value ? 'pending' : draft.mode), { limit: limit.value, example })
+})
 </script>

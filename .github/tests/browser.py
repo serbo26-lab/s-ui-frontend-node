@@ -46,6 +46,7 @@ def intercept(route, layout=False, chain_mode=None):
             "warp/profiles": dict(profiles=[dict(id=i, tag=f"Fixture {i}", options=dict(
                 server="long-gateway-name.test", port=2408, mtu=1280)) for i in range(1, 5)],
                                   supports_initial_packets=True, supports_i1_modes=True, servers=["gateway.test"],
+                                  i1_generators=["dns_edns0", "stun_priority", "stun_fingerprint", "sip_options"],
                                   defaults=dict(server="gateway.test", port=2408, mtu=1280, initial=True,
                                                 noise=True, jc=12, jmin=24, jmax=1250,
                                                 i2="<b 0x0102030405060708>", i3="<b 0x3e3f404142434445>",
@@ -289,6 +290,7 @@ def endpoints(page):
     expect(dialog).to_contain_text("QTYPE")
     expect(preset).to_contain_text("Default")
     expect(packets[0]).to_have_value("<b 0x0102030405060708>")
+    check_generators(page, dialog, i1, packets)
     i1.click()
     page.get_by_role("option", name="Manual", exact=True).click()
     manual = dialog.get_by_label("I1 expression", exact=True).first
@@ -300,6 +302,37 @@ def endpoints(page):
     expect(dialog).to_contain_text("I2 requires one packet")
     packets[0].fill("<r 8>")
     expect(dialog).not_to_contain_text("I2 requires one packet")
+
+
+def check_generators(page, dialog, i1, packets):
+    def choose(field, value):
+        field.evaluate("(element) => element.scrollIntoView({block: 'center'})")
+        field.click()
+        page.get_by_role("option", name=value, exact=True).click()
+
+    def select(label, value):
+        choose(dialog.locator(".v-select").filter(has_text=label).first, value)
+
+    select("Format", "EDNS0")
+    expect(dialog.get_by_label("UDP payload size (OPT)", exact=True)).to_have_value("1232")
+    expect(dialog.get_by_label("I1 domain", exact=True)).to_have_value("lab.example")
+    choose(i1, "STUN")
+    select("Attribute", "PRIORITY")
+    expect(dialog.get_by_label("Priority", exact=True)).to_have_value("1862270975")
+    select("Attribute", "FINGERPRINT")
+    expect(dialog).to_contain_text("checksum")
+    choose(i1, "SIP OPTIONS")
+    expect(dialog).to_contain_text("290 B")
+    dialog.get_by_label("Client port", exact=True).fill("5080")
+    select("Additional packets", "Random bytes")
+    dialog.get_by_role("button", name="Preview", exact=True).click()
+    expect(packets[0]).to_have_value("<b 0x0102030405060708>")
+    dialog.get_by_role("button", name="Apply", exact=True).click()
+    expect(packets[3]).to_have_value("<r 8>")
+    dialog.get_by_role("button", name="Undo", exact=True).click()
+    expect(packets[3]).to_have_value("<b 0xb8b9babbbcbdbebf>")
+    expect(dialog.get_by_label("Client port", exact=True)).to_have_value("5080")
+    expect(dialog.locator(".v-select").filter(has_text="Preset").first).to_contain_text("Default")
 
 
 def assert_separate_cards(page, cards, widths):

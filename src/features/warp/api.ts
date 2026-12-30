@@ -35,6 +35,7 @@ export function useProfiles() {
   const defaults = ref<Options>()
   const supportsInitialPackets = ref(false)
   const supportsI1Modes = ref(false)
+  const generators = ref<string[]>([])
   const loading = ref(false)
   const failed = ref(false)
   let pending: Promise<void> | undefined
@@ -45,13 +46,14 @@ export function useProfiles() {
   async function fetchProfiles() {
     loading.value = true
     try {
-      const msg = await HttpUtils.get<{ profiles: Profile[]; defaults: Options; servers: string[]; supports_initial_packets?: boolean; supports_i1_modes?: boolean }>('api/warp/profiles')
+      const msg = await HttpUtils.get<{ profiles: Profile[]; defaults: Options; servers: string[]; supports_initial_packets?: boolean; supports_i1_modes?: boolean; i1_generators?: string[] }>('api/warp/profiles')
       failed.value = !msg.success || !msg.obj
       if (!failed.value) {
         profiles.value = msg.obj.profiles
         defaults.value = msg.obj.defaults
         supportsInitialPackets.value = msg.obj.supports_initial_packets === true
         supportsI1Modes.value = msg.obj.supports_i1_modes === true
+        generators.value = supportsI1Modes.value ? msg.obj.i1_generators ?? [] : []
         servers.value = msg.obj.servers
       }
     } finally {
@@ -59,5 +61,5 @@ export function useProfiles() {
     }
   }
   onMounted(load)
-  return { profiles, defaults, servers, supportsInitialPackets, supportsI1Modes, loading, failed, load }
+  return { profiles, defaults, servers, supportsInitialPackets, supportsI1Modes, generators, loading, failed, load }
 }
