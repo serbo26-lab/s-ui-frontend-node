@@ -438,12 +438,15 @@ const problem = (key: string) => t('warp.errors.' + key)
 function setNoise([jc, jmin, jmax]: readonly number[]) {
   Object.assign(o, { jc, jmin, jmax })
 }
-function profileOptions() {
-  const options = { ...o, port: Number(o.port), keepalive: Number(o.keepalive), custom_dns: splitDNS(dns.value) }
+function applyPacketFields(options: Options) {
   for (const key of packetKeys) {
     if (props.supportsInitialPackets) options[key] = packetValue(o[key])
     else delete options[key]
   }
+}
+function profileOptions() {
+  const options = { ...o, port: Number(o.port), keepalive: Number(o.keepalive), custom_dns: splitDNS(dns.value) }
+  applyPacketFields(options)
   if (supportsRefresh) {
     options.refresh_server_ip_interval = hasServerName() && refreshEnabled.value ? Number(refreshSeconds.value) : 0
   }
