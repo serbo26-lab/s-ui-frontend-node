@@ -90,11 +90,11 @@ describe('options menus', () => {
       const option = () => options().find(o => o.label === label)!
       expect(option().on, label).toBe(false)
       const before = inputs(wrapper)
-      option().set(true)
+      option().enable()
       await flushPromises()
       expect(option().on, label).toBe(true)
       expect(inputs(wrapper), label).toBeGreaterThan(before)
-      option().set(false)
+      option().disable()
       await flushPromises()
       expect(inputs(wrapper), label).toBe(before)
     }

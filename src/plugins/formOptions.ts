@@ -2,7 +2,8 @@
 export interface FormOption {
   label: string
   on: boolean
-  set: (on: boolean) => void
+  enable: () => void
+  disable: () => void
 }
 
 // Whether an optional field shows: its key is there, whatever the value. A field
@@ -19,9 +20,9 @@ export function fieldOption(target: object, label: string, key: string, initial?
   return {
     label,
     on: shown(target, key, ...dependents),
-    set: (on) => {
-      if (on) fields[key] = initial
-      else [key, ...dependents].forEach(k => { delete fields[k] })
+    enable: () => { fields[key] = initial },
+    disable: () => {
+      for (const name of [key, ...dependents]) delete fields[name]
     },
   }
 }

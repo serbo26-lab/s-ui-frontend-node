@@ -8,7 +8,7 @@
       color="primary"
       :label="option.label"
       hide-details
-      @update:model-value="option.set($event === true)"
+      @update:model-value="$event === true ? option.enable() : option.disable()"
     />
   </v-list-item>
 </template>

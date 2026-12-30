@@ -404,10 +404,8 @@ const portHopping = computed((): FormOption => fieldOption(inData.value.out_json
 const realmTokenOption = computed((): FormOption => ({
   label: i18n.global.t('types.hy.clientToken'),
   on: shown(inData.value.out_json.realm ?? {}, 'token'),
-  set: (on) => {
-    if (on) realmToken.value = ''
-    else delete inData.value.out_json.realm?.token
-  },
+  enable: () => { realmToken.value = '' },
+  disable: () => { delete inData.value.out_json.realm?.token },
 }))
 
 const typeName = computed((): string => Object.entries(InTypes).find(([, type]) => type == props.type)?.[0] ?? '')

@@ -3,8 +3,12 @@ const unitSeconds: Record<string, number> = { ms: 0.001, s: 1, m: 60, h: 3600 }
 // The seconds of a sing-box duration ("30s", "1m30s"); 0 for an empty one.
 export function durationSeconds(duration?: string): number {
   let seconds = 0
-  for (const [, value, unit] of (duration ?? '').matchAll(/([\d.]+)(ms|s|m|h)/g)) {
-    seconds += Number(value) * unitSeconds[unit]
+  if (!duration) return 0
+  const part = /(\d+(?:\.\d*)?|\.\d+)(ms|s|m|h)/y
+  while (part.lastIndex < duration.length) {
+    const match = part.exec(duration)
+    if (!match) return 0
+    seconds += Number(match[1]) * unitSeconds[match[2]]
   }
   return seconds
 }

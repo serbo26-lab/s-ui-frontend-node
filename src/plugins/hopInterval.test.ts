@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { durationSeconds, hopIntervalConflict } from './hopInterval'
 
 describe('hop intervals', () => {
-  it.each([[undefined, 0], ['', 0], ['30s', 30], ['1m30s', 90], ['500ms', 0.5]])('reads %j', (text, seconds) => {
+  it.each([[undefined, 0], ['', 0], ['30s', 30], ['1m30s', 90], ['500ms', 0.5], ['1.5s', 1.5], ['5s?', 0], ['2..5s', 0]])('reads %j', (text, seconds) => {
     expect(durationSeconds(text)).toBe(seconds)
   })
 

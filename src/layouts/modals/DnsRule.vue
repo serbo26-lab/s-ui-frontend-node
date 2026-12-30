@@ -273,7 +273,7 @@ import JsonEdit from '@/components/JsonEdit.vue'
 import OptionsMenu from '@/components/OptionsMenu.vue'
 import { FormOption, fieldOption, shown } from '@/plugins/formOptions'
 import DocLink from '@/components/DocLink.vue'
-import { hiddenOptions, readRule } from '@/plugins/ruleOptions'
+import { dnsOptions, hiddenOptions, readRule, rejectOptions } from '@/plugins/ruleOptions'
 import { i18n } from '@/locales'
 
 // The form assembles a rule field by field and also addresses fields by key
@@ -427,52 +427,36 @@ export default {
     closeModal() {
       this.$emit('close')
     },
-    buildRule(): DnsRuleFields {
-      let newRule: DnsRuleFields = {
-        action: this.ruleData.action,
-        invert: this.ruleData.invert? this.ruleData.invert : undefined,
-      }
-
-      // Filter action data
-      switch (newRule.action){
+    actionOptions(): DnsRuleFields {
+      const data = this.ruleData
+      switch (data.action) {
         case 'route':
-          newRule.server = this.ruleData.server
-          newRule.strategy = (this.ruleData.strategy?.length ?? 0) > 0 ? this.ruleData.strategy : undefined
-          newRule.disable_cache = this.ruleData.disable_cache? true : undefined
-          newRule.rewrite_ttl = this.ruleData.rewrite_ttl === 0 || (this.ruleData.rewrite_ttl ?? 0) > 0 ? this.ruleData.rewrite_ttl : undefined
-          newRule.client_subnet = (this.ruleData.client_subnet?.length ?? 0) > 0 ? this.ruleData.client_subnet : undefined
-          break
+          return { server: data.server, strategy: data.strategy || undefined, ...dnsOptions(data) }
         case 'route-options':
-          newRule.disable_cache = this.ruleData.disable_cache? true : undefined
-          newRule.rewrite_ttl = this.ruleData.rewrite_ttl === 0 || (this.ruleData.rewrite_ttl ?? 0) > 0 ? this.ruleData.rewrite_ttl : undefined
-          newRule.client_subnet = (this.ruleData.client_subnet?.length ?? 0) > 0 ? this.ruleData.client_subnet : undefined
-          break
+          return dnsOptions(data)
         case 'reject':
-          newRule.method = (this.ruleData.method?.length ?? 0) > 0 ? this.ruleData.method : undefined
-          newRule.no_drop = this.ruleData.no_drop? true : undefined
-          break
-        case 'predefined':
-          newRule.rcode = (this.ruleData.rcode?.length ?? 0) > 0 ? this.ruleData.rcode : undefined
-          // The inputs of these show for NOERROR only, but any code may have them.
-          if (this.ruleData.rcode == 'NOERROR' || this.stored.action == 'predefined' && this.ruleData.rcode == this.stored.rcode) {
-            newRule.answer = this.ruleData.answer
-            newRule.ns = this.ruleData.ns
-            newRule.extra = this.ruleData.extra
-          }
-          break
+          return rejectOptions(data)
+        case 'predefined': {
+          // The form shows records for NOERROR only. Keep other codes' records on an unrelated edit.
+          const keepRecords = data.rcode === 'NOERROR' ||
+            (this.stored.action === 'predefined' && data.rcode === this.stored.rcode)
+          const records = keepRecords ? { answer: data.answer, ns: data.ns, extra: data.extra } : {}
+          return { rcode: data.rcode || undefined, ...records }
+        }
+        default:
+          return {}
       }
-
-      newRule = { ...hiddenOptions(this.stored, newRule.action, actionDnsRuleKeys, inputs), ...newRule }
-
-      // Add rules
-      if (this.ruleData.type == 'simple'){
-        newRule = { ...this.ruleData.rules[0], ...newRule }
-      } else {
-        newRule.type = 'logical'
-        newRule.mode = this.ruleData.mode
-        newRule.rules = this.ruleData.rules
+    },
+    buildRule(): DnsRuleFields {
+      const { action, invert } = this.ruleData
+      const newRule: DnsRuleFields = {
+        ...hiddenOptions(this.stored, action, actionDnsRuleKeys, inputs),
+        action,
+        invert: invert || undefined,
+        ...this.actionOptions(),
       }
-      return newRule
+      if (this.ruleData.type === 'simple') return { ...this.ruleData.rules[0], ...newRule }
+      return { ...newRule, type: 'logical', mode: this.ruleData.mode, rules: this.ruleData.rules }
     },
     saveChanges() {
       this.$emit('save', this.buildRule(), (this.ruleName ?? '').trim())

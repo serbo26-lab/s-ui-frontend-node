@@ -32,3 +32,21 @@ export function readRule(data: string, actions: string[]) {
   }
   return { saved, draft }
 }
+
+interface DnsOptions {
+  disable_cache?: boolean
+  client_subnet?: string
+  rewrite_ttl?: number
+}
+
+export function dnsOptions({ disable_cache, client_subnet, rewrite_ttl }: DnsOptions) {
+  return {
+    disable_cache: disable_cache || undefined,
+    client_subnet: client_subnet || undefined,
+    rewrite_ttl: rewrite_ttl != null && rewrite_ttl >= 0 ? rewrite_ttl : undefined,
+  }
+}
+
+export function rejectOptions({ method, no_drop }: { method?: string, no_drop?: boolean }) {
+  return { method: method || undefined, no_drop: no_drop || undefined }
+}

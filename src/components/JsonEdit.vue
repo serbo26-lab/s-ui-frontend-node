@@ -36,15 +36,16 @@ const props = defineProps<{
 const emit = defineEmits<{ apply: [data: Fields] }>()
 
 // These identify the row in the panel; they are neither shown nor taken over.
-const panelKeys = ['id', 'stamp']
+const panelKeys = new Set(['id', 'stamp'])
 
 const visible = ref(false)
 const text = ref('')
 let current: Fields = {}
 
 const open = () => {
-  current = JSON.parse(JSON.stringify(props.source()))
-  const shown = Object.fromEntries(Object.entries(current).filter(([key]) => !panelKeys.includes(key)))
+  const fields = Object.entries(props.source())
+  current = Object.fromEntries(fields.filter(([key]) => panelKeys.has(key) || key === 'type'))
+  const shown = Object.fromEntries(fields.filter(([key]) => !panelKeys.has(key)))
   text.value = JSON.stringify(shown, null, 2)
   visible.value = true
 }

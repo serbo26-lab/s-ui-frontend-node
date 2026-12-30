@@ -440,7 +440,7 @@ import OptionsMenu from '@/components/OptionsMenu.vue'
 import { FormOption, fieldOption } from '@/plugins/formOptions'
 import DocLink from '@/components/DocLink.vue'
 import { spoofMethods } from '@/types/tls'
-import { hiddenOptions, readRule } from '@/plugins/ruleOptions'
+import { dnsOptions, hiddenOptions, readRule, rejectOptions } from '@/plugins/ruleOptions'
 
 // The form assembles a rule field by field and also addresses fields by key
 // name at runtime, so it carries an index signature alongside what it reads.
@@ -628,56 +628,46 @@ export default {
         tls_spoof_method: data.tls_spoof ? data.tls_spoof_method || undefined : undefined,
       }
     },
-    buildRule(): RuleFields {
-      let newRule: RuleFields = {
-        action: this.ruleData.action,
-        invert: this.ruleData.invert? this.ruleData.invert : undefined,
-      }
-
-      // Filter action data
-      switch (newRule.action){
+    actionOptions(): RuleFields {
+      const data = this.ruleData
+      switch (data.action) {
         case 'route':
-          newRule.outbound = this.ruleData.outbound
-          Object.assign(newRule, this.tlsOptions())
-          break
+          return { outbound: data.outbound, ...this.tlsOptions() }
         case 'route-options':
-          newRule.override_address = (this.ruleData.override_address?.length ?? 0) > 0 ? this.ruleData.override_address : undefined
-          newRule.override_port = (this.ruleData.override_port ?? 0) > 0 ? this.ruleData.override_port : undefined
-          newRule.udp_disable_domain_unmapping = this.ruleData.udp_disable_domain_unmapping? true : undefined
-          newRule.udp_connect = this.ruleData.udp_connect? true : undefined
-          Object.assign(newRule, this.tlsOptions())
-          newRule.udp_timeout = (this.ruleData.udp_timeout?.length ?? 0) > 0 ? this.ruleData.udp_timeout : undefined
-          break
+          return {
+            override_address: data.override_address || undefined,
+            override_port: (data.override_port ?? 0) > 0 ? data.override_port : undefined,
+            udp_disable_domain_unmapping: data.udp_disable_domain_unmapping || undefined,
+            udp_connect: data.udp_connect || undefined,
+            udp_timeout: data.udp_timeout || undefined,
+            ...this.tlsOptions(),
+          }
         case 'reject':
-          newRule.method = (this.ruleData.method?.length ?? 0) > 0 ? this.ruleData.method : undefined
-          newRule.no_drop = this.ruleData.no_drop? true : undefined
-          break
+          return rejectOptions(data)
         case 'sniff':
-          newRule.sniffer = (this.ruleData.sniffer?.length ?? 0) > 0 ? this.ruleData.sniffer : undefined
-          newRule.timeout = (this.ruleData.timeout?.length ?? 0) > 0 ? this.ruleData.timeout : undefined
-          break
+          return { sniffer: data.sniffer?.length ? data.sniffer : undefined, timeout: data.timeout || undefined }
         case 'resolve':
-          newRule.strategy = (this.ruleData.strategy?.length ?? 0) > 0 ? this.ruleData.strategy : undefined
-          newRule.server = (this.ruleData.server?.length ?? 0) > 0 ? this.ruleData.server : undefined
-          newRule.timeout = this.ruleData.timeout || undefined
-          newRule.rewrite_ttl = this.ruleData.rewrite_ttl === 0 || (this.ruleData.rewrite_ttl ?? 0) > 0 ? this.ruleData.rewrite_ttl : undefined
-          newRule.client_subnet = this.ruleData.client_subnet || undefined
-          newRule.disable_cache = this.ruleData.disable_cache ? true : undefined
-          newRule.disable_optimistic_cache = this.ruleData.disable_optimistic_cache ? true : undefined
-          break
+          return {
+            strategy: data.strategy || undefined,
+            server: data.server || undefined,
+            timeout: data.timeout || undefined,
+            disable_optimistic_cache: data.disable_optimistic_cache || undefined,
+            ...dnsOptions(data),
+          }
+        default:
+          return {}
       }
-
-      newRule = { ...hiddenOptions(this.stored, newRule.action, actionKeys, inputs), ...newRule }
-
-      // Add rules
-      if (this.ruleData.type == 'simple'){
-        newRule = { ...this.ruleData.rules[0], ...newRule }
-      } else {
-        newRule.type = 'logical'
-        newRule.mode = this.ruleData.mode
-        newRule.rules = this.ruleData.rules
+    },
+    buildRule(): RuleFields {
+      const { action, invert } = this.ruleData
+      const newRule: RuleFields = {
+        ...hiddenOptions(this.stored, action, actionKeys, inputs),
+        action,
+        invert: invert || undefined,
+        ...this.actionOptions(),
       }
-      return newRule
+      if (this.ruleData.type === 'simple') return { ...this.ruleData.rules[0], ...newRule }
+      return { ...newRule, type: 'logical', mode: this.ruleData.mode, rules: this.ruleData.rules }
     },
     saveChanges() {
       this.$emit('save', this.buildRule(), (this.ruleName ?? '').trim())

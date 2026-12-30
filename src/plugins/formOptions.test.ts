@@ -6,11 +6,11 @@ describe('fieldOption', () => {
     const rule: Record<string, unknown> = { tag: 'a' }
     const option = () => fieldOption(rule, 'x', 'spoof', '', ['method'])
     expect(option().on).toBe(false)
-    option().set(true)
+    option().enable()
     expect(rule).toEqual({ tag: 'a', spoof: '' })
     expect(option().on).toBe(true)
     rule.method = 'm'
-    option().set(false)
+    option().disable()
     expect(rule).toEqual({ tag: 'a' })
   })
 
@@ -24,11 +24,11 @@ describe('fieldOption', () => {
   it('keeps an emptied field on until it is switched off', () => {
     const data: Record<string, unknown> = {}
     const option = () => fieldOption(data, 'x', 'network')
-    option().set(true)
+    option().enable()
     expect(option().on).toBe(true)
     expect(shown(data, 'other', 'network')).toBe(true)
     expect(JSON.stringify(data)).toBe('{}')
-    option().set(false)
+    option().disable()
     expect('network' in data).toBe(false)
   })
 })

@@ -19,6 +19,7 @@ import { clientDialogMessages } from './clientDialogs'
 import { trafficMessages } from './traffic'
 import { savedRefresh } from './savedRefresh'
 import changeLogMessages from './changeLog.json'
+import formOptions from './formOptions.json'
 import endpointFormMessages from './endpointForms.json'
 import subImportMessages from './subImport.json'
 import { trustedProxyMessages } from './trustedProxies'
@@ -73,6 +74,10 @@ export const i18n = createI18n({
     ru: panelMessages(ru, 'ru'),
   },
 })
+
+for (const [locale, messages] of Object.entries(formOptions)) {
+  i18n.global.mergeLocaleMessage(locale, messages)
+}
 
 // Screen readers pick their voice from the page language, and index.html can
 // only say "en". A locale change reloads the page, so setting it once is enough.
