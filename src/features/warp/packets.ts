@@ -28,7 +28,7 @@ export function packetProblem(o: Options, key: PacketKey) {
   if (!singleLine(value)) return 'packet'
   if (!o.initial) return
   const size = tagBytes(value)
-  if (!size || size > 1350 || !/^<(?:b|r) /.test(value)) return 'packet'
+  if (!size || size > 1350 || !/^<[br] /.test(value)) return 'packet'
   if (randomLimit(o) === 1350) return
   if (value.startsWith('<r ') && size > 1000) return 'packetLegacy'
   if (packetKeys.slice(0, packetKeys.indexOf(key)).some(k => !packetValue(o[k]))) return 'packetGap'

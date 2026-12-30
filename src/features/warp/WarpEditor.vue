@@ -446,6 +446,7 @@ function setNoise([jc, jmin, jmax]: readonly number[]) {
   Object.assign(o, { jc, jmin, jmax })
 }
 function applyPacketFields(options: Options) {
+  if (props.supportsI1Modes) setInitial(options, initial)
   for (const key of packetKeys) {
     if (props.supportsInitialPackets) options[key] = packetValue(o[key])
     else delete options[key]
@@ -454,7 +455,6 @@ function applyPacketFields(options: Options) {
 function profileOptions() {
   const options = { ...o, port: Number(o.port), keepalive: Number(o.keepalive), custom_dns: splitDNS(dns.value) }
   applyPacketFields(options)
-  if (props.supportsI1Modes) setInitial(options, initial)
   if (supportsRefresh) {
     options.refresh_server_ip_interval = hasServerName() && refreshEnabled.value ? Number(refreshSeconds.value) : 0
   }
