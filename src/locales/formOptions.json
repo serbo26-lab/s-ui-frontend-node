@@ -31,7 +31,25 @@
     "rule": {
       "clashMode": "Clash Mode",
       "tlsOptions": "TLS Options",
-      "resolveOptions": "Resolve Options"
+      "resolveOptions": "Resolve Options",
+      "domainRgx": "Domain Regexes",
+      "privateIp": "Private IP Ranges",
+      "srcPrivateIp": "Private Source IPs",
+      "srcIpRules": "Source IP",
+      "srcPortRules": "Source Port",
+      "udpDisableDomainUnmapping": "UDP Disable Domain Unmapping",
+      "noDrop": "No Drop",
+      "timeout": "Timeout",
+      "strategy": "Strategy",
+      "import": {
+        "title": "Mass import of rulesets",
+        "rulesTitle": "Importing rules",
+        "fileHint": "Upload a .txt file with URLs, one per line.",
+        "fileJsonHint": "Upload a .json file with the route block.",
+        "replace": "Replace - delete existing rules and sets, and import them again",
+        "errJsonParse": "JSON parse error: {message}",
+        "errFetch": "Fetch error: {message}"
+      }
     },
     "dns": {
       "optimistic": "Optimistic Cache",
@@ -43,13 +61,29 @@
       "serverOptions": "DNS Server Options",
       "rule": {
         "queryType": "Query Type",
-        "acceptSearch": "Accept Search Domains"
-      }
+        "acceptSearch": "Accept Search Domains",
+        "action": {
+          "rcode": "Response Code"
+        }
+      },
+      "cacheCapacity": "Cache Capacity",
+      "disableExpire": "Disable Expire",
+      "reverseMapping": "Reverse Mapping"
     },
     "basic": {
       "exp": {
         "storeDns": "Store DNS Cache"
       }
+    },
+    "tls": {
+      "cs": "Cipher Suites",
+      "fragment": "Fragment",
+      "fragmentDelay": "Fragment Fallback Delay",
+      "recordFragment": "Multiple records Fragmentation",
+      "ktls": "Kernel TLS",
+      "echPublicNameAbout": "The public name is the decoy SNI that clients send in the clear, while the real server name travels encrypted inside ECH. Use a name that blends in, not your own domain, or ECH hides nothing. The key itself is always random; this name is embedded in the generated config.",
+      "echQueryAbout": "ECH Query Server Name applies only when the config is empty: the client then looks the config up in that domain's DNS (HTTPS record). A key generated here fills the config in, so the query name then has no effect.",
+      "echQueryDisabled": "Not used while a config is set below. Clear the config to look it up in DNS instead."
     }
   },
   "fa": {
@@ -84,7 +118,25 @@
     "rule": {
       "clashMode": "حالت Clash",
       "tlsOptions": "گزینه‌های TLS",
-      "resolveOptions": "گزینه‌های Resolve"
+      "resolveOptions": "گزینه‌های Resolve",
+      "domainRgx": "عبارت باقاعده دامنه (Regex)",
+      "privateIp": "آدرس‌های IP خصوصی",
+      "srcPrivateIp": "آدرس‌های IP خصوصی مبدا",
+      "srcIpRules": "آدرس مبدا",
+      "srcPortRules": "پورت مبدا",
+      "udpDisableDomainUnmapping": "عدم تبدیل مسیریابی دامنه",
+      "noDrop": "عدم رهاکردن",
+      "timeout": "مهلت",
+      "strategy": "استراتژی",
+      "import": {
+        "title": "وارد کردن دسته‌ای مجموعه‌های قانون",
+        "rulesTitle": "وارد کردن قوانین",
+        "fileHint": "فایل .txt حاوی URLها را بارگذاری کنید؛ در هر خط یک مورد.",
+        "fileJsonHint": "فایل .json حاوی بلوک route را بارگذاری کنید.",
+        "replace": "جایگزینی — حذف قوانین و مجموعه‌های موجود و وارد کردن دوباره",
+        "errJsonParse": "خطای تجزیهٔ JSON: {message}",
+        "errFetch": "خطای دریافت: {message}"
+      }
     },
     "dns": {
       "optimistic": "cache خوش‌بینانه",
@@ -96,13 +148,29 @@
       "serverOptions": "گزینه‌های سرور DNS",
       "rule": {
         "queryType": "نوع پرس‌وجو",
-        "acceptSearch": "پذیرش دامنه‌های جستجو"
-      }
+        "acceptSearch": "پذیرش دامنه‌های جستجو",
+        "action": {
+          "rcode": "کد جواب"
+        }
+      },
+      "cacheCapacity": "ظرفیت cache",
+      "disableExpire": "بدون انقضا",
+      "reverseMapping": "نگاشت معکوس"
     },
     "basic": {
       "exp": {
         "storeDns": "ذخیره DNS cache"
       }
+    },
+    "tls": {
+      "cs": "مدل‌های رمزنگاری",
+      "fragment": "تکه‌بندی",
+      "fragmentDelay": "تاخیر تکه‌بندی جایگزین",
+      "recordFragment": "تکه‌بندی چندگانه",
+      "ktls": "TLS هسته",
+      "echPublicNameAbout": "نام عمومی همان SNI پوششی است که کلاینت آشکارا می‌فرستد، در حالی که نام واقعی سرور رمزشده داخل ECH می‌رود. نامی معمولی انتخاب کنید، نه دامنهٔ خودتان؛ وگرنه ECH چیزی را پنهان نمی‌کند. خود کلید همیشه تصادفی است و این نام داخل پیکربندی ساخته‌شده قرار می‌گیرد.",
+      "echQueryAbout": "«نام سرور ECH برای جستجو» فقط وقتی پیکربندی خالی است اثر دارد: در آن حالت کلاینت پیکربندی را از DNS آن دامنه (رکورد HTTPS) می‌گیرد. کلیدی که اینجا ساخته شود پیکربندی را پر می‌کند و نام جستجو دیگر اثری ندارد.",
+      "echQueryDisabled": "تا وقتی پیکربندی زیر پر است استفاده نمی‌شود. برای گرفتن پیکربندی از DNS، پیکربندی را خالی کنید."
     }
   },
   "ru": {
@@ -137,7 +205,25 @@
     "rule": {
       "clashMode": "Режим Clash",
       "tlsOptions": "Параметры TLS",
-      "resolveOptions": "Параметры Resolve"
+      "resolveOptions": "Параметры Resolve",
+      "domainRgx": "Регулярные выражения домена",
+      "privateIp": "Частные диапазоны IP",
+      "srcPrivateIp": "Частные исходные IP",
+      "srcIpRules": "Исходный IP",
+      "srcPortRules": "Исходный порт",
+      "udpDisableDomainUnmapping": "Отключить перенос доменных имен",
+      "noDrop": "Не сбрасывать",
+      "timeout": "Таймаут",
+      "strategy": "Стратегия",
+      "import": {
+        "title": "Массовый импорт наборов правил",
+        "rulesTitle": "Импорт правил",
+        "fileHint": "Загрузите .txt файл с URL-адресами, по одному в строке.",
+        "fileJsonHint": "Загрузите .json файл с блоком route.",
+        "replace": "Заменить — удалить существующие правила и наборы, импортировать заново",
+        "errJsonParse": "Ошибка разбора JSON: {message}",
+        "errFetch": "Ошибка загрузки: {message}"
+      }
     },
     "dns": {
       "optimistic": "Оптимистичный кэш",
@@ -149,13 +235,29 @@
       "serverOptions": "Параметры DNS-сервера",
       "rule": {
         "queryType": "Тип запроса",
-        "acceptSearch": "Принять домены поиска"
-      }
+        "acceptSearch": "Принять домены поиска",
+        "action": {
+          "rcode": "Код ответа"
+        }
+      },
+      "cacheCapacity": "Вместимость кэша",
+      "disableExpire": "Отключить истечение",
+      "reverseMapping": "Обратное отображение"
     },
     "basic": {
       "exp": {
         "storeDns": "Хранить кэш DNS"
       }
+    },
+    "tls": {
+      "cs": "Наборы шифров",
+      "fragment": "Фрагментация",
+      "fragmentDelay": "Задержка фрагментации",
+      "recordFragment": "Фрагментация записей",
+      "ktls": "TLS в ядре",
+      "echPublicNameAbout": "Публичное имя — это подставной SNI, который клиент отправляет в открытом виде, а настоящее имя сервера передаётся зашифрованным внутри ECH. Выберите неприметное имя, а не свой домен, иначе ECH ничего не скроет. Сам ключ всегда случайный; это имя встраивается в сгенерированную конфигурацию.",
+      "echQueryAbout": "«ECH имя сервера для запроса» действует, только если конфигурация пуста: тогда клиент получает её из DNS этого домена (запись HTTPS). Ключ, сгенерированный здесь, заполняет конфигурацию, и имя для запроса больше ни на что не влияет.",
+      "echQueryDisabled": "Не используется, пока ниже задана конфигурация. Очистите её, чтобы получать конфигурацию из DNS."
     }
   },
   "vi": {
@@ -190,7 +292,25 @@
     "rule": {
       "clashMode": "Chế độ Clash",
       "tlsOptions": "Tùy chọn TLS",
-      "resolveOptions": "Tùy chọn Resolve"
+      "resolveOptions": "Tùy chọn Resolve",
+      "domainRgx": "Regex Miền",
+      "privateIp": "Dải IP riêng",
+      "srcPrivateIp": "IP nguồn riêng",
+      "srcIpRules": "IP Nguồn",
+      "srcPortRules": "Cổng Nguồn",
+      "udpDisableDomainUnmapping": "Tắt ánh xạ ngược tên miền UDP",
+      "noDrop": "Không loại bỏ",
+      "timeout": "Thời gian chờ",
+      "strategy": "Chiến lược",
+      "import": {
+        "title": "Nhập hàng loạt bộ quy tắc",
+        "rulesTitle": "Nhập quy tắc",
+        "fileHint": "Tải lên tệp .txt chứa URL, mỗi dòng một URL.",
+        "fileJsonHint": "Tải lên tệp .json có khối route.",
+        "replace": "Thay thế — xóa quy tắc và bộ hiện có, nhập lại",
+        "errJsonParse": "Lỗi phân tích JSON: {message}",
+        "errFetch": "Lỗi tải: {message}"
+      }
     },
     "dns": {
       "optimistic": "Bộ nhớ đệm lạc quan",
@@ -202,13 +322,29 @@
       "serverOptions": "Tùy chọn máy chủ DNS",
       "rule": {
         "queryType": "Loại truy vấn",
-        "acceptSearch": "Chấp nhận miền tìm kiếm"
-      }
+        "acceptSearch": "Chấp nhận miền tìm kiếm",
+        "action": {
+          "rcode": "Mã phản hồi"
+        }
+      },
+      "cacheCapacity": "Dung lượng bộ nhớ đệm",
+      "disableExpire": "Tắt hết hạn",
+      "reverseMapping": "Ánh xạ ngược"
     },
     "basic": {
       "exp": {
         "storeDns": "Lưu bộ nhớ đệm DNS"
       }
+    },
+    "tls": {
+      "cs": "Các bộ mã hóa",
+      "fragment": "Phân mảnh",
+      "fragmentDelay": "Độ trễ dự phòng phân mảnh",
+      "recordFragment": "Phân mảnh bản ghi TLS",
+      "ktls": "TLS nhân",
+      "echPublicNameAbout": "Tên công khai là SNI nghi trang mà client gửi ở dạng rõ, còn tên máy chủ thật được mã hóa bên trong ECH. Hãy dùng một tên thông thường, không phải tên miền của bạn, nếu không ECH sẽ không che giấu được gì. Bản thân khóa luôn ngẫu nhiên; tên này được nhúng vào cấu hình được tạo.",
+      "echQueryAbout": "Tên máy chủ truy vấn ECH chỉ có tác dụng khi cấu hình để trống: khi đó client lấy cấu hình từ DNS của tên miền đó (bản ghi HTTPS). Khóa được tạo ở đây sẽ điền cấu hình, nên tên truy vấn không còn tác dụng.",
+      "echQueryDisabled": "Không được dùng khi đã có cấu hình bên dưới. Xóa cấu hình để lấy từ DNS."
     }
   },
   "zhHans": {
@@ -243,7 +379,25 @@
     "rule": {
       "clashMode": "Clash 模式",
       "tlsOptions": "TLS 选项",
-      "resolveOptions": "Resolve 选项"
+      "resolveOptions": "Resolve 选项",
+      "domainRgx": "域名正则表达式",
+      "privateIp": "匹配非公开 IP",
+      "srcPrivateIp": "匹配非公开源 IP",
+      "srcIpRules": "源 IP",
+      "srcPortRules": "源端口",
+      "udpDisableDomainUnmapping": "禁用域名解析映射",
+      "noDrop": "不丢弃",
+      "timeout": "超时",
+      "strategy": "策略",
+      "import": {
+        "title": "批量导入规则集",
+        "rulesTitle": "导入规则",
+        "fileHint": "上传包含 URL 的 .txt 文件，每行一个。",
+        "fileJsonHint": "上传包含 route 块的 .json 文件。",
+        "replace": "替换 — 删除现有规则与规则集后重新导入",
+        "errJsonParse": "JSON 解析错误：{message}",
+        "errFetch": "获取失败：{message}"
+      }
     },
     "dns": {
       "optimistic": "乐观缓存",
@@ -255,13 +409,29 @@
       "serverOptions": "DNS 服务器选项",
       "rule": {
         "queryType": "查询类型",
-        "acceptSearch": "接受搜索域"
-      }
+        "acceptSearch": "接受搜索域",
+        "action": {
+          "rcode": "响应码"
+        }
+      },
+      "cacheCapacity": "缓存容量",
+      "disableExpire": "禁用过期",
+      "reverseMapping": "反向映射"
     },
     "basic": {
       "exp": {
         "storeDns": "持久化 DNS 缓存"
       }
+    },
+    "tls": {
+      "cs": "密码套件",
+      "fragment": "分片",
+      "fragmentDelay": "分片回退延迟",
+      "recordFragment": "TLS 记录分片",
+      "ktls": "内核 TLS",
+      "echPublicNameAbout": "公开名称是客户端以明文发送的伪装 SNI，真实的服务器名称则在 ECH 内加密传输。请使用不显眼的名称，而不是你自己的域名，否则 ECH 起不到隐藏作用。密钥本身总是随机生成的；该名称会写入生成的配置中。",
+      "echQueryAbout": "“ECH 查询服务器名称”仅在配置为空时生效：此时客户端会从该域名的 DNS（HTTPS 记录）获取配置。在此处生成密钥会填入配置，查询名称随之不再起作用。",
+      "echQueryDisabled": "下方已设置配置时不使用此项。清空配置即可改为从 DNS 获取。"
     }
   },
   "zhHant": {
@@ -296,7 +466,25 @@
     "rule": {
       "clashMode": "Clash 模式",
       "tlsOptions": "TLS 選項",
-      "resolveOptions": "Resolve 選項"
+      "resolveOptions": "Resolve 選項",
+      "domainRgx": "網域正規表示式",
+      "privateIp": "私有 IP 範圍",
+      "srcPrivateIp": "私有來源 IP",
+      "srcIpRules": "來源 IP",
+      "srcPortRules": "來源連接埠",
+      "udpDisableDomainUnmapping": "停用 UDP 網域反解映射",
+      "noDrop": "不丟棄",
+      "timeout": "逾時",
+      "strategy": "策略",
+      "import": {
+        "title": "批次匯入規則集",
+        "rulesTitle": "匯入規則",
+        "fileHint": "上傳含網址的 .txt 檔案，每行一個。",
+        "fileJsonHint": "上傳含 route 區塊的 .json 檔案。",
+        "replace": "取代 — 刪除現有規則與規則集後重新匯入",
+        "errJsonParse": "JSON 解析錯誤：{message}",
+        "errFetch": "取得失敗：{message}"
+      }
     },
     "dns": {
       "optimistic": "樂觀快取",
@@ -308,13 +496,29 @@
       "serverOptions": "DNS 伺服器選項",
       "rule": {
         "queryType": "查詢類型",
-        "acceptSearch": "接受搜尋網域"
-      }
+        "acceptSearch": "接受搜尋網域",
+        "action": {
+          "rcode": "回應碼"
+        }
+      },
+      "cacheCapacity": "快取容量",
+      "disableExpire": "停用過期機制",
+      "reverseMapping": "反向映射"
     },
     "basic": {
       "exp": {
         "storeDns": "儲存 DNS 快取"
       }
+    },
+    "tls": {
+      "cs": "加密套件",
+      "fragment": "分片",
+      "fragmentDelay": "分片備援延遲",
+      "recordFragment": "多筆記錄分片",
+      "ktls": "核心 TLS",
+      "echPublicNameAbout": "公開名稱是用戶端以明文傳送的偽裝 SNI，真實的伺服器名稱則在 ECH 內加密傳輸。請使用不顯眼的名稱，而不是你自己的網域，否則 ECH 起不到隱藏作用。金鑰本身總是隨機產生；此名稱會寫入產生的設定中。",
+      "echQueryAbout": "「ECH 查詢伺服器名稱」僅在設定為空時生效：此時用戶端會從該網域的 DNS（HTTPS 記錄）取得設定。在此處產生金鑰會填入設定，查詢名稱隨之不再起作用。",
+      "echQueryDisabled": "下方已設定時不使用此項。清空設定即可改為從 DNS 取得。"
     }
   }
 }

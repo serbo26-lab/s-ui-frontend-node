@@ -440,7 +440,7 @@ import OptionsMenu from '@/components/OptionsMenu.vue'
 import { FormOption, fieldOption } from '@/plugins/formOptions'
 import DocLink from '@/components/DocLink.vue'
 import { spoofMethods } from '@/types/tls'
-import { dnsOptions, hiddenOptions, readRule, rejectOptions } from '@/plugins/ruleOptions'
+import { dnsOptions, readRule, rejectOptions, writeRule } from '@/plugins/ruleOptions'
 
 // The form assembles a rule field by field and also addresses fields by key
 // name at runtime, so it carries an index signature alongside what it reads.
@@ -659,15 +659,7 @@ export default {
       }
     },
     buildRule(): RuleFields {
-      const { action, invert } = this.ruleData
-      const newRule: RuleFields = {
-        ...hiddenOptions(this.stored, action, actionKeys, inputs),
-        action,
-        invert: invert || undefined,
-        ...this.actionOptions(),
-      }
-      if (this.ruleData.type === 'simple') return { ...this.ruleData.rules[0], ...newRule }
-      return { ...newRule, type: 'logical', mode: this.ruleData.mode, rules: this.ruleData.rules }
+      return writeRule(this.ruleData, this.stored, actionKeys, inputs, this.actionOptions())
     },
     saveChanges() {
       this.$emit('save', this.buildRule(), (this.ruleName ?? '').trim())

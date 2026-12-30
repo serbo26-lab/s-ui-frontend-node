@@ -273,7 +273,7 @@ import JsonEdit from '@/components/JsonEdit.vue'
 import OptionsMenu from '@/components/OptionsMenu.vue'
 import { FormOption, fieldOption, shown } from '@/plugins/formOptions'
 import DocLink from '@/components/DocLink.vue'
-import { dnsOptions, hiddenOptions, readRule, rejectOptions } from '@/plugins/ruleOptions'
+import { dnsOptions, readRule, rejectOptions, writeRule } from '@/plugins/ruleOptions'
 import { i18n } from '@/locales'
 
 // The form assembles a rule field by field and also addresses fields by key
@@ -448,15 +448,7 @@ export default {
       }
     },
     buildRule(): DnsRuleFields {
-      const { action, invert } = this.ruleData
-      const newRule: DnsRuleFields = {
-        ...hiddenOptions(this.stored, action, actionDnsRuleKeys, inputs),
-        action,
-        invert: invert || undefined,
-        ...this.actionOptions(),
-      }
-      if (this.ruleData.type === 'simple') return { ...this.ruleData.rules[0], ...newRule }
-      return { ...newRule, type: 'logical', mode: this.ruleData.mode, rules: this.ruleData.rules }
+      return writeRule(this.ruleData, this.stored, actionDnsRuleKeys, inputs, this.actionOptions())
     },
     saveChanges() {
       this.$emit('save', this.buildRule(), (this.ruleName ?? '').trim())

@@ -10,7 +10,7 @@ function verifyMessages(lang: typeof languages[number]['value'], entries: object
     if (typeof value === 'string') {
       expect(value.trim()).not.toBe('')
       expect(i18n.global.te(path, lang), path).toBe(true)
-      expect(i18n.global.t(path, {}, { locale: lang })).toBe(value)
+      expect(i18n.global.t(path, { message: 'test' }, { locale: lang })).toBe(value.replace('{message}', 'test'))
     } else verifyMessages(lang, value, path)
   }
 }

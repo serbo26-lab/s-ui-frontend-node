@@ -33,6 +33,21 @@ export function readRule(data: string, actions: string[]) {
   return { saved, draft }
 }
 
+interface RuleDraft {
+  action?: string
+  invert?: boolean
+  type: string
+  mode: string
+  rules: object[]
+}
+
+export function writeRule(draft: RuleDraft, stored: Fields, keys: string[], inputs: Record<string, string[]>, options: Fields): Fields {
+  const { action, invert, type, mode, rules } = draft
+  const fields = { ...hiddenOptions(stored, action, keys, inputs), action, invert: invert || undefined, ...options }
+  if (type === 'simple') return { ...rules[0], ...fields }
+  return { ...fields, type: 'logical', mode, rules }
+}
+
 interface DnsOptions {
   disable_cache?: boolean
   client_subnet?: string
