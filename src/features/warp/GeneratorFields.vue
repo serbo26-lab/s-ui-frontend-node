@@ -87,7 +87,7 @@
         base-color="rgb(var(--v-theme-on-surface))"
         :label="$t('warp.builder.auto')"
         hide-details
-        @update:model-value="draft.regenerate = false"
+        @update:model-value="toggleIds"
       />
     </v-col>
     <template v-if="!draft.auto">
@@ -132,6 +132,7 @@ import { useI18n } from 'vue-i18n'
 import { initialProblem, type InitialDraft } from './initial'
 import { idFields, renewGenerator } from './generators'
 import { singleLine } from './packets'
+import { randomHex } from './packetBuilder'
 import type { Options } from './types'
 
 const props = defineProps<{state: InitialDraft; options: Options; generators: string[]}>()
@@ -152,6 +153,17 @@ const fields = [
   { key: 'port', width: 3, code: 'sip_port' },
 ] as const
 const labels = { branch: 'Branch ID', tag: 'From tag', call_id: 'Call-ID' }
+function toggleIds(automatic: boolean | null) {
+  draft.regenerate = false
+  if (automatic || idFields.some(key => draft[key])) return
+  try {
+    const [branch, tag, call_id] = idFields.map(() => randomHex(8))
+    Object.assign(draft, { branch, tag, call_id })
+  } catch {
+    // Keep manual entry available even when the browser lacks a random source.
+    draft.auto = false
+  }
+}
 function rejectLines(event: ClipboardEvent) {
   if (!singleLine(event.clipboardData?.getData('text/plain') ?? '')) event.preventDefault()
 }

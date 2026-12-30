@@ -11,7 +11,8 @@ export function savedQuicDomain(o: Options) {
 
 export function initialDraft(o: Options) {
   const g = o.i1_generator
-  const mode = g ? generatorMode(g) : o.i1_mode ?? (o.custom_initial ? 'quic' : 'standard')
+  const legacy = o.i1_mode ?? (o.custom_initial ? 'quic' : 'standard')
+  const mode = g ? generatorMode(g) : legacy
   const dns = g?.kind === 'dns_edns0' ? g : undefined
   return {
     ...generatorDraft(o),
@@ -98,7 +99,11 @@ export function setInitial(o: Options, draft: InitialDraft): GeneratorAction | u
     delete o.i1_software
     return renew ? 'regenerate' : 'set'
   }
-  if (mode === 'sip') return
+  if (mode !== 'sip') setLegacy(o, draft, mode)
+  if (previous) return 'clear'
+}
+
+function setLegacy(o: Options, draft: InitialDraft, mode: typeof modes[number]) {
   o.custom_initial = mode === 'quic'
   o.domain = initialDomain(mode, draft, o)
   o.i1_mode = mode
@@ -106,5 +111,4 @@ export function setInitial(o: Options, draft: InitialDraft): GeneratorAction | u
   o.i1_software = mode === 'stun' && draft.attribute === 'software' ? draft.software.trim() : undefined
   o.i1_size = mode === 'random' && numeric(draft.size, 1, 1350) ? Number(draft.size) : undefined
   o.i1 = mode === 'manual' ? packetValue(draft.manual) : undefined
-  if (previous) return 'clear'
 }

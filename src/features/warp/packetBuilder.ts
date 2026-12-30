@@ -29,9 +29,13 @@ export function planValid(p: Plan, limit: number) {
   return numeric(p.count, 1, 4) && p.sizes.length >= n && p.sizes.slice(0, n).every(size => numeric(size, 1, limit))
 }
 
-function fixedBytes(n: number) {
+export function randomHex(n: number) {
   const data = crypto.getRandomValues(new Uint8Array(n))
-  return '<b 0x' + Array.from(data, b => b.toString(16).padStart(2, '0')).join('') + '>'
+  return Array.from(data, b => b.toString(16).padStart(2, '0')).join('')
+}
+
+function fixedBytes(n: number) {
+  return '<b 0x' + randomHex(n) + '>'
 }
 
 function fresh(n: number, used: Set<string>) {

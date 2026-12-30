@@ -15,7 +15,7 @@ function attribute(o: Options) {
 function generatedIDs(expression = '') {
   const hex = /^<b 0x([0-9a-f]+)>$/i.exec(expression)?.[1]
   if (!hex || hex.length > 2700) return []
-  const text = hex.replace(/../g, pair => String.fromCharCode(Number.parseInt(pair, 16)))
+  const text = hex.replace(/../g, pair => String.fromCodePoint(Number.parseInt(pair, 16)))
   return /branch=z9hG4bK([a-f0-9]{16})\r\n.*\r\n.*\r\n.*;tag=([a-f0-9]{16})\r\nCall-ID: ([a-f0-9]{16})@/i.exec(text)?.slice(1) ?? []
 }
 
