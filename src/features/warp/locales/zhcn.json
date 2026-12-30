@@ -26,6 +26,7 @@
       "label": "预设",
       "default": "默认",
       "alternative": "备选",
+      "variantB": "方案 B",
       "minimal": "精简",
       "custom": "自定义"
     },
@@ -35,6 +36,7 @@
     "keepalive": "保持连接",
     "refreshServerIP": "刷新服务器 IP",
     "seconds": "间隔（秒）",
+    "packetHint": "仅用于 Clash。固定数据包示例为 {fixed}，用 {random} 生成 8 个随机字节。留空则跳过。",
     "customI1": "自定义 I1",
     "domain": "I1 域名",
     "needs": "请先创建 WARP 配置和至少一个节点或入站。",
@@ -49,6 +51,8 @@
     "license": "许可证密钥",
     "reserved": "保留字节",
     "errors": {
+      "packet": "{field} 需要一个 1–1350 字节的数据包。请检查十六进制数字是否成对或字节数是否正确。",
+      "packetGap": "请填完 {field} 之前的字段，或启用 AWG 3.0。",
       "shadowrocket_chain_invalid": "请检查 Shadowrocket 链式代理列表。每个节点或入站只能关联一个配置。",
       "shadowrocket_chain_target": "请选择已启用的本地 VLESS 入站或具有可用 VLESS 的受管节点。",
       "shadowrocket_chain_profile": "请选择已启用 AmneziaWG 和 UDP 的现有 WARP 配置。",

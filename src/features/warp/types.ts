@@ -16,6 +16,10 @@ export interface Options {
   jmax: number
   initial: boolean
   custom_initial: boolean
+  i2?: string
+  i3?: string
+  i4?: string
+  i5?: string
   domain: string
   timings: boolean
   ranges: Record<string, string>

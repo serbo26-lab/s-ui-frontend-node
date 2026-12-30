@@ -45,7 +45,9 @@ def intercept(route, layout=False, chain_mode=None):
                                         Issued=now-60, Expires=now+864000, Next=now+500000)],
             "warp/profiles": dict(profiles=[dict(id=i, tag=f"Fixture {i}", options=dict(
                 server="long-gateway-name.test", port=2408, mtu=1280)) for i in range(1, 5)],
-                                  defaults={}, servers=[]),
+                                  supports_initial_packets=True, servers=["gateway.test"],
+                                  defaults=dict(server="gateway.test", port=2408, mtu=1280, initial=True,
+                                                jc=6, jmin=10, jmax=50, ranges={"rekey-timeout": "6-9"})),
             "antiabuse/settings": dict(groups=[], default_limit=0),
             "antiabuse/groups": [],
             "load": dict(config={}, clients=[CLIENT]),
@@ -260,6 +262,20 @@ def endpoints(page):
     dialog = page.locator(".v-dialog.v-overlay--active").last
     expect(dialog).to_contain_text("Persistent Keepalive")
     expect(dialog).to_contain_text("Preset")
+    packets = [dialog.get_by_label(f"I{i}", exact=True) for i in range(2, 6)]
+    for field in packets:
+        expect(field).to_have_value("")
+    dialog.locator(".v-select").filter(has_text="Preset").first.click()
+    page.get_by_role("option", name="Variant B", exact=True).click()
+    expect(packets[0]).to_have_value("<b 0x0102030405060708>")
+    expect(packets[3]).to_have_value("<b 0xb8b9babbbcbdbebf>")
+    for width in (390, 1280):
+        page.set_viewport_size(dict(width=width, height=850))
+        page.wait_for_function("document.querySelector('.v-dialog .v-card-text').scrollWidth <= document.querySelector('.v-dialog .v-card-text').clientWidth + 1")
+    packets[0].fill("<r 0>")
+    expect(dialog).to_contain_text("I2 requires one packet")
+    packets[0].fill("<r 8>")
+    expect(dialog).not_to_contain_text("I2 requires one packet")
 
 
 def assert_separate_cards(page, cards, widths):

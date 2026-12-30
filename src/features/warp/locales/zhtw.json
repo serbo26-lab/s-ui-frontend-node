@@ -26,6 +26,7 @@
       "label": "預設組合",
       "default": "預設",
       "alternative": "替代",
+      "variantB": "方案 B",
       "minimal": "精簡",
       "custom": "自訂"
     },
@@ -35,6 +36,7 @@
     "keepalive": "保持連線",
     "refreshServerIP": "重新整理伺服器 IP",
     "seconds": "間隔（秒）",
+    "packetHint": "僅用於 Clash。固定封包範例為 {fixed}，用 {random} 產生 8 個隨機位元組。留空則略過。",
     "customI1": "自訂 I1",
     "domain": "I1 網域",
     "needs": "請先建立 WARP 設定檔和至少一個節點或入站。",
@@ -49,6 +51,8 @@
     "license": "授權金鑰",
     "reserved": "保留位元組",
     "errors": {
+      "packet": "{field} 需要一個 1–1350 位元組的封包。請檢查十六進位數字是否成對或位元組數是否正確。",
+      "packetGap": "請填完 {field} 之前的欄位，或啟用 AWG 3.0。",
       "shadowrocket_chain_invalid": "請檢查 Shadowrocket 代理鏈清單。每個節點或入站只能指派給一個設定檔。",
       "shadowrocket_chain_target": "請選取已啟用的本機 VLESS 入站或具有可用 VLESS 的受管理節點。",
       "shadowrocket_chain_profile": "請選取已啟用 AmneziaWG 和 UDP 的現有 WARP 設定檔。",

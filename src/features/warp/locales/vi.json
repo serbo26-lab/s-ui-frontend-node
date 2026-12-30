@@ -26,6 +26,7 @@
       "label": "Cấu hình sẵn",
       "default": "Mặc định",
       "alternative": "Thay thế",
+      "variantB": "Phương án B",
       "minimal": "Tối giản",
       "custom": "Tùy chỉnh"
     },
@@ -35,6 +36,7 @@
     "keepalive": "Duy trì kết nối",
     "refreshServerIP": "Cập nhật IP máy chủ",
     "seconds": "Khoảng thời gian tính bằng giây",
+    "packetHint": "Chỉ dành cho Clash. Nhập gói cố định như {fixed} hoặc dùng {random} để tạo 8 byte ngẫu nhiên. Để trống để bỏ qua.",
     "customI1": "I1 tùy chỉnh",
     "domain": "Tên miền I1",
     "needs": "Trước tiên hãy tạo hồ sơ WARP và một nút hoặc kết nối vào.",
@@ -49,6 +51,8 @@
     "license": "Khóa bản quyền",
     "reserved": "Các byte dự trữ",
     "errors": {
+      "packet": "{field} cần một gói từ 1 đến 1350 byte. Kiểm tra các cặp số thập lục phân hoặc số byte.",
+      "packetGap": "Điền các trường trước {field} hoặc bật AWG 3.0.",
       "shadowrocket_chain_invalid": "Kiểm tra danh sách chuỗi Shadowrocket. Mỗi nút hoặc đầu vào chỉ được gán cho một hồ sơ.",
       "shadowrocket_chain_target": "Chọn đầu vào VLESS cục bộ đã bật hoặc nút được quản lý có VLESS đang hoạt động.",
       "shadowrocket_chain_profile": "Chọn hồ sơ WARP hiện có đã bật AmneziaWG và UDP.",

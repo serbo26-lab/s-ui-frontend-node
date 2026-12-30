@@ -26,6 +26,7 @@
       "label": "Preset",
       "default": "Default",
       "alternative": "Alternative",
+      "variantB": "Variant B",
       "minimal": "Minimal",
       "custom": "Custom"
     },
@@ -35,6 +36,7 @@
     "keepalive": "Persistent Keepalive",
     "refreshServerIP": "Refresh server IP",
     "seconds": "Interval in seconds",
+    "packetHint": "Clash only. Enter a fixed packet such as {fixed} or use {random} for 8 random bytes. Leave empty to omit.",
     "customI1": "Custom I1",
     "domain": "I1 domain",
     "needs": "Create a WARP profile and a node or inbound first.",
@@ -49,6 +51,8 @@
     "license": "License key",
     "reserved": "Reserved bytes",
     "errors": {
+      "packet": "{field} requires one packet of 1–1350 bytes. Check the hex pairs or the byte count.",
+      "packetGap": "Fill in the packets before {field} or enable AWG 3.0.",
       "shadowrocket_chain_invalid": "Check the Shadowrocket chain list. Each node or inbound may belong to only one profile.",
       "shadowrocket_chain_target": "Choose an enabled local VLESS inbound or a managed node with active VLESS.",
       "shadowrocket_chain_profile": "Choose an existing WARP profile with AmneziaWG and UDP enabled.",

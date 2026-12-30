@@ -104,6 +104,7 @@
   <WarpEditor
     v-if="draft && defaults"
     :defaults="defaults"
+    :supports-initial-packets="supportsInitialPackets"
     :draft="draft"
     :servers="servers"
     @close="draft = undefined"
@@ -119,7 +120,7 @@ import { post, useProfiles } from './api'
 import type { Profile } from './types'
 import WarpEditor from './WarpEditor.vue'
 
-const { profiles, defaults, servers, load, failed } = useProfiles()
+const { profiles, defaults, servers, supportsInitialPackets, load, failed } = useProfiles()
 const draft = ref<Profile>()
 const removing = ref<Profile>()
 const saving = ref(false)

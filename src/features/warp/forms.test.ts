@@ -126,6 +126,84 @@ it('uses the panel dialog and stages disabled AWG values without exposing their 
   wrapper.unmount()
 })
 
+function packetEditor(supportsInitialPackets: boolean) {
+  vi.mocked(HttpUtils.post).mockResolvedValue({ success: true, msg: '', obj: null })
+  const defaults = { ...options, ranges: { 'rekey-timeout': '6-9' } }
+  const draft = reactive(structuredClone(profiles[0]))
+  applyPreset(draft.options, defaults, 'default')
+  const global = { ...globalOptions, stubs: { ...globalOptions.stubs,
+    VSelect: { name: 'VSelect', props: ['modelValue', 'label', 'items'], template: '<div />' },
+  } }
+  const wrapper = mount(WarpEditor, { props: { draft, servers: [options.server], defaults, supportsInitialPackets }, global })
+  onTestFinished(() => wrapper.unmount())
+  const preset = wrapper.findAllComponents({ name: 'VSelect' }).find(el => el.props('label') === 'Preset')!
+  const select = async (value: string) => {
+    preset.vm.$emit('update:modelValue', value)
+    await flushPromises()
+  }
+  const save = async () => {
+    await wrapper.findAll('button').find(button => button.text() === i18n.global.t('actions.save'))!.trigger('click')
+    await flushPromises()
+  }
+  return { wrapper, o: draft.options, preset, select, save, defaults }
+}
+
+it('keeps new fields optional and applies Variant B only on request', async () => {
+  const { wrapper, o, select, preset, defaults, save } = packetEditor(true)
+  expect(o.i2).toBeUndefined()
+  expect(wrapper.findAll('input[aria-label^="I"]')).toHaveLength(4)
+  await select('variantB')
+  const packets = {
+    i2: '<b 0x0102030405060708>', i3: '<b 0x3e3f404142434445>',
+    i4: '<b 0x7b7c7d7e7f808182>', i5: '<b 0xb8b9babbbcbdbebf>',
+  }
+  expect(o).toMatchObject({ ...packets, initial: true, custom_initial: false, jc: 12, jmin: 24, jmax: 1250,
+    timings: true, ranges: defaults.ranges, extensions: true, random_trailers: false, disable_cookies: true })
+  expect(detectPreset({ ...o }, defaults)).toBe('variantB')
+  expect(preset.props('modelValue')).toBe('variantB')
+  await select('alternative')
+  expect(preset.props('modelValue')).toBe('custom')
+  o.custom_initial = true
+  o.domain = 'other.example.test'
+  await flushPromises()
+  expect(o).toMatchObject(packets)
+  expect(wrapper.find('input[aria-label="I2"]').exists()).toBe(true)
+  o.initial = false
+  await flushPromises()
+  expect(wrapper.find('input[aria-label="I2"]').exists()).toBe(false)
+  await save()
+  expect(vi.mocked(HttpUtils.post).mock.calls[0][1]).toMatchObject({ options: { initial: false, ...packets } })
+})
+
+it('rechecks gaps after a version switch, rejects multiline paste and sends explicit clears', async () => {
+  const { wrapper, o, save } = packetEditor(true)
+  o.i5 = ' <r 8> '
+  o.timings = o.extensions = false
+  await save()
+  expect(HttpUtils.post).not.toHaveBeenCalled()
+  o.extensions = true
+  await flushPromises()
+  const field = wrapper.findAllComponents({ name: 'VTextField' }).find(el => el.props('label') === 'I5')!
+  await field.trigger('paste', { clipboardData: { getData: () => '<r\n 8>' } })
+  await save()
+  expect(HttpUtils.post).not.toHaveBeenCalled()
+  field.vm.$emit('update:modelValue', null)
+  o.i3 = '  <b 0x00Ff> '
+  await save()
+  expect(vi.mocked(HttpUtils.post).mock.calls[0][1]).toMatchObject({ options: { i2: '', i3: '<b 0x00Ff>', i4: '', i5: '' } })
+})
+
+it('hides unsupported fields and omits new keys on older servers', async () => {
+  const { wrapper, o, preset, save } = packetEditor(false)
+  expect(wrapper.find('input[aria-label="I2"]').exists()).toBe(false)
+  expect(preset.props('items')).not.toContainEqual(expect.objectContaining({ value: 'variantB' }))
+  o.i2 = '<r 8>'
+  await save()
+  const sent = vi.mocked(HttpUtils.post).mock.calls[0][1] as Profile
+  expect(sent.options).not.toHaveProperty('i2')
+  expect(sent.options).not.toHaveProperty('i5')
+})
+
 it('localizes a provider pause and preserves an open detail across status polling', async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
   setActivePinia(createPinia())
