@@ -3,11 +3,16 @@ import { numeric, type Options } from './types'
 
 export const modes = ['standard', 'quic', 'hybrid', 'dns', 'stun', 'random', 'manual'] as const
 
+export function savedQuicDomain(o: Options) {
+  if (!o.i1_mode || o.i1_mode === 'quic' || o.i1_mode === 'standard') return o.domain
+  return o.saved_quic_domain ?? ''
+}
+
 export function initialDraft(o: Options) {
   const mode = o.i1_mode ?? (o.custom_initial ? 'quic' : 'standard')
   return {
     mode,
-    quic: mode === 'quic' || mode === 'standard' ? o.domain : '',
+    quic: savedQuicDomain(o),
     dns: mode === 'dns' ? o.domain : '',
     query: o.i1_query ?? 'A',
     software: o.i1_software ?? '',
@@ -69,7 +74,11 @@ function initialDomain(mode: InitialDraft['mode'], draft: InitialDraft, o: Optio
 }
 
 export function setInitial(o: Options, draft: InitialDraft) {
+  // The server restores QUIC from its own copy of the saved profile.
+  delete o.saved_quic
+  delete o.saved_quic_domain
   const mode = draft.mode
+  if (!o.initial && mode === 'manual' && initialProblem(draft, o)) return
   o.custom_initial = mode === 'quic'
   o.domain = initialDomain(mode, draft, o)
   o.i1_mode = mode

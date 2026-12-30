@@ -40,6 +40,7 @@ it('round-trips the selected mode, omitting inactive inputs and preserving legac
     expect(initialProblem(draft, o)).toBeUndefined()
     setInitial(o, draft)
     expect(initialDraft(o).mode).toBe(mode)
+    if (mode === 'quic') expect(initialDraft(o).quic).toBe(draft.quic)
     expect(o.domain).toBe(mode === 'quic' ? draft.quic : mode === 'dns' ? draft.dns : '')
     expect(o.i1).toBe(mode === 'manual' ? draft.manual : undefined)
     expect(o.i1_software).toBe(mode === 'stun' ? draft.software : undefined)
@@ -64,4 +65,16 @@ it('rejects malformed names, invalid STUN text and out-of-range I1 sizes', () =>
   }
   expect(initialProblem({ ...draft, mode: 'random', size: 1001 }, legacy)).toBe('initial_size')
   expect(initialProblem({ ...draft, mode: 'manual', manual: '<r 1><b 0x>' }, modern)).toBe('initial_manual')
+})
+
+it('keeps the previous mode only for invalid hidden manual drafts', () => {
+  const saved = { ...modern, initial: false, i1_mode: 'dns' as const, domain: 'query.example', i1_query: 'A' as const }
+  for (const manual of ['<r 0>', '<r 2>\n<b 0xff>', '']) {
+    const o = { ...saved }
+    setInitial(o, { ...initialDraft(o), mode: 'manual', manual })
+    expect(o).toEqual(saved)
+  }
+  const o = { ...saved }
+  setInitial(o, { ...initialDraft(o), mode: 'manual', manual: '<r 2>' })
+  expect(o).toMatchObject({ i1_mode: 'manual', i1: '<r 2>' })
 })

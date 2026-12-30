@@ -17,6 +17,8 @@ export interface Options {
   initial: boolean
   custom_initial: boolean
   i1?: string
+  saved_quic?: string
+  saved_quic_domain?: string
   i1_mode?: 'standard' | 'quic' | 'hybrid' | 'dns' | 'stun' | 'random' | 'manual'
   i1_query?: 'A' | 'AAAA'
   i1_software?: string

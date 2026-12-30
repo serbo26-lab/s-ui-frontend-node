@@ -141,6 +141,7 @@ function packetEditor(supportsInitialPackets: boolean, existing?: Options, suppo
   const draft = reactive({ ...profiles[0], options: structuredClone(existing ?? defaults) })
   const global = { ...globalOptions, stubs: { ...globalOptions.stubs,
     VSelect: { name: 'VSelect', props: ['modelValue', 'label', 'items'], template: '<div />' },
+    VTextarea: { name: 'VTextarea', props: ['modelValue'], template: '<textarea />' },
   } }
   const wrapper = mount(WarpEditor, { props: { draft, servers: [options.server], defaults, supportsInitialPackets, supportsI1Modes }, global })
   onTestFinished(() => wrapper.unmount())
@@ -184,6 +185,49 @@ it('regenerates an existing QUIC packet only on explicit request', async () => {
   await save()
   expect(vi.mocked(HttpUtils.post).mock.calls[0][1]).toMatchObject({
     regenerate_i1: true, options: { domain: 'lab.example', i1_mode: 'quic' },
+  })
+})
+
+it('reopens DNS and restores the custom QUIC domain without requesting a new packet', async () => {
+  const { wrapper, save } = packetEditor(true, {
+    ...options, initial: true, custom_initial: false, domain: 'dns.example', i1_mode: 'dns',
+    i1: '<r 2><b 0x0102>', saved_quic_domain: 'quic.example', saved_quic: '<b 0xff>',
+  }, true)
+  const mode = wrapper.findAllComponents({ name: 'VSelect' }).find(field => field.props('label') === 'I1')!
+  const domain = () => wrapper.findAllComponents({ name: 'VTextField' }).find(field => field.props('label') === 'I1 domain')!
+  expect(domain().props('modelValue')).toBe('dns.example')
+  mode.vm.$emit('update:modelValue', 'quic')
+  await flushPromises()
+  expect(domain().props('modelValue')).toBe('quic.example')
+  expect(wrapper.text()).toContain(i18n.global.t('warp.i1.renew'))
+  await save()
+  const request = vi.mocked(HttpUtils.post).mock.calls[0][1] as Profile
+  expect(request.options).toMatchObject({ i1_mode: 'quic', domain: 'quic.example' })
+  expect(request.options).not.toHaveProperty('saved_quic')
+  expect(request.options).not.toHaveProperty('saved_quic_domain')
+  expect(request).not.toHaveProperty('regenerate_i1')
+})
+
+it('preserves the working I1 when a multiline draft is hidden and saves other changes', async () => {
+  const { wrapper, o, save } = packetEditor(true, {
+    ...options, initial: true, custom_initial: false, i1_mode: 'manual', i1: '<r 8>',
+  }, true)
+  const input = () => wrapper.findComponent({ name: 'VTextarea' })
+  const invalid = '<r 1>\n<r 2>'
+  input().vm.$emit('update:modelValue', invalid)
+  await save()
+  expect(HttpUtils.post).not.toHaveBeenCalled()
+  o.initial = false
+  await flushPromises()
+  o.initial = true
+  await flushPromises()
+  expect(input().props('modelValue')).toBe(invalid)
+  o.initial = false
+  o.mtu = 1320
+  await flushPromises()
+  await save()
+  expect(vi.mocked(HttpUtils.post).mock.calls[0][1]).toMatchObject({
+    options: { initial: false, i1_mode: 'manual', i1: '<r 8>', mtu: 1320 },
   })
 })
 

@@ -114,7 +114,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { initialProblem, modes, type InitialDraft } from './initial'
+import { initialProblem, modes, savedQuicDomain, type InitialDraft } from './initial'
 import { randomLimit } from './packets'
 import type { Options } from './types'
 
@@ -123,8 +123,11 @@ const draft = props.state
 const { t } = useI18n()
 const example = '<b 0x00ff><r 8>'
 const items = computed(() => modes.map(value => ({ value, title: t('warp.i1.modes.' + value) })))
-const canRenew = computed(() => props.options.custom_initial && !!props.options.i1 &&
-  draft.quic.trim().toLowerCase() === props.options.domain)
+const canRenew = computed(() => {
+  const domain = savedQuicDomain(props.options)
+  const packet = props.options.custom_initial ? props.options.i1 : props.options.saved_quic
+  return !!domain && !!packet && draft.quic.trim().toLowerCase() === domain
+})
 const limit = computed(() => randomLimit(props.options))
 const error = computed(() => {
   const code = initialProblem(draft, props.options)
