@@ -243,7 +243,12 @@
                 hide-details
               />
             </v-col>
-            <v-col v-if="o.initial">
+            <InitialPacket
+              v-if="o.initial && supportsI1Modes"
+              :state="initial"
+              :options="o"
+            />
+            <v-col v-else-if="o.initial">
               <v-switch
                 v-bind="switchAppearance"
                 v-model="o.custom_initial"
@@ -258,6 +263,34 @@
                 :rules="[v => !!v && !/[\s/:]/.test(v) || problem('domain')]"
                 hide-details="auto"
               />
+            </v-col>
+          </v-row>
+          <v-row v-if="supportsInitialPackets && o.initial">
+            <v-col
+              v-for="key in packetKeys"
+              :key="key"
+              cols="12"
+              sm="6"
+            >
+              <v-text-field
+                :model-value="o[key]"
+                :label="key.toUpperCase()"
+                :error-messages="packetError(key)"
+                :placeholder="packetExample"
+                clearable
+                dir="ltr"
+                spellcheck="false"
+                autocomplete="off"
+                hide-details="auto"
+                @update:model-value="setPacket(key, $event)"
+                @paste="checkPaste(key, $event)"
+              />
+            </v-col>
+            <v-col
+              cols="12"
+              class="text-caption text-medium-emphasis"
+            >
+              {{ $t('warp.packetHint', { fixed: '<b 0x00ff>', random: '<r 8>' }) }}
             </v-col>
           </v-row>
           <v-divider class="my-4" />
@@ -345,13 +378,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { post } from './api'
+import { initialDraft, initialProblem, setInitial } from './initial'
+import InitialPacket from './InitialPacket.vue'
+import { packetKeys, packetProblem, packetValue, singleLine, type PacketKey } from './packets'
 import { applyPreset, detectPreset, presetNames, type Preset } from './presets'
 import { numeric, rangeValid, splitDNS, type Options, type Profile } from './types'
 
-const props = defineProps<{ draft: Profile; servers: string[]; defaults: Options }>()
+const props = defineProps<{ draft: Profile; servers: string[]; defaults: Options; supportsInitialPackets?: boolean; supportsI1Modes?: boolean }>()
 const emit = defineEmits<{ close: []; saved: [] }>()
 const { t } = useI18n()
 // The NODES surface and Vuetify's default switch thumb otherwise blend together.
@@ -359,15 +395,36 @@ const switchAppearance = { color: 'primary', baseColor: 'rgb(var(--v-theme-on-su
 const form = ref<{ validate(): Promise<{ valid: boolean }> }>()
 const profile = props.draft
 const o = profile.options
-const awgPresets = computed(() => presetNames.map(value => ({
-  title: t('warp.preset.' + value), value,
-})))
-const detected = computed(() => detectPreset(o, props.defaults))
+const initial = reactive(initialDraft(o))
+const awgPresets = computed(() => presetNames
+  .map(value => ({ title: t('warp.preset.' + value), value })))
+const detected = computed(() => detectPreset(o, props.defaults, props.supportsI1Modes))
 const preset = ref<Preset>(detected.value)
 watch(detected, value => { preset.value = value })
 function choosePreset(value: Preset) {
-  preset.value = value
-  if (value !== 'custom') applyPreset(o, props.defaults, value)
+  if (value !== 'custom') {
+    applyPreset(o, props.defaults, value, props.supportsI1Modes)
+    pasteErrors.value.clear()
+  }
+  preset.value = value === 'custom' ? value : detected.value
+}
+const packetExample = '<b 0x0102030405060708>'
+const pasteErrors = ref(new Set<PacketKey>())
+function setPacket(key: PacketKey, value: string | null) {
+  pasteErrors.value.delete(key)
+  o[key] = value ?? ''
+}
+function checkPaste(key: PacketKey, event: ClipboardEvent) {
+  // A single-line input would silently join multiple pasted lines.
+  pasteErrors.value.delete(key)
+  if (!singleLine(event.clipboardData?.getData('text/plain') ?? '')) {
+    event.preventDefault()
+    pasteErrors.value.add(key)
+  }
+}
+function packetError(key: PacketKey) {
+  const error = pasteErrors.value.has(key) ? 'packet' : packetProblem(o, key)
+  return error ? t('warp.errors.' + error, { field: key.toUpperCase() }) : ''
 }
 const original = { jc: o.jc, jmin: o.jmin, jmax: o.jmax, keepalive: o.keepalive }
 const supportsRefresh = props.defaults.refresh_server_ip_interval !== undefined
@@ -388,8 +445,16 @@ const problem = (key: string) => t('warp.errors.' + key)
 function setNoise([jc, jmin, jmax]: readonly number[]) {
   Object.assign(o, { jc, jmin, jmax })
 }
+function applyPacketFields(options: Options) {
+  if (props.supportsI1Modes) setInitial(options, initial)
+  for (const key of packetKeys) {
+    if (props.supportsInitialPackets) options[key] = packetValue(o[key])
+    else delete options[key]
+  }
+}
 function profileOptions() {
   const options = { ...o, port: Number(o.port), keepalive: Number(o.keepalive), custom_dns: splitDNS(dns.value) }
+  applyPacketFields(options)
   if (supportsRefresh) {
     options.refresh_server_ip_interval = hasServerName() && refreshEnabled.value ? Number(refreshSeconds.value) : 0
   }
@@ -410,8 +475,11 @@ async function save() {
   saving.value = true
   try {
     if (!(await form.value?.validate())?.valid) return
+    if (props.supportsInitialPackets && o.initial && packetKeys.some(packetError)) return
+    if (props.supportsI1Modes && o.initial && initialProblem(initial, o)) return
     const options = profileOptions()
-    if ((await post('save', { ...profile, options })).success) {
+    const renew = props.supportsI1Modes && o.initial && initial.mode === 'quic' && initial.regenerate
+    if ((await post('save', { ...profile, options, ...(renew && { regenerate_i1: true }) })).success) {
       emit('saved')
       emit('close')
     }

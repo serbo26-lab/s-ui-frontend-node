@@ -35,6 +35,7 @@
     "keepalive": "保持連線",
     "refreshServerIP": "重新整理伺服器 IP",
     "seconds": "間隔（秒）",
+    "packetHint": "僅用於 Clash。固定封包範例為 {fixed}，用 {random} 產生 8 個隨機位元組。留空則略過。",
     "customI1": "自訂 I1",
     "domain": "I1 網域",
     "needs": "請先建立 WARP 設定檔和至少一個節點或入站。",
@@ -49,6 +50,8 @@
     "license": "授權金鑰",
     "reserved": "保留位元組",
     "errors": {
+      "packet": "{field} 需要一個 1–1350 位元組的封包。請檢查十六進位數字是否成對或位元組數是否正確。",
+      "packetGap": "請填完 {field} 之前的欄位，或啟用 AWG 3.0。",
       "shadowrocket_chain_invalid": "請檢查 Shadowrocket 代理鏈清單。每個節點或入站只能指派給一個設定檔。",
       "shadowrocket_chain_target": "請選取已啟用的本機 VLESS 入站或具有可用 VLESS 的受管理節點。",
       "shadowrocket_chain_profile": "請選取已啟用 AmneziaWG 和 UDP 的現有 WARP 設定檔。",
@@ -69,7 +72,13 @@
       "retry_changed": "註冊清單已變更，重試要求未加入佇列。請先檢查最新狀態再試一次。",
       "uncertain": "註冊結果不明。請先在 Cloudflare 查看裝置清單，再決定是否重試。重試可能會建立第二部裝置。",
       "registration": "Cloudflare 註冊失敗。請檢查連線並重試。",
-      "rate_limited": "已達到 Cloudflare 請求頻率限制。等待結束後將自動繼續註冊。"
+      "rate_limited": "已達到 Cloudflare 請求頻率限制。等待結束後將自動繼續註冊。",
+      "initial_mode": "請選擇 I1 類型。",
+      "initial_query": "請選擇 A 或 AAAA。",
+      "initial_software": "最多 127 個字元，不可包含換行或控制字元。",
+      "initial_size": "請輸入有效範圍內的整數位元組數。",
+      "initial_manual": "請檢查標籤和位元組數。請在同一行輸入，不加 YAML 引號。",
+      "packetLegacy": "此模式下 {field} 最多支援 1000 個隨機位元組。若要使用更大的區塊，請啟用 AWG 3.0。"
     },
     "settings": "WARP 設定",
     "single": "每位用戶的每個 WARP 設定檔註冊一次",
@@ -87,6 +96,31 @@
     "confirmReplace": "撤銷註冊並產生新金鑰？裝置需要更新訂閱。",
     "revoking": "等待撤銷",
     "replacing": "正在取得新金鑰",
-    "revokeFailed": "撤銷失敗，面板將自動重試。"
+    "revokeFailed": "撤銷失敗，面板將自動重試。",
+    "i1": {
+      "modes": {
+        "standard": "標準 QUIC",
+        "quic": "自訂網域 QUIC",
+        "hybrid": "混合 QUIC",
+        "dns": "DNS",
+        "stun": "STUN",
+        "random": "隨機位元組",
+        "manual": "手動輸入"
+      },
+      "renew": "重新產生",
+      "undo": "復原",
+      "size": "大小（位元組）",
+      "expression": "I1 運算式",
+      "hints": {
+        "standard": "每次傳送時都使用同一個 1250 位元組的 QUIC Initial 封包。",
+        "quic": "面板會在儲存時產生 QUIC Initial 封包。只有變更網域或重新產生時，封包才會改變。",
+        "pending": "儲存時將為此網域重新產生 QUIC Initial 封包。",
+        "hybrid": "模擬 QUIC 標頭，使用隨機 ID 和隨機資料，不含 TLS ClientHello。僅供 Clash 使用。",
+        "dns": "Mihomo 每次傳送時都會產生新的 DNS 查詢 ID。網域在封包中可見。僅供 Clash 使用。",
+        "stun": "Mihomo 每次傳送時都會產生新的 STUN 交易 ID。SOFTWARE 為選填欄位，其值在封包中可見。僅供 Clash 使用。",
+        "random": "Mihomo 每次傳送時都會產生新的隨機位元組。請輸入 1 到 {limit} 位元組。僅供 Clash 使用。",
+        "manual": "請在同一行組合標籤，例如 {example}。總計最多 1350 位元組，每個隨機區塊最多 {limit} 位元組。僅供 Clash 使用。"
+      }
+    }
   }
 }

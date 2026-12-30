@@ -16,6 +16,17 @@ export interface Options {
   jmax: number
   initial: boolean
   custom_initial: boolean
+  i1?: string
+  saved_quic?: string
+  saved_quic_domain?: string
+  i1_mode?: 'standard' | 'quic' | 'hybrid' | 'dns' | 'stun' | 'random' | 'manual'
+  i1_query?: 'A' | 'AAAA'
+  i1_software?: string
+  i1_size?: number
+  i2?: string
+  i3?: string
+  i4?: string
+  i5?: string
   domain: string
   timings: boolean
   ranges: Record<string, string>

@@ -35,6 +35,7 @@
     "keepalive": "Duy trì kết nối",
     "refreshServerIP": "Cập nhật IP máy chủ",
     "seconds": "Khoảng thời gian tính bằng giây",
+    "packetHint": "Chỉ dành cho Clash. Nhập gói cố định như {fixed} hoặc dùng {random} để tạo 8 byte ngẫu nhiên. Để trống để bỏ qua.",
     "customI1": "I1 tùy chỉnh",
     "domain": "Tên miền I1",
     "needs": "Trước tiên hãy tạo hồ sơ WARP và một nút hoặc kết nối vào.",
@@ -49,6 +50,8 @@
     "license": "Khóa bản quyền",
     "reserved": "Các byte dự trữ",
     "errors": {
+      "packet": "{field} cần một gói từ 1 đến 1350 byte. Kiểm tra các cặp số thập lục phân hoặc số byte.",
+      "packetGap": "Điền các trường trước {field} hoặc bật AWG 3.0.",
       "shadowrocket_chain_invalid": "Kiểm tra danh sách chuỗi Shadowrocket. Mỗi nút hoặc đầu vào chỉ được gán cho một hồ sơ.",
       "shadowrocket_chain_target": "Chọn đầu vào VLESS cục bộ đã bật hoặc nút được quản lý có VLESS đang hoạt động.",
       "shadowrocket_chain_profile": "Chọn hồ sơ WARP hiện có đã bật AmneziaWG và UDP.",
@@ -69,7 +72,13 @@
       "retry_changed": "Danh sách đăng ký đã thay đổi. Yêu cầu thử lại chưa được đưa vào hàng đợi. Hãy kiểm tra trạng thái mới nhất trước khi thử lại.",
       "uncertain": "Chưa rõ kết quả đăng ký. Hãy kiểm tra danh sách thiết bị trên Cloudflare trước khi thử lại. Lần thử tiếp theo có thể tạo thêm một thiết bị.",
       "registration": "Đăng ký Cloudflare thất bại. Kiểm tra kết nối và thử lại.",
-      "rate_limited": "Đã đạt giới hạn yêu cầu của Cloudflare. Việc đăng ký sẽ tự động tiếp tục sau thời gian chờ."
+      "rate_limited": "Đã đạt giới hạn yêu cầu của Cloudflare. Việc đăng ký sẽ tự động tiếp tục sau thời gian chờ.",
+      "initial_mode": "Chọn kiểu I1.",
+      "initial_query": "Chọn A hoặc AAAA.",
+      "initial_software": "Tối đa 127 ký tự, không dùng ký tự điều khiển hoặc xuống dòng.",
+      "initial_size": "Nhập số byte nguyên trong phạm vi cho phép.",
+      "initial_manual": "Kiểm tra thẻ và số byte. Nhập một dòng không có dấu ngoặc kép YAML.",
+      "packetLegacy": "Ở chế độ này, {field} hỗ trợ tối đa 1000 byte ngẫu nhiên. Bật AWG 3.0 để dùng khối lớn hơn."
     },
     "settings": "Cài đặt WARP",
     "single": "Một lượt đăng ký cho mỗi hồ sơ WARP của từng khách hàng",
@@ -87,6 +96,31 @@
     "confirmReplace": "Thu hồi đăng ký và tạo khóa mới? Các thiết bị cần cập nhật gói đăng ký.",
     "revoking": "Đang chờ thu hồi",
     "replacing": "Đang lấy khóa mới",
-    "revokeFailed": "Thu hồi thất bại. Hệ thống sẽ tự động thử lại."
+    "revokeFailed": "Thu hồi thất bại. Hệ thống sẽ tự động thử lại.",
+    "i1": {
+      "modes": {
+        "standard": "QUIC tiêu chuẩn",
+        "quic": "QUIC với tên miền riêng",
+        "hybrid": "QUIC lai",
+        "dns": "DNS",
+        "stun": "STUN",
+        "random": "Byte ngẫu nhiên",
+        "manual": "Nhập thủ công"
+      },
+      "renew": "Tạo lại",
+      "undo": "Hoàn tác",
+      "size": "Kích thước (byte)",
+      "expression": "Biểu thức I1",
+      "hints": {
+        "standard": "Mỗi lần gửi đều dùng cùng một gói QUIC Initial 1250 byte.",
+        "quic": "Bảng điều khiển tạo QUIC Initial khi lưu. Gói giữ nguyên cho đến khi bạn đổi tên miền hoặc tạo lại.",
+        "pending": "Khi lưu, bảng điều khiển sẽ tạo QUIC Initial mới cho tên miền này.",
+        "hybrid": "Mô phỏng tiêu đề QUIC với ID và dữ liệu ngẫu nhiên, không có TLS ClientHello. Chỉ dùng cho Clash.",
+        "dns": "Mihomo tạo ID truy vấn DNS mới mỗi lần gửi. Tên miền hiển thị trong gói. Chỉ dùng cho Clash.",
+        "stun": "Mihomo tạo ID giao dịch STUN mới mỗi lần gửi. SOFTWARE là tùy chọn và hiển thị trong gói. Chỉ dùng cho Clash.",
+        "random": "Mihomo tạo các byte mới mỗi lần gửi. Nhập từ 1 đến {limit} byte. Chỉ dùng cho Clash.",
+        "manual": "Nhập các thẻ trên một dòng, ví dụ {example}. Tối đa 1350 byte cho cả gói và {limit} byte cho mỗi khối ngẫu nhiên. Chỉ dùng cho Clash."
+      }
+    }
   }
 }

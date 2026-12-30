@@ -35,6 +35,7 @@
     "keepalive": "Persistent Keepalive",
     "refreshServerIP": "Refresh server IP",
     "seconds": "Interval in seconds",
+    "packetHint": "Clash only. Enter a fixed packet such as {fixed} or use {random} for 8 random bytes. Leave empty to omit.",
     "customI1": "Custom I1",
     "domain": "I1 domain",
     "needs": "Create a WARP profile and a node or inbound first.",
@@ -49,6 +50,8 @@
     "license": "License key",
     "reserved": "Reserved bytes",
     "errors": {
+      "packet": "{field} requires one packet of 1–1350 bytes. Check the hex pairs or the byte count.",
+      "packetGap": "Fill in the packets before {field} or enable AWG 3.0.",
       "shadowrocket_chain_invalid": "Check the Shadowrocket chain list. Each node or inbound may belong to only one profile.",
       "shadowrocket_chain_target": "Choose an enabled local VLESS inbound or a managed node with active VLESS.",
       "shadowrocket_chain_profile": "Choose an existing WARP profile with AmneziaWG and UDP enabled.",
@@ -69,7 +72,13 @@
       "retry_changed": "The registration list changed. No retry was queued. Review the latest status before trying again.",
       "uncertain": "The registration result is unknown. Check your devices with Cloudflare before retrying. Another attempt could create a second device.",
       "registration": "Cloudflare registration failed. Check connectivity and retry.",
-      "rate_limited": "Cloudflare rate limit reached. Registrations will resume automatically after the waiting period."
+      "rate_limited": "Cloudflare rate limit reached. Registrations will resume automatically after the waiting period.",
+      "initial_mode": "Select an I1 type.",
+      "initial_query": "Choose A or AAAA.",
+      "initial_software": "Use up to 127 characters without line breaks or control characters.",
+      "initial_size": "Enter a whole number of bytes within the supported range.",
+      "initial_manual": "Check the tags and byte counts. Use one line without YAML quotes.",
+      "packetLegacy": "{field} supports up to 1000 random bytes in this mode. Enable AWG 3.0 for larger blocks."
     },
     "settings": "WARP settings",
     "single": "One registration per WARP profile per client",
@@ -87,6 +96,31 @@
     "confirmReplace": "Revoke this registration and issue a new key? Devices will need to refresh their subscriptions.",
     "revoking": "Revocation pending",
     "replacing": "Requesting a new key",
-    "revokeFailed": "Revocation failed. The panel will retry automatically."
+    "revokeFailed": "Revocation failed. The panel will retry automatically.",
+    "i1": {
+      "modes": {
+        "standard": "Standard QUIC",
+        "quic": "QUIC with custom domain",
+        "hybrid": "Hybrid QUIC",
+        "dns": "DNS",
+        "stun": "STUN",
+        "random": "Random bytes",
+        "manual": "Manual"
+      },
+      "renew": "Generate again",
+      "undo": "Undo",
+      "size": "Size in bytes",
+      "expression": "I1 expression",
+      "hints": {
+        "standard": "The panel uses the same 1250-byte QUIC Initial each time.",
+        "quic": "The panel generates a QUIC Initial on save and keeps it until the domain changes or you generate it again.",
+        "pending": "Saving will replace the QUIC Initial for this domain.",
+        "hybrid": "Simulated QUIC header with a random ID and payload. No TLS ClientHello. For Clash only.",
+        "dns": "Mihomo generates a fresh DNS query ID each time. The domain is visible in the packet. For Clash only.",
+        "stun": "Mihomo generates a fresh STUN transaction ID each time. SOFTWARE is optional and visible in the packet. For Clash only.",
+        "random": "Mihomo generates new bytes on each send. Enter 1–{limit} bytes. For Clash only.",
+        "manual": "Combine tags on one line, for example {example}. Up to 1350 bytes total and {limit} per random block. For Clash only."
+      }
+    }
   }
 }

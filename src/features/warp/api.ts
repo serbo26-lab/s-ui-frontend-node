@@ -33,6 +33,8 @@ export function useProfiles() {
   const profiles = ref<Profile[]>([])
   const servers = ref<string[]>([])
   const defaults = ref<Options>()
+  const supportsInitialPackets = ref(false)
+  const supportsI1Modes = ref(false)
   const loading = ref(false)
   const failed = ref(false)
   let pending: Promise<void> | undefined
@@ -43,11 +45,13 @@ export function useProfiles() {
   async function fetchProfiles() {
     loading.value = true
     try {
-      const msg = await HttpUtils.get<{ profiles: Profile[]; defaults: Options; servers: string[] }>('api/warp/profiles')
+      const msg = await HttpUtils.get<{ profiles: Profile[]; defaults: Options; servers: string[]; supports_initial_packets?: boolean; supports_i1_modes?: boolean }>('api/warp/profiles')
       failed.value = !msg.success || !msg.obj
       if (!failed.value) {
         profiles.value = msg.obj.profiles
         defaults.value = msg.obj.defaults
+        supportsInitialPackets.value = msg.obj.supports_initial_packets === true
+        supportsI1Modes.value = msg.obj.supports_i1_modes === true
         servers.value = msg.obj.servers
       }
     } finally {
@@ -55,5 +59,5 @@ export function useProfiles() {
     }
   }
   onMounted(load)
-  return { profiles, defaults, servers, loading, failed, load }
+  return { profiles, defaults, servers, supportsInitialPackets, supportsI1Modes, loading, failed, load }
 }
