@@ -10,7 +10,10 @@
         <DocLink section="dnsRule" />
       </v-card-title>
       <v-divider />
-      <v-card-text style="padding: 0 16px;">
+      <v-card-text
+        :key="formKey"
+        style="padding: 0 16px;"
+      >
         <RuleConditionsEditor
           v-slot="{ index: row }"
           v-model:name="ruleName"
@@ -83,6 +86,7 @@
               />
             </v-col>
             <v-col
+              v-if="shown(ruleData, 'strategy')"
               cols="12"
               sm="6"
               md="4"
@@ -93,12 +97,13 @@
                 :label="$t('rule.strategy')"
                 clearable
                 hide-details
-                @click:clear="delete ruleData.strategy"
+                @click:clear="ruleData.strategy = undefined"
               />
             </v-col>
           </v-row>
           <v-row>
             <v-col
+              v-if="ruleData.action != 'route' || shown(ruleData, 'disable_cache')"
               cols="12"
               sm="6"
               md="4"
@@ -110,6 +115,7 @@
               />
             </v-col>
             <v-col
+              v-if="ruleData.action != 'route' || shown(ruleData, 'rewrite_ttl')"
               cols="12"
               sm="6"
               md="4"
@@ -123,6 +129,7 @@
               />
             </v-col>
             <v-col
+              v-if="ruleData.action != 'route' || shown(ruleData, 'client_subnet')"
               cols="12"
               sm="6"
               md="4"
@@ -134,6 +141,13 @@
               />
             </v-col>
           </v-row>
+          <v-card-actions v-if="ruleData.action == 'route'">
+            <v-spacer />
+            <OptionsMenu
+              :label="$t('dns.rule.action.routeOptions')"
+              :options="routeMenu"
+            />
+          </v-card-actions>
         </v-card>
         <v-card
           v-if="ruleData.action == 'reject'"
@@ -222,6 +236,10 @@
         </v-card>
       </v-card-text>
       <v-card-actions>
+        <JsonEdit
+          :source="buildRule"
+          @apply="applyJson"
+        />
         <v-spacer />
         <v-btn
           color="primary"
@@ -251,8 +269,11 @@ import { dnsRule, actionDnsRuleKeys } from '@/types/dns'
 import { ruleEditorProps } from './ruleEditor'
 import RuleConditionsEditor from '@/components/RuleConditionsEditor.vue'
 import RuleOptions from '@/components/DnsRule.vue'
+import JsonEdit from '@/components/JsonEdit.vue'
+import OptionsMenu from '@/components/OptionsMenu.vue'
+import { FormOption, fieldOption, shown } from '@/plugins/formOptions'
 import DocLink from '@/components/DocLink.vue'
-import { hiddenOptions, readRule } from '@/plugins/ruleOptions'
+import { dnsOptions, readRule, rejectOptions, writeRule } from '@/plugins/ruleOptions'
 import { i18n } from '@/locales'
 
 // The form assembles a rule field by field and also addresses fields by key
@@ -290,7 +311,7 @@ const inputs: Record<string, string[]> = {
 }
 
 export default {
-  components: { DocLink, RuleConditionsEditor, RuleOptions },
+  components: { DocLink, RuleConditionsEditor, JsonEdit, OptionsMenu, RuleOptions },
   props: {
     ...ruleEditorProps,
     serverTags: { type: Array as PropType<string[]>, default: () => [] },
@@ -300,6 +321,8 @@ export default {
   data() {
     return {
       title: 'add',
+      // Goes up when the JSON editor replaces the rule, see Inbound.vue
+      formKey: 0,
       ruleName: '',
       // the rule as it was opened
       stored: <Record<string, unknown>>{},
@@ -334,6 +357,16 @@ export default {
     }
   },
   computed: {
+    // The route action needs only its server. The route-options action consists
+    // of these, so there they always show.
+    routeMenu(): FormOption[] {
+      return [
+        fieldOption(this.ruleData, this.$t('rule.strategy'), 'strategy'),
+        fieldOption(this.ruleData, this.$t('dns.disableCache'), 'disable_cache', true),
+        fieldOption(this.ruleData, this.$t('dns.rule.action.rewriteTtl'), 'rewrite_ttl'),
+        fieldOption(this.ruleData, this.$t('dns.rule.action.clientSubnet'), 'client_subnet'),
+      ]
+    },
     logical: {
       get() { return this.ruleData.type == 'logical' },
       set(v:boolean) {
@@ -361,11 +394,19 @@ export default {
     },
   },
   methods: {
+    shown,
+    load(json: string) {
+      const { saved, draft } = readRule(json, actionDnsRuleKeys)
+      this.stored = saved
+      this.ruleData = draft as DnsRuleDraft
+    },
+    applyJson(data: Record<string, unknown>) {
+      this.load(JSON.stringify(data))
+      this.formKey++
+    },
     updateData() {
       if (this.$props.index != -1) {
-        const { saved, draft } = readRule(this.$props.data, actionDnsRuleKeys)
-        this.stored = saved
-        this.ruleData = draft as DnsRuleDraft
+        this.load(this.$props.data)
         this.ruleName = this.$props.name
         this.title = 'edit'
       }
@@ -386,52 +427,31 @@ export default {
     closeModal() {
       this.$emit('close')
     },
-    saveChanges() {
-      let newRule: DnsRuleFields = {
-        action: this.ruleData.action,
-        invert: this.ruleData.invert? this.ruleData.invert : undefined,
-      }
-
-      // Filter action data
-      switch (newRule.action){
+    actionOptions(): DnsRuleFields {
+      const data = this.ruleData
+      switch (data.action) {
         case 'route':
-          newRule.server = this.ruleData.server
-          newRule.strategy = (this.ruleData.strategy?.length ?? 0) > 0 ? this.ruleData.strategy : undefined
-          newRule.disable_cache = this.ruleData.disable_cache? true : undefined
-          newRule.rewrite_ttl = this.ruleData.rewrite_ttl === 0 || (this.ruleData.rewrite_ttl ?? 0) > 0 ? this.ruleData.rewrite_ttl : undefined
-          newRule.client_subnet = (this.ruleData.client_subnet?.length ?? 0) > 0 ? this.ruleData.client_subnet : undefined
-          break
+          return { server: data.server, strategy: data.strategy || undefined, ...dnsOptions(data) }
         case 'route-options':
-          newRule.disable_cache = this.ruleData.disable_cache? true : undefined
-          newRule.rewrite_ttl = this.ruleData.rewrite_ttl === 0 || (this.ruleData.rewrite_ttl ?? 0) > 0 ? this.ruleData.rewrite_ttl : undefined
-          newRule.client_subnet = (this.ruleData.client_subnet?.length ?? 0) > 0 ? this.ruleData.client_subnet : undefined
-          break
+          return dnsOptions(data)
         case 'reject':
-          newRule.method = (this.ruleData.method?.length ?? 0) > 0 ? this.ruleData.method : undefined
-          newRule.no_drop = this.ruleData.no_drop? true : undefined
-          break
-        case 'predefined':
-          newRule.rcode = (this.ruleData.rcode?.length ?? 0) > 0 ? this.ruleData.rcode : undefined
-          // The inputs of these show for NOERROR only, but any code may have them.
-          if (this.ruleData.rcode == 'NOERROR' || this.stored.action == 'predefined' && this.ruleData.rcode == this.stored.rcode) {
-            newRule.answer = this.ruleData.answer
-            newRule.ns = this.ruleData.ns
-            newRule.extra = this.ruleData.extra
-          }
-          break
+          return rejectOptions(data)
+        case 'predefined': {
+          // The form shows records for NOERROR only. Keep other codes' records on an unrelated edit.
+          const keepRecords = data.rcode === 'NOERROR' ||
+            (this.stored.action === 'predefined' && data.rcode === this.stored.rcode)
+          const records = keepRecords ? { answer: data.answer, ns: data.ns, extra: data.extra } : {}
+          return { rcode: data.rcode || undefined, ...records }
+        }
+        default:
+          return {}
       }
-
-      newRule = { ...hiddenOptions(this.stored, newRule.action, actionDnsRuleKeys, inputs), ...newRule }
-
-      // Add rules
-      if (this.ruleData.type == 'simple'){
-        newRule = { ...this.ruleData.rules[0], ...newRule }
-      } else {
-        newRule.type = 'logical'
-        newRule.mode = this.ruleData.mode
-        newRule.rules = this.ruleData.rules
-      }
-      this.$emit('save', newRule, (this.ruleName ?? '').trim())
+    },
+    buildRule(): DnsRuleFields {
+      return writeRule(this.ruleData, this.stored, actionDnsRuleKeys, inputs, this.actionOptions())
+    },
+    saveChanges() {
+      this.$emit('save', this.buildRule(), (this.ruleName ?? '').trim())
     },
     deleteRule(index:number) {
       this.ruleData.rules.splice(index,1)

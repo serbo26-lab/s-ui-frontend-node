@@ -44,6 +44,7 @@
       </v-row>
       <v-row>
         <v-col
+          v-if="shown(data, 'request_type')"
           cols="12"
           sm="6"
           md="4"
@@ -54,10 +55,11 @@
             :items="requestTypes"
             hide-details
             clearable
-            @click:clear="delete data.request_type"
+            @click:clear="data.request_type = undefined"
           />
         </v-col>
         <v-col
+          v-if="shown(data, 'requested_validity')"
           cols="12"
           sm="6"
           md="4"
@@ -68,10 +70,11 @@
             :items="validities"
             hide-details
             clearable
-            @click:clear="delete data.requested_validity"
+            @click:clear="data.requested_validity = undefined"
           />
         </v-col>
         <v-col
+          v-if="shown(data, 'data_directory')"
           cols="12"
           sm="6"
           md="4"
@@ -81,12 +84,13 @@
             :label="$t('tls.acme.dataDir')"
             hide-details
             clearable
-            @click:clear="delete data.data_directory"
+            @click:clear="data.data_directory = undefined"
           />
         </v-col>
       </v-row>
       <v-row>
         <v-col
+          v-if="shown(data, 'http_client')"
           cols="12"
           sm="6"
           md="4"
@@ -98,10 +102,17 @@
             :no-data-text="$t('basic.httpClient.none')"
             hide-details
             clearable
-            @click:clear="delete data.http_client"
+            @click:clear="data.http_client = undefined"
           />
         </v-col>
       </v-row>
+      <v-card-actions>
+        <v-spacer />
+        <OptionsMenu
+          :label="$t('optionsOf', { name: 'Origin CA' })"
+          :options="menuOptions"
+        />
+      </v-card-actions>
     </v-card-text>
   </v-card>
 </template>
@@ -110,6 +121,9 @@
 import { computed } from 'vue'
 import { httpClientTags } from '@/plugins/httpClient'
 import { certProvider, originCaProvider } from '@/types/tls'
+import OptionsMenu from '@/components/OptionsMenu.vue'
+import { FormOption, fieldOption, shown } from '@/plugins/formOptions'
+import { i18n } from '@/locales'
 
 const props = defineProps<{ httpClientItems?: string[] }>()
 
@@ -140,4 +154,11 @@ const domains = computed({
     }
   },
 })
+
+const menuOptions = computed((): FormOption[] => [
+  fieldOption(data.value, i18n.global.t('tls.provider.requestType'), 'request_type', 'origin-rsa'),
+  fieldOption(data.value, i18n.global.t('tls.provider.validity'), 'requested_validity', 5475),
+  fieldOption(data.value, i18n.global.t('tls.acme.dataDir'), 'data_directory', ''),
+  fieldOption(data.value, i18n.global.t('basic.httpClient.title'), 'http_client'),
+])
 </script>

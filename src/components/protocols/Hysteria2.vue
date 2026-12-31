@@ -2,7 +2,7 @@
   <v-card subtitle="Hysteria2">
     <v-row>
       <v-col
-        v-if="direction == 'in'"
+        v-if="direction == 'in' && shown(data, 'ignore_client_bandwidth')"
         cols="12"
         sm="6"
         md="4"
@@ -15,7 +15,7 @@
         />
       </v-col>
       <v-col
-        v-if="!data.ignore_client_bandwidth"
+        v-if="!data.ignore_client_bandwidth && shown(data, 'up_mbps', 'down_mbps')"
         cols="12"
         sm="6"
         md="4"
@@ -30,7 +30,7 @@
         />
       </v-col>
       <v-col
-        v-if="!data.ignore_client_bandwidth"
+        v-if="!data.ignore_client_bandwidth && shown(data, 'up_mbps', 'down_mbps')"
         cols="12"
         sm="6"
         md="4"
@@ -42,6 +42,34 @@
           type="number"
           :suffix="$t('stats.Mbps')"
           min="0"
+        />
+      </v-col>
+    </v-row>
+    <v-row v-if="optionBbr || optionParrot">
+      <v-col
+        v-if="optionBbr"
+        cols="12"
+        sm="6"
+        md="4"
+      >
+        <v-select
+          v-model="data.bbr_profile"
+          :items="['conservative', 'standard', 'aggressive']"
+          :label="$t('types.hy.bbrProfile')"
+          hide-details
+        />
+      </v-col>
+      <v-col
+        v-if="optionParrot"
+        cols="12"
+        sm="6"
+        md="4"
+      >
+        <v-switch
+          v-model="data.disable_chrome_parrot"
+          color="primary"
+          :label="$t('types.hy.noChromeParrot')"
+          hide-details
         />
       </v-col>
     </v-row>
@@ -103,19 +131,6 @@
     </v-row>
     <template v-if="direction == 'in'">
       <v-row>
-        <v-col
-          cols="12"
-          sm="6"
-          md="4"
-        >
-          <v-select
-            v-model="data.bbr_profile"
-            :items="['standard', 'conservative', 'aggressive']"
-            label="BBR Profile"
-            clearable
-            hide-details
-          />
-        </v-col>
         <v-col
           cols="12"
           sm="6"
@@ -242,6 +257,7 @@
           />
         </v-col>
         <v-col
+          v-if="shown(data, 'network')"
           cols="12"
           sm="6"
           md="4"
@@ -266,13 +282,36 @@
         >
           <v-text-field
             v-model.number="hop_interval"
-            :label="$t('ruleset.interval')"
+            :label="$t('types.hy.hopInterval')"
+            type="number"
+            min="0"
+            :suffix="$t('date.s')"
+          />
+        </v-col>
+        <v-col
+          v-if="optionMPort"
+          cols="12"
+          sm="6"
+          md="4"
+        >
+          <v-text-field
+            v-model.number="hop_interval_max"
+            :label="$t('types.hy.hopIntervalMax')"
             type="number"
             min="0"
             :suffix="$t('date.s')"
           />
         </v-col>
       </v-row>
+      <v-alert
+        v-if="optionMPort && hopConflict"
+        type="warning"
+        variant="tonal"
+        density="compact"
+        class="my-2"
+      >
+        {{ $t('types.hy.hopConflict') }}
+      </v-alert>
     </template>
     <v-card-actions>
       <v-spacer />
@@ -322,12 +361,29 @@
             </template>
             <v-list-item>
               <v-switch
+                v-model="optionBbr"
+                color="primary"
+                :label="$t('types.hy.bbrProfile')"
+                hide-details
+              />
+            </v-list-item>
+            <v-list-item v-if="direction != 'in'">
+              <v-switch
+                v-model="optionParrot"
+                color="primary"
+                :label="$t('types.hy.noChromeParrot')"
+                hide-details
+              />
+            </v-list-item>
+            <v-list-item>
+              <v-switch
                 v-model="optionRealm"
                 color="primary"
                 :label="$t('types.hy.realm')"
                 hide-details
               />
             </v-list-item>
+            <OptionItems :options="menuOptions" />
           </v-list>
         </v-card>
       </v-menu>
@@ -352,9 +408,12 @@ import QuicFields from '@/components/QuicFields.vue'
 import Network from '@/components/Network.vue'
 import Headers from '@/components/Headers.vue'
 import Hysteria2Realm from '@/components/Hysteria2Realm.vue'
+import { durationSeconds, hopIntervalConflict } from '@/plugins/hopInterval'
 import { i18n } from '@/locales'
 import { Inbound, Hysteria2Obfs } from '@/types/inbounds'
 import { Outbound, Hysteria2Realm as Realm } from '@/types/outbounds'
+import OptionItems from '@/components/OptionItems.vue'
+import { FormOption, fieldOption, shown } from '@/plugins/formOptions'
 
 // The masquerade is either a bare URL string or one of the object forms; the
 // type field picks which of the object fields apply.
@@ -384,6 +443,8 @@ interface Hysteria2Data {
   server_port?: number
   server_ports?: string[]
   hop_interval?: string
+  hop_interval_max?: string
+  disable_chrome_parrot?: boolean
   realm?: Realm
 }
 
@@ -451,6 +512,13 @@ const hop_interval = computed({
   set: (v: number) => { data.value.hop_interval = v > 0 ? v + 's' : undefined },
 })
 
+const hop_interval_max = computed({
+  get: (): number => durationSeconds(data.value.hop_interval_max),
+  set: (v: number) => { data.value.hop_interval_max = v > 0 ? v + 's' : undefined },
+})
+
+const hopConflict = computed((): boolean => hopIntervalConflict(data.value.hop_interval, data.value.hop_interval_max))
+
 const optionObfs = computed({
   get: (): boolean => data.value.obfs != undefined,
   set: (v: boolean) => { data.value.obfs = v ? { type: "salamander", password: "" } : undefined },
@@ -498,12 +566,42 @@ const optionRealm = computed({
       delete data.value.server_port
       delete data.value.server_ports
       delete data.value.hop_interval
+      delete data.value.hop_interval_max
     }
   },
 })
 
+// The intervals only have a meaning next to the port ranges.
 const optionMPort = computed({
   get: (): boolean => data.value.server_ports != undefined,
-  set: (v: boolean) => { data.value.server_ports = v ? [] : undefined },
+  set: (v: boolean) => {
+    data.value.server_ports = v ? [] : undefined
+    if (!v) {
+      delete data.value.hop_interval
+      delete data.value.hop_interval_max
+    }
+  },
 })
+
+const optionBbr = computed({
+  get: (): boolean => data.value.bbr_profile != undefined,
+  set: (v: boolean) => { data.value.bbr_profile = v ? 'standard' : undefined },
+})
+
+const optionParrot = computed({
+  get: (): boolean => data.value.disable_chrome_parrot != undefined,
+  set: (v: boolean) => { data.value.disable_chrome_parrot = v ? true : undefined },
+})
+
+const menuOptions = computed((): FormOption[] => [
+  ...(options.direction == 'in' ? [
+    fieldOption(data.value, i18n.global.t('types.hy.ignoreBw'), 'ignore_client_bandwidth', true),
+  ] : []),
+  ...(!data.value.ignore_client_bandwidth ? [
+    fieldOption(data.value, i18n.global.t('stats.upload') + ' / ' + i18n.global.t('stats.download'), 'up_mbps', undefined, ['down_mbps']),
+  ] : []),
+  ...(options.direction != 'in' ? [
+    fieldOption(data.value, i18n.global.t('network'), 'network'),
+  ] : []),
+])
 </script>

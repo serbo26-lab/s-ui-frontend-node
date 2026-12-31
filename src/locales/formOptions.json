@@ -1,0 +1,524 @@
+{
+  "en": {
+    "optionsOf": "{name} Options",
+    "error": {
+      "typeLocked": "The type cannot be changed in the JSON editor. Change it in the form."
+    },
+    "types": {
+      "hy": {
+        "bbrProfile": "BBR Profile",
+        "hopInterval": "Hop Interval",
+        "hopIntervalMax": "Max Hop Interval",
+        "noChromeParrot": "Disable Chrome Fingerprint",
+        "hopConflict": "Max Hop Interval needs a Hop Interval that is set and not greater than it, otherwise sing-box refuses the connection."
+      },
+      "tuic": {
+        "udpConflict": "UDP Over Stream cannot be used with a UDP Relay Mode: sing-box refuses the two together. Turn one of them off."
+      },
+      "ts": {
+        "exitNodeConflict": "Advertise Exit Node and Exit Node cannot be used together: sing-box will refuse this endpoint. Turn one of them off.",
+        "advTags": "Advertise Tags",
+        "listenPort": "Listen Port (UDP)",
+        "sshServer": "SSH Server",
+        "taildropDir": "Taildrop Directory",
+        "ssh": {
+          "disable_pty": "Disable PTY",
+          "disable_sftp": "Disable SFTP",
+          "disable_forwarding": "Disable Forwarding"
+        }
+      }
+    },
+    "rule": {
+      "clashMode": "Clash Mode",
+      "tlsOptions": "TLS Options",
+      "resolveOptions": "Resolve Options",
+      "domainRgx": "Domain Regexes",
+      "privateIp": "Private IP Ranges",
+      "srcPrivateIp": "Private Source IPs",
+      "srcIpRules": "Source IP",
+      "srcPortRules": "Source Port",
+      "udpDisableDomainUnmapping": "UDP Disable Domain Unmapping",
+      "noDrop": "No Drop",
+      "timeout": "Timeout",
+      "strategy": "Strategy",
+      "import": {
+        "title": "Mass import of rulesets",
+        "rulesTitle": "Importing rules",
+        "fileHint": "Upload a .txt file with URLs, one per line.",
+        "fileJsonHint": "Upload a .json file with the route block.",
+        "replace": "Replace - delete existing rules and sets, and import them again",
+        "errJsonParse": "JSON parse error: {message}",
+        "errFetch": "Fetch error: {message}"
+      }
+    },
+    "dns": {
+      "optimistic": "Optimistic Cache",
+      "optimisticTimeout": "Stale Answer Limit",
+      "queryTimeout": "Query Timeout",
+      "disableOptimistic": "Disable Optimistic Cache",
+      "optimisticConflict": "Optimistic Cache cannot be used with Disable Cache or Disable Expire: sing-box will not start. Turn one of them off.",
+      "options": "DNS Options",
+      "serverOptions": "DNS Server Options",
+      "rule": {
+        "queryType": "Query Type",
+        "acceptSearch": "Accept Search Domains",
+        "action": {
+          "rcode": "Response Code"
+        }
+      },
+      "cacheCapacity": "Cache Capacity",
+      "disableExpire": "Disable Expire",
+      "reverseMapping": "Reverse Mapping"
+    },
+    "basic": {
+      "exp": {
+        "storeDns": "Store DNS Cache"
+      }
+    },
+    "tls": {
+      "cs": "Cipher Suites",
+      "fragment": "Fragment",
+      "fragmentDelay": "Fragment Fallback Delay",
+      "recordFragment": "Multiple records Fragmentation",
+      "ktls": "Kernel TLS",
+      "echPublicNameAbout": "The public name is the decoy SNI that clients send in the clear, while the real server name travels encrypted inside ECH. Use a name that blends in, not your own domain, or ECH hides nothing. The key itself is always random; this name is embedded in the generated config.",
+      "echQueryAbout": "ECH Query Server Name applies only when the config is empty: the client then looks the config up in that domain's DNS (HTTPS record). A key generated here fills the config in, so the query name then has no effect.",
+      "echQueryDisabled": "Not used while a config is set below. Clear the config to look it up in DNS instead."
+    }
+  },
+  "fa": {
+    "optionsOf": "گزینه‌های {name}",
+    "error": {
+      "typeLocked": "نوع را نمی‌توان در ویرایشگر JSON تغییر داد. آن را در فرم عوض کنید."
+    },
+    "types": {
+      "hy": {
+        "bbrProfile": "پروفایل BBR",
+        "hopInterval": "فاصله تعویض پورت",
+        "hopIntervalMax": "حداکثر فاصله تعویض پورت",
+        "noChromeParrot": "غیرفعال‌سازی اثر انگشت Chrome",
+        "hopConflict": "«حداکثر فاصله تعویض پورت» به مقدار «فاصله تعویض پورت» نیاز دارد و نباید از آن کمتر باشد، وگرنه sing-box اتصال را برقرار نمی‌کند."
+      },
+      "tuic": {
+        "udpConflict": "UDP Over Stream همراه با UDP Relay Mode قابل استفاده نیست و sing-box این دو را با هم نمی‌پذیرد. یکی را خاموش کنید."
+      },
+      "ts": {
+        "exitNodeConflict": "«تبلیغ درگاه خروج» و «درگاه خروج» با هم قابل استفاده نیستند و sing-box این درگاه را نمی‌پذیرد. یکی از آن‌ها را خاموش کنید.",
+        "advTags": "تبلیغ تگ‌ها",
+        "listenPort": "پورت شنود (UDP)",
+        "sshServer": "سرور SSH",
+        "taildropDir": "پوشه Taildrop",
+        "ssh": {
+          "disable_pty": "غیرفعال کردن PTY",
+          "disable_sftp": "غیرفعال کردن SFTP",
+          "disable_forwarding": "غیرفعال کردن Forwarding"
+        }
+      }
+    },
+    "rule": {
+      "clashMode": "حالت Clash",
+      "tlsOptions": "گزینه‌های TLS",
+      "resolveOptions": "گزینه‌های Resolve",
+      "domainRgx": "عبارت باقاعده دامنه (Regex)",
+      "privateIp": "آدرس‌های IP خصوصی",
+      "srcPrivateIp": "آدرس‌های IP خصوصی مبدا",
+      "srcIpRules": "آدرس مبدا",
+      "srcPortRules": "پورت مبدا",
+      "udpDisableDomainUnmapping": "عدم تبدیل مسیریابی دامنه",
+      "noDrop": "عدم رهاکردن",
+      "timeout": "مهلت",
+      "strategy": "استراتژی",
+      "import": {
+        "title": "وارد کردن دسته‌ای مجموعه‌های قانون",
+        "rulesTitle": "وارد کردن قوانین",
+        "fileHint": "فایل .txt حاوی URLها را بارگذاری کنید؛ در هر خط یک مورد.",
+        "fileJsonHint": "فایل .json حاوی بلوک route را بارگذاری کنید.",
+        "replace": "جایگزینی — حذف قوانین و مجموعه‌های موجود و وارد کردن دوباره",
+        "errJsonParse": "خطای تجزیهٔ JSON: {message}",
+        "errFetch": "خطای دریافت: {message}"
+      }
+    },
+    "dns": {
+      "optimistic": "cache خوش‌بینانه",
+      "optimisticTimeout": "حداکثر عمر پاسخ منقضی",
+      "queryTimeout": "مهلت پرس‌وجو",
+      "disableOptimistic": "غیرفعال‌سازی cache خوش‌بینانه",
+      "optimisticConflict": "cache خوش‌بینانه با «غیرفعال‌سازی cache» یا «بدون انقضا» قابل استفاده نیست و sing-box اجرا نمی‌شود. یکی از آن‌ها را خاموش کنید.",
+      "options": "گزینه‌های DNS",
+      "serverOptions": "گزینه‌های سرور DNS",
+      "rule": {
+        "queryType": "نوع پرس‌وجو",
+        "acceptSearch": "پذیرش دامنه‌های جستجو",
+        "action": {
+          "rcode": "کد جواب"
+        }
+      },
+      "cacheCapacity": "ظرفیت cache",
+      "disableExpire": "بدون انقضا",
+      "reverseMapping": "نگاشت معکوس"
+    },
+    "basic": {
+      "exp": {
+        "storeDns": "ذخیره DNS cache"
+      }
+    },
+    "tls": {
+      "cs": "مدل‌های رمزنگاری",
+      "fragment": "تکه‌بندی",
+      "fragmentDelay": "تاخیر تکه‌بندی جایگزین",
+      "recordFragment": "تکه‌بندی چندگانه",
+      "ktls": "TLS هسته",
+      "echPublicNameAbout": "نام عمومی همان SNI پوششی است که کلاینت آشکارا می‌فرستد، در حالی که نام واقعی سرور رمزشده داخل ECH می‌رود. نامی معمولی انتخاب کنید، نه دامنهٔ خودتان؛ وگرنه ECH چیزی را پنهان نمی‌کند. خود کلید همیشه تصادفی است و این نام داخل پیکربندی ساخته‌شده قرار می‌گیرد.",
+      "echQueryAbout": "«نام سرور ECH برای جستجو» فقط وقتی پیکربندی خالی است اثر دارد: در آن حالت کلاینت پیکربندی را از DNS آن دامنه (رکورد HTTPS) می‌گیرد. کلیدی که اینجا ساخته شود پیکربندی را پر می‌کند و نام جستجو دیگر اثری ندارد.",
+      "echQueryDisabled": "تا وقتی پیکربندی زیر پر است استفاده نمی‌شود. برای گرفتن پیکربندی از DNS، پیکربندی را خالی کنید."
+    }
+  },
+  "ru": {
+    "optionsOf": "Параметры {name}",
+    "error": {
+      "typeLocked": "Тип нельзя изменить в редакторе JSON. Измените его в форме."
+    },
+    "types": {
+      "hy": {
+        "bbrProfile": "Профиль BBR",
+        "hopInterval": "Интервал смены порта",
+        "hopIntervalMax": "Макс. интервал смены порта",
+        "noChromeParrot": "Отключить отпечаток Chrome",
+        "hopConflict": "Для макс. интервала смены порта нужен заданный интервал смены порта, не превышающий его, иначе sing-box отклонит соединение."
+      },
+      "tuic": {
+        "udpConflict": "UDP Over Stream нельзя использовать вместе с UDP Relay Mode: sing-box не принимает их одновременно. Отключите одно из двух."
+      },
+      "ts": {
+        "exitNodeConflict": "«Рекламируемый выходной узел» и «Выходной узел» нельзя использовать вместе: sing-box не примет эту конечную точку. Отключите один из них.",
+        "advTags": "Рекламируемые теги",
+        "listenPort": "Порт прослушивания (UDP)",
+        "sshServer": "SSH-сервер",
+        "taildropDir": "Каталог Taildrop",
+        "ssh": {
+          "disable_pty": "Отключить PTY",
+          "disable_sftp": "Отключить SFTP",
+          "disable_forwarding": "Отключить перенаправление"
+        }
+      }
+    },
+    "rule": {
+      "clashMode": "Режим Clash",
+      "tlsOptions": "Параметры TLS",
+      "resolveOptions": "Параметры Resolve",
+      "domainRgx": "Регулярные выражения домена",
+      "privateIp": "Частные диапазоны IP",
+      "srcPrivateIp": "Частные исходные IP",
+      "srcIpRules": "Исходный IP",
+      "srcPortRules": "Исходный порт",
+      "udpDisableDomainUnmapping": "Отключить перенос доменных имен",
+      "noDrop": "Не сбрасывать",
+      "timeout": "Таймаут",
+      "strategy": "Стратегия",
+      "import": {
+        "title": "Массовый импорт наборов правил",
+        "rulesTitle": "Импорт правил",
+        "fileHint": "Загрузите .txt файл с URL-адресами, по одному в строке.",
+        "fileJsonHint": "Загрузите .json файл с блоком route.",
+        "replace": "Заменить — удалить существующие правила и наборы, импортировать заново",
+        "errJsonParse": "Ошибка разбора JSON: {message}",
+        "errFetch": "Ошибка загрузки: {message}"
+      }
+    },
+    "dns": {
+      "optimistic": "Оптимистичный кэш",
+      "optimisticTimeout": "Срок устаревшего ответа",
+      "queryTimeout": "Таймаут запроса",
+      "disableOptimistic": "Отключить оптимистичный кэш",
+      "optimisticConflict": "Оптимистичный кэш несовместим с отключением кэша или истечения: sing-box не запустится. Отключите что-то одно.",
+      "options": "Параметры DNS",
+      "serverOptions": "Параметры DNS-сервера",
+      "rule": {
+        "queryType": "Тип запроса",
+        "acceptSearch": "Принять домены поиска",
+        "action": {
+          "rcode": "Код ответа"
+        }
+      },
+      "cacheCapacity": "Вместимость кэша",
+      "disableExpire": "Отключить истечение",
+      "reverseMapping": "Обратное отображение"
+    },
+    "basic": {
+      "exp": {
+        "storeDns": "Хранить кэш DNS"
+      }
+    },
+    "tls": {
+      "cs": "Наборы шифров",
+      "fragment": "Фрагментация",
+      "fragmentDelay": "Задержка фрагментации",
+      "recordFragment": "Фрагментация записей",
+      "ktls": "TLS в ядре",
+      "echPublicNameAbout": "Публичное имя — это подставной SNI, который клиент отправляет в открытом виде, а настоящее имя сервера передаётся зашифрованным внутри ECH. Выберите неприметное имя, а не свой домен, иначе ECH ничего не скроет. Сам ключ всегда случайный; это имя встраивается в сгенерированную конфигурацию.",
+      "echQueryAbout": "«ECH имя сервера для запроса» действует, только если конфигурация пуста: тогда клиент получает её из DNS этого домена (запись HTTPS). Ключ, сгенерированный здесь, заполняет конфигурацию, и имя для запроса больше ни на что не влияет.",
+      "echQueryDisabled": "Не используется, пока ниже задана конфигурация. Очистите её, чтобы получать конфигурацию из DNS."
+    }
+  },
+  "vi": {
+    "optionsOf": "Tùy chọn {name}",
+    "error": {
+      "typeLocked": "Không thể đổi loại trong trình sửa JSON. Hãy đổi trong biểu mẫu."
+    },
+    "types": {
+      "hy": {
+        "bbrProfile": "Cấu hình BBR",
+        "hopInterval": "Khoảng đổi cổng",
+        "hopIntervalMax": "Khoảng đổi cổng tối đa",
+        "noChromeParrot": "Tắt dấu vân tay Chrome",
+        "hopConflict": "Khoảng đổi cổng tối đa cần có khoảng đổi cổng được đặt và không lớn hơn nó, nếu không sing-box sẽ từ chối kết nối."
+      },
+      "tuic": {
+        "udpConflict": "Không thể dùng UDP Over Stream cùng với UDP Relay Mode: sing-box không chấp nhận cả hai. Hãy tắt một trong hai."
+      },
+      "ts": {
+        "exitNodeConflict": "Không thể dùng đồng thời Quảng bá Nút thoát và Nút thoát: sing-box sẽ từ chối endpoint này. Hãy tắt một trong hai.",
+        "advTags": "Quảng bá Thẻ",
+        "listenPort": "Cổng lắng nghe (UDP)",
+        "sshServer": "Máy chủ SSH",
+        "taildropDir": "Thư mục Taildrop",
+        "ssh": {
+          "disable_pty": "Tắt PTY",
+          "disable_sftp": "Tắt SFTP",
+          "disable_forwarding": "Tắt chuyển tiếp"
+        }
+      }
+    },
+    "rule": {
+      "clashMode": "Chế độ Clash",
+      "tlsOptions": "Tùy chọn TLS",
+      "resolveOptions": "Tùy chọn Resolve",
+      "domainRgx": "Regex Miền",
+      "privateIp": "Dải IP riêng",
+      "srcPrivateIp": "IP nguồn riêng",
+      "srcIpRules": "IP Nguồn",
+      "srcPortRules": "Cổng Nguồn",
+      "udpDisableDomainUnmapping": "Tắt ánh xạ ngược tên miền UDP",
+      "noDrop": "Không loại bỏ",
+      "timeout": "Thời gian chờ",
+      "strategy": "Chiến lược",
+      "import": {
+        "title": "Nhập hàng loạt bộ quy tắc",
+        "rulesTitle": "Nhập quy tắc",
+        "fileHint": "Tải lên tệp .txt chứa URL, mỗi dòng một URL.",
+        "fileJsonHint": "Tải lên tệp .json có khối route.",
+        "replace": "Thay thế — xóa quy tắc và bộ hiện có, nhập lại",
+        "errJsonParse": "Lỗi phân tích JSON: {message}",
+        "errFetch": "Lỗi tải: {message}"
+      }
+    },
+    "dns": {
+      "optimistic": "Bộ nhớ đệm lạc quan",
+      "optimisticTimeout": "Giới hạn câu trả lời cũ",
+      "queryTimeout": "Thời gian chờ truy vấn",
+      "disableOptimistic": "Tắt bộ nhớ đệm lạc quan",
+      "optimisticConflict": "Bộ nhớ đệm lạc quan không dùng được cùng tùy chọn tắt bộ nhớ đệm hoặc tắt hết hạn: sing-box sẽ không khởi động. Hãy tắt một trong hai.",
+      "options": "Tùy chọn DNS",
+      "serverOptions": "Tùy chọn máy chủ DNS",
+      "rule": {
+        "queryType": "Loại truy vấn",
+        "acceptSearch": "Chấp nhận miền tìm kiếm",
+        "action": {
+          "rcode": "Mã phản hồi"
+        }
+      },
+      "cacheCapacity": "Dung lượng bộ nhớ đệm",
+      "disableExpire": "Tắt hết hạn",
+      "reverseMapping": "Ánh xạ ngược"
+    },
+    "basic": {
+      "exp": {
+        "storeDns": "Lưu bộ nhớ đệm DNS"
+      }
+    },
+    "tls": {
+      "cs": "Các bộ mã hóa",
+      "fragment": "Phân mảnh",
+      "fragmentDelay": "Độ trễ dự phòng phân mảnh",
+      "recordFragment": "Phân mảnh bản ghi TLS",
+      "ktls": "TLS nhân",
+      "echPublicNameAbout": "Tên công khai là SNI nghi trang mà client gửi ở dạng rõ, còn tên máy chủ thật được mã hóa bên trong ECH. Hãy dùng một tên thông thường, không phải tên miền của bạn, nếu không ECH sẽ không che giấu được gì. Bản thân khóa luôn ngẫu nhiên; tên này được nhúng vào cấu hình được tạo.",
+      "echQueryAbout": "Tên máy chủ truy vấn ECH chỉ có tác dụng khi cấu hình để trống: khi đó client lấy cấu hình từ DNS của tên miền đó (bản ghi HTTPS). Khóa được tạo ở đây sẽ điền cấu hình, nên tên truy vấn không còn tác dụng.",
+      "echQueryDisabled": "Không được dùng khi đã có cấu hình bên dưới. Xóa cấu hình để lấy từ DNS."
+    }
+  },
+  "zhHans": {
+    "optionsOf": "{name} 选项",
+    "error": {
+      "typeLocked": "不能在 JSON 编辑器中更改类型，请在表单中更改。"
+    },
+    "types": {
+      "hy": {
+        "bbrProfile": "BBR 配置",
+        "hopInterval": "端口跳跃间隔",
+        "hopIntervalMax": "最大端口跳跃间隔",
+        "noChromeParrot": "禁用 Chrome 指纹",
+        "hopConflict": "设置最大端口跳跃间隔时必须设置端口跳跃间隔，且后者不能大于前者，否则 sing-box 会拒绝连接。"
+      },
+      "tuic": {
+        "udpConflict": "UDP Over Stream 不能与 UDP Relay Mode 同时使用：sing-box 会拒绝。请关闭其中一个。"
+      },
+      "ts": {
+        "exitNodeConflict": "“广告出口节点”与“出口节点”不能同时使用：sing-box 会拒绝此端点。请关闭其中一个。",
+        "advTags": "广告标签",
+        "listenPort": "监听端口 (UDP)",
+        "sshServer": "SSH 服务器",
+        "taildropDir": "Taildrop 目录",
+        "ssh": {
+          "disable_pty": "禁用 PTY",
+          "disable_sftp": "禁用 SFTP",
+          "disable_forwarding": "禁用转发"
+        }
+      }
+    },
+    "rule": {
+      "clashMode": "Clash 模式",
+      "tlsOptions": "TLS 选项",
+      "resolveOptions": "Resolve 选项",
+      "domainRgx": "域名正则表达式",
+      "privateIp": "匹配非公开 IP",
+      "srcPrivateIp": "匹配非公开源 IP",
+      "srcIpRules": "源 IP",
+      "srcPortRules": "源端口",
+      "udpDisableDomainUnmapping": "禁用域名解析映射",
+      "noDrop": "不丢弃",
+      "timeout": "超时",
+      "strategy": "策略",
+      "import": {
+        "title": "批量导入规则集",
+        "rulesTitle": "导入规则",
+        "fileHint": "上传包含 URL 的 .txt 文件，每行一个。",
+        "fileJsonHint": "上传包含 route 块的 .json 文件。",
+        "replace": "替换 — 删除现有规则与规则集后重新导入",
+        "errJsonParse": "JSON 解析错误：{message}",
+        "errFetch": "获取失败：{message}"
+      }
+    },
+    "dns": {
+      "optimistic": "乐观缓存",
+      "optimisticTimeout": "过期应答时限",
+      "queryTimeout": "查询超时",
+      "disableOptimistic": "禁用乐观缓存",
+      "optimisticConflict": "乐观缓存不能与“禁用缓存”或“禁用过期”同时使用：sing-box 将无法启动。请关闭其中一个。",
+      "options": "DNS 选项",
+      "serverOptions": "DNS 服务器选项",
+      "rule": {
+        "queryType": "查询类型",
+        "acceptSearch": "接受搜索域",
+        "action": {
+          "rcode": "响应码"
+        }
+      },
+      "cacheCapacity": "缓存容量",
+      "disableExpire": "禁用过期",
+      "reverseMapping": "反向映射"
+    },
+    "basic": {
+      "exp": {
+        "storeDns": "持久化 DNS 缓存"
+      }
+    },
+    "tls": {
+      "cs": "密码套件",
+      "fragment": "分片",
+      "fragmentDelay": "分片回退延迟",
+      "recordFragment": "TLS 记录分片",
+      "ktls": "内核 TLS",
+      "echPublicNameAbout": "公开名称是客户端以明文发送的伪装 SNI，真实的服务器名称则在 ECH 内加密传输。请使用不显眼的名称，而不是你自己的域名，否则 ECH 起不到隐藏作用。密钥本身总是随机生成的；该名称会写入生成的配置中。",
+      "echQueryAbout": "“ECH 查询服务器名称”仅在配置为空时生效：此时客户端会从该域名的 DNS（HTTPS 记录）获取配置。在此处生成密钥会填入配置，查询名称随之不再起作用。",
+      "echQueryDisabled": "下方已设置配置时不使用此项。清空配置即可改为从 DNS 获取。"
+    }
+  },
+  "zhHant": {
+    "optionsOf": "{name} 選項",
+    "error": {
+      "typeLocked": "無法在 JSON 編輯器中變更類型，請在表單中變更。"
+    },
+    "types": {
+      "hy": {
+        "bbrProfile": "BBR 設定檔",
+        "hopInterval": "連接埠跳躍間隔",
+        "hopIntervalMax": "最大連接埠跳躍間隔",
+        "noChromeParrot": "停用 Chrome 指紋",
+        "hopConflict": "設定最大連接埠跳躍間隔時必須設定連接埠跳躍間隔，且後者不得大於前者，否則 sing-box 會拒絕連線。"
+      },
+      "tuic": {
+        "udpConflict": "UDP Over Stream 不能與 UDP Relay Mode 同時使用：sing-box 會拒絕。請關閉其中一個。"
+      },
+      "ts": {
+        "exitNodeConflict": "「公告為出口節點」與「出口節點」不能同時使用：sing-box 會拒絕此端點。請關閉其中一個。",
+        "advTags": "公告標籤",
+        "listenPort": "監聽連接埠 (UDP)",
+        "sshServer": "SSH 伺服器",
+        "taildropDir": "Taildrop 目錄",
+        "ssh": {
+          "disable_pty": "停用 PTY",
+          "disable_sftp": "停用 SFTP",
+          "disable_forwarding": "停用轉發"
+        }
+      }
+    },
+    "rule": {
+      "clashMode": "Clash 模式",
+      "tlsOptions": "TLS 選項",
+      "resolveOptions": "Resolve 選項",
+      "domainRgx": "網域正規表示式",
+      "privateIp": "私有 IP 範圍",
+      "srcPrivateIp": "私有來源 IP",
+      "srcIpRules": "來源 IP",
+      "srcPortRules": "來源連接埠",
+      "udpDisableDomainUnmapping": "停用 UDP 網域反解映射",
+      "noDrop": "不丟棄",
+      "timeout": "逾時",
+      "strategy": "策略",
+      "import": {
+        "title": "批次匯入規則集",
+        "rulesTitle": "匯入規則",
+        "fileHint": "上傳含網址的 .txt 檔案，每行一個。",
+        "fileJsonHint": "上傳含 route 區塊的 .json 檔案。",
+        "replace": "取代 — 刪除現有規則與規則集後重新匯入",
+        "errJsonParse": "JSON 解析錯誤：{message}",
+        "errFetch": "取得失敗：{message}"
+      }
+    },
+    "dns": {
+      "optimistic": "樂觀快取",
+      "optimisticTimeout": "過期回應時限",
+      "queryTimeout": "查詢逾時",
+      "disableOptimistic": "停用樂觀快取",
+      "optimisticConflict": "樂觀快取不能與「停用快取」或「停用過期機制」同時使用：sing-box 將無法啟動。請關閉其中一個。",
+      "options": "DNS 選項",
+      "serverOptions": "DNS 伺服器選項",
+      "rule": {
+        "queryType": "查詢類型",
+        "acceptSearch": "接受搜尋網域",
+        "action": {
+          "rcode": "回應碼"
+        }
+      },
+      "cacheCapacity": "快取容量",
+      "disableExpire": "停用過期機制",
+      "reverseMapping": "反向映射"
+    },
+    "basic": {
+      "exp": {
+        "storeDns": "儲存 DNS 快取"
+      }
+    },
+    "tls": {
+      "cs": "加密套件",
+      "fragment": "分片",
+      "fragmentDelay": "分片備援延遲",
+      "recordFragment": "多筆記錄分片",
+      "ktls": "核心 TLS",
+      "echPublicNameAbout": "公開名稱是用戶端以明文傳送的偽裝 SNI，真實的伺服器名稱則在 ECH 內加密傳輸。請使用不顯眼的名稱，而不是你自己的網域，否則 ECH 起不到隱藏作用。金鑰本身總是隨機產生；此名稱會寫入產生的設定中。",
+      "echQueryAbout": "「ECH 查詢伺服器名稱」僅在設定為空時生效：此時用戶端會從該網域的 DNS（HTTPS 記錄）取得設定。在此處產生金鑰會填入設定，查詢名稱隨之不再起作用。",
+      "echQueryDisabled": "下方已設定時不使用此項。清空設定即可改為從 DNS 取得。"
+    }
+  }
+}

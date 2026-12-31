@@ -131,15 +131,6 @@
           </v-list-item>
         </v-list>
       </v-menu>
-      <v-btn
-        variant="outlined"
-        color="warning"
-        :loading="loading"
-        :disabled="stateChange || saving"
-        @click="saveConfig"
-      >
-        {{ $t('actions.save') }}
-      </v-btn>
     </v-col>
   </v-row>
   <PolicyWorkspace
@@ -261,6 +252,17 @@
               </v-col>
             </PresentationGroup>
           </v-row>
+        </v-col>
+        <v-col cols="12">
+          <v-btn
+            variant="outlined"
+            color="warning"
+            :loading="loading"
+            :disabled="stateChange || saving"
+            @click="saveConfig"
+          >
+            {{ $t('actions.save') }}
+          </v-btn>
         </v-col>
       </v-row>
     </template>
