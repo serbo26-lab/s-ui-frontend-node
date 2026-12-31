@@ -280,11 +280,11 @@
             >
               <v-text-field
                 v-model="settings.nodeStatsBucketSeconds"
-                v-tooltip:top="$t('setting.nodeStatsBucketSecondsHint')"
+                v-tooltip:top="$t('trafficActions.nodeStatsBucketSecondsHint')"
                 inputmode="numeric"
-                :label="$t('setting.nodeStatsBucketSeconds')"
+                :label="$t('trafficActions.nodeStatsBucketSeconds')"
                 :suffix="$t('date.s')"
-                :error-messages="validNodeInterval ? [] : [$t('setting.nodeStatsBucketSecondsError')]"
+                :error-messages="validNodeInterval ? [] : [$t('trafficActions.nodeStatsBucketSecondsError')]"
                 hide-details="auto"
               />
             </v-col>

@@ -35,7 +35,7 @@
   <Stats
     v-model="stats.visible"
     :visible="stats.visible"
-    :resource="stats.resource"
+    resource="client"
     :tag="stats.tag"
     @close="closeStats"
   />
@@ -654,7 +654,6 @@ const closeQrCode = () => {
 
 const stats = ref({
   visible: false,
-  resource: "client",
   tag: "",
 })
 

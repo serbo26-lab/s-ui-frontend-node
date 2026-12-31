@@ -36,7 +36,7 @@ async function form() {
     await flushPromises()
   }
   const age = () => wrapper.findAllComponents({ name: 'VTextField' }).find(field => field.props('label') === i18n.global.t('setting.trafficAge'))!
-  const nodeInterval = () => wrapper.findAllComponents({ name: 'VTextField' }).find(field => field.props('label') === i18n.global.t('setting.nodeStatsBucketSeconds'))
+  const nodeInterval = () => wrapper.findAllComponents({ name: 'VTextField' }).find(field => field.props('label') === i18n.global.t('trafficActions.nodeStatsBucketSeconds'))
   return { wrapper, listen, action, submit, age, nodeInterval }
 }
 
