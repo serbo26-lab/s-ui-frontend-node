@@ -36,8 +36,40 @@ async function form() {
     await flushPromises()
   }
   const age = () => wrapper.findAllComponents({ name: 'VTextField' }).find(field => field.props('label') === i18n.global.t('setting.trafficAge'))!
-  return { wrapper, listen, action, submit, age }
+  const nodeInterval = () => wrapper.findAllComponents({ name: 'VTextField' }).find(field => field.props('label') === i18n.global.t('setting.nodeStatsBucketSeconds'))
+  return { wrapper, listen, action, submit, age, nodeInterval }
 }
+
+it('does not add the node interval to settings from an older panel', async () => {
+  vi.spyOn(HttpUtils, 'get').mockResolvedValue(structuredClone(initial))
+  const { wrapper, nodeInterval } = await form()
+  expect(nodeInterval()).toBeUndefined()
+  wrapper.unmount()
+})
+
+it('saves only a valid node interval and its own revision', async () => {
+  const settings = { ...initial.obj, nodeStatsBucketSeconds: '600' }
+  const settingsBase = Object.fromEntries(Object.keys(settings).map(key => [key, 'v1-' + key]))
+  const response = { ...initial, obj: { settings, settingsBase } }
+  vi.spyOn(HttpUtils, 'get').mockResolvedValue(structuredClone(response))
+  const post = vi.spyOn(HttpUtils, 'post').mockResolvedValue(response)
+  const { wrapper, nodeInterval, action } = await form()
+  expect(nodeInterval()?.props('modelValue')).toBe('600')
+  for (const value of ['', null, '0', '-1', '1.5', '12x', '1e3', '86401']) {
+    nodeInterval()!.vm.$emit('update:modelValue', value)
+    await wrapper.vm.$nextTick()
+    expect(action().props('disabled')).toBe(true)
+  }
+  nodeInterval()!.vm.$emit('update:modelValue', '300')
+  await wrapper.vm.$nextTick()
+  await action().trigger('click')
+  await flushPromises()
+  expect(post).toHaveBeenCalledWith('api/save', expect.objectContaining({
+    data: JSON.stringify({ nodeStatsBucketSeconds: '300' }),
+    settingsBase: JSON.stringify({ nodeStatsBucketSeconds: 'v1-nodeStatsBucketSeconds' }),
+  }))
+  wrapper.unmount()
+})
 
 it.each(['', null, '-1', '0.5', '12x', '1e3', '00', '2147483648'])('blocks invalid history age %s without clearing the draft', async value => {
   vi.spyOn(HttpUtils, 'get').mockResolvedValue(structuredClone(initial))

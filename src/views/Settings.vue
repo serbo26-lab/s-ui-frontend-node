@@ -273,6 +273,22 @@
               />
             </v-col>
             <v-col
+              v-if="settings.nodeStatsBucketSeconds !== undefined"
+              cols="12"
+              sm="6"
+              md="4"
+            >
+              <v-text-field
+                v-model="settings.nodeStatsBucketSeconds"
+                v-tooltip:top="$t('setting.nodeStatsBucketSecondsHint')"
+                inputmode="numeric"
+                :label="$t('setting.nodeStatsBucketSeconds')"
+                :suffix="$t('date.s')"
+                :error-messages="validNodeInterval ? [] : [$t('setting.nodeStatsBucketSecondsError')]"
+                hide-details="auto"
+              />
+            </v-col>
+            <v-col
               cols="12"
               sm="6"
               md="4"
@@ -651,6 +667,7 @@ const settings = ref({
 	sessionMaxAge: "0",
   trafficAge: "30",
   statsBucketSeconds: "60",
+  nodeStatsBucketSeconds: "600",
 	timeLocation: "Asia/Tehran",
   subListen: "",
 	subPort: "2096",
@@ -864,6 +881,12 @@ const validTrafficAge = computed(() => {
   return typeof age === 'string' && /^(0|[1-9]\d*)$/.test(age) && Number(age) <= 2147483647
 })
 
+const validNodeInterval = computed(() => {
+  const value = settings.value.nodeStatsBucketSeconds
+  // A backend without node history does not send this setting.
+  return value === undefined || (typeof value === 'string' && /^[1-9]\d*$/.test(value) && Number(value) <= 86400)
+})
+
 const changesLog = computed({
   get: () => { return settings.value.changesLog != "false" },
   set: (v:boolean) => { settings.value.changesLog = v ? "true" : "false" }
@@ -902,7 +925,7 @@ const srInvalidIP = computed(() => {
   const normalized = trimSubscriptionIP(ip ?? '')
   return ip !== oldSettings.value.subShadowrocketIP && !!normalized && !publicShadowrocketIP(normalized)
 })
-const validSettings = computed(() => validTrafficAge.value && validSharedChecks(settings.value.subClashSharedChecks) && srValid.value && (!filterEdited.value || !invalidTemplate.value) && !srInvalidIP.value && !importErrors.value.length)
+const validSettings = computed(() => validTrafficAge.value && validNodeInterval.value && validSharedChecks(settings.value.subClashSharedChecks) && srValid.value && (!filterEdited.value || !invalidTemplate.value) && !srInvalidIP.value && !importErrors.value.length)
 const stateChange = computed(() => {
   return !FindDiff.deepCompare(settings.value,oldSettings.value)
 })

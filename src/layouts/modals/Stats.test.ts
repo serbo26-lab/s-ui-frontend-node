@@ -77,6 +77,20 @@ it('skips auto refresh while loading and stops the polling timer on unmount', as
   expect(read).toHaveBeenCalledTimes(2)
 })
 
+it('requests node traffic only on the combined client chart, including custom periods', async () => {
+  const view = mountDialog()
+  await view.setProps({ resource: 'client' })
+  view.vm.limit = 6
+  expect(view.vm.statsQuery()?.params).toEqual({ resource: 'user', tag: 'first', includeNodes: 1, limit: 6 })
+  view.vm.limit = 0
+  view.vm.rangeStart = 100
+  view.vm.rangeEnd = 120
+  expect(view.vm.statsQuery()?.params).toEqual({ resource: 'user', tag: 'first', includeNodes: 1, start: 100, end: 120 })
+  await view.setProps({ resource: 'node' })
+  expect(view.vm.statsQuery()?.params).toEqual({ resource: 'node', tag: 'first', start: 100, end: 120 })
+  view.unmount()
+})
+
 it('uses the exact custom interval and rounds the chart span to at least one hour', () => {
   const view = mountDialog()
   view.vm.limit = 0

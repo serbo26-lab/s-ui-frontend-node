@@ -219,6 +219,7 @@ interface StatsResponse {
 interface StatsParams {
   resource: string
   tag: string
+  includeNodes?: number
   limit?: number
   start?: number
   end?: number
@@ -358,10 +359,12 @@ export default {
   methods: {
     statsQuery(): { params: StatsParams, span: number } | undefined {
       const { resource, tag, limit, rangeStart: start, rangeEnd: end } = this
-      if (limit !== 0) return { params: { resource, tag, limit }, span: limit }
+      // Older panels ignore includeNodes and still return the local chart.
+      const source = resource === 'client' ? { resource: 'user', includeNodes: 1, tag } : { resource, tag }
+      if (limit !== 0) return { params: { ...source, limit }, span: limit }
       if (!start || !end || end <= start) return
       const span = Math.max(1, Math.round((end - start) / 3600))
-      return { params: { resource, tag, start, end }, span }
+      return { params: { ...source, start, end }, span }
     },
     async loadData() {
       if (!this.visible) return
