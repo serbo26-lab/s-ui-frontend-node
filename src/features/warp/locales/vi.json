@@ -1,5 +1,7 @@
 {
   "warp": {
+    "recovery": "Khôi phục WARP trong Clash",
+    "recoveryHint": "Khi gặp sự cố, Mihomo chuyển kết nối mới sang đường dự phòng dùng cùng đăng ký WARP. Tính năng thử nghiệm, kiểm tra riêng.",
     "builder": {
       "format": "Định dạng",
       "udp": "Kích thước UDP (OPT)",

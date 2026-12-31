@@ -105,6 +105,14 @@ const terms = {
     '保留普通订阅，无法同时减少检查次数和频率。',
     '保留一般訂閱，無法同時減少檢查次數和頻率。',
   ],
+  recoveryChecks: [
+    'WARP recovery is on. This subscription uses separate checks so that the reserve stays idle.',
+    'Включено восстановление WARP. В этой подписке проверки идут отдельно, чтобы не задействовать резерв заранее.',
+    'بازیابی WARP فعال است. در این اشتراک بررسی‌ها جداگانه انجام می‌شوند تا مسیر پشتیبان در حالت آماده‌باش بماند.',
+    'Khôi phục WARP đang bật. Gói đăng ký này kiểm tra riêng để kết nối dự phòng chỉ hoạt động khi cần.',
+    '已启用 WARP 恢复。此订阅单独执行检查，以免提前启用备用连接。',
+    '已啟用 WARP 復原。此訂閱會分別執行檢查，以免提早啟用備用連線。',
+  ],
   incompatibleChecks: [
     'Standard profile. This template needs separate checks to preserve the routes and group members.',
     'Обычная подписка. Для сохранения маршрутов и состава групп нужны отдельные проверки.',

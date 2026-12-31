@@ -48,7 +48,7 @@ def intercept(route, layout=False, chain_mode=None):
                                   supports_initial_packets=True, supports_i1_modes=True, servers=["gateway.test"],
                                   i1_generators=["dns_edns0", "stun_priority", "stun_fingerprint", "sip_options"],
                                   defaults=dict(server="gateway.test", port=2408, mtu=1280, initial=True,
-                                                noise=True, jc=12, jmin=24, jmax=1250,
+                                                clash_recovery=False, noise=True, jc=12, jmin=24, jmax=1250,
                                                 i2="<b 0x0102030405060708>", i3="<b 0x3e3f404142434445>",
                                                 i4="<b 0x7b7c7d7e7f808182>", i5="<b 0xb8b9babbbcbdbebf>",
                                                 timings=True, ranges={"rekey-timeout": "6-9"},
@@ -266,6 +266,9 @@ def endpoints(page):
     page.get_by_text("Add AWG", exact=True).click()
     dialog = page.locator(".v-dialog.v-overlay--active").last
     expect(dialog).to_contain_text("Persistent Keepalive")
+    recovery = dialog.get_by_label("WARP recovery in Clash", exact=True)
+    expect(recovery).not_to_be_checked()
+    dialog.get_by_text("WARP recovery in Clash", exact=True).click()
     expect(dialog).to_contain_text("Preset")
     packets = [dialog.get_by_label(f"I{i}", exact=True) for i in range(2, 6)]
     preset = dialog.locator(".v-select").filter(has_text="Preset").first
@@ -279,6 +282,7 @@ def endpoints(page):
     page.get_by_role("option", name="Default", exact=True).click()
     expect(packets[0]).to_have_value("<b 0x0102030405060708>")
     expect(packets[3]).to_have_value("<b 0xb8b9babbbcbdbebf>")
+    expect(recovery).to_be_checked()
     for width in (390, 1280):
         page.set_viewport_size(dict(width=width, height=850))
         page.wait_for_function("document.querySelector('.v-dialog .v-card-text').scrollWidth <= document.querySelector('.v-dialog .v-card-text').clientWidth + 1")

@@ -758,6 +758,29 @@ it.each([
 })
 
 it.each([
+  [false, true, undefined],
+  [true, undefined, true],
+  [true, true, false],
+] as const)('saves WARP recovery with support %s and initial value %s', async (supported, value, expected) => {
+  vi.mocked(HttpUtils.post).mockResolvedValue({ success: true, msg: '', obj: null })
+  const draft = structuredClone(profiles[0])
+  draft.options.clash_recovery = value
+  const defaults = supported ? { ...options, clash_recovery: false } : options
+  const wrapper = mount(WarpEditor, { props: { draft, servers: [options.server], defaults }, global: globalOptions })
+  const toggle = wrapper.findAllComponents({ name: 'VSwitch' }).find(item => item.text() === i18n.global.t('warp.recovery'))
+  expect(!!toggle).toBe(supported)
+  if (toggle) {
+    expect(toggle.attributes('modelvalue')).toBe(String(value ?? false))
+    toggle.vm.$emit('update:modelValue', !value)
+  }
+  await wrapper.findAll('button').find(button => button.text() === i18n.global.t('actions.save'))!.trigger('click')
+  await flushPromises()
+  const posted = vi.mocked(HttpUtils.post).mock.calls[0][1] as Profile
+  expect(posted.options.clash_recovery).toBe(expected)
+  wrapper.unmount()
+})
+
+it.each([
   [options.server, 30, true, 30],
   [options.server, 0, true, 0],
   ['162.159.192.1', 30, false, 0],
