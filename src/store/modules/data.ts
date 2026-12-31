@@ -43,10 +43,27 @@ export interface Onlines {
   user?: string[]
 }
 
-// Everything the panel keeps in sync with api/load. Only `onlines`,
-// `maintenance` and sometimes `lastLog` ride on every poll; the rest is sent
-// only when something actually changed since the last one, which is why every
-// field here is optional and setNewData tests for presence before assigning.
+type ClientCounters = Required<Pick<Client, 'id' | 'createdAt' | 'up' | 'down' | 'onlineAt'>>
+
+function loadQuery(changeStamp: string, lastLoad: number, withUsage: boolean) {
+  if (!changeStamp) return lastLoad > 0 ? { lu: lastLoad } : {}
+  return withUsage ? { changeStamp, clientUsage: 1 } : { changeStamp }
+}
+
+// Only the Clients page requests usage on status polls. Keep the existing
+// objects so selections and open editors survive a counter update.
+function applyClientUsage(clients: Client[], counters: ClientCounters[]) {
+  const byId = new Map(counters.map(row => [row.id, row]))
+  for (const client of clients) {
+    const row = client.id && byId.get(client.id)
+    if (!row || row.createdAt !== client.createdAt) continue
+    client.up = row.up
+    client.down = row.down
+    client.onlineAt = row.onlineAt
+  }
+}
+
+// A response to api/load can contain just the current runtime status.
 export interface LoadedData {
   time?: number
   onlines?: Onlines
@@ -60,6 +77,7 @@ export interface LoadedData {
   // save so the server can refuse one made from a stale page.
   configStamp?: string
   changeStamp?: string
+  clientUsage?: ClientCounters[]
   clients?: Client[]
   inbounds?: Inbound[]
   outbounds?: Outbound[]
@@ -92,6 +110,8 @@ const Data = defineStore('Data', {
     lastLoad: 0,
     changeStamp: '',
     loadEpoch: 0,
+    usageRequest: 0,
+    usageApplied: 0,
     refreshPending: false,
     reloadItems: localStorage.getItem("reloadItems")?.split(',')?? <string[]>[],
     subURI: "",
@@ -123,10 +143,10 @@ const Data = defineStore('Data', {
       this.changeStamp = ''
       this.refreshPending = true
     },
-    async loadData() {
+    async loadData(withUsage = false) {
       const epoch = this.loadEpoch
-      const legacy = this.lastLoad > 0 ? { lu: this.lastLoad } : {}
-      const query = this.changeStamp ? { changeStamp: this.changeStamp } : legacy
+      const usage = withUsage && this.changeStamp ? ++this.usageRequest : 0
+      const query = loadQuery(this.changeStamp, this.lastLoad, withUsage)
       const msg = await HttpUtils.get<LoadedData>('api/load', query)
       if (epoch !== this.loadEpoch) return
       if (msg.success && msg.obj) {
@@ -146,6 +166,9 @@ const Data = defineStore('Data', {
           this.changeStamp = msg.obj.changeStamp ?? ''
           this.refreshPending = false
           this.setNewData(msg.obj)
+        } else if (usage > this.usageApplied && msg.obj.clientUsage) {
+          this.usageApplied = usage
+          applyClientUsage(this.clients, msg.obj.clientUsage)
         }
       }
     },

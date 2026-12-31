@@ -10,6 +10,8 @@
     :index="dnsModal.index"
     :data="dnsModal.data"
     :ts-tags="tsTags"
+    :oc-tags="ocTags"
+    :ovpn-tags="ovpnTags"
     :rslvd-tags="rslvdTags"
     @close="closeDnsModal"
     @save="saveDnsModal"
@@ -52,15 +54,6 @@
       >
         {{ $t('dns.rule.add') }}
       </v-btn>
-      <v-btn
-        variant="outlined"
-        color="warning"
-        :loading="loading"
-        :disabled="stateChange || saving"
-        @click="saveConfig"
-      >
-        {{ $t('actions.save') }}
-      </v-btn>
     </v-col>
   </v-row>
   <PolicyWorkspace
@@ -99,6 +92,7 @@
                 />
               </v-col>
               <v-col
+                v-if="shown(dns, 'strategy')"
                 cols="12"
                 sm="6"
                 md="3"
@@ -110,10 +104,11 @@
                   :label="$t('dns.domainStrategy')"
                   clearable
                   :items="['prefer_ipv4','prefer_ipv6','ipv4_only','ipv6_only']"
-                  @click:clear="delete dns.strategy"
+                  @click:clear="dns.strategy = undefined"
                 />
               </v-col>
               <v-col
+                v-if="shown(dns, 'client_subnet')"
                 cols="12"
                 sm="6"
                 md="3"
@@ -124,10 +119,13 @@
                   hide-details
                   clearable
                   :label="$t('dns.rule.action.clientSubnet')"
-                  @click:clear="delete dns.client_subnet"
+                  @click:clear="dns.client_subnet = undefined"
                 />
               </v-col>
-              <v-col cols="auto">
+              <v-col
+                v-if="shown(dns, 'cache_capacity')"
+                cols="auto"
+              >
                 <v-text-field
                   v-model.number="dns.cache_capacity"
                   type="number"
@@ -135,7 +133,35 @@
                   hide-details
                   clearable
                   :label="$t('dns.cacheCapacity')"
-                  @click:clear="delete dns.cache_capacity"
+                  @click:clear="dns.cache_capacity = undefined"
+                />
+              </v-col>
+              <v-col
+                v-if="optimistic"
+                cols="12"
+                sm="6"
+                md="3"
+                lg="2"
+              >
+                <v-text-field
+                  v-model="optimisticTimeout"
+                  hide-details
+                  placeholder="3d"
+                  persistent-placeholder
+                  :label="$t('dns.optimisticTimeout')"
+                />
+              </v-col>
+              <v-col
+                v-if="dns.timeout != undefined"
+                cols="12"
+                sm="6"
+                md="3"
+                lg="2"
+              >
+                <v-text-field
+                  v-model="dns.timeout"
+                  hide-details
+                  :label="$t('dns.queryTimeout')"
                 />
               </v-col>
             </PresentationGroup>
@@ -143,29 +169,77 @@
               :enabled="isNodes"
               class="nodes-policy-options"
             >
-              <v-col cols="auto">
+              <v-col
+                v-if="shown(dns, 'disable_cache')"
+                cols="auto"
+              >
                 <v-checkbox
                   v-model="dns.disable_cache"
                   hide-details
                   :label="$t('dns.disableCache')"
                 />
               </v-col>
-              <v-col cols="auto">
+              <v-col
+                v-if="shown(dns, 'disable_expire')"
+                cols="auto"
+              >
                 <v-checkbox
                   v-model="dns.disable_expire"
                   hide-details
                   :label="$t('dns.disableExpire')"
                 />
               </v-col>
-              <v-col cols="auto">
+              <v-col
+                v-if="shown(dns, 'reverse_mapping')"
+                cols="auto"
+              >
                 <v-checkbox
                   v-model="dns.reverse_mapping"
                   hide-details
                   :label="$t('dns.reverseMapping')"
                 />
               </v-col>
+              <v-col
+                v-if="dns.optimistic != undefined"
+                cols="auto"
+              >
+                <v-checkbox
+                  v-model="optimistic"
+                  hide-details
+                  :label="$t('dns.optimistic')"
+                />
+              </v-col>
+              <v-col
+                cols="auto"
+                align-self="center"
+              >
+                <OptionsMenu
+                  :label="$t('dns.options')"
+                  :options="dnsOptions"
+                />
+              </v-col>
             </PresentationGroup>
           </v-row>
+          <v-alert
+            v-if="optimisticConflict"
+            type="warning"
+            variant="tonal"
+            density="compact"
+            class="my-2"
+          >
+            {{ $t('dns.optimisticConflict') }}
+          </v-alert>
+        </v-col>
+        <v-col cols="12">
+          <v-btn
+            variant="outlined"
+            color="warning"
+            :loading="loading"
+            :disabled="stateChange || saving || optimisticConflict"
+            @click="saveConfig"
+          >
+            {{ $t('actions.save') }}
+          </v-btn>
         </v-col>
       </v-row>
     </template>
@@ -312,6 +386,9 @@
 </template>
 
 <script lang="ts" setup>
+import OptionsMenu from '@/components/OptionsMenu.vue'
+import { FormOption, fieldOption, shown } from '@/plugins/formOptions'
+import { i18n } from '@/locales'
 import ConfirmDelete from '@/components/ConfirmDelete.vue'
 import RuleTable from '@/components/RuleTable.vue'
 import { factValue } from '@/themes/nodes/ruleFacts'
@@ -332,12 +409,21 @@ import { actionDnsRuleKeys, Dns, DnsServer } from '@/types/dns'
 const { isNodes } = useThemeSwitcher()
 const { saving, once } = useSaving()
 
-const { appConfig, stale, ready, reload, loading, stateChange, saveConfig } = useConfigDraft(config => {
+const { appConfig, stale, ready, reload, loading, stateChange, saveConfig: saveDraft } = useConfigDraft(config => {
   config.dns ??= {}
 })
 
 const tsTags = computed((): string[] => {
   return Data().endpoints?.filter(e => e.type == "tailscale").map(e => e.tag)
+})
+
+const ocTags = computed((): string[] => {
+  return Data().endpoints?.filter(e => e.type == "openconnect").map(e => e.tag)
+})
+
+// Only a client is pushed DNS servers.
+const ovpnTags = computed((): string[] => {
+  return Data().endpoints?.filter(e => e.type == "openvpn-client").map(e => e.tag)
 })
 
 const rslvdTags = computed((): string[] => {
@@ -366,6 +452,45 @@ const finalDns = computed({
   get() { return dns.value?.final?? '' },
   set(v:string) { dns.value.final = v.length>0 ? v : undefined }
 })
+
+// sing-box takes a bare boolean, or an object when a timeout goes with it.
+const optimistic = computed({
+  get(): boolean {
+    const v = dns.value.optimistic
+    return typeof v == 'object' ? v?.enabled === true : v === true
+  },
+  set(v: boolean) { dns.value.optimistic = v }
+})
+
+const optimisticTimeout = computed({
+  get(): string {
+    const v = dns.value.optimistic
+    return typeof v == 'object' ? v?.timeout ?? '' : ''
+  },
+  set(v: string) { dns.value.optimistic = v ? { enabled: true, timeout: v } : true }
+})
+
+// sing-box does not start with the two together.
+const optimisticConflict = computed(() => optimistic.value && !!(dns.value.disable_cache || dns.value.disable_expire))
+
+const dnsOptions = computed((): FormOption[] => [
+  fieldOption(dns.value, i18n.global.t('dns.domainStrategy'), 'strategy'),
+  fieldOption(dns.value, i18n.global.t('dns.rule.action.clientSubnet'), 'client_subnet'),
+  fieldOption(dns.value, i18n.global.t('dns.cacheCapacity'), 'cache_capacity'),
+  fieldOption(dns.value, i18n.global.t('dns.disableCache'), 'disable_cache', true),
+  fieldOption(dns.value, i18n.global.t('dns.disableExpire'), 'disable_expire', true),
+  fieldOption(dns.value, i18n.global.t('dns.reverseMapping'), 'reverse_mapping', true),
+  fieldOption(dns.value, i18n.global.t('dns.optimistic'), 'optimistic', true),
+  fieldOption(dns.value, i18n.global.t('dns.queryTimeout'), 'timeout', '10s'),
+])
+
+function saveConfig() {
+  if (optimisticConflict.value) return
+  if (!dns.value.timeout) delete dns.value.timeout
+  if (!dns.value.client_subnet) delete dns.value.client_subnet
+  if (!dns.value.cache_capacity) delete dns.value.cache_capacity
+  return saveDraft()
+}
 
 const dnsRules = computed((): DnsRuleRow[] => Data().dnsRules)
 

@@ -10,7 +10,10 @@
         <DocLink section="rule" />
       </v-card-title>
       <v-divider />
-      <v-card-text style="padding: 0 16px;">
+      <v-card-text
+        :key="formKey"
+        style="padding: 0 16px;"
+      >
         <RuleConditionsEditor
           v-slot="{ index: row }"
           v-model:name="ruleName"
@@ -151,6 +154,87 @@
           </v-row>
         </v-card>
         <v-card
+          v-if="['route', 'route-options'].includes(ruleData.action ?? '')"
+          :subtitle="$t('rule.tlsOptions')"
+        >
+          <v-row>
+            <v-col
+              v-if="ruleData.tls_record_fragment != undefined"
+              cols="12"
+              sm="6"
+              md="4"
+            >
+              <v-switch
+                v-model="ruleData.tls_record_fragment"
+                color="primary"
+                :label="$t('tls.recordFragment')"
+                hide-details
+              />
+            </v-col>
+            <v-col
+              v-if="tlsFragment.on"
+              cols="12"
+              sm="6"
+              md="4"
+            >
+              <v-switch
+                v-model="ruleData.tls_fragment"
+                color="primary"
+                :label="$t('tls.fragment')"
+                hide-details
+              />
+            </v-col>
+            <v-col
+              v-if="tlsFragment.on"
+              cols="12"
+              sm="6"
+              md="4"
+            >
+              <v-text-field
+                v-model="ruleData.tls_fragment_fallback_delay"
+                placeholder="500ms"
+                :label="$t('tls.fragmentDelay')"
+                hide-details
+              />
+            </v-col>
+            <v-col
+              v-if="tlsSpoof.on"
+              cols="12"
+              sm="6"
+              md="4"
+            >
+              <v-text-field
+                v-model="ruleData.tls_spoof"
+                placeholder="example.com"
+                :label="$t('tls.spoof')"
+                hide-details
+              />
+            </v-col>
+            <v-col
+              v-if="tlsSpoof.on"
+              cols="12"
+              sm="6"
+              md="4"
+            >
+              <v-select
+                v-model="ruleData.tls_spoof_method"
+                :items="spoofMethods"
+                :label="$t('tls.spoofMethod')"
+                clearable
+                hide-details
+                @click:clear="delete ruleData.tls_spoof_method"
+              />
+            </v-col>
+          </v-row>
+          <v-card-actions>
+            <v-spacer />
+            <OptionsMenu
+              :label="$t('rule.tlsOptions')"
+              :options="tlsMenu"
+            />
+          </v-card-actions>
+        </v-card>
+        <v-card
           v-if="ruleData.action == 'reject'"
           subtitle="Reject"
         >
@@ -244,10 +328,86 @@
                 hide-details
               />
             </v-col>
+            <v-col
+              v-if="ruleData.timeout != undefined"
+              cols="12"
+              sm="6"
+              md="4"
+            >
+              <v-text-field
+                v-model="ruleData.timeout"
+                placeholder="10s"
+                :label="$t('rule.timeout')"
+                hide-details
+              />
+            </v-col>
+            <v-col
+              v-if="ruleData.rewrite_ttl != undefined"
+              cols="12"
+              sm="6"
+              md="4"
+            >
+              <v-text-field
+                v-model.number="ruleData.rewrite_ttl"
+                type="number"
+                min="0"
+                :label="$t('dns.rule.action.rewriteTtl')"
+                hide-details
+              />
+            </v-col>
+            <v-col
+              v-if="ruleData.client_subnet != undefined"
+              cols="12"
+              sm="6"
+              md="4"
+            >
+              <v-text-field
+                v-model="ruleData.client_subnet"
+                :label="$t('dns.rule.action.clientSubnet')"
+                hide-details
+              />
+            </v-col>
+            <v-col
+              v-if="ruleData.disable_cache != undefined"
+              cols="12"
+              sm="6"
+              md="4"
+            >
+              <v-switch
+                v-model="ruleData.disable_cache"
+                color="primary"
+                :label="$t('dns.disableCache')"
+                hide-details
+              />
+            </v-col>
+            <v-col
+              v-if="ruleData.disable_optimistic_cache != undefined"
+              cols="12"
+              sm="6"
+              md="4"
+            >
+              <v-switch
+                v-model="ruleData.disable_optimistic_cache"
+                color="primary"
+                :label="$t('dns.disableOptimistic')"
+                hide-details
+              />
+            </v-col>
           </v-row>
+          <v-card-actions>
+            <v-spacer />
+            <OptionsMenu
+              :label="$t('rule.resolveOptions')"
+              :options="resolveMenu"
+            />
+          </v-card-actions>
         </v-card>
       </v-card-text>
       <v-card-actions>
+        <JsonEdit
+          :source="buildRule"
+          @apply="applyJson"
+        />
         <v-spacer />
         <v-btn
           color="primary"
@@ -275,8 +435,12 @@ import { rule, actionKeys } from '@/types/rules'
 import { ruleEditorProps } from './ruleEditor'
 import RuleConditionsEditor from '@/components/RuleConditionsEditor.vue'
 import RuleOptions from '@/components/Rule.vue'
+import JsonEdit from '@/components/JsonEdit.vue'
+import OptionsMenu from '@/components/OptionsMenu.vue'
+import { FormOption, fieldOption } from '@/plugins/formOptions'
 import DocLink from '@/components/DocLink.vue'
-import { hiddenOptions, readRule } from '@/plugins/ruleOptions'
+import { spoofMethods } from '@/types/tls'
+import { dnsOptions, readRule, rejectOptions, writeRule } from '@/plugins/ruleOptions'
 
 // The form assembles a rule field by field and also addresses fields by key
 // name at runtime, so it carries an index signature alongside what it reads.
@@ -298,6 +462,15 @@ interface RuleFields {
   no_drop?: boolean
   server?: string
   strategy?: string
+  rewrite_ttl?: number
+  client_subnet?: string
+  disable_cache?: boolean
+  disable_optimistic_cache?: boolean
+  tls_fragment?: boolean
+  tls_fragment_fallback_delay?: string
+  tls_record_fragment?: boolean
+  tls_spoof?: string
+  tls_spoof_method?: string
   [key: string]: unknown
 }
 
@@ -307,17 +480,20 @@ interface RuleFields {
 // loaded they are copied in field by field, so they are absent for a moment.
 type RuleDraft = RuleFields & { type: string, mode: string, rules: rule[] }
 
+// Taken by both the route and the route-options action.
+const tlsInputs = ['tls_fragment', 'tls_fragment_fallback_delay', 'tls_record_fragment', 'tls_spoof', 'tls_spoof_method']
+
 // What the form has an input for, by action.
 const inputs: Record<string, string[]> = {
-  'route': ['outbound'],
-  'route-options': ['override_address', 'override_port', 'udp_disable_domain_unmapping', 'udp_connect', 'udp_timeout'],
+  'route': ['outbound', ...tlsInputs],
+  'route-options': ['override_address', 'override_port', 'udp_disable_domain_unmapping', 'udp_connect', 'udp_timeout', ...tlsInputs],
   'reject': ['method', 'no_drop'],
   'sniff': ['sniffer', 'timeout'],
-  'resolve': ['strategy', 'server'],
+  'resolve': ['strategy', 'server', 'timeout', 'rewrite_ttl', 'client_subnet', 'disable_cache', 'disable_optimistic_cache'],
 }
 
 export default {
-  components: { DocLink, RuleConditionsEditor, RuleOptions },
+  components: { DocLink, RuleConditionsEditor, JsonEdit, OptionsMenu, RuleOptions },
   props: {
     ...ruleEditorProps,
     outTags: { type: Array as PropType<string[]>, default: () => [] },
@@ -327,6 +503,8 @@ export default {
   data() {
     return {
       title: 'add',
+      // Goes up when the JSON editor replaces the rule, see Inbound.vue
+      formKey: 0,
       ruleName: '',
       // the rule as it was opened
       stored: <Record<string, unknown>>{},
@@ -347,6 +525,7 @@ export default {
         { title: 'Sniff', value: 'sniff'},
         { title: 'Resolve', value: 'resolve'}
       ],
+      spoofMethods,
       sniffers: [
         { title: 'HTTP', value: 'http' },
         { title: 'TLS', value: 'tls' },
@@ -368,6 +547,28 @@ export default {
     }
   },
   computed: {
+    tlsFragment(): FormOption {
+      return fieldOption(this.ruleData, this.$t('tls.fragment'), 'tls_fragment', true, ['tls_fragment_fallback_delay'])
+    },
+    tlsSpoof(): FormOption {
+      return fieldOption(this.ruleData, this.$t('tls.spoof'), 'tls_spoof', '', ['tls_spoof_method'])
+    },
+    tlsMenu(): FormOption[] {
+      return [
+        fieldOption(this.ruleData, this.$t('tls.recordFragment'), 'tls_record_fragment', true),
+        this.tlsFragment,
+        this.tlsSpoof,
+      ]
+    },
+    resolveMenu(): FormOption[] {
+      return [
+        fieldOption(this.ruleData, this.$t('rule.timeout'), 'timeout', ''),
+        fieldOption(this.ruleData, this.$t('dns.rule.action.rewriteTtl'), 'rewrite_ttl', 0),
+        fieldOption(this.ruleData, this.$t('dns.rule.action.clientSubnet'), 'client_subnet', ''),
+        fieldOption(this.ruleData, this.$t('dns.disableCache'), 'disable_cache', true),
+        fieldOption(this.ruleData, this.$t('dns.disableOptimistic'), 'disable_optimistic_cache', true),
+      ]
+    },
     logical: {
       get() { return this.ruleData.type == 'logical' },
       set(v:boolean) {
@@ -383,11 +584,18 @@ export default {
     },
   },
   methods: {
+    load(json: string) {
+      const { saved, draft } = readRule(json, actionKeys)
+      this.stored = saved
+      this.ruleData = draft as RuleDraft
+    },
+    applyJson(data: Record<string, unknown>) {
+      this.load(JSON.stringify(data))
+      this.formKey++
+    },
     updateData() {
       if (this.$props.index != -1) {
-        const { saved, draft } = readRule(this.$props.data, actionKeys)
-        this.stored = saved
-        this.ruleData = draft as RuleDraft
+        this.load(this.$props.data)
         this.ruleName = this.$props.name
         this.title = 'edit'
       }
@@ -409,49 +617,52 @@ export default {
       this.updateData() // reset
       this.$emit('close')
     },
-    saveChanges() {
-      let newRule: RuleFields = {
-        action: this.ruleData.action,
-        invert: this.ruleData.invert? this.ruleData.invert : undefined,
+    tlsOptions(): RuleFields {
+      const data = this.ruleData
+      return {
+        tls_fragment: data.tls_fragment ? true : undefined,
+        tls_fragment_fallback_delay: data.tls_fragment_fallback_delay || undefined,
+        tls_record_fragment: data.tls_record_fragment ? true : undefined,
+        tls_spoof: data.tls_spoof || undefined,
+        // sing-box refuses the method on its own
+        tls_spoof_method: data.tls_spoof ? data.tls_spoof_method || undefined : undefined,
       }
-
-      // Filter action data
-      switch (newRule.action){
+    },
+    actionOptions(): RuleFields {
+      const data = this.ruleData
+      switch (data.action) {
         case 'route':
-          newRule.outbound = this.ruleData.outbound
-          break
+          return { outbound: data.outbound, ...this.tlsOptions() }
         case 'route-options':
-          newRule.override_address = (this.ruleData.override_address?.length ?? 0) > 0 ? this.ruleData.override_address : undefined
-          newRule.override_port = (this.ruleData.override_port ?? 0) > 0 ? this.ruleData.override_port : undefined
-          newRule.udp_disable_domain_unmapping = this.ruleData.udp_disable_domain_unmapping? true : undefined
-          newRule.udp_connect = this.ruleData.udp_connect? true : undefined
-          newRule.udp_timeout = (this.ruleData.udp_timeout?.length ?? 0) > 0 ? this.ruleData.udp_timeout : undefined
-          break
+          return {
+            override_address: data.override_address || undefined,
+            override_port: (data.override_port ?? 0) > 0 ? data.override_port : undefined,
+            udp_disable_domain_unmapping: data.udp_disable_domain_unmapping || undefined,
+            udp_connect: data.udp_connect || undefined,
+            udp_timeout: data.udp_timeout || undefined,
+            ...this.tlsOptions(),
+          }
         case 'reject':
-          newRule.method = (this.ruleData.method?.length ?? 0) > 0 ? this.ruleData.method : undefined
-          newRule.no_drop = this.ruleData.no_drop? true : undefined
-          break
+          return rejectOptions(data)
         case 'sniff':
-          newRule.sniffer = (this.ruleData.sniffer?.length ?? 0) > 0 ? this.ruleData.sniffer : undefined
-          newRule.timeout = (this.ruleData.timeout?.length ?? 0) > 0 ? this.ruleData.timeout : undefined
-          break
+          return { sniffer: data.sniffer?.length ? data.sniffer : undefined, timeout: data.timeout || undefined }
         case 'resolve':
-          newRule.strategy = (this.ruleData.strategy?.length ?? 0) > 0 ? this.ruleData.strategy : undefined
-          newRule.server = (this.ruleData.server?.length ?? 0) > 0 ? this.ruleData.server : undefined
-          break
+          return {
+            strategy: data.strategy || undefined,
+            server: data.server || undefined,
+            timeout: data.timeout || undefined,
+            disable_optimistic_cache: data.disable_optimistic_cache || undefined,
+            ...dnsOptions(data),
+          }
+        default:
+          return {}
       }
-
-      newRule = { ...hiddenOptions(this.stored, newRule.action, actionKeys, inputs), ...newRule }
-
-      // Add rules
-      if (this.ruleData.type == 'simple'){
-        newRule = { ...this.ruleData.rules[0], ...newRule }
-      } else {
-        newRule.type = 'logical'
-        newRule.mode = this.ruleData.mode
-        newRule.rules = this.ruleData.rules
-      }
-      this.$emit('save', newRule, (this.ruleName ?? '').trim())
+    },
+    buildRule(): RuleFields {
+      return writeRule(this.ruleData, this.stored, actionKeys, inputs, this.actionOptions())
+    },
+    saveChanges() {
+      this.$emit('save', this.buildRule(), (this.ruleName ?? '').trim())
     },
     deleteRule(index:number) {
       this.ruleData.rules.splice(index,1)

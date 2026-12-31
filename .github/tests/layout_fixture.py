@@ -75,7 +75,7 @@ def populated_layout(base, settings, client, now):
                        net=dict(recv=1234, sent=2345, precv=0, psent=0),
                        dio=dict(read=0, write=0),
                        sys=dict(hostName="host-" + "x" * 60, cpuType="Fixture", cpuCount=128,
-                                ipv4=["192.0.2.1"], ipv6=["2001:db8::1"], appVersion="1.7.1", bootTime=now),
+                                ipv4=["192.0.2.1"], ipv6=["2001:db8::1"], appVersion="1.7.2", bootTime=now),
                        sbd=dict(running=False, maintenance=True,
                                 stats=dict(Alloc=1024, NumGoroutine=10, Uptime=1000))),
         "node-workspace": dict(overrides=[], connections=[], tasks=[]),

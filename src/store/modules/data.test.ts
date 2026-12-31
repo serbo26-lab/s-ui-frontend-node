@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
 import Data, { type LoadedData } from './data'
 import HttpUtils from '@/plugins/httputil'
@@ -12,6 +12,67 @@ vi.mock('notivue', () => ({
 
 beforeEach(() => {
   setActivePinia(createPinia())
+})
+
+describe('client usage polls', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  function start() {
+    const store = Data()
+    store.changeStamp = 'stable'
+    store.clients = [{
+      id: 7, createdAt: 123, editRevision: 'draft', enable: true, name: 'sample',
+      inbounds: [], volume: 0, expiry: 0, up: 1, down: 2, desc: 'note', group: '',
+    }]
+    return store
+  }
+
+  function response(up: number, createdAt = 123) {
+    const row = { id: 7, createdAt, up, down: up * 2, onlineAt: 999 }
+    return { success: true, msg: '', obj: { clientUsage: [row] } }
+  }
+
+  it('updates counters in place, including a reset, without invalidating a draft', async () => {
+    const store = start()
+    const row = store.clients[0]
+    const epoch = store.loadEpoch
+    const get = vi.spyOn(HttpUtils, 'get').mockResolvedValueOnce(response(15)).mockResolvedValueOnce(response(0))
+    await store.loadData(true)
+    expect(get).toHaveBeenCalledWith('api/load', { changeStamp: 'stable', clientUsage: 1 })
+    expect(store.clients[0]).toBe(row)
+    expect(row).toMatchObject({ up: 15, down: 30, onlineAt: 999, editRevision: 'draft', desc: 'note' })
+    await store.loadData(true)
+    expect(row).toMatchObject({ up: 0, down: 0 })
+    expect(store.loadEpoch).toBe(epoch)
+    expect(store.changeStamp).toBe('stable')
+  })
+
+  it('ignores a reused ID and keeps other pages on the original poll', async () => {
+    const store = start()
+    const get = vi.spyOn(HttpUtils, 'get').mockResolvedValueOnce(response(9, 124)).mockResolvedValueOnce(response(12))
+    await store.loadData(true)
+    await store.loadData()
+    expect(get).toHaveBeenLastCalledWith('api/load', { changeStamp: 'stable' })
+    expect(store.clients[0].up).toBe(1)
+  })
+
+  it('discards a late reply after a newer usage poll or a write', async () => {
+    const store = start()
+    const first = Promise.withResolvers<ReturnType<typeof response>>()
+    const third = Promise.withResolvers<ReturnType<typeof response>>()
+    vi.spyOn(HttpUtils, 'get').mockReturnValueOnce(first.promise)
+      .mockResolvedValueOnce(response(0)).mockReturnValueOnce(third.promise)
+    const pending = store.loadData(true)
+    await store.loadData(true)
+    first.resolve(response(30))
+    await pending
+    expect(store.clients[0].up).toBe(0)
+    const late = store.loadData(true)
+    store.setNewData({ clients: [{ ...store.clients[0], up: 4 }] })
+    third.resolve(response(50))
+    await late
+    expect(store.clients[0].up).toBe(4)
+  })
 })
 
 // api/load only ships a section when something changed since the last poll.

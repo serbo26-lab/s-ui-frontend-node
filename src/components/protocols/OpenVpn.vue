@@ -167,6 +167,7 @@
         />
       </v-col>
       <v-col
+        v-if="shown(data, 'key_direction')"
         cols="12"
         sm="6"
         md="4"
@@ -177,7 +178,7 @@
           :label="$t('types.openvpn.keyDirection')"
           :items="keyDirections"
           clearable
-          @click:clear="delete data.key_direction"
+          @click:clear="data.key_direction = undefined"
         />
       </v-col>
     </v-row>
@@ -236,7 +237,7 @@
             :items="tlsCiphers"
             hide-details
             clearable
-            @click:clear="delete data.data_ciphers_fallback"
+            @click:clear="data.data_ciphers_fallback = undefined"
           />
         </v-col>
       </v-row>
@@ -300,6 +301,7 @@
 
     <v-row>
       <v-col
+        v-if="shown(data, 'system')"
         cols="12"
         sm="6"
         md="4"
@@ -312,7 +314,7 @@
         />
       </v-col>
       <v-col
-        v-if="isServer"
+        v-if="isServer && shown(data, 'duplicate_cn')"
         cols="12"
         sm="6"
         md="4"
@@ -400,6 +402,7 @@
                 hide-details
               />
             </v-list-item>
+            <OptionItems :options="menuOptions" />
           </v-list>
         </v-card>
       </v-menu>
@@ -425,6 +428,7 @@
           />
         </v-col>
         <v-col
+          v-if="shown(ext, 'dns')"
           cols="12"
           sm="6"
           md="4"
@@ -436,6 +440,7 @@
           />
         </v-col>
         <v-col
+          v-if="shown(ext, 'redirect_gateway')"
           cols="12"
           sm="6"
           md="4"
@@ -520,6 +525,9 @@ import { computed, ref } from 'vue'
 import { Endpoint, OvpnExt, OvpnUser } from '@/types/endpoints'
 import { checkOpenVpnAddress } from '@/plugins/openVpnAddress'
 import RandomUtil from '@/plugins/randomUtil'
+import OptionItems from '@/components/OptionItems.vue'
+import { FormOption, fieldOption, shown } from '@/plugins/formOptions'
+import { i18n } from '@/locales'
 
 // One form serves both openvpn-client and openvpn-server, so it takes the
 // widest shape either side can hold: the client dials `server`/`server_port`
@@ -720,4 +728,18 @@ const optionMaxClients = computed({
     else delete data.value.max_clients
   },
 })
+
+const menuOptions = computed((): FormOption[] => [
+  fieldOption(data.value, i18n.global.t('types.openvpn.system'), 'system', true),
+  ...(data.value.mode == 'static_key' ? [
+    fieldOption(data.value, i18n.global.t('types.openvpn.keyDirection'), 'key_direction'),
+  ] : []),
+  ...(isServer.value ? [
+    fieldOption(data.value, i18n.global.t('types.openvpn.duplicateCn'), 'duplicate_cn', true),
+  ] : []),
+  ...(isServer.value && data.value.mode == 'tls' ? [
+    fieldOption(ext.value, i18n.global.t('dns.title'), 'dns', ''),
+    fieldOption(ext.value, i18n.global.t('types.openvpn.redirectGateway'), 'redirect_gateway', true),
+  ] : []),
+])
 </script>
