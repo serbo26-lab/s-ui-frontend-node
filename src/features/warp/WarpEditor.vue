@@ -247,6 +247,7 @@
               v-if="o.initial && supportsI1Modes"
               :state="initial"
               :options="o"
+              :generators="generators"
             />
             <v-col v-else-if="o.initial">
               <v-switch
@@ -265,16 +266,36 @@
               />
             </v-col>
           </v-row>
-          <v-row v-if="supportsInitialPackets && o.initial">
+          <v-alert
+            v-if="unsupported"
+            type="warning"
+            variant="tonal"
+            density="compact"
+          >
+            {{ $t('warp.errors.generator_unsupported') }}
+          </v-alert>
+          <v-row
+            v-if="supportsInitialPackets"
+            v-show="o.initial"
+          >
+            <PacketBuilder
+              ref="builder"
+              :key="builderKey"
+              :options="o"
+              @apply="applyPackets"
+            />
             <v-col
               v-for="key in packetKeys"
+              v-show="!builder?.pending"
               :key="key"
               cols="12"
               sm="6"
             >
               <v-text-field
+                v-if="o.initial"
                 :model-value="o[key]"
                 :label="key.toUpperCase()"
+                :suffix="packetSize(o[key] ?? '') ? packetSize(o[key] ?? '') + ' B' : undefined"
                 :error-messages="packetError(key)"
                 :placeholder="packetExample"
                 clearable
@@ -287,6 +308,7 @@
               />
             </v-col>
             <v-col
+              v-show="!builder?.pending"
               cols="12"
               class="text-caption text-medium-emphasis"
             >
@@ -368,6 +390,7 @@
         <v-btn
           color="primary"
           :loading="saving"
+          :disabled="unsupported || building"
           @click="save"
         >
           {{ $t('actions.save') }}
@@ -383,11 +406,14 @@ import { useI18n } from 'vue-i18n'
 import { post } from './api'
 import { initialDraft, initialProblem, setInitial } from './initial'
 import InitialPacket from './InitialPacket.vue'
+import PacketBuilder from './PacketBuilder.vue'
+import { kinds, type GeneratorAction } from './generators'
+import { packets, packetSize, type PacketSet } from './packetBuilder'
 import { packetKeys, packetProblem, packetValue, singleLine, type PacketKey } from './packets'
 import { applyPreset, detectPreset, presetNames, type Preset } from './presets'
 import { numeric, rangeValid, splitDNS, type Options, type Profile } from './types'
 
-const props = defineProps<{ draft: Profile; servers: string[]; defaults: Options; supportsInitialPackets?: boolean; supportsI1Modes?: boolean }>()
+const props = withDefaults(defineProps<{ draft: Profile; servers: string[]; defaults: Options; supportsInitialPackets?: boolean; supportsI1Modes?: boolean; generators?: string[] }>(), { generators: () => [] })
 const emit = defineEmits<{ close: []; saved: [] }>()
 const { t } = useI18n()
 // The NODES surface and Vuetify's default switch thumb otherwise blend together.
@@ -396,6 +422,18 @@ const form = ref<{ validate(): Promise<{ valid: boolean }> }>()
 const profile = props.draft
 const o = profile.options
 const initial = reactive(initialDraft(o))
+const unsupported = !!o.i1_generator && (!props.supportsI1Modes || !kinds.includes(o.i1_generator.kind) || !props.generators.includes(o.i1_generator.kind))
+if (!props.generators.some(key => key.startsWith('stun_'))) initial.attribute = 'software'
+const builder = ref<InstanceType<typeof PacketBuilder>>()
+const building = computed(() => o.initial && builder.value?.pending)
+const builderKey = ref(0)
+const originalPackets = packets(o)
+let packetsEdited = false
+function applyPackets(values: PacketSet) {
+  packetsEdited = true
+  pasteErrors.value.clear()
+  Object.assign(o, values)
+}
 const awgPresets = computed(() => presetNames
   .map(value => ({ title: t('warp.preset.' + value), value })))
 const detected = computed(() => detectPreset(o, props.defaults, props.supportsI1Modes))
@@ -403,6 +441,10 @@ const preset = ref<Preset>(detected.value)
 watch(detected, value => { preset.value = value })
 function choosePreset(value: Preset) {
   if (value !== 'custom') {
+    const changed = packetsEdited && packetKeys.some(key => (o[key] ?? '') !== originalPackets[key])
+    if ((builder.value?.pending || changed) && !window.confirm(t('warp.builder.replace'))) return
+    packetsEdited = false
+    builderKey.value++
     applyPreset(o, props.defaults, value, props.supportsI1Modes)
     pasteErrors.value.clear()
   }
@@ -411,6 +453,8 @@ function choosePreset(value: Preset) {
 const packetExample = '<b 0x0102030405060708>'
 const pasteErrors = ref(new Set<PacketKey>())
 function setPacket(key: PacketKey, value: string | null) {
+  packetsEdited = true
+  builder.value?.edited()
   pasteErrors.value.delete(key)
   o[key] = value ?? ''
 }
@@ -445,16 +489,15 @@ const problem = (key: string) => t('warp.errors.' + key)
 function setNoise([jc, jmin, jmax]: readonly number[]) {
   Object.assign(o, { jc, jmin, jmax })
 }
-function applyPacketFields(options: Options) {
-  if (props.supportsI1Modes) setInitial(options, initial)
+function applyPacketFields(options: Options): GeneratorAction | undefined {
   for (const key of packetKeys) {
     if (props.supportsInitialPackets) options[key] = packetValue(o[key])
     else delete options[key]
   }
+  if (props.supportsI1Modes) return setInitial(options, initial)
 }
 function profileOptions() {
   const options = { ...o, port: Number(o.port), keepalive: Number(o.keepalive), custom_dns: splitDNS(dns.value) }
-  applyPacketFields(options)
   if (supportsRefresh) {
     options.refresh_server_ip_interval = hasServerName() && refreshEnabled.value ? Number(refreshSeconds.value) : 0
   }
@@ -471,15 +514,17 @@ function profileOptions() {
 }
 
 async function save() {
-  if (saving.value) return
+  if (saving.value || unsupported || building.value) return
   saving.value = true
   try {
     if (!(await form.value?.validate())?.valid) return
     if (props.supportsInitialPackets && o.initial && packetKeys.some(packetError)) return
     if (props.supportsI1Modes && o.initial && initialProblem(initial, o)) return
     const options = profileOptions()
+    const action = applyPacketFields(options)
     const renew = props.supportsI1Modes && o.initial && initial.mode === 'quic' && initial.regenerate
-    if ((await post('save', { ...profile, options, ...(renew && { regenerate_i1: true }) })).success) {
+    const command = { ...profile, options, ...(renew && { regenerate_i1: true }), ...(action && { i1_generator_action: action }) }
+    if ((await post('save', command)).success) {
       emit('saved')
       emit('close')
     }

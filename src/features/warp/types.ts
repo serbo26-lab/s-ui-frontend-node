@@ -1,3 +1,9 @@
+export type Generator =
+  | { kind: 'dns_edns0'; domain: string; query: 'A' | 'AAAA'; udp_size: number }
+  | { kind: 'stun_priority'; priority: number }
+  | { kind: 'stun_fingerprint' }
+  | { kind: 'sip_options'; domain: string; host: string; port: number; auto_ids: boolean; branch?: string; tag?: string; call_id?: string }
+
 export interface Options {
   server: string
   port: number
@@ -17,6 +23,7 @@ export interface Options {
   initial: boolean
   custom_initial: boolean
   i1?: string
+  i1_generator?: Generator
   saved_quic?: string
   saved_quic_domain?: string
   i1_mode?: 'standard' | 'quic' | 'hybrid' | 'dns' | 'stun' | 'random' | 'manual'

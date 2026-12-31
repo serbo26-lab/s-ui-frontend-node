@@ -106,6 +106,7 @@
     :defaults="defaults"
     :supports-initial-packets="supportsInitialPackets"
     :supports-i1-modes="supportsI1Modes"
+    :generators="generators"
     :draft="draft"
     :servers="servers"
     @close="draft = undefined"
@@ -121,7 +122,7 @@ import { post, useProfiles } from './api'
 import type { Profile } from './types'
 import WarpEditor from './WarpEditor.vue'
 
-const { profiles, defaults, servers, supportsInitialPackets, supportsI1Modes, load, failed } = useProfiles()
+const { profiles, defaults, servers, supportsInitialPackets, supportsI1Modes, generators, load, failed } = useProfiles()
 const draft = ref<Profile>()
 const removing = ref<Profile>()
 const saving = ref(false)
