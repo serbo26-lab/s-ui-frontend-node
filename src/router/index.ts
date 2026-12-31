@@ -104,7 +104,7 @@ router.beforeEach((to) => {
 
   // Load default data
   if (to.path !== '/login') {
-    loadDataInterval()
+    loadDataInterval(to.name === 'pages.clients')
   } else {
     if (intervalId) {
       clearInterval(intervalId)
@@ -113,11 +113,11 @@ router.beforeEach((to) => {
   }
 })
 
-const loadDataInterval = () => {
+const loadDataInterval = (clients: boolean) => {
+  if (!intervalId || clients) Data().loadData(clients)
   if (intervalId) return
-  Data().loadData()
   intervalId = setInterval(() => {
-    Data().loadData()
+    Data().loadData(router.currentRoute.value.name === 'pages.clients')
   }, 10000)
 }
 

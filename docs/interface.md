@@ -68,6 +68,8 @@ In the node's **Clients** tab, add `LabBasic` in **Groups**, confirm the entry a
 
 ![Client tiles with test quotas, group names and disabled access](../media/guides/clients-en.png)
 
+While **Clients** is open, the panel checks usage and last activity every 10 seconds. A new transfer appears after the panel or node reports it. The client chart includes both sources when traffic history is enabled. Earlier periods show only the local history available before the upgrade.
+
 **Edit one client.** If the panel paused access after the quota ran out, change the note, group or node assignment without touching the access switch. The pause still ends on a reset if the term is valid. Switching off deliberately, even by switching on and back off before saving, keeps the client disabled across resets. After a conflicting edit reopen the card and check the new terms.
 
 **Schedule a client.** In the client form and **Add Bulk**, **Delay Start** and **Auto Reset** share **Reset Days**. Enter a positive whole number. A new schedule starts at one day. Switching modes in the same draft keeps the interval. With **Delay Start** alone, the term starts at first traffic and the panel ignores any fixed expiry. With both options on, the interval determines the first traffic reset and the fixed expiry still applies. Reopen older schedules and correct any zero interval before saving.
