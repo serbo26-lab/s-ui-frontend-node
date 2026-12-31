@@ -497,6 +497,7 @@ const original = { jc: o.jc, jmin: o.jmin, jmax: o.jmax, keepalive: o.keepalive 
 const supportsRefresh = props.defaults.refresh_server_ip_interval !== undefined
 const supportsRecovery = typeof props.defaults.clash_recovery === 'boolean'
 if (supportsRecovery) o.clash_recovery ??= false
+else delete o.clash_recovery
 const refreshEnabled = ref(!!o.refresh_server_ip_interval)
 const refreshSeconds = ref(o.refresh_server_ip_interval || 30)
 function hasServerName() {
@@ -523,7 +524,6 @@ function applyPacketFields(options: Options): GeneratorAction | undefined {
 }
 function profileOptions() {
   const options = { ...o, port: Number(o.port), keepalive: Number(o.keepalive), custom_dns: splitDNS(dns.value) }
-  if (!supportsRecovery) delete options.clash_recovery
   if (supportsRefresh) {
     options.refresh_server_ip_interval = hasServerName() && refreshEnabled.value ? Number(refreshSeconds.value) : 0
   }
