@@ -654,7 +654,7 @@ const closeQrCode = () => {
 
 const stats = ref({
   visible: false,
-  resource: "client",
+  resource: "user",
   tag: "",
 })
 
