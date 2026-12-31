@@ -70,12 +70,31 @@ export function renewGenerator(d: InitialDraft, o: Options) {
     g.domain === old.domain && g.host === old.host && g.port === old.port
 }
 
-export function generatorProblem(d: InitialDraft, validName: (s: string) => boolean) {
+// Use a suffix to keep the browser from treating numeric labels as an IPv4 address.
+export function asciiName(value: string) {
+  const name = value.trim().replace(/[。．｡]/g, '.').replace(/\.$/, '')
+  if (!name.includes('.') || !/^[\p{L}\p{N}\p{M}.-]+$/u.test(name)) return ''
+  try {
+    const ascii = new URL('https://' + name + '.invalid/').hostname.slice(0, -8)
+    if (ascii.length > 253 || /^[\d.]+$/.test(ascii)) return ''
+    return ascii.split('.').every(part => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(part)) ? ascii : ''
+  } catch {
+    return ''
+  }
+}
+
+// The request line and To contain the domain. Via, From and Call-ID contain the host.
+export function sipLength(d: InitialDraft) {
+  return 207 + 2 * asciiName(d.sipDomain).length + 3 * asciiName(d.host).length + String(Number(d.port)).length
+}
+
+export function generatorProblem(d: InitialDraft) {
   if (d.mode === 'dns' && d.edns && !numeric(d.udpSize, 512, 65535)) return 'edns_size'
   if (d.mode === 'stun' && d.attribute === 'priority' && !numeric(d.priority, 1, 2147483647)) return 'stun_priority'
   if (d.mode !== 'sip') return
-  if (!validName(d.sipDomain) || !singleLine(d.sipDomain)) return 'sip_domain'
-  if (!validName(d.host) || !singleLine(d.host)) return 'sip_host'
+  if (!asciiName(d.sipDomain) || !singleLine(d.sipDomain)) return 'sip_domain'
+  if (!asciiName(d.host) || !singleLine(d.host)) return 'sip_host'
   if (!numeric(d.port, 1, 65535)) return 'sip_port'
   if (!d.auto && idFields.some(key => !/^[0-9a-f]{16}$/i.test(d[key]))) return 'sip_ids'
+  if (sipLength(d) > 1350) return 'initial_too_large'
 }

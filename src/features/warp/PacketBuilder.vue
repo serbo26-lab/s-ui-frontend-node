@@ -1,7 +1,7 @@
 <template>
   <v-col
     cols="12"
-    sm="8"
+    :sm="pending ? 12 : 8"
   >
     <v-select
       v-model="plan.mode"
@@ -11,11 +11,12 @@
     />
   </v-col>
   <v-col
+    v-if="!pending"
     cols="12"
     sm="4"
     class="d-flex align-center justify-end ga-1"
   >
-    <span class="text-caption">Σ {{ packetTotal(current) }} B</span>
+    <span class="text-caption text-medium-emphasis">I2–I5 · {{ packetTotal(current) }} B</span>
     <v-btn
       v-if="undo"
       type="button"
@@ -39,6 +40,7 @@
       />
     </v-col>
     <v-col
+      v-if="plan.count > 1"
       cols="12"
       sm="8"
       class="d-flex flex-wrap ga-2"
@@ -50,7 +52,7 @@
         hide-details
       />
       <v-switch
-        v-if="plan.mode === 'fixed' && plan.sameSize && plan.count > 1"
+        v-if="plan.mode === 'fixed' && plan.sameSize"
         v-model="plan.distinct"
         v-bind="switchAppearance"
         :label="$t('warp.builder.distinct')"
@@ -58,24 +60,25 @@
       />
     </v-col>
     <v-col
-      v-for="i in (plan.sameSize ? 1 : plan.count)"
+      v-for="i in (singleSize ? 1 : plan.count)"
       :key="i"
-      cols="6"
-      :sm="plan.sameSize ? 6 : 3"
+      :cols="singleSize ? 12 : 6"
+      :sm="singleSize ? 4 : 3"
     >
       <v-text-field
         v-model.number="plan.sizes[i - 1]"
-        :label="plan.sameSize ? $t('warp.i1.size') : 'I' + (i + 1) + ' (B)'"
+        :label="singleSize ? $t('warp.i1.size') : 'I' + (i + 1) + ' (B)'"
         type="number"
         min="1"
         :max="limit"
         hide-details="auto"
-        :rules="[value => numeric(value, 1, limit) || '1–' + limit]"
+        :error-messages="numeric(plan.sizes[i - 1], 1, limit) ? '' : '1–' + limit"
       />
     </v-col>
     <v-col
       cols="12"
-      :sm="plan.sameSize ? 6 : 12"
+      :sm="buttonWidth"
+      class="d-flex align-center"
     >
       <v-btn
         type="button"
@@ -106,31 +109,46 @@
   >
     <div
       v-if="preview"
-      class="text-caption"
+      class="text-caption mb-3"
+      aria-live="polite"
     >
-      <div
-        v-for="key in packetKeys"
-        :key="key"
-        class="mb-1"
-        dir="ltr"
-      >
-        <b>{{ key.toUpperCase() }}</b> · {{ packetSize(current[key]) }} B → {{ packetSize(preview[key]) }} B
-        <span
-          v-if="current[key] && !preview[key]"
-          class="text-warning"
-        >{{ $t('warp.builder.remove') }}</span>
-        <details v-if="current[key] || preview[key]">
-          <summary class="text-truncate cursor-pointer">
-            {{ preview[key] || '—' }}
-          </summary>
-          <div class="text-break">
-            {{ current[key] || '—' }} → {{ preview[key] || '—' }}
-          </div>
-        </details>
+      <div class="preview-row text-medium-emphasis">
+        <span />
+        <span>{{ $t('warp.builder.current') }} · {{ packetTotal(current) }} B</span>
+        <span>{{ $t('warp.builder.preview') }} · {{ packetTotal(preview) }} B</span>
       </div>
-      <b>Σ {{ packetTotal(current) }} B → {{ packetTotal(preview) }} B</b>
+      <div
+        v-for="key in visiblePackets"
+        :key="key"
+        class="preview-row border-t"
+      >
+        <b>{{ key.toUpperCase() }}</b>
+        <div
+          v-for="(packet, index) in [current[key], preview[key]]"
+          :key="index"
+          class="text-break"
+        >
+          <span
+            v-if="!packet"
+            :class="{ 'text-warning': index }"
+          >{{ index ? $t('warp.builder.remove') : '—' }}</span>
+          <details
+            v-else-if="packet.length > 32"
+            dir="ltr"
+          >
+            <summary class="cursor-pointer">
+              {{ packetSize(packet) }} B
+            </summary>
+            {{ packet }}
+          </details>
+          <bdi
+            v-else
+            dir="ltr"
+          >{{ packet }}</bdi>
+        </div>
+      </div>
     </div>
-    <div class="d-flex flex-wrap ga-1 align-center">
+    <div class="d-flex flex-wrap ga-2 align-center">
       <v-btn
         v-if="preview"
         type="button"
@@ -147,7 +165,7 @@
       >
         {{ $t('warp.builder.cancel') }}
       </v-btn>
-      <span class="text-caption">{{ $t('warp.builder.draft') }}</span>
+      <span class="text-caption text-medium-emphasis">{{ $t('warp.builder.draft') }}</span>
     </div>
   </v-col>
 </template>
@@ -171,6 +189,12 @@ const undo = ref<PacketSet>()
 const preview = ref<PacketSet>()
 const failed = ref(false)
 const generating = computed(() => plan.mode === 'fixed' || plan.mode === 'random')
+const singleSize = computed(() => plan.count === 1 || plan.sameSize)
+const buttonWidth = computed(() => {
+  if (plan.count === 1) return 4
+  return plan.sameSize ? 8 : 12
+})
+const visiblePackets = computed(() => packetKeys.filter(key => current.value[key] || preview.value?.[key]))
 const pending = computed(() => generating.value || (plan.mode === 'disabled' && !empty.value))
 const limit = computed(() => plan.mode === 'random' ? randomLimit(props.options) : 1350)
 const valid = computed(() => planValid(plan, limit.value))
@@ -200,10 +224,27 @@ function apply() {
   emit('apply', preview.value)
   cancel()
 }
+function edited() {
+  undo.value = undefined
+}
 function restore() {
   if (undo.value) emit('apply', undo.value)
-  undo.value = undefined
+  edited()
   cancel()
 }
-defineExpose({ pending })
+defineExpose({ pending, edited })
 </script>
+
+<style scoped>
+.preview-row {
+  display: grid;
+  grid-template-columns: 2rem repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding-block: 6px;
+}
+
+.preview-row bdi {
+  font-family: monospace;
+  word-break: break-all;
+}
+</style>

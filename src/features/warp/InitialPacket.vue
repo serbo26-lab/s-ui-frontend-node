@@ -29,7 +29,7 @@
         dir="ltr"
         autocomplete="off"
         spellcheck="false"
-        :rules="[validate]"
+        :rules="[value => !!asciiName(value) || $t('warp.errors.domain')]"
         hide-details="auto"
         @update:model-value="draft.regenerate = false"
       />
@@ -123,7 +123,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { initialProblem, modes, savedQuicDomain, type InitialDraft } from './initial'
 import { randomLimit } from './packets'
-import { generatorFor, renewGenerator } from './generators'
+import { asciiName, generatorFor, renewGenerator } from './generators'
 import { packetLength } from './packetLength'
 import GeneratorFields from './GeneratorFields.vue'
 import type { Options } from './types'
@@ -154,6 +154,7 @@ const hint = computed(() => {
   if (draft.regenerate && renewGenerator(draft, props.options)) return t('warp.builder.pending')
   const g = generatorFor(draft)
   if (g) return t('warp.builder.' + g.kind)
+  if (draft.mode === 'stun' && draft.attribute === 'none') return t('warp.builder.stunPlain')
   return t('warp.i1.hints.' + (draft.regenerate && canRenew.value ? 'pending' : draft.mode), { limit: limit.value, example })
 })
 </script>

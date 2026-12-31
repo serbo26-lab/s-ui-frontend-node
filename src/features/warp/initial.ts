@@ -1,6 +1,6 @@
 import { packetValue, randomLimit, singleLine, tagBytes } from './packets'
 import { numeric, type Options } from './types'
-import { generatorDraft, generatorFor, generatorMode, generatorProblem, renewGenerator, type GeneratorAction } from './generators'
+import { asciiName, generatorDraft, generatorFor, generatorMode, generatorProblem, renewGenerator, type GeneratorAction } from './generators'
 
 export const modes = ['standard', 'quic', 'hybrid', 'dns', 'stun', 'random', 'manual'] as const
 
@@ -28,17 +28,6 @@ export function initialDraft(o: Options) {
 }
 export type InitialDraft = ReturnType<typeof initialDraft>
 
-function domainValid(value: string) {
-  const name = value.trim().replace(/[。．｡]/g, '.').replace(/\.$/, '')
-  if (!name.includes('.') || !/^[\p{L}\p{N}\p{M}.-]+$/u.test(name) || /^[\d.]+$/.test(name)) return false
-  try {
-    const ascii = new URL('https://' + name + '.invalid/').hostname.slice(0, -8)
-    return ascii.length <= 253 && ascii.split('.').every(part => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(part))
-  } catch {
-    return false
-  }
-}
-
 export function manualBytes(input: string, limit: number) {
   const value = packetValue(input)
   if (!singleLine(value) || !value.endsWith('>')) return 0
@@ -59,11 +48,11 @@ export function manualBytes(input: string, limit: number) {
 }
 
 export function initialProblem(draft: InitialDraft, o: Options) {
-  const problem = generatorProblem(draft, domainValid)
+  const problem = generatorProblem(draft)
   if (problem) return problem
   const mode = draft.mode
   if (mode === 'dns' || mode === 'quic') {
-    if (!domainValid(draft[mode])) return 'domain'
+    if (!asciiName(draft[mode])) return 'domain'
   } else if (mode === 'stun' && draft.attribute === 'software') {
     if (!singleLine(draft.software) || [...draft.software].length > 127) return 'initial_software'
   } else if (mode === 'random' && !numeric(draft.size, 1, randomLimit(o))) {

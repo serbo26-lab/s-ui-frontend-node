@@ -1,14 +1,10 @@
 import type { Options } from './types'
 import { manualBytes, type InitialDraft } from './initial'
 import { randomLimit } from './packets'
-
-function nameLength(value: string) {
-  const name = value.trim().replace(/[。．｡]/g, '.').replace(/\.$/, '')
-  return new URL('https://' + name + '.invalid/').hostname.length - '.invalid'.length
-}
+import { asciiName, sipLength } from './generators'
 
 // The form calls this only after validation. DNS labels add two bytes to
-// the dotted name. The SIP template uses both names twice and three fixed IDs.
+// the dotted name.
 export function packetLength(d: InitialDraft, o: Options) {
   switch (d.mode) {
     case 'manual': return manualBytes(d.manual, randomLimit(o))
@@ -16,8 +12,8 @@ export function packetLength(d: InitialDraft, o: Options) {
     case 'standard': return 1250
     case 'hybrid':
     case 'quic': return 1200
-    case 'dns': return nameLength(d.dns) + 18 + (d.edns ? 11 : 0)
-    case 'sip': return 226 + 2 * (nameLength(d.sipDomain) + nameLength(d.host)) + String(Number(d.port)).length
+    case 'dns': return asciiName(d.dns).length + 18 + (d.edns ? 11 : 0)
+    case 'sip': return sipLength(d)
     case 'stun': {
       if (d.attribute === 'priority' || d.attribute === 'fingerprint') return 28
       const length = new TextEncoder().encode(d.software.trim()).length

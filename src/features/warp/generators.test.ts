@@ -53,6 +53,21 @@ it('validates independent inputs without changing literal legacy text', () => {
   expect(generatorFor(d)).toMatchObject({ auto_ids: false, branch: d.branch, call_id: d.call_id, tag: d.tag })
 })
 
+it('counts all three occurrences of the SIP host on the wire and rejects oversized packets', () => {
+  const draft = initialDraft({ ...profile, i1_generator: recipes[3][0] })
+  draft.host = 'a.test'
+  expect(packetLength(draft, profile)).toBe(251)
+  draft.host = 'тест.example'
+  expect(packetLength(draft, profile)).toBe(233 + 3 * 'xn--e1aybc.example'.length)
+  const prefix = ('a'.repeat(63) + '.').repeat(3)
+  draft.sipDomain = prefix + 'b'.repeat(61)
+  draft.host = prefix + 'c'.repeat(19)
+  expect(packetLength(draft, profile)).toBe(1350)
+  expect(initialProblem(draft, profile)).toBeUndefined()
+  draft.port = 10000
+  expect(initialProblem(draft, profile)).toBe('initial_too_large')
+})
+
 const fixed: Plan = { mode: 'fixed', count: 4, sizes: [8, 16, 24, 32], sameSize: true, distinct: false }
 it('previews fixed, dynamic, mixed-size and cleared slots without reusing the tail', () => {
   const same = generatePackets(fixed, 1350)

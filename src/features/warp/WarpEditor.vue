@@ -274,7 +274,10 @@
           >
             {{ $t('warp.errors.generator_unsupported') }}
           </v-alert>
-          <v-row v-if="supportsInitialPackets && o.initial">
+          <v-row
+            v-if="supportsInitialPackets"
+            v-show="o.initial"
+          >
             <PacketBuilder
               ref="builder"
               :key="builderKey"
@@ -283,14 +286,15 @@
             />
             <v-col
               v-for="key in packetKeys"
+              v-show="!builder?.pending"
               :key="key"
               cols="12"
               sm="6"
             >
               <v-text-field
+                v-if="o.initial"
                 :model-value="o[key]"
                 :label="key.toUpperCase()"
-                :readonly="builder?.pending"
                 :suffix="packetSize(o[key] ?? '') ? packetSize(o[key] ?? '') + ' B' : undefined"
                 :error-messages="packetError(key)"
                 :placeholder="packetExample"
@@ -304,6 +308,7 @@
               />
             </v-col>
             <v-col
+              v-show="!builder?.pending"
               cols="12"
               class="text-caption text-medium-emphasis"
             >
@@ -385,7 +390,7 @@
         <v-btn
           color="primary"
           :loading="saving"
-          :disabled="unsupported || builder?.pending"
+          :disabled="unsupported || building"
           @click="save"
         >
           {{ $t('actions.save') }}
@@ -420,6 +425,7 @@ const initial = reactive(initialDraft(o))
 const unsupported = !!o.i1_generator && (!props.supportsI1Modes || !kinds.includes(o.i1_generator.kind) || !props.generators.includes(o.i1_generator.kind))
 if (!props.generators.some(key => key.startsWith('stun_'))) initial.attribute = 'software'
 const builder = ref<InstanceType<typeof PacketBuilder>>()
+const building = computed(() => o.initial && builder.value?.pending)
 const builderKey = ref(0)
 const originalPackets = packets(o)
 let packetsEdited = false
@@ -448,7 +454,7 @@ const packetExample = '<b 0x0102030405060708>'
 const pasteErrors = ref(new Set<PacketKey>())
 function setPacket(key: PacketKey, value: string | null) {
   packetsEdited = true
-  builderKey.value++
+  builder.value?.edited()
   pasteErrors.value.delete(key)
   o[key] = value ?? ''
 }
@@ -508,7 +514,7 @@ function profileOptions() {
 }
 
 async function save() {
-  if (saving.value || unsupported || builder.value?.pending) return
+  if (saving.value || unsupported || building.value) return
   saving.value = true
   try {
     if (!(await form.value?.validate())?.valid) return

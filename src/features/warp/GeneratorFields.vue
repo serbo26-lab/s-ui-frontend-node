@@ -7,7 +7,7 @@
       <v-select
         v-model="draft.edns"
         :label="$t('warp.builder.format')"
-        :items="[{ title: 'Standard', value: false }, { title: 'EDNS0', value: true }]"
+        :items="[{ title: 'DNS', value: false }, { title: 'EDNS0', value: true }]"
         hide-details
         @update:model-value="prefillDomain"
       />
@@ -31,7 +31,7 @@
   <template v-if="draft.mode === 'stun' && generators.some(key => key.startsWith('stun_'))">
     <v-col
       cols="12"
-      :sm="draft.attribute === 'none' ? 12 : 6"
+      :sm="hasAttributeField || canRenew ? 6 : 12"
     >
       <v-select
         v-model="draft.attribute"
@@ -67,6 +67,8 @@
       <v-text-field
         v-model="draft[field.key]"
         :type="field.key === 'port' ? 'number' : 'text'"
+        :min="field.key === 'port' ? 1 : undefined"
+        :max="field.key === 'port' ? 65535 : undefined"
         :label="$t('warp.builder.' + field.key)"
         dir="ltr"
         spellcheck="false"
@@ -109,11 +111,20 @@
         />
       </v-col>
     </template>
+    <v-col
+      v-if="code === 'initial_too_large'"
+      cols="12"
+      class="text-error text-caption"
+      role="alert"
+    >
+      {{ $t('warp.errors.initial_too_large') }}
+    </v-col>
   </template>
   <v-col
     v-if="canRenew"
     cols="12"
     :sm="draft.mode === 'sip' ? 4 : 6"
+    class="d-flex align-center"
   >
     <v-btn
       type="button"
@@ -141,6 +152,7 @@ const { t } = useI18n()
 const code = computed(() => initialProblem(draft, props.options))
 const fieldError = (key: string) => code.value === key ? t('warp.errors.' + key) : ''
 const canRenew = computed(() => renewGenerator(draft, props.options))
+const hasAttributeField = computed(() => draft.attribute === 'priority' || draft.attribute === 'software')
 const attributes = computed(() => [
   { title: t('warp.builder.none'), value: 'none' },
   { title: 'SOFTWARE', value: 'software' },
