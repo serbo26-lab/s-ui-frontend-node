@@ -197,6 +197,7 @@ function apply() {
 
 const labels = {
   savings: 'noSavings',
+  recovery: 'recoveryChecks',
   template: 'incompatibleChecks',
   external: 'externalChecks',
   unavailable: 'checkUnavailable',

@@ -188,6 +188,29 @@
               />
             </v-col>
           </v-row>
+          <v-row
+            v-if="supportsRecovery"
+            align="center"
+          >
+            <v-col
+              cols="12"
+              sm="6"
+            >
+              <v-switch
+                v-bind="switchAppearance"
+                v-model="o.clash_recovery"
+                :label="$t('warp.recovery')"
+                hide-details
+              />
+            </v-col>
+            <v-col
+              cols="12"
+              sm="6"
+              class="text-body-2 text-medium-emphasis"
+            >
+              {{ $t('warp.recoveryHint') }}
+            </v-col>
+          </v-row>
           <v-divider class="my-4" />
           <v-row align="center">
             <v-col
@@ -472,6 +495,9 @@ function packetError(key: PacketKey) {
 }
 const original = { jc: o.jc, jmin: o.jmin, jmax: o.jmax, keepalive: o.keepalive }
 const supportsRefresh = props.defaults.refresh_server_ip_interval !== undefined
+const supportsRecovery = typeof props.defaults.clash_recovery === 'boolean'
+if (supportsRecovery) o.clash_recovery ??= false
+else delete o.clash_recovery
 const refreshEnabled = ref(!!o.refresh_server_ip_interval)
 const refreshSeconds = ref(o.refresh_server_ip_interval || 30)
 function hasServerName() {

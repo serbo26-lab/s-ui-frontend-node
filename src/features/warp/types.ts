@@ -16,6 +16,7 @@ export interface Options {
   persistent: boolean
   keepalive: number
   refresh_server_ip_interval?: number
+  clash_recovery?: boolean
   noise: boolean
   jc: number
   jmin: number
