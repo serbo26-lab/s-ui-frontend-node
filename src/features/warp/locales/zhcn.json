@@ -2,6 +2,7 @@
   "warp": {
     "recovery": "在 Clash 中恢复 WARP",
     "recoveryHint": "发生故障时，Mihomo 可以将新连接切换到使用相同注册信息的备用线路。此实验性功能可与共享代理检查同时使用。",
+    "restoreSection": "恢复 {section} 默认设置",
     "builder": {
       "format": "格式",
       "udp": "UDP 大小 (OPT)",
@@ -23,6 +24,7 @@
       "distinct": "内容不同",
       "preview": "预览",
       "manual": "手动",
+      "standard": "默认 I2–I5",
       "fixed": "固定字节",
       "random": "随机字节",
       "disabled": "禁用",

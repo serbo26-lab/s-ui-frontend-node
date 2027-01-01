@@ -17,8 +17,8 @@ export function initialDraft(o: Options) {
   return {
     ...generatorDraft(o),
     mode,
-    quic: savedQuicDomain(o),
-    dns: dns?.domain ?? (mode === 'dns' ? o.domain : ''),
+    quic: savedQuicDomain(o) || (mode === 'quic' ? '' : 'example.com'),
+    dns: dns?.domain ?? (mode === 'dns' ? o.domain : 'example.com'),
     query: dns?.query ?? o.i1_query ?? 'A',
     software: o.i1_software ?? '',
     size: o.i1_size ?? 64,

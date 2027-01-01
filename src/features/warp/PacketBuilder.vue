@@ -4,10 +4,11 @@
     :sm="pending ? 12 : 8"
   >
     <v-select
-      v-model="plan.mode"
+      :model-value="selection"
       :label="$t('warp.builder.packets')"
       :items="modes"
       hide-details
+      @update:model-value="selectMode"
     />
   </v-col>
   <v-col
@@ -172,19 +173,31 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { generatePackets, packetSize, packetTotal, packets, planValid, type PacketSet, type Plan } from './packetBuilder'
-import { packetKeys, randomLimit } from './packets'
+import { generatePackets, packetSize, packetTotal, packets, planValid, type PacketMode, type PacketSet, type Plan } from './packetBuilder'
+import { packetKeys, packetValue, randomLimit } from './packets'
 import { numeric, type Options } from './types'
 
-const props = defineProps<{ options: Options }>()
+const props = defineProps<{ options: Options; defaults: Options }>()
 const emit = defineEmits<{ apply: [values: PacketSet] }>()
 const { t } = useI18n()
 const switchAppearance = { color: 'primary', baseColor: 'rgb(var(--v-theme-on-surface))' }
 const current = computed(() => packets(props.options))
-const empty = computed(() => Object.values(current.value).every(s => !s))
-const modes = computed(() => ['manual', 'fixed', 'random', 'disabled']
-  .map(value => ({ value, title: t('warp.builder.' + value) })))
-const plan = reactive<Plan>({ mode: empty.value ? 'disabled' : 'manual', count: 4, sizes: [8, 8, 8, 8], sameSize: true, distinct: true })
+const standard = computed(() => packetKeys.every(key => packetValue(props.defaults[key])) ? packets(props.defaults) : undefined)
+const empty = computed(() => packetKeys.every(key => !packetValue(current.value[key])))
+const modes = computed(() => {
+  const values: (PacketMode | 'standard')[] = ['manual', 'fixed', 'random', 'disabled']
+  if (standard.value) values.unshift('standard')
+  return values.map(value => ({ value, title: t('warp.builder.' + value) }))
+})
+const plan = reactive<Plan>({ mode: 'manual', count: 4, sizes: [8, 8, 8, 8], sameSize: true, distinct: true })
+const manual = ref(false)
+// Only an explicit clear starts a preview. An empty saved set is still editable.
+const selection = computed(() => {
+  if (plan.mode !== 'manual' || manual.value) return plan.mode
+  if (empty.value) return 'disabled'
+  const defaults = standard.value
+  return defaults && packetKeys.every(key => packetValue(current.value[key]) === defaults[key]) ? 'standard' : 'manual'
+})
 const undo = ref<PacketSet>()
 const preview = ref<PacketSet>()
 const failed = ref(false)
@@ -195,16 +208,23 @@ const buttonWidth = computed(() => {
   return plan.sameSize ? 8 : 12
 })
 const visiblePackets = computed(() => packetKeys.filter(key => current.value[key] || preview.value?.[key]))
-const pending = computed(() => generating.value || (plan.mode === 'disabled' && !empty.value))
+const pending = computed(() => plan.mode !== 'manual')
 const limit = computed(() => plan.mode === 'random' ? randomLimit(props.options) : 1350)
 const valid = computed(() => planValid(plan, limit.value))
-watch(empty, isEmpty => {
-  if (!isEmpty && plan.mode === 'disabled' && !preview.value) plan.mode = 'manual'
-})
 watch([plan, limit], () => {
   failed.value = false
   preview.value = plan.mode === 'disabled' ? generatePackets(plan, limit.value) : undefined
-}, { deep: true })
+}, { deep: true, flush: 'sync' })
+function selectMode(selected: string) {
+  const value = modes.value.find(item => item.value === selected)?.value
+  if (!value) return
+  if (value === 'standard') {
+    if (standard.value) replace(standard.value)
+    return
+  }
+  manual.value = value === 'manual'
+  plan.mode = value === 'disabled' && empty.value ? 'manual' : value
+}
 function generate() {
   failed.value = false
   try {
@@ -215,16 +235,21 @@ function generate() {
   }
 }
 function cancel() {
-  plan.mode = empty.value ? 'disabled' : 'manual'
+  manual.value = false
+  plan.mode = 'manual'
   preview.value = undefined
 }
 function apply() {
   if (!preview.value || !valid.value) return
-  undo.value = current.value
-  emit('apply', preview.value)
+  replace(preview.value)
+}
+function replace(values: PacketSet) {
+  if (packetKeys.some(key => current.value[key] !== values[key])) undo.value = current.value
+  emit('apply', values)
   cancel()
 }
 function edited() {
+  manual.value = false
   undo.value = undefined
 }
 function restore() {

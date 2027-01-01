@@ -224,15 +224,21 @@
                 hide-details
               />
             </v-col>
-            <v-col v-if="o.noise">
+            <v-col
+              v-if="o.noise"
+              class="d-flex flex-wrap ga-2"
+            >
               <v-btn
                 v-for="values in noisePresets"
-                :key="values[0]"
-                class="me-2 mb-1"
+                :key="values.join('/')"
+                type="button"
+                size="small"
+                :aria-pressed="matchesNoise(values)"
+                :color="matchesNoise(values) ? 'primary' : undefined"
                 variant="tonal"
                 @click="setNoise(values)"
               >
-                {{ values.join(' / ') }}
+                <bdi dir="ltr">{{ values.join(' / ') }}</bdi>
               </v-btn>
             </v-col>
           </v-row>
@@ -304,6 +310,7 @@
             <PacketBuilder
               ref="builder"
               :key="builderKey"
+              :defaults="defaults"
               :options="o"
               @apply="applyPackets"
             />
@@ -316,11 +323,10 @@
             >
               <v-text-field
                 v-if="o.initial"
-                :model-value="o[key]"
+                :model-value="o[key] ?? ''"
                 :label="key.toUpperCase()"
                 :suffix="packetSize(o[key] ?? '') ? packetSize(o[key] ?? '') + ' B' : undefined"
                 :error-messages="packetError(key)"
-                :placeholder="packetExample"
                 clearable
                 dir="ltr"
                 spellcheck="false"
@@ -339,15 +345,28 @@
             </v-col>
           </v-row>
           <v-divider class="my-4" />
-          <v-switch
-            v-bind="switchAppearance"
-            v-model="o.timings"
-            label="AWG 3.0"
-            hide-details
-          />
+          <div class="d-flex align-center ga-2">
+            <v-switch
+              v-bind="switchAppearance"
+              v-model="o.timings"
+              class="flex-grow-0"
+              label="AWG 3.0"
+              hide-details
+            />
+            <v-btn
+              v-if="o.timings && !defaultsMatchRanges"
+              v-tooltip:top="restoreRangesLabel"
+              :aria-label="restoreRangesLabel"
+              type="button"
+              icon="mdi-restore"
+              variant="text"
+              size="small"
+              @click="o.ranges = { ...defaults.ranges }"
+            />
+          </div>
           <v-row v-if="o.timings">
             <v-col
-              v-for="key in Object.keys(o.ranges)"
+              v-for="key in Object.keys(defaults.ranges)"
               :key="key"
               cols="12"
               sm="6"
@@ -366,12 +385,24 @@
             <v-col
               cols="12"
               sm="4"
+              class="d-flex align-center ga-2"
             >
               <v-switch
                 v-bind="switchAppearance"
                 v-model="o.extensions"
+                class="flex-grow-0"
                 label="AWG 3.1"
                 hide-details
+              />
+              <v-btn
+                v-if="o.extensions && (o.random_trailers !== defaults.random_trailers || o.disable_cookies !== defaults.disable_cookies)"
+                v-tooltip:top="restoreExtensionsLabel"
+                :aria-label="restoreExtensionsLabel"
+                type="button"
+                icon="mdi-restore"
+                variant="text"
+                size="small"
+                @click="restoreExtensions"
               />
             </v-col>
             <template v-if="o.extensions">
@@ -433,7 +464,7 @@ import PacketBuilder from './PacketBuilder.vue'
 import { kinds, type GeneratorAction } from './generators'
 import { packets, packetSize, type PacketSet } from './packetBuilder'
 import { packetKeys, packetProblem, packetValue, singleLine, type PacketKey } from './packets'
-import { applyPreset, detectPreset, presetNames, type Preset } from './presets'
+import { applyPreset, detectPreset, matchesRanges, presetNames, type Preset } from './presets'
 import { numeric, rangeValid, splitDNS, type Options, type Profile } from './types'
 
 const props = withDefaults(defineProps<{ draft: Profile; servers: string[]; defaults: Options; supportsInitialPackets?: boolean; supportsI1Modes?: boolean; generators?: string[] }>(), { generators: () => [] })
@@ -444,6 +475,12 @@ const switchAppearance = { color: 'primary', baseColor: 'rgb(var(--v-theme-on-su
 const form = ref<{ validate(): Promise<{ valid: boolean }> }>()
 const profile = props.draft
 const o = profile.options
+// Older disabled sections may lack keys. An explicit empty string keeps the WireGuard default.
+watch(() => o.timings, enabled => {
+  if (enabled && Object.keys(props.defaults.ranges).some(key => o.ranges?.[key] === undefined)) {
+    o.ranges = { ...props.defaults.ranges, ...o.ranges }
+  }
+}, { immediate: true, flush: 'sync' })
 const initial = reactive(initialDraft(o))
 const unsupported = !!o.i1_generator && (!props.supportsI1Modes || !kinds.includes(o.i1_generator.kind) || !props.generators.includes(o.i1_generator.kind))
 if (!props.generators.some(key => key.startsWith('stun_'))) initial.attribute = 'software'
@@ -473,7 +510,6 @@ function choosePreset(value: Preset) {
   }
   preset.value = value === 'custom' ? value : detected.value
 }
-const packetExample = '<b 0x0102030405060708>'
 const pasteErrors = ref(new Set<PacketKey>())
 function setPacket(key: PacketKey, value: string | null) {
   packetsEdited = true
@@ -509,7 +545,21 @@ const dnsPresets = ['Google', 'Cloudflare', 'Quad9', 'Custom'].map(name => ({
   title: name === 'Custom' ? t('warp.custom') : name, value: name.toLowerCase(),
 }))
 const intervals = Array.from({ length: 12 }, (_, i) => (i + 1) * 5)
-const noisePresets = [[6, 10, 50], [16, 40, 70]] as const
+const noisePresets = computed(() => {
+  const { jc, jmin, jmax } = props.defaults
+  const base = [jc, jmin, jmax]
+  return [base, ...[[6, 10, 50], [16, 40, 70]].filter(values => values.some((v, i) => v !== base[i]))]
+})
+function matchesNoise([jc, jmin, jmax]: number[]) {
+  return o.jc === jc && o.jmin === jmin && o.jmax === jmax
+}
+const restoreRangesLabel = computed(() => t('warp.restoreSection', { section: 'AWG 3.0' }))
+const restoreExtensionsLabel = computed(() => t('warp.restoreSection', { section: 'AWG 3.1' }))
+const defaultsMatchRanges = computed(() => matchesRanges(o, props.defaults))
+function restoreExtensions() {
+  o.random_trailers = props.defaults.random_trailers
+  o.disable_cookies = props.defaults.disable_cookies
+}
 const junk = { jc: 'Jc', jmin: 'Jmin', jmax: 'Jmax' }
 const problem = (key: string) => t('warp.errors.' + key)
 function setNoise([jc, jmin, jmax]: readonly number[]) {

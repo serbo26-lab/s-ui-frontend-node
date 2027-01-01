@@ -260,6 +260,123 @@ it('uses the server default and restores its packets after switching presets', a
   expect(vi.mocked(HttpUtils.post).mock.calls[0][1]).toMatchObject({ options: { initial: false, ...defaultPackets } })
 })
 
+function packetControls(wrapper: ReturnType<typeof packetEditor>['wrapper']) {
+  const mode = () => wrapper.findAllComponents({ name: 'VSelect' }).find(el => el.props('label') === i18n.global.t('warp.builder.packets'))!
+  const pick = async (value: string) => {
+    mode().vm.$emit('update:modelValue', value)
+    await flushPromises()
+  }
+  const click = async (label: string) => {
+    await wrapper.findAll('button').find(button => button.text() === label)!.trigger('click')
+    await flushPromises()
+  }
+  return { mode, pick, click }
+}
+
+it('keeps the first manual packet editable after clearing the defaults', async () => {
+  const { wrapper, save } = packetEditor(true)
+  const { mode, pick, click } = packetControls(wrapper)
+  await pick('disabled')
+  await click(i18n.global.t('warp.builder.clear'))
+  await pick('manual')
+  await pick('disabled')
+  expect(mode().props('modelValue')).toBe('disabled')
+  const field = wrapper.findAllComponents({ name: 'VTextField' }).find(el => el.props('label') === 'I2')!
+  field.vm.$emit('update:modelValue', '<r 7>')
+  await flushPromises()
+  expect(mode().props('modelValue')).toBe('manual')
+  expect(field.isVisible()).toBe(true)
+  await save()
+  expect(vi.mocked(HttpUtils.post).mock.calls[0][1]).toMatchObject({ options: {
+    i2: '<r 7>', i3: '', i4: '', i5: '',
+  } })
+})
+
+it('restores only the server packets directly and can undo the replacement', async () => {
+  const { wrapper, o, select, save } = packetEditor(true, undefined, true)
+  const { mode, pick, click } = packetControls(wrapper)
+  expect(mode().props('modelValue')).toBe('standard')
+  await select('minimal')
+  expect(mode().props('modelValue')).toBe('disabled')
+  const i1 = wrapper.findAllComponents({ name: 'VSelect' }).find(field => field.props('label') === 'I1')!
+  i1.vm.$emit('update:modelValue', 'hybrid')
+  const before = { ...o }
+  await pick('standard')
+  expect(o).toEqual({ ...before, ...defaultPackets })
+  expect(i1.props('modelValue')).toBe('hybrid')
+  await click(i18n.global.t('warp.i1.undo'))
+  expect(mode().props('modelValue')).toBe('disabled')
+  o.i2 = '<r 10>'
+  await pick('random')
+  await click(i18n.global.t('warp.builder.preview'))
+  await pick('standard')
+  expect(o).toMatchObject(defaultPackets)
+  await click(i18n.global.t('warp.i1.undo'))
+  expect(o.i2).toBe('<r 10>')
+  expect(o.i3).toBe('')
+  await pick('standard')
+  await save()
+  expect(vi.mocked(HttpUtils.post).mock.calls[0][1]).toMatchObject({ options: {
+    i1_mode: 'hybrid', jc: 6, timings: false, ...defaultPackets,
+  } })
+})
+
+it('restores each AWG section independently', async () => {
+  const { wrapper, o, defaults, save } = packetEditor(true)
+  const { click } = packetControls(wrapper)
+  const restore = async (section: string) => {
+    const label = i18n.global.t('warp.restoreSection', { section })
+    await wrapper.get('button[aria-label="' + label + '"]').trigger('click')
+  }
+  await click('16 / 40 / 70')
+  Object.assign(o, { random_trailers: true, disable_cookies: false, i2: '<r 7>', mtu: 1400 })
+  o.ranges['rekey-timeout'] = ''
+  await click('12 / 24 / 1250')
+  expect(o).toMatchObject({ jc: 12, jmin: 24, jmax: 1250, random_trailers: true, ranges: { 'rekey-timeout': '' } })
+  await restore('AWG 3.0')
+  expect(o.ranges).toEqual(defaults.ranges)
+  expect(o.random_trailers).toBe(true)
+  o.ranges['rekey-timeout'] = '8-10'
+  await restore('AWG 3.1')
+  expect(defaults.ranges['rekey-timeout']).toBe('6-9')
+  await save()
+  expect(vi.mocked(HttpUtils.post).mock.calls[0][1]).toMatchObject({ options: {
+    random_trailers: false, disable_cookies: true, ranges: { 'rekey-timeout': '8-10' }, i2: '<r 7>', mtu: 1400,
+  } })
+})
+
+it('fills omitted legacy ranges on enable and preserves deliberately blank fields', async () => {
+  const { wrapper, o } = packetEditor(false, { ...options, noise: true, ranges: {} })
+  const enable = async (value: boolean) => {
+    wrapper.findAllComponents({ name: 'VSwitch' }).find(sw => sw.props('label') === 'AWG 3.0')!.vm.$emit('update:modelValue', value)
+    await flushPromises()
+  }
+  expect(wrapper.findAll('button').filter(button => button.text() === '6 / 10 / 50')).toHaveLength(1)
+  expect(o.ranges).toEqual({})
+  await enable(true)
+  expect(o.ranges).toEqual({ 'rekey-timeout': '6-9' })
+  o.ranges['rekey-timeout'] = ''
+  await enable(false)
+  await enable(true)
+  expect(o.ranges['rekey-timeout']).toBe('')
+})
+
+it('prefills inactive I1 domains once and keeps edits across mode changes', async () => {
+  const { wrapper, save } = packetEditor(true, undefined, true)
+  const i1 = wrapper.findAllComponents({ name: 'VSelect' }).find(field => field.props('label') === 'I1')!
+  const domain = () => wrapper.findAllComponents({ name: 'VTextField' }).find(el => el.props('label') === i18n.global.t('warp.domain'))!
+  for (const mode of ['dns', 'quic']) {
+    i1.vm.$emit('update:modelValue', mode)
+    await flushPromises()
+    expect(domain().props('modelValue')).toBe('example.com')
+    domain().vm.$emit('update:modelValue', mode + '.example')
+  }
+  i1.vm.$emit('update:modelValue', 'dns')
+  await flushPromises()
+  await save()
+  expect(vi.mocked(HttpUtils.post).mock.calls[0][1]).toMatchObject({ options: { i1_mode: 'dns', domain: 'dns.example' } })
+})
+
 it('clears all four saved packets explicitly on selecting Alternative', async () => {
   const { select, save } = packetEditor(true)
   await select('alternative')

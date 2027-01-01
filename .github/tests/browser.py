@@ -354,6 +354,16 @@ def check_generators(page, dialog, i1, packets):
     select("Additional packets", "Disabled")
     dialog.get_by_role("button", name="Cancel", exact=True).click()
     expect(packets[0]).to_have_value("<b 0x0102030405060708>")
+    # Restore just the packets without changing I1 or the noise settings.
+    dialog.get_by_role("button", name="16 / 40 / 70", exact=True).click()
+    packets[0].fill("<r 7>")
+    select("Additional packets", "Default I2–I5")
+    expect(packets[0]).to_have_value("<b 0x0102030405060708>")
+    expect(dialog.get_by_label("Jc", exact=True)).to_have_value("16")
+    dialog.get_by_role("button", name="Undo", exact=True).click()
+    expect(packets[0]).to_have_value("<r 7>")
+    select("Additional packets", "Default I2–I5")
+    dialog.get_by_role("button", name="12 / 24 / 1250", exact=True).click()
     expect(dialog.get_by_label("Port (Via)", exact=True)).to_have_value("5080")
     expect(dialog.locator(".v-select").filter(has_text="Preset").first).to_contain_text("Default")
 

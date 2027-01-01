@@ -2,6 +2,7 @@
   "warp": {
     "recovery": "Khôi phục WARP trong Clash",
     "recoveryHint": "Khi gặp sự cố, Mihomo có thể chuyển kết nối mới sang đường dự phòng dùng cùng đăng ký WARP. Tính năng thử nghiệm này hỗ trợ kiểm tra proxy chung.",
+    "restoreSection": "Khôi phục mặc định cho {section}",
     "builder": {
       "format": "Định dạng",
       "udp": "Kích thước UDP (OPT)",
@@ -23,6 +24,7 @@
       "distinct": "Nội dung khác nhau",
       "preview": "Xem trước",
       "manual": "Thủ công",
+      "standard": "I2–I5 mặc định",
       "fixed": "Byte cố định",
       "random": "Byte ngẫu nhiên",
       "disabled": "Tắt",
