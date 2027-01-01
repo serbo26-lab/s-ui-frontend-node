@@ -9,16 +9,20 @@ export function savedQuicDomain(o: Options) {
   return o.saved_quic_domain ?? ''
 }
 
-export function initialDraft(o: Options) {
+export function initialDraft(o: Options, generators: string[] = []) {
   const g = o.i1_generator
   const legacy = o.i1_mode ?? (o.custom_initial ? 'quic' : 'standard')
   const mode = g ? generatorMode(g) : legacy
   const dns = g?.kind === 'dns_edns0' ? g : undefined
+  const fields = generatorDraft(o)
+  // Seed unused modes only. Opening a saved plain DNS or STUN profile must preserve it.
+  if (mode !== 'dns') fields.edns = generators.includes('dns_edns0')
+  if (mode !== 'stun' && !o.i1_software && generators.some(key => key.startsWith('stun_'))) fields.attribute = 'none'
   return {
-    ...generatorDraft(o),
+    ...fields,
     mode,
-    quic: savedQuicDomain(o),
-    dns: dns?.domain ?? (mode === 'dns' ? o.domain : ''),
+    quic: savedQuicDomain(o) || (mode === 'quic' ? '' : 'example.com'),
+    dns: dns?.domain ?? (mode === 'dns' ? o.domain : 'example.com'),
     query: dns?.query ?? o.i1_query ?? 'A',
     software: o.i1_software ?? '',
     size: o.i1_size ?? 64,
@@ -27,6 +31,18 @@ export function initialDraft(o: Options) {
   }
 }
 export type InitialDraft = ReturnType<typeof initialDraft>
+
+// Only these I1 formats have a corresponding default for the optional packets.
+export function packetDefault(draft: InitialDraft) {
+  switch (draft.mode) {
+    case 'standard': return 'disabled'
+    case 'sip': return 'standard'
+    case 'dns': return draft.edns ? 'standard' : undefined
+    case 'stun':
+      if (draft.attribute === 'priority' || draft.attribute === 'fingerprint') return 'disabled'
+      if (draft.attribute === 'none') return 'standard'
+  }
+}
 
 export function manualBytes(input: string, limit: number) {
   const value = packetValue(input)

@@ -29,10 +29,14 @@ function matchesNoise(o: Options, values: typeof alternative) {
   return o.jc === values.jc && o.jmin === values.jmin && o.jmax === values.jmax && o.random_trailers === values.random_trailers
 }
 
+export function matchesRanges(o: Options, defaults: Options) {
+  return Object.entries(defaults.ranges).every(([key, value]) => o.ranges?.[key] === value)
+}
+
 export function detectPreset(o: Options, defaults: Options, independentI1 = false): Preset {
   if (!o.noise || !o.initial || (!independentI1 && o.custom_initial) || !o.extensions || !o.disable_cookies) return 'custom'
   // Disabled ranges are retained for manual editing and do not reach the subscription.
-  if (o.timings && Object.entries(defaults.ranges).some(([key, value]) => o.ranges[key] !== value)) return 'custom'
+  if (o.timings && !matchesRanges(o, defaults)) return 'custom'
   if (o.timings && matchesNoise(o, defaults) && packetKeys.every(key => packetValue(o[key]) === packetValue(defaults[key]))) {
     return 'default'
   }

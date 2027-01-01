@@ -2,6 +2,7 @@
   "warp": {
     "recovery": "WARP recovery in Clash",
     "recoveryHint": "Mihomo can switch new connections to a reserve using the same registration. This experimental option works with shared proxy checks.",
+    "restoreSection": "Restore {section} defaults",
     "builder": {
       "format": "Format",
       "udp": "UDP payload size (OPT)",
@@ -23,6 +24,7 @@
       "distinct": "Different contents",
       "preview": "Preview",
       "manual": "Manual",
+      "standard": "Default I2–I5",
       "fixed": "Fixed bytes",
       "random": "Random bytes",
       "disabled": "Disabled",
