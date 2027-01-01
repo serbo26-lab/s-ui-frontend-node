@@ -1,7 +1,7 @@
 {
   "warp": {
     "recovery": "在 Clash 中復原 WARP",
-    "recoveryHint": "發生故障時，Mihomo 會將新連線切換到使用相同註冊資訊的備用線路。此功能為實驗性功能，會分別執行檢查。",
+    "recoveryHint": "發生故障時，Mihomo 可將新連線切換到使用相同註冊資訊的備用線路。此實驗性功能可與共用代理檢查同時使用。",
     "builder": {
       "format": "格式",
       "udp": "UDP 大小 (OPT)",

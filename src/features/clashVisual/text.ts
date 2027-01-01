@@ -105,6 +105,14 @@ const terms = {
     '保留普通订阅，无法同时减少检查次数和频率。',
     '保留一般訂閱，無法同時減少檢查次數和頻率。',
   ],
+  sharedWithRecovery: [
+    'Proxies and chains share checks. WARP recovery runs separately and its own probes are excluded from this estimate.',
+    'Проверки прокси и цепочек объединены. Служебные проверки восстановления WARP идут отдельно и в расчёт не входят.',
+    'پروکسی‌ها و زنجیره‌ها به‌صورت مشترک بررسی می‌شوند. بررسی‌های بازیابی WARP جداگانه انجام می‌شوند و در این برآورد نیستند.',
+    'Proxy và chuỗi dùng chung lượt kiểm tra. Các lượt kiểm tra khôi phục WARP chạy riêng và không tính vào ước tính này.',
+    '代理和代理链共享检查。WARP 恢复检查单独运行，不计入此估算。',
+    '代理和代理鏈共用檢查。WARP 復原檢查會獨立執行，不計入此估算。',
+  ],
   recoveryChecks: [
     'WARP recovery is on. This subscription uses separate checks so that the reserve stays idle.',
     'Включено восстановление WARP. В этой подписке проверки идут отдельно, чтобы не задействовать резерв заранее.',
