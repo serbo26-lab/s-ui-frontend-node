@@ -4,6 +4,7 @@
     "limit": "IP 限制",
     "inherit": "分组：{limit}",
     "active": "活跃 IP",
+    "partial": "部分节点尚未上报数据。仅统计已上报的节点和本地连接中观察到的 IP，并对这些 IP 应用限制。",
     "activityWindow": "活动窗口（秒）",
     "transitionWindow": "切换窗口（秒）",
     "groups": "分组限制",

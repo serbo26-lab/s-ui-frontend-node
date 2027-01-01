@@ -18,6 +18,7 @@ export interface ClientIPStatus {
   applied_revision: number
   limit: number
   available: boolean
+  partial?: boolean
   active_count: number | null
   checking: boolean
   applied: boolean
