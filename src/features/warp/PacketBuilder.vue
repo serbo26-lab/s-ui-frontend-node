@@ -225,6 +225,11 @@ function selectMode(selected: string) {
   manual.value = value === 'manual'
   plan.mode = value === 'disabled' && empty.value ? 'manual' : value
 }
+function prefill(value: 'standard' | 'disabled') {
+  // Don't discard a preview or replace custom expressions when I1 changes.
+  if (!standard.value || pending.value || selection.value === 'manual' || selection.value === value) return
+  replace(value === 'standard' ? standard.value : { i2: '', i3: '', i4: '', i5: '' })
+}
 function generate() {
   failed.value = false
   try {
@@ -257,7 +262,7 @@ function restore() {
   edited()
   cancel()
 }
-defineExpose({ pending, edited })
+defineExpose({ pending, edited, prefill })
 </script>
 
 <style scoped>

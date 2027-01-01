@@ -318,6 +318,8 @@ def check_generators(page, dialog, i1, packets):
     def select(label, value):
         choose(dialog.locator(".v-select").filter(has_text=label).first, value)
 
+    expect(dialog.locator(".v-select").filter(has_text="Format").first).to_contain_text("EDNS0")
+    select("Format", "DNS")
     select("Format", "EDNS0")
     udp = dialog.get_by_label("UDP payload size (OPT)", exact=True)
     expect(udp).to_have_value("1232")
@@ -328,11 +330,19 @@ def check_generators(page, dialog, i1, packets):
     udp.fill("1232")
     expect(dialog.locator(".v-input--error")).to_have_count(0)
     choose(i1, "STUN")
+    expect(dialog.locator(".v-select").filter(has_text="Attribute").first).to_contain_text("None")
+    expect(packets[3]).to_have_value("<b 0xb8b9babbbcbdbebf>")
     select("Attribute", "PRIORITY")
+    for field in packets:
+        expect(field).to_have_value("")
     expect(dialog.get_by_label("Priority", exact=True)).to_have_value("1862270975")
+    select("Attribute", "None")
+    expect(packets[0]).to_have_value("<b 0x0102030405060708>")
     select("Attribute", "FINGERPRINT")
+    expect(packets[0]).to_have_value("")
     expect(dialog).to_contain_text("checksum")
     choose(i1, "SIP OPTIONS")
+    expect(packets[3]).to_have_value("<b 0xb8b9babbbcbdbebf>")
     expect(dialog).to_contain_text("290 B")
     dialog.get_by_label("Sender host (Via)", exact=True).fill("a.test")
     expect(dialog).to_contain_text("251 B")

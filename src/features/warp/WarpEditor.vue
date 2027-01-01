@@ -458,7 +458,7 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { post } from './api'
-import { initialDraft, initialProblem, setInitial } from './initial'
+import { initialDraft, initialProblem, packetDefault, setInitial } from './initial'
 import InitialPacket from './InitialPacket.vue'
 import PacketBuilder from './PacketBuilder.vue'
 import { kinds, type GeneratorAction } from './generators'
@@ -481,7 +481,7 @@ watch(() => o.timings, enabled => {
     o.ranges = { ...props.defaults.ranges, ...o.ranges }
   }
 }, { immediate: true, flush: 'sync' })
-const initial = reactive(initialDraft(o))
+const initial = reactive(initialDraft(o, props.generators))
 const unsupported = !!o.i1_generator && (!props.supportsI1Modes || !kinds.includes(o.i1_generator.kind) || !props.generators.includes(o.i1_generator.kind))
 if (!props.generators.some(key => key.startsWith('stun_'))) initial.attribute = 'software'
 const builder = ref<InstanceType<typeof PacketBuilder>>()
@@ -511,6 +511,10 @@ function choosePreset(value: Preset) {
   preset.value = value === 'custom' ? value : detected.value
 }
 const pasteErrors = ref(new Set<PacketKey>())
+watch([() => initial.mode, () => initial.attribute, () => initial.edns], () => {
+  const suggested = packetDefault(initial)
+  if (suggested && !pasteErrors.value.size) builder.value?.prefill(suggested)
+})
 function setPacket(key: PacketKey, value: string | null) {
   packetsEdited = true
   builder.value?.edited()
