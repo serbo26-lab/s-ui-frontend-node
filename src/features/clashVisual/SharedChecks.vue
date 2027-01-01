@@ -124,6 +124,12 @@
                   <bdi>{{ reduction }}</bdi>
                 </v-chip>
               </span>
+              <span
+                v-if="report.recovery"
+                class="w-100 text-medium-emphasis"
+              >
+                {{ text('sharedWithRecovery') }}
+              </span>
             </span>
             <span
               v-else-if="report"
@@ -203,7 +209,7 @@ const labels = {
   unavailable: 'checkUnavailable',
   off: 'checkUnavailable',
 } satisfies Record<string, Term>
-type Report = { status: 'shared'; before: number; after: number } | { status: keyof typeof labels }
+type Report = { status: 'shared'; before: number; after: number; recovery?: boolean } | { status: keyof typeof labels }
 const client = ref<number | null>(null)
 const report = ref<Report>()
 const pending = ref(false)

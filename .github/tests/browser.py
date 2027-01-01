@@ -38,7 +38,7 @@ def intercept(route, layout=False, chain_mode=None):
         now = int(time.time())
         data = {
             "settings": SETTINGS,
-            "clash/checks": dict(status="shared", before=12, after=4),
+            "clash/checks": dict(status="shared", before=12, after=7, recovery=True),
             "node-resources": dict(dnsprofiles=[PROFILE], zones=[], domains=[], certificates=[]),
             "panel-certificates": [dict(Domain=ZONE["name"], Cert="/fixture/fullchain.pem",
                                         Key="/fixture/key.pem", Auto=True, Attempt=0,
@@ -83,8 +83,9 @@ def shared_checks(page):
     configure.click()
     dialog.get_by_role("combobox").click()
     page.get_by_role("option", name="Synthetic", exact=True).click()
-    result = dialog.get_by_text("12 → 4", exact=True)
+    result = dialog.get_by_text("12 → 7", exact=True)
     expect(result).to_be_visible()
+    expect(dialog.get_by_text("Proxies and chains share checks.", exact=False)).to_be_visible()
     timeout = dialog.get_by_label("Timeout (ms)", exact=True)
     timeout.fill("60000")
     expect(apply).to_be_disabled()

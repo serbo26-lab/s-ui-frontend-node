@@ -1,7 +1,7 @@
 {
   "warp": {
     "recovery": "WARP recovery in Clash",
-    "recoveryHint": "Mihomo can retry new connections using the same registration. Experimental. Uses separate checks.",
+    "recoveryHint": "Mihomo can switch new connections to a reserve using the same registration. This experimental option works with shared proxy checks.",
     "builder": {
       "format": "Format",
       "udp": "UDP payload size (OPT)",
