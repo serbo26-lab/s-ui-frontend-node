@@ -1,4 +1,4 @@
-# S-UI Nodes · Interface guides
+# Web interface guides
 
 [English](index.md) | [Русский](index.ru.md)
 
@@ -6,69 +6,41 @@
 [Overview](../README.md)
 <!-- /navigation -->
 
-Use the embedded interface served by your panel. Changing the source checkout cannot update the running browser application on its own.
-
 ## Getting started
 
-- [Work through the first session with screenshots](interface.md)
-- [Browse the screen gallery](../screenshots.md)
-- [Choose a theme](themes.md)
-- [See how the panel, agents and bot interact](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/architecture.md)
+- [Install the panel with its embedded interface](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/install.md)
+- [From the dashboard to a working subscription](interface.md)
+- [Screen gallery](../screenshots.md)
+- [Themes and client layouts](themes.md)
 
-## Installation
+## Administration
 
-- [Install the integrated build and first node](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/install.md)
-- [Install Telegram separately](https://github.com/serbo26-lab/s-ui-bot-node/blob/main/docs/install.md)
+- [Accounts, inbound settings, routing and DNS](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/administration.md)
+- [HTTPS for the panel and subscriptions](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/certificates.md)
+- [Node cards and operations](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/nodes-interface.md)
+- [IP limits and event history](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/ip-control.md)
+- [Concurrent edits and unsaved changes](editing.md)
 
-## System administrator
+## Subscriptions
 
-- [Configure accounts, listeners, routing, DNS and TLS](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/administration.md)
-- [Enroll and inspect remote nodes](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/nodes-interface.md)
-- [Resolve conflicts and protect unsaved changes](editing.md)
+- [Import a subscription in a client app](import.md)
+- [Configure formats, links and app downloads](subscriptions.md)
+- [Build and publish Happ rules](subscriptions.md#happ-routing)
+- [Choose the connections and rules for Shadowrocket](shadowrocket.md)
+- [Edit Clash rules, groups, DNS and chains](clash-visual.md)
+- [Assign WARP profiles and configure AWG](warp.md)
 
-## Service administrator
+## Maintenance and troubleshooting
 
-- [Set up client output](subscriptions.md)
-- [Build and publish Happ routing rules](subscriptions.md#happ-routing)
-- [Shadowrocket server list and separate routing rules](shadowrocket.md)
-- [Edit rules, groups, DNS and chains](clash-visual.md)
-- [Prepare and assign client WARP-AWG profiles](warp.md)
-- [Apply the correct inherited limit](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/ip-control.md)
-- [Map groups to commercial terms](https://github.com/serbo26-lab/s-ui-bot-node/blob/main/docs/offers.md)
-
-## Support operator
-
-- [Reply to a support request](https://github.com/serbo26-lab/s-ui-bot-node/blob/main/docs/operator.md)
-- [Check a customer and notifications](https://github.com/serbo26-lab/s-ui-bot-node/blob/main/docs/service-desk.md)
-
-## End user
-
-- [Use a subscription on a device](https://github.com/serbo26-lab/s-ui-bot-node/blob/main/docs/customer.md)
-- [Ask for help](https://github.com/serbo26-lab/s-ui-bot-node/blob/main/docs/customer-support.md)
-
-## Operations and maintenance
-
-- [Update the paired build and recover](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/operations.md)
-- [Check the backup format](backup-compatibility.md)
-
-## Diagnostics
-
-- [Investigate login, display and saved drafts](troubleshooting.md)
-- [Check the panel, agents and subscription service](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/troubleshooting.md)
-- [Trace a Telegram problem](https://github.com/serbo26-lab/s-ui-bot-node/blob/main/docs/troubleshooting.md)
-
-## API and integrations
-
-- [Distinguish browser requests and token operations](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/api.md)
-- [Guard against concurrent updates](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/conditional-client-api.md)
+- [Resolve sign-in, display and editing problems](troubleshooting.md)
+- [Investigate connection failures](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/troubleshooting.md)
+- [Choose a backup format](backup-compatibility.md)
+- [Back up and restore the panel](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/operations.md)
+- [Update the embedded interface](fork-updates.md)
 
 ## Development
 
 - [Build and test the interface](../CONTRIBUTING.md)
-- [Review the panel contracts](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/index.md)
-- [Review the Telegram contracts](https://github.com/serbo26-lab/s-ui-bot-node/blob/main/docs/index.md)
-
-## History and technical material
-
-- [Understand source and release changes](fork-updates.md)
-- [Check the related core dependency](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/sing-quic.md)
+- [Panel and node documentation](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/index.md)
+- [APIV2 requests and browser sessions](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/api.md)
+- [Conditional updates](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/conditional-client-api.md)

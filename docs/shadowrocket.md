@@ -16,12 +16,16 @@
 1. [Give the client access](#topic-3)
 <!-- /contents -->
 
-Shadowrocket downloads the server list (YAML) and the routing rules (`.conf`) separately.
-You can publish the list without rules. Both links are personal, even when all clients use the
-same rules. The installation page guides the client through both imports.
+Publish a server list first. Add routing rules only if the client needs them. Each client gets a personal YAML link and, when rules are available, a second link for the `.conf` file. Both URLs are private, even with a shared template.
 
-Publishing is off by default and requires a backend with Shadowrocket support. The integration
-is experimental. Test import, refresh and the actual connection on the app version you use.
+| Task | Where to start |
+| --- | --- |
+| Add one client’s own tunnel | [Personal WireGuard and AmneziaWG](#personal-wg) |
+| Route VLESS through WARP | [Chains](#topic-2) |
+| Check which entries a client will see | [Client preview](#publication-limits) |
+| Send the links | [Installation and QR codes](import.md#shadowrocket) |
+
+Publishing is off by default. Support is experimental. Test the actual connection and refresh in the app version your clients use.
 
 <a id="shared-template"></a>
 

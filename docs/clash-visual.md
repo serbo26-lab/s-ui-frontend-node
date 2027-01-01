@@ -16,21 +16,11 @@
 1. [Save and verify](#topic-5)
 <!-- /contents -->
 
-This editor belongs to the Clash/Mihomo YAML subscription settings. Ordinary link
-subscriptions and sing-box JSON use their own settings; see [client
-subscriptions](subscriptions.md). It edits client configuration, not server or node
-settings.
+Open **Settings → Clash Subscription → Constructor** to edit the YAML template used by Clash and Mihomo. [Other subscription formats](subscriptions.md) have their own settings. Changes here apply to the client app. The panel and node listeners keep their configuration.
 
-Open **Settings → Clash Subscription → Constructor** to edit the subscription template. Rules, rule sets,
-proxy groups and DNS share one YAML document. The original YAML editor remains available. Applying
-a draft updates the settings form; **Save** persists it. Closing a changed draft asks before
-discarding it.
-
-The editor supports adding, editing, duplicating, moving and removing rules and groups, and
-adding or editing DNS. A small YAML editor exposes the selected item. Unsupported structures
-remain accessible through the full YAML editor. Existing comments and untouched fields are
-retained where visual edits can be made safely; anchors and merged fields can require direct
-YAML editing.
+1. Edit rules, rule sets, groups and DNS in the same document. Move, duplicate or remove entries in the list. For a single entry, open its YAML editor. Use the full editor for anchors, merged fields or a structure the form cannot represent safely.
+2. Choose **Apply** to copy the draft to Settings. The editor keeps comments and untouched fields where possible. If you close a changed draft, it asks whether to discard the changes.
+3. Choose **Save** in Settings. Refresh a test subscription and check the connections and rule order the app actually received.
 
 The editor always shows the saved template or your draft. [Shared proxy checks](subscriptions.md#shared-proxy-checks) are applied when the panel builds a subscription for a client.
 

@@ -35,10 +35,11 @@ before updating a remote node.
 
 ## Quick start
 
-1. For the installed UI use a current browser with JavaScript and private HTTPS access. The [complete installation](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/install.md) uses Debian 13 amd64 and systemd. Use the backend's recorded submodule. No separate frontend service is needed.
-2. Follow the [illustrated guide](docs/interface.md) from **Home** to a template, node, client and subscription. For [server settings](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/administration.md) and [upgrade or recovery](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/operations.md) use the matching panel guides.
-3. For commercial service use the [Telegram bot](https://github.com/serbo26-lab/s-ui-bot-node/blob/main/README.md) and [subscriber guide](https://github.com/serbo26-lab/s-ui-bot-node/blob/main/docs/customer.md). The bot is operated separately from the browser.
-4. To check a local UI build in a clean checkout with Node.js 26, run the following. Read [development](CONTRIBUTING.md) before starting a development server. The `dev` script includes `--host`, so isolate it from public networks.
+1. [Install the panel](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/install.md). It serves the web interface directly. For an existing installation, [back up the panel](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/operations.md) before updating.
+2. Sign in over HTTPS. Follow the [first session](docs/interface.md) to create a client and assign a local inbound or node.
+3. [Import the subscription](docs/import.md) on a device and check which connections appear.
+
+To build the UI locally, use Node.js 26 in a clean checkout. The development server listens on the network by default. See [Contributing](CONTRIBUTING.md) before starting it.
 
 ```sh
 npm ci --ignore-scripts
@@ -85,44 +86,31 @@ npm run build
 
 ## Subscriptions
 
-Choose the output supported by the client's application: connection links, sing-box JSON,
-Clash/Mihomo YAML, or Happ-compatible links. Each output combines the client's eligible
-local and node connections, subject to format and protocol support in that application.
+Choose the format the client app can read. The panel includes only the connections available to this client and supported by that format.
 
-The client QR dialog provides subscription URLs, application import codes and individual
-links. Link subscriptions, sing-box JSON and Clash/Mihomo YAML have separate settings. The
-visual constructor edits the Clash/Mihomo YAML template. See
-[subscriptions](docs/subscriptions.md).
+| Format | What the client receives |
+| --- | --- |
+| [Links](docs/subscriptions.md) | Individual connection URLs, optionally encoded together in Base64 |
+| sing-box | A JSON configuration with its own DNS and routing settings |
+| [Clash / Mihomo](docs/clash-visual.md) | YAML with servers, groups and rules. You can include [WARP and chains](docs/warp.md) |
+| [Happ](docs/subscriptions.md#happ-routing) | Compatible links and an optional shared routing profile, installed separately |
+| [Shadowrocket](docs/shadowrocket.md) | A personal YAML server list and a separate link to a `.conf` file if rules are published. Experimental, off by default |
 
-In the [Happ routing builder](docs/subscriptions.md#happ-routing), route traffic directly,
-send it through a proxy or block it by domain or IP address. Search GeoSite and GeoIP
-categories or import an existing JSON profile. Clients install the rules separately from
-the subscription.
-
-Experimental [Shadowrocket publishing](docs/shadowrocket.md) is off by default. The YAML
-server list and signed remote `.conf` rules are delivered separately; verify import and refresh
-on the intended device.
+Open the client’s QR dialog to copy a subscription URL, [install a profile](docs/import.md) or share one connection. For Happ, choose GeoSite and GeoIP categories or import routing rules from JSON.
 
 <a id="topic-4"></a>
 
 ## Development status
 
-No independent GitHub release has been published for this baseline. Preview artifacts can expire. Keep a verified package or rebuild from the recorded pair.
+The fork has no published GitHub releases yet. Preview artifacts expire. Keep the verified archive and the panel and frontend commit IDs for reinstallation.
 
 <a id="topic-5"></a>
 
 ## Installation
 
-The [backend](https://github.com/serbo26-lab/s-ui-node) embeds the frontend. For a test
-build, use its pinned `frontend` submodule and follow the
-[backend build guide](https://github.com/serbo26-lab/s-ui-node/blob/main/CONTRIBUTING.md).
-Building these assets requires Node.js 26 and the committed npm lockfile. See
-[frontend development](CONTRIBUTING.md) to work on the UI separately.
+[Install the panel](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/install.md) with its embedded frontend. Use the `frontend` revision pinned in the panel repository when [building from source](https://github.com/serbo26-lab/s-ui-node/blob/main/CONTRIBUTING.md). For UI development alone, follow the [frontend build guide](CONTRIBUTING.md).
 
-On Linux, verify the installed panel and its login page before importing a database.
-Use a separate test environment to rehearse [migration and restore](docs/backup-compatibility.md).
-Test builds are identified by their source commits. The backend repository maintains the
-[installation and update guidance](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/fork-updates.md).
+Verify sign-in before importing any database. Test [migration and restore](docs/backup-compatibility.md) on an isolated copy.
 
 <a id="topic-6"></a>
 

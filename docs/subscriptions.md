@@ -6,7 +6,15 @@
 [Overview](../README.md) · [All guides](index.md)
 <!-- /navigation -->
 
-[Shadowrocket server list and separate routing rules](shadowrocket.md)
+<!-- contents -->
+**Contents**
+
+1. [Subscription settings](#subscription-settings)
+1. [WARP-AWG](#warp-awg)
+1. [Quick subscription import](#quick-subscription-import)
+<!-- /contents -->
+
+[Import a subscription or scan its QR code](import.md) · [Shadowrocket servers and rules](shadowrocket.md)
 
 The client QR dialog provides the general subscription URL, sing-box JSON, Clash/Mihomo
 YAML, application import codes and individual connection links. Happ-compatible output is
@@ -105,7 +113,7 @@ Select **Apply**, turn on publication on the import page and save settings. Chec
 Choose **Shadowrocket** alongside Clash Mi and Happ in **Quick subscription import**. Its
 installation page also requires publishing under **Shadowrocket Subscription**. If quick import
 is off globally or for Shadowrocket, the enabled publication still supplies the server list and
-rules. The bot continues to support Clash Mi and Happ.
+rules. See [Import a subscription](import.md) for QR codes and the order in which to add servers and rules.
 
 Choose **Direct URL** or the **Encoded URL**. The second method wraps the full subscription URL
 in standard Base64 and passes the name in `remarks`. Neither option encodes the YAML body. Test
