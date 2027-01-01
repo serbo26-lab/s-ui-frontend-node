@@ -4,6 +4,7 @@
     "limit": "IP limit",
     "inherit": "Group: {limit}",
     "active": "Active IPs",
+    "partial": "Some nodes have not reported. The count and limit cover only IPs seen on reporting nodes and local connections.",
     "activityWindow": "Activity window (s)",
     "transitionWindow": "Transition window (s)",
     "groups": "Group limits",

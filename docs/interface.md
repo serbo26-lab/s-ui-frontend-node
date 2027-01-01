@@ -113,6 +113,8 @@ Choose **Clients → IP control**. Set a default, add a group rule and review **
 
 Enable enforcement only after checking source addresses, activity and transition windows. A shared public address can cover several devices. During a transition the count may temporarily exceed the limit. Check the [IP policy](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/ip-control.md) and journal before changing the limit.
 
+In the client editor, the information icon next to **Active IPs** means some assigned nodes have not reported. Hover over the count for details. The limit still applies to IPs seen on the other nodes and local connections. A dash means there is no reliable count.
+
 <a id="topic-6"></a>
 
 ## Publish the subscription

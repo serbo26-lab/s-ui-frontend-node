@@ -1,11 +1,19 @@
 <template>
   <span>
     {{ $t('ipControl.active') }}: {{ count }}
+    <v-icon
+      v-if="partial"
+      icon="mdi-information-outline"
+      size="x-small"
+      :aria-label="$t('ipControl.partial')"
+    />
     <v-tooltip
+      max-width="320"
       activator="parent"
       location="top"
     >
       <div>{{ $t('ipControl.states.' + state) }}</div>
+      <div v-if="partial">{{ $t('ipControl.partial') }}</div>
       <div v-if="status?.updated_at">
         {{ new Date(status.updated_at * 1000).toLocaleString(locale) }}
       </div>
@@ -27,6 +35,7 @@ const clock = ref(Date.now())
 const count = computed(() => status.value?.available && clock.value - received.value < 15000
   ? status.value.active_count ?? '-' : '-')
 
+const partial = computed(() => count.value !== '-' && status.value?.partial === true)
 const state = computed(() => {
   if (enabled.value === false) return 'disabled'
   if (!status.value?.available || clock.value - received.value >= 15000) return 'unavailable'

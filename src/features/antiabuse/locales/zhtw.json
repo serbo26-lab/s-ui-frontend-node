@@ -4,6 +4,7 @@
     "limit": "IP 限制",
     "inherit": "群組：{limit}",
     "active": "活躍 IP",
+    "partial": "部分節點尚未回報資料。僅統計已回報的節點和本機連線中觀察到的 IP，並對這些 IP 套用限制。",
     "activityWindow": "活動視窗（秒）",
     "transitionWindow": "切換視窗（秒）",
     "groups": "群組限制",

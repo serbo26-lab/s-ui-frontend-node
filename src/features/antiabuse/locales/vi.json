@@ -4,6 +4,7 @@
     "limit": "Giới hạn IP",
     "inherit": "Nhóm: {limit}",
     "active": "IP đang hoạt động",
+    "partial": "Một số nút chưa gửi dữ liệu. Chỉ IP từ các nút đã báo cáo và kết nối cục bộ được tính và áp dụng giới hạn.",
     "activityWindow": "Khoảng hoạt động (giây)",
     "transitionWindow": "Khoảng chuyển tiếp (giây)",
     "groups": "Giới hạn nhóm",
