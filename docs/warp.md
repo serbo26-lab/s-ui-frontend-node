@@ -11,14 +11,14 @@
 
 1. [Create a profile](#topic-1)
 1. [Assign devices](#topic-2)
-1. [Link nodes](#topic-3)
+1. [Revoke or replace a registration](#revoke)
+1. [Chain panel inbounds and nodes](#topic-3)
 1. [Backups and compatibility](#topic-4)
 <!-- /contents -->
 
-Use one Clash/Mihomo subscription to offer a client direct node connections, standalone
-WARP and selected nodes reached through WARP. The panel prepares the subscription.
-Mihomo runs the tunnels on the client device. Configure the matching backend and
-frontend together.
+The panel adds standalone WARP tunnels and chains to a client’s Clash subscription. Mihomo opens the tunnels on the client device. To use one, [create a profile](#topic-1), [assign it to a client](#topic-2) and refresh the subscription.
+
+To reach a panel inbound or a node through WARP, [configure a chain](#topic-3). For Shadowrocket, use its [separate publishing settings](shadowrocket.md).
 
 <a id="topic-1"></a>
 
@@ -212,12 +212,20 @@ for each client and each assigned profile.
 - If the status cannot be read, **Add WARP** and **Retry** stay disabled until a
   successful refresh. **Refresh status** only reads the panel. Reopening the tab
   while a command is pending waits for its result before reloading the status.
-- Copying a client does not copy keys. Detaching a profile keeps keys available for
-  reassignment. Deleting a profile removes assignments and chains but retains the
-  registrations on each client. A newly created profile has a new identity. Deleting
-  a client deletes its local registrations. None of these actions revokes a device
-  in Cloudflare or invalidates previously downloaded keys.
+- Copying a client leaves the keys with the original client. Detaching a profile keeps keys available for reassignment. Deleting a profile removes assignments and chains. Its registrations remain on the client. A new profile with the same name has a different identity.
 
+<a id="revoke"></a>
+
+## Revoke or replace a registration
+
+Open **Clients**, edit the client and select **WARP**. Check the profile and registration number before confirming either action.
+
+- **Revoke** removes the key from future subscriptions and queues its removal at Cloudflare. The slot stays empty. Use **Add WARP** to request another registration.
+- **Replace** also requests a new key. The client must be active and the profile assigned. Wait for the new registration to appear, then refresh the subscription in the app.
+
+If you need to invalidate downloaded keys, revoke them before deleting the client. Deletion alone starts no new revocations. Pending requests with a known device ID can finish after deletion.
+
+The panel queues automatic revocation when the client is **both disabled and expired**. Disabling an unexpired client or hitting a traffic quota alone leaves the keys in place. Once access is active again, check the assigned profiles. The panel requests missing registrations up to the current target.
 <a id="topic-3"></a>
 
 ## Chain panel inbounds and nodes

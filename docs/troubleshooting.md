@@ -6,6 +6,14 @@
 [Overview](../README.md) · [All guides](index.md)
 <!-- /navigation -->
 
+<!-- contents -->
+**Contents**
+
+1. [Open the interface](#open-the-interface)
+1. [Save or repeat an action](#save-or-repeat-an-action)
+1. [Confirm delivery](#confirm-delivery)
+<!-- /contents -->
+
 Use a private session on the verified panel origin. Record time, page, action, software versions and whether the problem affects a second browser. Before reloading, copy only the draft fields needed for comparison to protected storage. Raw browser archives can include credentials, cookies and subscription contents.
 
 ## Open the interface
@@ -26,4 +34,4 @@ Use a private session on the verified panel origin. Record time, page, action, s
 
 ## Confirm delivery
 
-An assignment can be visible before delivery to an agent. Compare the client's effective nodes, group rules, expiry, usage and the node's applied state. Refresh the [subscription](subscriptions.md) in a supported explicit format. Verify the new entry privately. If access belongs to another customer or the node reports an identity mismatch, stop sharing and involve the administrator. Return to the [first session](interface.md) for a controlled check.
+An assignment can be visible before delivery to an agent. Compare the client's effective nodes, group rules, expiry, usage and the node's applied state. Refresh the [subscription](subscriptions.md) in a supported explicit format. Verify the new entry privately. If access belongs to another client or the node reports an identity mismatch, stop sharing and involve the administrator. Return to the [first session](interface.md) for a controlled check.

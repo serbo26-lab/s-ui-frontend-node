@@ -6,12 +6,25 @@
 [Overview](../README.md) · [All guides](index.md)
 <!-- /navigation -->
 
+<!-- contents -->
+**Contents**
+
+1. [Save a draft](#save-a-draft)
+1. [Change panel settings](#change-panel-settings)
+1. [Add clients and import outbounds in bulk](#add-clients-and-import-outbounds-in-bulk)
+1. [Check references before removing an object](#check-references-before-removing-an-object)
+1. [Apply routing and DNS changes](#apply-routing-and-dns-changes)
+1. [Clone an inbound or create an OpenVPN server](#clone-an-inbound-or-create-an-openvpn-server)
+<!-- /contents -->
+
 A change in another tab or through APIV2 can invalidate a client form. The panel
 rejects the stale edit or deletion, refreshes the list and keeps an open draft
 available to copy. Reopen the client, check the current access and quota, then
 reapply only the intended changes. A conflict in a bulk operation cancels the
 entire batch. Reopen the bulk form to review its targets. Traffic and last
 online updates alone do not invalidate a draft.
+
+## Save a draft
 
 Basics, Rules, DNS and TLS certificate providers each edit a local copy of the
 base configuration. A background refresh cannot replace the draft or silently
@@ -34,6 +47,8 @@ draft closes the editor. Select the provider again before editing, duplicating
 or deleting it. If a TLS profile starts using the provider, the panel cancels
 the pending deletion, even when the provider list stays the same.
 
+## Change panel settings
+
 Settings sends only the fields you change. With a panel that supports
 `settingsBase`, two administrators can save different fields independently.
 A concurrent change to any submitted field blocks the whole save and keeps
@@ -42,6 +57,8 @@ and reload**. Older panels accept changes without checking field revisions.
 Upgrade both components and reload any open tabs to enable this protection.
 Behind a reverse proxy, set the public Panel URI before changing the listener
 so the browser can find the panel after a restart.
+
+## Add clients and import outbounds in bulk
 
 Bulk client creation accepts 1 to 100 clients per request. Closing a form while
 a request is in progress leaves the submitted operation running. Check the
@@ -56,6 +73,8 @@ to retry unsuccessful rows. If a response was lost, check the panel first.
 A saved row without confirmation or an edited member requires manual review.
 Reimport with unused tags or create the group manually after checking each
 member.
+
+## Check references before removing an object
 
 If an inbound cannot be loaded, choose **Retry** in the editor or close it
 and refresh the list. Saving, cloning and toggling require a successful read
@@ -77,6 +96,8 @@ refresh is still in flight. If a log request fails, use **Refresh** to retry.
 Wait for key generation or link conversion to finish before editing those
 fields. Closing the form discards the pending result.
 
+## Apply routing and DNS changes
+
 Since version 1.7.0, route rules, DNS rules and DNS servers are separate records.
 Saving a row, moving it with the arrows or dragging it writes immediately.
 A confirmation follows an unchanged row when the order changes. If its
@@ -94,6 +115,8 @@ Check **Replace** carefully before confirming. Other base settings stay in
 your local draft until you press **Save** on the page. A conflict leaves
 the draft available for review. Reload old tabs after updating both the
 panel and the interface.
+
+## Clone an inbound or create an OpenVPN server
 
 Cloned inbounds start disabled. Check each published port, assign clients,
 then enable the new inbound. When importing WireGuard or OpenVPN endpoints,

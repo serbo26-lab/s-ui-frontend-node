@@ -32,7 +32,7 @@ npm run dev
 
 ## Структура проекта
 
-- `src/features/`: ноды, контроль IP, экспорт бекапов и редактор Clash/Mihomo.
+- `src/features/`: ноды, контроль IP, экспорт резервных копий и редактор Clash/Mihomo.
 - В `src/features/warp/` находятся профили WARP-AWG и диалоги регистрации клиентов.
 - `src/themes/nodes/`: палитра, оформление и переводы NODES.
 - `src/components/`, `src/layouts/`, `src/views/`: общие компоненты, макеты,
